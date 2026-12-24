@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 101}
+  - component: {fileID: 102}
+  m_Layer: 0
+  m_Name: CHR_Fuoco
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930d59dfe9cfa8aa618b9c4652ed8998, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  model: {fileID: 919132149155446097, guid: 064ad30fbc63b236ed2b4df7961e1f58, type: 3}
+  materials:
+  - {fileID: 2100000, guid: 1169553c416b3a747d4da48d23cb9bfb, type: 2}
+  - {fileID: 2100000, guid: 7730ef419ef1ea9ad576ec3a5b809c96, type: 2}
+  spineBones:
+  - 'mixamorig:Spine'
+  - 'mixamorig:Spine1'
+  - 'mixamorig:Spine2'
+  idle: {fileID: -2626634918946112621, guid: e94f59e20036ef2bed533cd176c92773, type: 3}
+  run: {fileID: -1339561071074249862, guid: d99d88096ef9f23013808635881c3f74, type: 3}
+  jump: {fileID: -5137530692625636061, guid: 5e1c414a14462a2b0f25bd51cea8d870, type: 3}
+  death: {fileID: -4718314996445790969, guid: 9140acb127f38a4d7e540c16f2f93cd2, type: 3}
+  runMetersPerSecond: 6
+  gestures:
+  - ability: {fileID: 11400000, guid: c71cee07a9e68574a3baed8b953f33c6, type: 2}
+    clip: {fileID: -3918742263983846119, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
+  - ability: {fileID: 11400000, guid: 735341eeda44c3175cc7684147f262eb, type: 2}
+    clip: {fileID: -1682509468657547599, guid: 02cc91ff3677eeedc418d89bedf645f1, type: 3}
+  - ability: {fileID: 11400000, guid: 13ee8bef796ff52a93911485e1413f86, type: 2}
+    clip: {fileID: -6351748335057669605, guid: e60ff0ebf74742c3623a44c5f8d79f8b, type: 3}
+  - ability: {fileID: 11400000, guid: a3a644a0f31caa72f358334fc1049e00, type: 2}
+    clip: {fileID: 3019203220700056985, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
+  - ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
+    clip: {fileID: 3019203220700056985, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
+  - ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
+    clip: {fileID: -3918742263983846119, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
+  - ability: {fileID: 11400000, guid: 59df0ad6f170ba3b139e34c0570133e9, type: 2}
+    clip: {fileID: 1976306432217396921, guid: 9925eb0eb368ef3429eebe9e66abf221, type: 3}
+  - ability: {fileID: 11400000, guid: 7900425d4df1b3b3111094e20307ad8a, type: 2}
+    clip: {fileID: -7706594569929447113, guid: 35e07fe504954792beb1e784040e571a, type: 3}
+  - ability: {fileID: 11400000, guid: bdad3ef58b92e9ff266c660114d86e2d, type: 2}
+    clip: {fileID: -4795397719183206137, guid: bf83ddd4dec21a1d1134f5d4716f4d78, type: 3}

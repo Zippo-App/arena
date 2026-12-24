@@ -11,5 +11,8 @@ namespace Arena.Gameplay
 
         /// <summary>The hit of the gesture falls at the end of the windup of the ability.</summary>
         void Play(AbilityData ability);
+
+        /// <summary>Falls and stays on the ground, which is at the given distance below. Tick is not called anymore.</summary>
+        void Die(float metersAboveGround);
     }
 }

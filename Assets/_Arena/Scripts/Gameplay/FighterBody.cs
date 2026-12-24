@@ -117,6 +117,18 @@ namespace Arena.Gameplay
             _collider.enabled = true;
         }
 
-        public void Remove() => Transform.gameObject.SetActive(false);
+        /// <summary>Models that can move fall and stay in the arena, without blocking anything.</summary>
+        public void Remove()
+        {
+            _collider.enabled = false;
+            if (Animation == null) Transform.gameObject.SetActive(false);
+            else Animation.Die(MetersAboveGround());
+        }
+
+        private float MetersAboveGround()
+        {
+            bool isAboveGround = Physics.Raycast(Transform.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit ground, 20f);
+            return isAboveGround ? Mathf.Max(0f, ground.distance - 0.2f) : 0f;
+        }
     }
 }

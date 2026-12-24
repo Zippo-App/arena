@@ -7,7 +7,8 @@ namespace Arena.EditorTools
 {
     /// <summary>
     /// Applies the import settings of Docs/PIPELINE_ASSET.md to everything under Art/.
-    /// Settings are forced only on the first import, so later manual changes are kept.
+    /// Settings are forced only on the first import, so later manual changes are kept. Characters and
+    /// their clips are the exception: the animation code depends on them.
     /// </summary>
     public sealed class ArtImportRules : AssetPostprocessor
     {
@@ -28,22 +29,42 @@ namespace Arena.EditorTools
 
         private void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith(ArtRoot) || !IsFirstImport) return;
+            if (!assetPath.StartsWith(ArtRoot)) return;
 
             var importer = (ModelImporter)assetImporter;
             string fileName = Path.GetFileName(assetPath);
             bool isAnimation = fileName.StartsWith("ANM_");
             bool isCharacter = fileName.StartsWith("CHR_");
+            // Characters share one skeleton and find the bones by path, so these settings can not change.
+            if (!isCharacter && !isAnimation && !IsFirstImport) return;
 
             importer.importCameras = false;
             importer.importLights = false;
             importer.animationType = isCharacter || isAnimation
-                ? ModelImporterAnimationType.Human
+                ? ModelImporterAnimationType.Generic
                 : ModelImporterAnimationType.None;
+            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             importer.importAnimation = isAnimation;
-            importer.materialImportMode = isAnimation
-                ? ModelImporterMaterialImportMode.None
-                : ModelImporterMaterialImportMode.ImportStandard;
+            // Materials are made by hand, next to the model.
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            // Keeps the same path for the bones in the models and in the clips.
+            importer.preserveHierarchy = true;
+        }
+
+        /// <summary>One clip per file, named after the file.</summary>
+        private void OnPreprocessAnimation()
+        {
+            string fileName = Path.GetFileNameWithoutExtension(assetPath);
+            if (!assetPath.StartsWith(ArtRoot) || !fileName.StartsWith("ANM_")) return;
+
+            var importer = (ModelImporter)assetImporter;
+            ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                clip.name = fileName;
+                clip.loopTime = fileName.EndsWith("_Idle") || fileName.EndsWith("_Run");
+            }
+            importer.clipAnimations = clips;
         }
 
         private void OnPreprocessTexture()

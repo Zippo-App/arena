@@ -33,6 +33,6 @@ MonoBehaviour:
     ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
   - comboId: combo.md_ms_ms
     ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 100, guid: 0d81de66726ec47d4eaa871b5d610772, type: 3}
   portrait: {fileID: 0}
   comboPreviews: []
