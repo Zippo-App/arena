@@ -46,7 +46,7 @@ L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyServ
 
 - `SET_Default` elenca le voci. La schermata si costruisce da sola a partire da quell'elenco.
 - I valori del giocatore stanno in `settings.json`, salvati per `id`. Aggiungere o togliere una voce non rovina i file esistenti.
-- Se cambia la struttura del file si aumenta `saveFormatVersion` e si aggiunge la conversione in `SettingsService.Load`. Un file non riconosciuto viene conservato come `settings.json.bak`.
+- Se cambia la struttura del file si aumenta `saveFormatVersion` e si aggiunge la conversione in `GameSettingsService.Load`. Un file non riconosciuto viene conservato come `settings.json.bak`.
 - Chi deve reagire a una voce ascolta `SettingChanged`, come fanno `DisplaySettings` e `AudioSettingsApplier`.
 - Un nuovo mirino richiede un'opzione in `SET_Default` e la classe `.crosshair--id` in `Arena.uss`.
 

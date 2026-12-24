@@ -51,17 +51,17 @@ namespace Arena.Tests
             _changes = new List<string>();
         }
 
-        private SettingsService Create()
+        private GameSettingsService Create()
         {
             var events = new EventBus();
             events.Subscribe<SettingChanged>(changed => _changes.Add(changed.SettingId));
-            return new SettingsService(_data, _monitor, _storage, events);
+            return new GameSettingsService(_data, _monitor, _storage, events);
         }
 
         [Test]
         public void FirstStart_UsesDefaults()
         {
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             Assert.AreEqual("borderless", settings.GetOption(SettingIds.DisplayMode));
             Assert.AreEqual("1920x1080", settings.GetOption(SettingIds.Resolution));
             Assert.AreEqual(1f, settings.GetNumber(SettingIds.CameraSensitivity));
@@ -73,13 +73,13 @@ namespace Arena.Tests
         [Test]
         public void SavedValues_AreRestored()
         {
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             settings.SetNumber(SettingIds.CameraFov, 90f);
             settings.SetOption(SettingIds.DisplayMode, "fullscreen");
             settings.SetOption(SettingIds.Resolution, "1280x720");
             settings.Save();
 
-            SettingsService restored = Create();
+            GameSettingsService restored = Create();
             Assert.AreEqual(90f, restored.GetNumber(SettingIds.CameraFov));
             Assert.AreEqual("fullscreen", restored.GetOption(SettingIds.DisplayMode));
             Assert.AreEqual("1280x720", restored.GetOption(SettingIds.Resolution));
@@ -88,7 +88,7 @@ namespace Arena.Tests
         [Test]
         public void Save_WritesOnlyWhenSomethingChanged()
         {
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             settings.SetNumber(SettingIds.CameraFov, 75f);
             settings.Save();
             Assert.AreEqual(0, _storage.Writes);
@@ -106,7 +106,7 @@ namespace Arena.Tests
         [TestCase(82.4f, 82f)]
         public void Numbers_StayInRangeAndOnStep(float value, float expected)
         {
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             settings.SetNumber(SettingIds.CameraFov, value);
             Assert.AreEqual(expected, settings.GetNumber(SettingIds.CameraFov));
         }
@@ -115,7 +115,7 @@ namespace Arena.Tests
         public void ResolutionOfAnotherMonitor_FallsBackToTheCurrentOne()
         {
             _monitor.Resolutions.Add("3840x2160");
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             settings.SetOption(SettingIds.Resolution, "1280x720");
             settings.SetOption(SettingIds.Resolution, "3840x2160");
             settings.Save();
@@ -137,7 +137,7 @@ namespace Arena.Tests
         public void FileWithMissingAndUnknownEntries_StillLoads()
         {
             _storage.Content = "{\"formatVersion\": 1, \"values\": [{\"id\": \"rimossa\", \"number\": 5}, {\"id\": \"camera.fov\", \"number\": 95}]}";
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             Assert.AreEqual(95f, settings.GetNumber(SettingIds.CameraFov));
             Assert.AreEqual("dot", settings.GetOption(SettingIds.Crosshair));
             Assert.IsFalse(_storage.WasSetAside);
@@ -146,7 +146,7 @@ namespace Arena.Tests
         [Test]
         public void Reset_RestoresDefaults()
         {
-            SettingsService settings = Create();
+            GameSettingsService settings = Create();
             settings.SetNumber(SettingIds.MasterVolume, 0.2f);
             settings.SetOption(SettingIds.Crosshair, "cross");
 

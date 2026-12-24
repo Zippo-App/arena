@@ -11,7 +11,7 @@ namespace Arena.Settings
     /// Keeps the values of every entry in <see cref="SettingsData"/> and saves them by id.
     /// A new entry in the asset needs no change here and does not invalidate existing saves.
     /// </summary>
-    public sealed class SettingsService : ISettingsService
+    public sealed class GameSettingsService : ISettingsService
     {
         [Serializable]
         private sealed class SaveFile
@@ -36,7 +36,7 @@ namespace Arena.Settings
         private readonly Dictionary<string, string> _options = new Dictionary<string, string>();
         private bool _hasUnsavedChanges;
 
-        public SettingsService(SettingsData data, ISystemChoices systemChoices, ISettingsStorage storage, IEventBus events)
+        public GameSettingsService(SettingsData data, ISystemChoices systemChoices, ISettingsStorage storage, IEventBus events)
         {
             _data = data;
             _systemChoices = systemChoices;

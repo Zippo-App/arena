@@ -29,7 +29,7 @@ namespace Arena.App
 
         private EventBus _events;
         private ILobbyService _lobby;
-        private SettingsService _settings;
+        private GameSettingsService _settings;
         private DisplaySettings _display;
         private AudioSettingsApplier _audio;
         private UiRoot _ui;
@@ -44,7 +44,7 @@ namespace Arena.App
         {
             _events = new EventBus();
             _display = new DisplaySettings();
-            _settings = new SettingsService(
+            _settings = new GameSettingsService(
                 catalog.Settings, _display,
                 new FileSettingsStorage(Path.Combine(Application.persistentDataPath, SettingsFile)), _events);
             _display.Start(_settings, _events);
