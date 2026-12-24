@@ -24,14 +24,20 @@ namespace Arena.Data
     [CreateAssetMenu(menuName = "Arena/Regole/Combo", fileName = "RUL_Combo")]
     public sealed class ComboRuleset : DataDefinition
     {
-        [Tooltip("La combo parte solo se il primo colpo va a segno.")]
-        [SerializeField] private bool firstHitMustConnect = true;
         [Tooltip("Colpi a segno necessari perché la combo sia valida.")]
         [SerializeField, Min(1)] private int hitsRequired = 3;
+        [Tooltip("Oltre questo intervallo tra due attacchi la combo ricomincia.")]
+        [SerializeField, Min(0.1f)] private float maxSecondsBetweenAttacks = 1.5f;
+        [Tooltip("Tempo per premere E dopo una combo valida cancellabile.")]
+        [SerializeField, Min(0.1f)] private float signatureCancelWindowSeconds = 1f;
+        [Tooltip("Un comando premuto in anticipo resta valido per questo tempo.")]
+        [SerializeField, Min(0)] private float inputBufferSeconds = 0.3f;
         [SerializeField] private List<ComboDefinition> combos = new List<ComboDefinition>();
 
-        public bool FirstHitMustConnect => firstHitMustConnect;
         public int HitsRequired => hitsRequired;
+        public float MaxSecondsBetweenAttacks => maxSecondsBetweenAttacks;
+        public float SignatureCancelWindowSeconds => signatureCancelWindowSeconds;
+        public float InputBufferSeconds => inputBufferSeconds;
         public IReadOnlyList<ComboDefinition> Combos => combos;
 
         public bool TryGetCombo(string comboId, out ComboDefinition combo)
@@ -53,7 +59,7 @@ namespace Arena.Data
             {
                 report.Require(IsValidId(combo.Id), name, $"id combo '{combo.Id}' non valido");
                 report.Require(!string.IsNullOrWhiteSpace(combo.DisplayName), name, $"{combo.Id}: displayName mancante");
-                report.Require(combo.Inputs.Count >= hitsRequired, name, $"{combo.Id}: meno input dei {hitsRequired} colpi richiesti");
+                report.Require(combo.Inputs.Count == hitsRequired, name, $"{combo.Id}: servono esattamente {hitsRequired} input");
             }
         }
     }

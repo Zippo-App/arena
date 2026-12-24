@@ -1,8 +1,39 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement class="match-panel">
-        <ui:Label text="Match iniziato" class="section-title" />
-        <ui:VisualElement name="players" />
-        <ui:Label text="Il combattimento arriva nello Step 4." class="notice" />
-        <ui:Button name="end-button" text="Termina match" class="secondary-button" />
+    <ui:VisualElement name="aim" class="aim" picking-mode="Ignore">
+        <ui:VisualElement name="hit-marker" class="hit-marker" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="others" class="others" picking-mode="Ignore" />
+    <ui:VisualElement class="hud" picking-mode="Ignore">
+        <ui:Label name="message" class="hud-message" />
+        <ui:Label name="combo" class="hud-combo" />
+        <ui:VisualElement class="hud-bar">
+            <ui:VisualElement name="health-fill" class="hud-fill health-fill" />
+            <ui:Label name="health-text" class="hud-text" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-row">
+            <ui:VisualElement name="fatigue-bar" class="hud-bar hud-small">
+                <ui:VisualElement name="fatigue-fill" class="hud-fill fatigue-fill" />
+                <ui:Label name="fatigue-text" class="hud-text" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-bar hud-small">
+                <ui:VisualElement name="ultimate-fill" class="hud-fill ultimate-fill" />
+                <ui:Label name="ultimate-text" class="hud-text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="menu" class="overlay">
+        <ui:VisualElement class="dialog">
+            <ui:Label text="Il match continua" class="section-title" />
+            <ui:Button name="resume-button" text="Riprendi" class="menu-button" />
+            <ui:Button name="lobby-button" text="Torna in lobby" class="menu-button" />
+            <ui:Button name="quit-button" text="Esci alla Home" class="menu-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="result" class="overlay">
+        <ui:VisualElement class="dialog">
+            <ui:Label name="result-title" class="result-title" />
+            <ui:Button name="result-lobby-button" text="Torna in lobby" class="menu-button" />
+            <ui:Button name="result-quit-button" text="Esci alla Home" class="menu-button" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

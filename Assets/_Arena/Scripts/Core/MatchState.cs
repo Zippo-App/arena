@@ -29,9 +29,10 @@ namespace Arena.Core
     /// <summary>Published once per match, after every player has passed the loading barrier.</summary>
     public readonly struct MatchStarted : IGameEvent
     {
-        public MatchStarted(IReadOnlyList<MatchPlayer> players) => Players = players;
+        public MatchStarted(IReadOnlyList<IFighterView> fighters) => Fighters = fighters;
 
-        public IReadOnlyList<MatchPlayer> Players { get; }
+        /// <summary>Live views: their values change during the match.</summary>
+        public IReadOnlyList<IFighterView> Fighters { get; }
     }
 
     public static class SpawnLayout

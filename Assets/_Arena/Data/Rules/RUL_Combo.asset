@@ -15,8 +15,10 @@ MonoBehaviour:
   id: combo.default
   displayName: Combo
   dataVersion: 1
-  firstHitMustConnect: 1
   hitsRequired: 3
+  maxSecondsBetweenAttacks: 1.5
+  signatureCancelWindowSeconds: 1
+  inputBufferSeconds: 0.3
   combos:
   - id: combo.ms_ms_ms
     displayName: MS-MS-MS

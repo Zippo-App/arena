@@ -2,7 +2,7 @@
 
 Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28 m. Solo build desktop native: WebGL non è supportato.
 
-**Stato:** Step 3 di 6. Funzionano menu, Roster, Impostazioni, lobby con giocatori simulati e caricamento del match. Il combattimento arriva nello Step 4.
+**Stato:** Step 4A di 6. Si gioca un match completo contro avversari simulati, con modelli ed effetti segnaposto. Il gioco online arriva con lo Step 4B.
 
 ## Requisiti
 
@@ -29,3 +29,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 1](Docs/STEP_01.md): cosa contiene, come verificarlo, valori da confermare
 - [Step 2](Docs/STEP_02.md): menu, lobby, blind pick e caricamento
 - [Step 3](Docs/STEP_03.md): Roster e Impostazioni
+- [Step 4A](Docs/STEP_04A.md): combattimento contro avversari simulati

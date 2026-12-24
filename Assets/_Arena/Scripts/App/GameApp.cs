@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
+using Arena.Gameplay;
 using Arena.Lobby;
 using Arena.Settings;
 using Arena.UI;
@@ -24,8 +25,8 @@ namespace Arena.App
 
         [SerializeField] private GameCatalog catalog;
         [SerializeField] private UiAssets uiAssets;
-        [Tooltip("Usato per i personaggi che non hanno ancora un modello.")]
-        [SerializeField] private GameObject placeholderModel;
+        [SerializeField] private GameplayAssets gameplayAssets;
+        [SerializeField] private OrbitCamera menuCamera;
 
         private EventBus _events;
         private ILobbyService _lobby;
@@ -36,6 +37,7 @@ namespace Arena.App
         private ArenaSceneLoader _arena;
         private MatchAssets _assets;
         private MatchSpawner _spawner;
+        private MatchRunner _match;
         private IDisposable _lobbySubscription;
         private LobbyPhase _phase = LobbyPhase.Gathering;
         private int _loadNumber;
@@ -51,8 +53,8 @@ namespace Arena.App
             _audio = new AudioSettingsApplier(_settings, _events);
             _lobby = new LocalLobbyService(catalog, _events, "Giocatore 1", new System.Random());
             _arena = new ArenaSceneLoader();
-            _assets = new MatchAssets(placeholderModel);
-            _spawner = new MatchSpawner(catalog, _assets);
+            _assets = new MatchAssets(gameplayAssets);
+            _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
             _ui = new UiRoot(uiAssets, catalog, _lobby, _settings, _events);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
         }
@@ -63,7 +65,11 @@ namespace Arena.App
             StartCoroutine(_arena.Load(backdrop.SceneName, _ => { }));
         }
 
-        private void Update() => _lobby.Tick(Time.unscaledDeltaTime);
+        private void Update()
+        {
+            _lobby.Tick(Time.unscaledDeltaTime);
+            _ui.Tick();
+        }
 
         private void OnDestroy()
         {
@@ -87,14 +93,30 @@ namespace Arena.App
             }
             else if (phase == LobbyPhase.InMatch)
             {
-                IReadOnlyList<MatchPlayer> players = _spawner.Spawn(change.Snapshot, _arena.Current);
-                _events.Publish(new MatchStarted(players));
+                BeginMatch(change.Snapshot);
             }
             else
             {
-                _spawner.Clear();
-                _assets.Release();
+                EndMatch();
             }
+        }
+
+        private void BeginMatch(LobbySnapshot snapshot)
+        {
+            catalog.TryGetArena(snapshot.ArenaId, out ArenaData arena);
+            IReadOnlyList<SpawnedPlayer> players = _spawner.Spawn(snapshot, _arena.Current);
+            menuCamera.enabled = false;
+            _match = MatchRunner.Begin(
+                catalog, gameplayAssets, arena, players, _assets.Take, menuCamera.GetComponent<Camera>(), _settings, _events);
+        }
+
+        private void EndMatch()
+        {
+            if (_match != null) _match.End();
+            _match = null;
+            menuCamera.enabled = true;
+            _spawner.Clear();
+            _assets.Release();
         }
 
         private IEnumerator LoadMatch(LobbySnapshot snapshot)

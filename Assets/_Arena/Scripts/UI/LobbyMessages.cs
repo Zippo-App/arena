@@ -16,7 +16,7 @@ namespace Arena.UI
                 case LobbyResult.CharacterNotLocked: return "Conferma prima il personaggio.";
                 case LobbyResult.InvalidCode: return $"Il codice ha {RoomCode.Length} caratteri, solo lettere e numeri.";
                 case LobbyResult.RoomNotFound: return "Nessuna lobby con questo codice.";
-                case LobbyResult.OnlineUnavailable: return "Il gioco online non è ancora attivo: arriva con lo Step 4.";
+                case LobbyResult.OnlineUnavailable: return "Il gioco online non è ancora attivo: arriva con lo Step 4B.";
                 default:
                     Debug.LogWarning($"[Arena] Comando della lobby rifiutato: {reason}");
                     return "Operazione non disponibile in questo momento.";

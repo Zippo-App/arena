@@ -17,6 +17,7 @@ MonoBehaviour:
   dataVersion: 1
   element: {fileID: 11400000, guid: d4a046e322564b8bc475f8ec4782a9a6, type: 2}
   maxHealth: 950
+  moveSpeed: 6
   statusEffect: {fileID: 11400000, guid: e65bd2375d506e45135c963fa0b1556f, type: 2}
   abilities:
   - {fileID: 11400000, guid: bdad3ef58b92e9ff266c660114d86e2d, type: 2}

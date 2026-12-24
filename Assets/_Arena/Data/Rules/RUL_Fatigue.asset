@@ -41,4 +41,4 @@ MonoBehaviour:
   burnoutDurationSeconds: 3
   burnoutMoveSpeedMultiplier: 0.6
   inputsAllowedInBurnout: 01000000
-  burnoutRecovery: 0
+  burnoutRecovery: 1

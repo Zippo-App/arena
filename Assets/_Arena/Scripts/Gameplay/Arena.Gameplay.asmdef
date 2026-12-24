@@ -1,0 +1,6 @@
+{
+    "name": "Arena.Gameplay",
+    "rootNamespace": "Arena.Gameplay",
+    "references": ["Arena.Core", "Arena.Data", "Arena.Combat"],
+    "autoReferenced": false
+}

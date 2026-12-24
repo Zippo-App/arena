@@ -16,14 +16,17 @@ namespace Arena.UI
         private readonly LoadingScreen _loading;
         private readonly MatchScreen _match;
         private readonly ISettingsService _settings;
+        private readonly KeyCode _menuKey;
         private readonly PanelSettings _panel;
         private readonly GameObject _document;
+        private readonly VisualElement _root;
         private readonly IDisposable[] _subscriptions;
         private UiScreen _visible;
 
         public UiRoot(UiAssets assets, GameCatalog catalog, ILobbyService lobby, ISettingsService settings, IEventBus events)
         {
             _settings = settings;
+            _menuKey = catalog.Controls.Menu;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
             _panel.themeStyleSheet = assets.Theme;
             _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -39,22 +42,35 @@ namespace Arena.UI
             _document.SetActive(true);
 
             VisualElement root = document.rootVisualElement;
+            _root = root;
             root.styleSheets.Add(assets.Styles);
             _home = new HomeScreen(assets.Home, root, catalog, lobby, OpenRoster, OpenSettings);
             _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster);
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, settings, events);
 
             _subscriptions = new[]
             {
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
                 events.Subscribe<SettingChanged>(changed => _settingsScreen.Refresh(changed.SettingId)),
-                events.Subscribe<MatchStarted>(OnMatchStarted)
+                events.Subscribe<MatchStarted>(OnMatchStarted),
+                events.Subscribe<HitLanded>(_match.OnHit),
+                events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
+                events.Subscribe<ComboMissed>(_match.OnComboMissed),
+                events.Subscribe<FighterEliminated>(_match.OnEliminated),
+                events.Subscribe<MatchEnded>(_match.OnMatchEnded)
             };
             Show(_home);
+        }
+
+        public void Tick()
+        {
+            if (_visible != _match) return;
+            if (Input.GetKeyDown(_menuKey)) _match.ToggleMenu();
+            _match.Refresh(Time.deltaTime);
         }
 
         public void Dispose()
@@ -114,13 +130,15 @@ namespace Arena.UI
 
         private void OnMatchStarted(MatchStarted started)
         {
-            _match.Build(started.Players);
+            _match.Begin(started.Fighters);
             Show(_match);
         }
 
         private void Show(UiScreen screen)
         {
             if (_visible == screen) return;
+            // A button that keeps the focus would react to keys pressed during the match.
+            _root.focusController?.focusedElement?.Blur();
             _visible?.SetVisible(false);
             _visible = screen;
             _visible.SetVisible(true);

@@ -14,6 +14,10 @@ namespace Arena.Data
     {
         [SerializeField] private FatigueRuleset fatigue;
         [SerializeField] private ComboRuleset combos;
+        [SerializeField] private UltimateRuleset ultimate;
+        [SerializeField] private ControlsData controls;
+        [SerializeField] private CameraData gameCamera;
+        [SerializeField] private BotData bots;
         [SerializeField] private SettingsData settings;
         [SerializeField] private List<CharacterData> characters = new List<CharacterData>();
         [SerializeField] private List<ArenaData> arenas = new List<ArenaData>();
@@ -21,6 +25,10 @@ namespace Arena.Data
 
         public FatigueRuleset Fatigue => fatigue;
         public ComboRuleset Combos => combos;
+        public UltimateRuleset Ultimate => ultimate;
+        public ControlsData Controls => controls;
+        public CameraData GameCamera => gameCamera;
+        public BotData Bots => bots;
         public SettingsData Settings => settings;
         public IReadOnlyList<CharacterData> Characters => characters;
         public IReadOnlyList<ArenaData> Arenas => arenas;
@@ -35,6 +43,10 @@ namespace Arena.Data
             base.Validate(report);
             report.Require(fatigue != null, name, "regole Fatica mancanti");
             report.Require(combos != null, name, "regole Combo mancanti");
+            report.Require(ultimate != null, name, "regole Ultimate mancanti");
+            report.Require(controls != null, name, "comandi mancanti");
+            report.Require(gameCamera != null, name, "camera di gioco mancante");
+            report.Require(bots != null, name, "avversari simulati mancanti");
             report.Require(settings != null, name, "impostazioni mancanti");
             ValidateList(characters, "personaggi", report);
             ValidateList(arenas, "arene", report);

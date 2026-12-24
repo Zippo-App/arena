@@ -83,7 +83,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.App::Arena.App.GameApp
   catalog: {fileID: 11400000, guid: 2ca2b3dfa79d8ffe71259d55457b8e35, type: 2}
   uiAssets: {fileID: 11400000, guid: 7aefc66b18553e57354734d98515d056, type: 2}
-  placeholderModel: {fileID: 101, guid: 3f30f632663245af345f519d901ce75a, type: 3}
+  gameplayAssets: {fileID: 11400000, guid: b3a474c78da5fc673f26637456db51c8, type: 2}
+  menuCamera: {fileID: 108}
 --- !u!1 &104
 GameObject:
   m_ObjectHideFlags: 0

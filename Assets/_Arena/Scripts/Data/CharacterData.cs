@@ -33,6 +33,7 @@ namespace Arena.Data
     {
         [SerializeField] private ElementData element;
         [SerializeField, Min(1)] private float maxHealth = 1000;
+        [SerializeField, Min(0.1f)] private float moveSpeed = 6;
         [SerializeField] private StatusEffectData statusEffect;
 
         [Header("Moveset")]
@@ -48,6 +49,7 @@ namespace Arena.Data
 
         public ElementData Element => element;
         public float MaxHealth => maxHealth;
+        public float MoveSpeed => moveSpeed;
         public StatusEffectData StatusEffect => statusEffect;
         public IReadOnlyList<AbilityData> Abilities => abilities;
         public IReadOnlyList<SignatureCancelVariant> SignatureCancels => signatureCancels;
@@ -66,6 +68,7 @@ namespace Arena.Data
             base.Validate(report);
             report.Require(element != null, name, "elemento mancante");
             report.Require(maxHealth > 0, name, "maxHealth deve essere maggiore di 0");
+            report.Require(moveSpeed > 0, name, "moveSpeed deve essere maggiore di 0");
             report.Require(abilities.All(ability => ability != null), name, "riferimento vuoto tra le abilità");
             foreach (CombatInput input in Enum.GetValues(typeof(CombatInput)))
             {

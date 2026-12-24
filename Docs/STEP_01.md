@@ -43,7 +43,7 @@ La specifica non li definisce, o li descrive in due modi. Si cambiano tutti negl
 
 | Valore | Scelta attuale | Dove |
 |---|---|---|
-| Fatica durante il Burnout | Resta a 100 e va a 0 alla fine dei 3 s. L'alternativa è la discesa graduale nei 3 s | `RUL_Fatigue` |
+| Fatica durante il Burnout | Scende gradualmente da 100 a 0 nei 3 s (confermato) | `RUL_Fatigue` |
 | Rallentamento in Burnout | 60% della velocità normale | `RUL_Fatigue` |
 | Costo dell'E usata come cancel | 12, come E normale | `RUL_Fatigue` |
 | Tutti contro tutti | Da 3 a 6 giocatori | `MOD_TuttiControTutti` |

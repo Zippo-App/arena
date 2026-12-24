@@ -4,6 +4,7 @@
     "references": [
         "Arena.Core",
         "Arena.Data",
+        "Arena.Combat",
         "Arena.Lobby",
         "Arena.Settings",
         "UnityEngine.TestRunner",

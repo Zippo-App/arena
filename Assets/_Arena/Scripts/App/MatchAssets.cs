@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Arena.Data;
+using Arena.Gameplay;
 using UnityEngine;
 
 namespace Arena.App
@@ -14,13 +15,10 @@ namespace Arena.App
     public sealed class MatchAssets
     {
         private readonly Dictionary<GameObject, Queue<GameObject>> _instances = new Dictionary<GameObject, Queue<GameObject>>();
-        private readonly GameObject _placeholderModel;
+        private readonly GameplayAssets _gameplayAssets;
         private GameObject _root;
 
-        public MatchAssets(GameObject placeholderModel) => _placeholderModel = placeholderModel;
-
-        public GameObject ModelOf(CharacterData character) =>
-            character.ModelPrefab != null ? character.ModelPrefab : _placeholderModel;
+        public MatchAssets(GameplayAssets gameplayAssets) => _gameplayAssets = gameplayAssets;
 
         /// <summary>Takes one character per player and creates one object per frame.</summary>
         public IEnumerator Load(IReadOnlyList<CharacterData> characters, Action<float> onProgress)
@@ -62,7 +60,8 @@ namespace Arena.App
         private IEnumerable<GameObject> PrefabsOf(CharacterData character) =>
             character.Abilities
                 .Concat(character.SignatureCancels.Select(variant => variant.Ability))
-                .SelectMany(ability => ability.PreloadPrefabs)
-                .Prepend(ModelOf(character));
+                .SelectMany(ability => ability.PreloadPrefabs.Append(_gameplayAssets.EffectOf(ability)))
+                .Where(prefab => prefab != null)
+                .Prepend(_gameplayAssets.ModelOf(character));
     }
 }

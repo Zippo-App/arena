@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13c7b0fff720f056c7eb8930e1f8e89, type: 3}
+  m_Name: GPL_Assets
+  m_EditorClassIdentifier: Arena.Gameplay::Arena.Gameplay.GameplayAssets
+  placeholderModel: {fileID: 101, guid: 3f30f632663245af345f519d901ce75a, type: 3}
+  placeholderProjectile: {fileID: 101, guid: 564234652f533fb0f0ce40e47737c4da, type: 3}
+  placeholderArea: {fileID: 101, guid: f7f4edc01015ba0553093f0d84d1a250, type: 3}

@@ -19,6 +19,7 @@ Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 
 ```
 Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
+                            <-  Arena.Combat  <-  Arena.Gameplay       <-  Arena.App
                             <-  Arena.Editor
 ```
 
@@ -27,12 +28,14 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | `Arena.UI` | Schermate UI Toolkit. Layout in `Assets/_Arena/UI/*.uxml`, stile in `Arena.uss` |
 | `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento |
 | `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
+| `Arena.Combat` | Regole di un combattente: Fatica, combo, Burnout, tempi delle mosse. Senza fisica |
+| `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
-Combat, VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
+VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
 
-- I moduli di gioco dipendono solo da `Core` e `Data`, mai l'uno dall'altro.
-- Comunicano con eventi su `IEventBus`. Per esempio, il Combat pubblicherà il cambio di Fatica e l'HUD lo ascolterà senza conoscere il Combat.
+- I moduli dipendono solo da `Core` e `Data`. L'unica eccezione è `Gameplay`, che usa le regole di `Combat`.
+- Comunicano con eventi su `IEventBus`. Per esempio, il Combat pubblica la combo valida e l'HUD la mostra senza conoscere il Combat. Vita, Fatica e Ultimate si leggono da `IFighterView`.
 - `Arena.App` è l'unico modulo che conosce tutti gli altri.
 - Un evento è una `readonly struct` che implementa `IGameEvent` e sta in `Core`.
 
@@ -41,6 +44,16 @@ Combat, VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
 `LobbyRoom` contiene le regole e gira solo su chi ospita la stanza. Ogni giocatore riceve uno `LobbySnapshot` filtrato per lui: la scelta degli altri non viene nascosta dall'interfaccia, non viene proprio inviata fino al caricamento.
 
 L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyService`, con giocatori simulati. Per l'online si aggiunge un'altra implementazione e si cambia una riga in `GameApp`.
+
+## Combattimento
+
+1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. Un giocatore remoto sarà un'altra implementazione.
+2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
+3. `MatchRunner` la porta nel mondo secondo `delivery`: `Dash`, `Projectile` o `Area`.
+4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
+5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
+
+I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari).
 
 ## Impostazioni
 
@@ -79,6 +92,7 @@ Per rinominare un campo C# già usato negli asset serve `[FormerlySerializedAs("
 | Combo | Aggiungi una voce in `RUL_Combo` |
 | Modalità | Crea l'asset e aggiungilo a `CAT_Game`: compare da sola nella finestra Gioca |
 | Arena | Crea scena e asset, poi aggiungi l'asset a `CAT_Game` |
+| Effetto di un'abilità | Trascina il prefab in `effectPrefab`. Se manca si usa il segnaposto di `GPL_Assets` |
 | Effetti da precaricare | Trascina i prefab in `preloadPrefabs` dell'abilità |
 | Impostazione | Aggiungi una voce in `SET_Default` |
 

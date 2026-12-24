@@ -17,6 +17,15 @@ MonoBehaviour:
   dataVersion: 1
   input: 0
   description: 
+  windupSeconds: 0
+  recoverySeconds: 0.3
+  delivery: 1
+  damage: 0
+  rangeMeters: 5
+  radiusMeters: 0
+  metersPerSecond: 18
+  impactDelaySeconds: 0
+  effectPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

@@ -28,7 +28,11 @@ namespace Arena.Tests
             _catalog.Validate(report);
             _catalog.Fatigue.Validate(report);
             _catalog.Combos.Validate(report);
+            _catalog.Ultimate.Validate(report);
             _catalog.Settings.Validate(report);
+            _catalog.Controls.Validate(report);
+            _catalog.GameCamera.Validate(report);
+            _catalog.Bots.Validate(report);
             foreach (ArenaData arena in _catalog.Arenas) arena.Validate(report);
             foreach (ModeData mode in _catalog.Modes) mode.Validate(report);
             foreach (CharacterData character in _catalog.Characters)
@@ -70,13 +74,13 @@ namespace Arena.Tests
                 new[] { CombatInput.Heavy, CombatInput.Signature, CombatInput.Utility, CombatInput.Dodge },
                 rules.InputsInterruptingRecovery);
             Assert.AreEqual(3, rules.BurnoutDurationSeconds);
+            Assert.AreEqual(BurnoutRecovery.DrainOverDuration, rules.BurnoutRecovery);
             CollectionAssert.AreEqual(new[] { CombatInput.Light }, rules.InputsAllowedInBurnout);
         }
 
         [Test]
         public void Combos_AreSixAndOnlyLightFinishersAreCancellable()
         {
-            Assert.IsTrue(_catalog.Combos.FirstHitMustConnect);
             Assert.AreEqual(3, _catalog.Combos.HitsRequired);
             CollectionAssert.AreEquivalent(
                 new[] { "MS-MS-MS", "MD-MD-MS", "MD-MS-MS", "MS-MS-MD", "MS-MD-MD", "MD-MD-MD" },

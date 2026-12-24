@@ -1,0 +1,18 @@
+using UnityEngine;
+
+namespace Arena.Gameplay
+{
+    /// <summary>Decides what a fighter does. A remote player will be one more implementation.</summary>
+    public abstract class FighterController
+    {
+        /// <summary>On the ground, at most 1 long.</summary>
+        public Vector3 MoveDirection { get; protected set; }
+        public float Yaw { get; protected set; }
+        public Vector3 AimPoint { get; protected set; }
+
+        public abstract void Tick(float deltaSeconds);
+
+        /// <summary>Called instead of Tick while the fighter must stand still.</summary>
+        public void Stop() => MoveDirection = Vector3.zero;
+    }
+}
