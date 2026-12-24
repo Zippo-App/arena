@@ -22,4 +22,4 @@ MonoBehaviour:
   extraDamagePercent: 0
   slowPercent: 0
   icon: {fileID: 0}
-  vfxPrefab: {fileID: 0}
+  vfxPrefab: {fileID: 100, guid: 1ebba0233bb528cd45a9db4342b0534a, type: 3}

@@ -35,8 +35,9 @@ namespace Arena.EditorTools
             string fileName = Path.GetFileName(assetPath);
             bool isAnimation = fileName.StartsWith("ANM_");
             bool isCharacter = fileName.StartsWith("CHR_");
+            bool isEffect = fileName.StartsWith("VFX_");
             // Characters share one skeleton and find the bones by path, so these settings can not change.
-            if (!isCharacter && !isAnimation && !IsFirstImport) return;
+            if (!isCharacter && !isAnimation && !isEffect && !IsFirstImport) return;
 
             importer.importCameras = false;
             importer.importLights = false;
@@ -45,6 +46,8 @@ namespace Arena.EditorTools
                 : ModelImporterAnimationType.None;
             importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             importer.importAnimation = isAnimation;
+            // Particle systems read the mesh while the game runs.
+            importer.isReadable = isEffect;
             // Materials are made by hand, next to the model.
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
             // Keeps the same path for the bones in the models and in the clips.

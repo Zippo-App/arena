@@ -1,0 +1,138 @@
+// Effects: flat colors from the vertices. Alpha 1 glows, alpha 0 is lit like the characters.
+Shader "Arena/Effect"
+{
+    Properties
+    {
+        [MainColor] _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
+        _Glow ("Intensità delle parti luminose", Range(0, 6)) = 1.6
+        _ShadowTint ("Colore dell'ombra", Color) = (0.42, 0.38, 0.55, 1)
+        _OutlineColor ("Contorno", Color) = (0.05, 0.03, 0.06, 1)
+        _OutlineWidth ("Spessore del contorno", Range(0, 0.01)) = 0.0018
+    }
+
+    HLSLINCLUDE
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+
+    CBUFFER_START(UnityPerMaterial)
+        half4 _BaseColor;
+        half4 _ShadowTint;
+        half4 _OutlineColor;
+        half _Glow;
+        float _OutlineWidth;
+    CBUFFER_END
+
+    struct Attributes
+    {
+        float4 positionOS : POSITION;
+        float3 normalOS : NORMAL;
+        half4 color : COLOR;
+    };
+    ENDHLSL
+
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+
+        Pass
+        {
+            Name "Effect"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half4 color : COLOR;
+                half3 normalWS : TEXCOORD0;
+                half fog : TEXCOORD1;
+            };
+
+            Varyings Vertex(Attributes input)
+            {
+                Varyings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.color = input.color;
+                output.fog = ComputeFogFactor(output.positionCS.z);
+                return output;
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                Light sun = GetMainLight();
+                half lit = step(0.1h, dot(normalize(input.normalWS), sun.direction));
+                half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
+                half3 solid = color * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sun.color;
+                half3 result = lerp(solid, color * _Glow, input.color.a);
+                return half4(MixFog(result, input.fog), 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Outline"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Cull Front
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #pragma multi_compile_fog
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half fog : TEXCOORD0;
+            };
+
+            Varyings Vertex(Attributes input)
+            {
+                Varyings output;
+                float3 position = TransformObjectToWorld(input.positionOS.xyz);
+                float thickness = clamp(distance(position, GetCameraPositionWS()) * _OutlineWidth, 0.004, 0.03);
+                // Glowing parts have no ink around them.
+                position += TransformObjectToWorldNormal(input.normalOS) * thickness * (1 - input.color.a);
+                output.positionCS = TransformWorldToHClip(position);
+                output.fog = ComputeFogFactor(output.positionCS.z);
+                return output;
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                return half4(MixFog(_OutlineColor.rgb, input.fog), 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ColorMask R
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+            float4 Vertex(Attributes input) : SV_POSITION
+            {
+                return TransformObjectToHClip(input.positionOS.xyz);
+            }
+
+            half4 Fragment() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+    }
+}

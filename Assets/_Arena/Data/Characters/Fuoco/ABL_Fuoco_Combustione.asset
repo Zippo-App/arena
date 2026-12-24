@@ -42,8 +42,8 @@ MonoBehaviour:
   explosionRadiusMeters: 0
   returns: 0
   dashDirection: 0
-  effectPrefab: {fileID: 0}
-  impactPrefab: {fileID: 0}
+  effectPrefab: {fileID: 100, guid: d690e7cde2dd4083183ac6ed8b9c1fbb, type: 3}
+  impactPrefab: {fileID: 100, guid: 43f6ad87a98bcc1f9e5444fdbc7cd9f7, type: 3}
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
