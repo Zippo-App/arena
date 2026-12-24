@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.schivata
   displayName: Schivata
-  dataVersion: 1
+  dataVersion: 2
   input: 0
-  description: 
+  description: "Scatto veloce nella direzione di movimento."
   windupSeconds: 0
   recoverySeconds: 0.3
   delivery: 1
@@ -25,7 +25,26 @@ MonoBehaviour:
   radiusMeters: 0
   metersPerSecond: 18
   impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.vampa_di_ritorno
   displayName: Vampa di Ritorno
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Una vampa attraversa i nemici e torna indietro: colpisce all'andata e al ritorno."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2
-  damage: 140
-  rangeMeters: 28
+  damage: 70
+  rangeMeters: 24
   radiusMeters: 0.4
   metersPerSecond: 50
   impactDelaySeconds: 0
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 1
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.combustione
   displayName: Combustione
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Fa esplodere le Bruciature dei nemici colpiti: 35 danni in pi\xf9 per ciascuna."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 3
-  damage: 140
+  damage: 110
   rangeMeters: 28
   radiusMeters: 2.5
   metersPerSecond: 0
   impactDelaySeconds: 0.4
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 35
+    pushMeters: 2
+    liftMeters: 0
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

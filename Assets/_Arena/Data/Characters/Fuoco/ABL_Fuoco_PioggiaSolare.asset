@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.pioggia_solare
   displayName: Pioggia Solare
-  dataVersion: 1
+  dataVersion: 2
   input: 5
-  description: 
+  description: "Per 3 secondi piovono fiamme su un'area di 5 metri di raggio."
   windupSeconds: 0.5
   recoverySeconds: 0.6
   delivery: 3
-  damage: 300
+  damage: 80
   rangeMeters: 28
   radiusMeters: 5
   metersPerSecond: 0
   impactDelaySeconds: 0.8
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 3
+    tickSeconds: 0.5
+    tickDamage: 40
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

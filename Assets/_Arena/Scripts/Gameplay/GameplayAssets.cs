@@ -24,6 +24,7 @@ namespace Arena.Gameplay
             {
                 case AbilityDelivery.Projectile: return placeholderProjectile;
                 case AbilityDelivery.Area: return placeholderArea;
+                case AbilityDelivery.Dash when AttackSystem.Handles(ability): return placeholderArea;
                 default: return null;
             }
         }

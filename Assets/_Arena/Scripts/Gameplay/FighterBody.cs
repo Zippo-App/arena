@@ -11,6 +11,7 @@ namespace Arena.Gameplay
         private const float Radius = 0.35f;
         /// <summary>Keeps the body pressed to the ground on slopes and steps.</summary>
         private const float GroundedSpeed = -2f;
+        private const float PushMetersPerSecond = 14f;
         private static readonly Vector3 MuzzleOffset = new Vector3(0.35f, 1.3f, 0.4f);
 
         private readonly CharacterController _collider;
@@ -18,6 +19,8 @@ namespace Arena.Gameplay
         private Vector3 _dashVelocity;
         private float _dashSecondsLeft;
         private float _verticalSpeed;
+        private float _liftSpeed;
+        private Vector3 _lastPosition;
 
         public FighterBody(IFighter fighter, MovementRuleset movement, GameObject model)
         {
@@ -28,10 +31,17 @@ namespace Arena.Gameplay
             _collider.height = Height;
             _collider.radius = Radius;
             _collider.center = new Vector3(0f, Height / 2f, 0f);
+            _lastPosition = Transform.position;
+
+            var animation = model.GetComponentInChildren<IFighterAnimation>();
+            if (animation != null) fighter.MoveStarted += animation.Play;
+            Animation = animation;
         }
 
         public IFighter Fighter { get; }
         public FighterController Controller { get; set; }
+        /// <summary>Null for placeholder models.</summary>
+        public IFighterAnimation Animation { get; }
         public Transform Transform { get; }
         public Collider Collider => _collider;
         public Vector3 Chest => Transform.position + Vector3.up * (Height * 0.6f);
@@ -51,21 +61,48 @@ namespace Arena.Gameplay
 
         private float NextVerticalSpeed(float deltaSeconds)
         {
+            if (_liftSpeed > 0f)
+            {
+                float speed = _liftSpeed;
+                _liftSpeed = 0f;
+                return speed;
+            }
             if (_collider.isGrounded)
-                return Controller.WantsToJump ? Mathf.Sqrt(2f * _movement.Gravity * _movement.JumpHeightMeters) : GroundedSpeed;
+                return Controller.WantsToJump ? SpeedToReach(_movement.JumpHeightMeters) : GroundedSpeed;
 
             bool hitsCeiling = _verticalSpeed > 0f && (_collider.collisionFlags & CollisionFlags.Above) != 0;
             return (hitsCeiling ? 0f : _verticalSpeed) - _movement.Gravity * deltaSeconds;
         }
 
-        /// <summary>Goes where the fighter is moving, or forward when standing still.</summary>
+        private float SpeedToReach(float meters) => Mathf.Sqrt(2f * _movement.Gravity * meters);
+
         public void Dash(AbilityData ability)
         {
-            Vector3 direction = Controller.MoveDirection.sqrMagnitude > 0.01f
-                ? Controller.MoveDirection.normalized
+            Vector3 direction = ability.DashDirection == DashDirection.Backward ? Transform.forward * -1f
+                : Controller.MoveDirection.sqrMagnitude > 0.01f ? Controller.MoveDirection.normalized
                 : Transform.forward;
-            _dashVelocity = direction * ability.MetersPerSecond;
-            _dashSecondsLeft = ability.RangeMeters / ability.MetersPerSecond;
+            MoveFast(direction, ability.RangeMeters, ability.MetersPerSecond);
+        }
+
+        /// <summary>Thrown by a hit. The direction is horizontal.</summary>
+        public void Push(Vector3 direction, float meters, float liftMeters)
+        {
+            if (meters > 0f) MoveFast(direction, meters, PushMetersPerSecond);
+            if (liftMeters > 0f) _liftSpeed = SpeedToReach(liftMeters);
+        }
+
+        /// <summary>To call once per frame, after every movement.</summary>
+        public void Animate(float deltaSeconds)
+        {
+            Vector3 position = Transform.position;
+            if (deltaSeconds > 0f) Animation?.Tick((position - _lastPosition) / deltaSeconds, deltaSeconds);
+            _lastPosition = position;
+        }
+
+        private void MoveFast(Vector3 direction, float meters, float metersPerSecond)
+        {
+            _dashVelocity = direction * metersPerSecond;
+            _dashSecondsLeft = meters / metersPerSecond;
         }
 
         /// <summary>For a body moved by another machine. Physics.SyncTransforms has to follow.</summary>

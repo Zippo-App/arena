@@ -64,9 +64,15 @@ namespace Arena.Gameplay
 
         protected override void OnBegin()
         {
+            foreach (FighterBody body in Bodies)
+                FighterOf(body).StatusDamaged += (attackerId, damage) => Damage(body, attackerId, damage);
+
             if (_guests.Count == 0) return;
             foreach (IDisposable subscription in MatchMessages.ForwardEvents(Setup.Events, message => Setup.Channel.SendToGuests(message, true)))
                 Listen(subscription);
+            foreach (FighterBody body in Bodies)
+                body.Fighter.MoveStarted += ability => Setup.Channel.SendToGuests(
+                    MatchMessages.Begin(MatchMessage.Move).Byte(IndexOf(body)).Byte(IndexOf(body, ability)).ToArray(), true);
         }
 
         protected override void TickBody(FighterBody body, float deltaSeconds)
@@ -103,30 +109,65 @@ namespace Arena.Gameplay
                 Setup.Channel.SendToGuests(
                     MatchMessages.Begin(MatchMessage.Release)
                         .Byte(IndexOf(body))
-                        .Byte(CharacterOf(body).AllAbilities.ToList().IndexOf(ability))
+                        .Byte(IndexOf(body, ability))
                         .Vector(placement.Position)
                         .Vector(placement.Direction)
                         .ToArray(), true);
-                return;
+            }
+            else
+            {
+                body.Fighter.ResolveAttack(release.ComboAttackId, false);
             }
 
-            if (ability.Delivery == AbilityDelivery.Dash)
-            {
-                // A guest has already started the dash on its own machine.
-                if (_guests.TryGetValue(body.Fighter.PlayerId, out Guest guest)) guest.Budget.Grant(ability.RangeMeters);
-                else body.Dash(ability);
-            }
-            body.Fighter.ResolveAttack(release.ComboAttackId, false);
+            if (ability.Delivery != AbilityDelivery.Dash) return;
+            // A guest has already started the dash on its own machine.
+            if (_guests.TryGetValue(body.Fighter.PlayerId, out Guest guest)) guest.Budget.Grant(ability.RangeMeters);
+            else body.Dash(ability);
         }
 
-        protected override void OnHit(FighterBody attacker, FighterBody target, float damage)
+        protected override void OnHit(AttackHit hit)
         {
-            if (HasEnded || !target.Fighter.IsAlive) return;
+            if (HasEnded || !hit.Target.Fighter.IsAlive) return;
 
-            FighterOf(target).TakeDamage(damage);
-            FighterOf(attacker).OnDamageDealt(damage);
-            Setup.Events.Publish(new HitLanded(attacker.Fighter.PlayerId, target.Fighter.PlayerId, damage));
-            if (!target.Fighter.IsAlive) Eliminate(target, attacker.Fighter.PlayerId);
+            Fighter target = FighterOf(hit.Target);
+            TargetEffect effect = hit.Ability.Target;
+            StatusEffectData status = CharacterOf(hit.Attacker).StatusEffect;
+
+            float damage = hit.Damage;
+            if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
+                damage += effect.DamagePerConsumedStack * target.ConsumeStatus(status);
+            Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage);
+            if (!target.IsAlive) return;
+
+            if (effect.StatusStacks > 0) target.AddStatus(status, hit.IsTick ? 1 : effect.StatusStacks, hit.Attacker.Fighter.PlayerId);
+            if (!hit.IsTick && effect.Moves) Push(hit.Target, hit.Direction, effect);
+        }
+
+        /// <summary>The attacker may already be out of the match, when a status effect goes on without them.</summary>
+        private void Damage(FighterBody target, string attackerId, float damage)
+        {
+            if (HasEnded || !target.Fighter.IsAlive || damage <= 0f) return;
+
+            float taken = FighterOf(target).TakeDamage(damage);
+            FighterBody attacker = Bodies.First(body => body.Fighter.PlayerId == attackerId);
+            FighterOf(attacker).OnDamageDealt(taken);
+            Setup.Events.Publish(new HitLanded(attackerId, target.Fighter.PlayerId, taken));
+            if (!target.Fighter.IsAlive) Eliminate(target, attackerId);
+        }
+
+        private void Push(FighterBody target, Vector3 direction, TargetEffect effect)
+        {
+            if (!_guests.TryGetValue(target.Fighter.PlayerId, out Guest guest))
+            {
+                target.Push(direction, effect.PushMeters, effect.LiftMeters);
+                return;
+            }
+            // Up and down again.
+            guest.Budget.Grant(effect.PushMeters + effect.LiftMeters * 2f);
+            Setup.Channel.SendToGuest(
+                target.Fighter.PlayerId,
+                MatchMessages.Begin(MatchMessage.Push)
+                    .Vector(direction).Float(effect.PushMeters).Float(effect.LiftMeters).ToArray(), true);
         }
 
         protected override void OnMessage(string senderId, PacketReader message)
@@ -156,7 +197,7 @@ namespace Arena.Gameplay
             foreach (FighterBody body in Bodies)
             {
                 state.Vector(body.Transform.position).Float(body.Controller.Yaw);
-                MatchMessages.WriteState(state, body.Fighter, Setup.Catalog.Combos);
+                MatchMessages.WriteState(state, body.Fighter, Setup.Catalog);
             }
             Setup.Channel.SendToGuests(state.ToArray(), false);
         }
@@ -188,12 +229,5 @@ namespace Arena.Gameplay
         }
 
         private static Fighter FighterOf(FighterBody body) => (Fighter)body.Fighter;
-
-        private int IndexOf(FighterBody body)
-        {
-            for (int index = 0; index < Bodies.Count; index++)
-                if (Bodies[index] == body) return index;
-            throw new ArgumentException("combattente estraneo al match");
-        }
     }
 }

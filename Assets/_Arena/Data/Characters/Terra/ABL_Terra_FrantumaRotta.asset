@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.frantuma_rotta
   displayName: Frantuma-Rotta
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Un colpo che consuma le Crepe del bersaglio: 40 danni in pi\xf9 per ciascuna."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2
-  damage: 140
+  damage: 110
   rangeMeters: 28
   radiusMeters: 0.4
   metersPerSecond: 50
   impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 40
+    pushMeters: 2
+    liftMeters: 0
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

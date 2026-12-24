@@ -19,4 +19,5 @@ MonoBehaviour:
   pauseSeconds: {x: 0.4, y: 1.6}
   strafeSeconds: {x: 0.8, y: 2.2}
   dodgeChance: 0.25
+  abilityChance: 0.3
   cautiousFatigue: 65

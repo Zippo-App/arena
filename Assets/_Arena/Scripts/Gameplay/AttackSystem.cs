@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Arena.Gameplay
 {
-    /// <summary>Where an attack starts: the muzzle for a projectile, the target point for an area.</summary>
+    /// <summary>Where an attack starts: the muzzle for a projectile, the center for an area.</summary>
     public readonly struct AttackPlacement
     {
         public AttackPlacement(Vector3 position, Vector3 direction)
@@ -20,71 +20,117 @@ namespace Arena.Gameplay
     }
 
     /// <summary>
-    /// Flies projectiles and times area strikes. It reports every hit through a callback and
-    /// tells the attacker whether each combo attack landed or missed.
+    /// Flies projectiles, times area strikes and keeps what stays on the ground. It reports every
+    /// hit through a callback and tells the attacker whether each combo attack landed or missed.
     /// </summary>
     public sealed class AttackSystem
     {
-        private const float MaxAreaHeightDifference = 3f;
         /// <summary>Lifts the area signal above the floor so they do not flicker.</summary>
         private const float SignalHeight = 0.03f;
         /// <summary>Starts a little above the feet, to find steps without climbing on walls.</summary>
         private const float GroundSearchHeight = 0.5f;
         private const float GroundSearchDistance = 20f;
+        private const float ImpactSeconds = 1.5f;
+        /// <summary>A projectile that comes back gives up after this distance.</summary>
+        private const float MaxReturnMeters = 60f;
 
         private sealed class Attack
         {
             public FighterBody Owner;
             public AbilityRelease Release;
-            public GameObject Prefab;
-            public GameObject Visual;
             public Vector3 Position;
             public Vector3 Direction;
+            public GameObject Prefab;
+            public GameObject Visual;
+
+            // Projectile.
             public float MetersLeft;
+            public bool IsReturning;
+            public bool HasHit;
+            public readonly HashSet<FighterBody> AlreadyHit = new HashSet<FighterBody>();
+
+            // Area.
+            public bool HasStruck;
+            public float SecondsLeft;
+            public float SecondsToTick;
+            public Barrier Barrier;
+
+            public AbilityData Ability => Release.Ability;
+        }
+
+        private sealed class Impact
+        {
+            public GameObject Prefab;
+            public GameObject Visual;
             public float SecondsLeft;
         }
 
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly GameplayAssets _assets;
         private readonly EffectPool _effects;
+        private readonly Transform _parent;
         private readonly Func<FighterBody, Color> _colorOf;
-        private readonly Action<FighterBody, FighterBody, float> _onHit;
+        private readonly Action<AttackHit> _onHit;
         private readonly List<Attack> _projectiles = new List<Attack>();
-        private readonly List<Attack> _strikes = new List<Attack>();
-        private readonly RaycastHit[] _castResults = new RaycastHit[16];
+        private readonly List<Attack> _areas = new List<Attack>();
+        private readonly List<Impact> _impacts = new List<Impact>();
+        private readonly RaycastHit[] _castResults = new RaycastHit[32];
 
         public AttackSystem(
-            IReadOnlyList<FighterBody> bodies, GameplayAssets assets, EffectPool effects,
-            Func<FighterBody, Color> colorOf, Action<FighterBody, FighterBody, float> onHit)
+            IReadOnlyList<FighterBody> bodies, GameplayAssets assets, EffectPool effects, Transform parent,
+            Func<FighterBody, Color> colorOf, Action<AttackHit> onHit)
         {
             _bodies = bodies;
             _assets = assets;
             _effects = effects;
+            _parent = parent;
             _colorOf = colorOf;
             _onHit = onHit;
         }
 
+        /// <summary>A dash that deals damage also strikes the place it starts from.</summary>
         public static bool Handles(AbilityData ability) =>
-            ability.Delivery == AbilityDelivery.Projectile || ability.Delivery == AbilityDelivery.Area;
+            ability.Delivery == AbilityDelivery.Projectile
+            || ability.Delivery == AbilityDelivery.Area
+            || (ability.Delivery == AbilityDelivery.Dash && ability.Damage > 0f);
 
         public AttackPlacement Aim(FighterBody owner, AbilityData ability)
         {
-            if (ability.Delivery == AbilityDelivery.Area)
-                return new AttackPlacement(GroundPoint(owner, ability.RangeMeters), Vector3.forward);
+            if (ability.Delivery == AbilityDelivery.Projectile)
+            {
+                Vector3 origin = owner.Muzzle;
+                return new AttackPlacement(origin, (owner.Controller.AimPoint - origin).normalized);
+            }
 
-            Vector3 origin = owner.Muzzle;
-            return new AttackPlacement(origin, (owner.Controller.AimPoint - origin).normalized);
+            Vector3 feet = owner.Transform.position;
+            Vector3 toAim = owner.Controller.AimPoint - feet;
+            toAim.y = 0f;
+            Vector3 direction = toAim.sqrMagnitude > 0.01f ? toAim.normalized : owner.Transform.forward;
+
+            Vector3 offset = ability.Delivery == AbilityDelivery.Dash ? Vector3.zero
+                : ability.Shape == AreaShape.Line ? direction * (ability.RangeMeters / 2f)
+                : Vector3.ClampMagnitude(toAim, ability.RangeMeters);
+            // A line starts at the feet of the owner, so its middle must not follow the height of what it crosses.
+            Vector3 center = ability.Shape == AreaShape.Line ? OnGround(feet, feet.y) + offset : OnGround(feet + offset, feet.y);
+            return new AttackPlacement(center, direction);
         }
 
         public void Launch(FighterBody owner, AbilityRelease release, AttackPlacement placement)
         {
             AbilityData ability = release.Ability;
-            float diameter = ability.RadiusMeters * 2f;
-            bool isArea = ability.Delivery == AbilityDelivery.Area;
-            Attack attack = Create(owner, release, placement, isArea ? new Vector3(diameter, 1f, diameter) : diameter * Vector3.one);
-            attack.MetersLeft = ability.RangeMeters;
-            attack.SecondsLeft = ability.ImpactDelaySeconds;
-            (isArea ? _strikes : _projectiles).Add(attack);
+            var attack = new Attack
+            {
+                Owner = owner,
+                Release = release,
+                Position = placement.Position,
+                Direction = placement.Direction,
+                MetersLeft = ability.RangeMeters,
+                SecondsLeft = ability.ImpactDelaySeconds
+            };
+            bool isProjectile = ability.Delivery == AbilityDelivery.Projectile;
+            Show(attack, _assets.EffectOf(ability),
+                isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
+            (isProjectile ? _projectiles : _areas).Add(attack);
         }
 
         public void Tick(float deltaSeconds)
@@ -93,72 +139,113 @@ namespace Arena.Gameplay
             for (int index = _projectiles.Count - 1; index >= 0; index--)
                 if (AdvanceProjectile(_projectiles[index], deltaSeconds)) Finish(_projectiles, index);
 
-            for (int index = _strikes.Count - 1; index >= 0; index--)
+            for (int index = _areas.Count - 1; index >= 0; index--)
+                if (AdvanceArea(_areas[index], deltaSeconds)) Finish(_areas, index);
+
+            for (int index = _impacts.Count - 1; index >= 0; index--)
             {
-                _strikes[index].SecondsLeft -= deltaSeconds;
-                if (_strikes[index].SecondsLeft > 0f) continue;
-                Strike(_strikes[index]);
-                Finish(_strikes, index);
+                Impact impact = _impacts[index];
+                impact.SecondsLeft -= deltaSeconds;
+                if (impact.SecondsLeft > 0f) continue;
+                _effects.Return(impact.Prefab, impact.Visual);
+                _impacts.RemoveAt(index);
             }
         }
 
-        private Attack Create(FighterBody owner, AbilityRelease release, AttackPlacement placement, Vector3 placeholderScale)
-        {
-            GameObject prefab = _assets.EffectOf(release.Ability);
-            GameObject visual = _effects.Take(prefab, placement.Position, Quaternion.LookRotation(placement.Direction));
-            if (release.Ability.EffectPrefab == null)
-            {
-                visual.transform.localScale = placeholderScale;
-                foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>())
-                    renderer.material.color = _colorOf(owner);
-            }
-
-            return new Attack
-            {
-                Owner = owner,
-                Release = release,
-                Prefab = prefab,
-                Visual = visual,
-                Position = placement.Position,
-                Direction = placement.Direction
-            };
-        }
-
-        /// <summary>Returns true when the projectile has hit something or reached its range.</summary>
+        /// <summary>Returns true when the projectile is finished.</summary>
         private bool AdvanceProjectile(Attack attack, float deltaSeconds)
         {
-            AbilityData ability = attack.Release.Ability;
+            AbilityData ability = attack.Ability;
             float step = Mathf.Min(ability.MetersPerSecond * deltaSeconds, attack.MetersLeft);
-
-            if (TryFindObstacle(attack, step, out FighterBody target))
+            if (attack.IsReturning)
             {
-                if (target != null) _onHit(attack.Owner, target, ability.Damage);
-                attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, target != null);
-                return true;
+                Vector3 toOwner = attack.Owner.Muzzle - attack.Position;
+                if (!attack.Owner.Fighter.IsAlive || toOwner.magnitude <= step) return EndProjectile(attack);
+                attack.Direction = toOwner.normalized;
             }
 
-            attack.Position += attack.Direction * step;
-            attack.Visual.transform.position = attack.Position;
-            attack.MetersLeft -= step;
-            if (attack.MetersLeft > 0f) return false;
+            bool isBlocked = TryFindObstacle(attack, step, out FighterBody target, out float distance);
+            if (isBlocked && target != null && ability.Returns)
+            {
+                // It goes through, and the rest of the step continues in the next frame.
+                attack.AlreadyHit.Add(target);
+                attack.HasHit = true;
+                HitDirectly(attack, target);
+                step = distance;
+                isBlocked = false;
+            }
 
-            attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, false);
+            attack.Position += attack.Direction * (isBlocked ? distance : step);
+            attack.Visual.transform.SetPositionAndRotation(attack.Position, Quaternion.LookRotation(attack.Direction));
+            attack.MetersLeft -= step;
+            if (!isBlocked && attack.MetersLeft > 0f) return false;
+
+            if (ability.Returns && !attack.IsReturning)
+            {
+                attack.IsReturning = true;
+                attack.AlreadyHit.Clear();
+                attack.MetersLeft = MaxReturnMeters;
+                return false;
+            }
+
+            if (ability.ExplosionRadiusMeters > 0f) attack.HasHit |= Explode(attack);
+            else if (target != null)
+            {
+                attack.HasHit = true;
+                HitDirectly(attack, target);
+            }
+
+            if (isBlocked || ability.ExplosionRadiusMeters > 0f)
+            {
+                float size = Mathf.Max(ability.ExplosionRadiusMeters, ability.RadiusMeters * 2f) * 2f;
+                ShowImpact(attack, size * Vector3.one);
+            }
+            return EndProjectile(attack);
+        }
+
+        private static bool EndProjectile(Attack attack)
+        {
+            attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, attack.HasHit);
             return true;
         }
 
-        /// <summary>The target is null when the obstacle is part of the arena.</summary>
-        private bool TryFindObstacle(Attack attack, float distance, out FighterBody target)
+        private void HitDirectly(Attack attack, FighterBody target)
+        {
+            Vector3 direction = attack.Direction;
+            direction.y = 0f;
+            _onHit(new AttackHit(attack.Owner, target, attack.Ability, attack.Ability.Damage, direction.normalized, false));
+        }
+
+        private bool Explode(Attack attack)
+        {
+            bool hitSomeone = false;
+            foreach (FighterBody body in _bodies)
+            {
+                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body)) continue;
+                Vector3 offset = body.Chest - attack.Position;
+                if (offset.magnitude > attack.Ability.ExplosionRadiusMeters + body.BodyRadius) continue;
+
+                hitSomeone = true;
+                _onHit(new AttackHit(attack.Owner, body, attack.Ability, attack.Ability.Damage, Away(offset, attack.Direction), false));
+            }
+            return hitSomeone;
+        }
+
+        /// <summary>The target is null when the obstacle is part of the arena or a barrier.</summary>
+        private bool TryFindObstacle(Attack attack, float distance, out FighterBody target, out float nearest)
         {
             target = null;
+            nearest = float.PositiveInfinity;
             int count = Physics.SphereCastNonAlloc(
-                attack.Position, attack.Release.Ability.RadiusMeters, attack.Direction, _castResults, distance);
+                attack.Position, attack.Ability.RadiusMeters, attack.Direction, _castResults, distance, Physics.AllLayers);
 
-            float nearest = float.PositiveInfinity;
             for (int index = 0; index < count; index++)
             {
                 RaycastHit hit = _castResults[index];
                 FighterBody body = BodyOf(hit.collider);
-                bool passesThrough = body != null && !IsEnemy(attack.Owner, body);
+                bool passesThrough = body != null
+                    ? !IsEnemy(attack.Owner, body) || attack.AlreadyHit.Contains(body)
+                    : attack.IsReturning || IsOwnBarrier(attack.Owner, hit.collider);
                 if (passesThrough || hit.distance >= nearest) continue;
 
                 nearest = hit.distance;
@@ -167,31 +254,90 @@ namespace Arena.Gameplay
             return !float.IsPositiveInfinity(nearest);
         }
 
-        private void Strike(Attack attack)
+        /// <summary>Returns true when the area is finished.</summary>
+        private bool AdvanceArea(Attack attack, float deltaSeconds)
         {
-            AbilityData ability = attack.Release.Ability;
+            AbilityData ability = attack.Ability;
+            LingeringArea lingering = ability.Lingering;
+            attack.SecondsLeft -= deltaSeconds;
+
+            if (!attack.HasStruck)
+            {
+                if (attack.SecondsLeft > 0f) return false;
+                attack.HasStruck = true;
+                bool hitSomeone = Strike(attack, ability.Damage, false);
+                attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, hitSomeone);
+                ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
+                if (lingering.Seconds <= 0f) return true;
+
+                attack.SecondsLeft += lingering.Seconds;
+                attack.SecondsToTick = lingering.TickSeconds;
+                BeginLingering(attack);
+                return false;
+            }
+
+            attack.SecondsToTick -= deltaSeconds;
+            if (lingering.TickSeconds > 0f && attack.SecondsToTick <= 0f)
+            {
+                attack.SecondsToTick += lingering.TickSeconds;
+                Strike(attack, lingering.TickDamage, true);
+            }
+            if (attack.SecondsLeft > 0f) return false;
+
+            if (lingering.FinalDamage > 0f)
+            {
+                Strike(attack, lingering.FinalDamage, false);
+                ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
+            }
+            return true;
+        }
+
+        private void BeginLingering(Attack attack)
+        {
+            AbilityData ability = attack.Ability;
+            LingeringArea lingering = ability.Lingering;
+            float radius = lingering.Blocks ? lingering.BlockRadiusMeters : ability.RadiusMeters;
+            Vector3 scale = GroundShape.ScaleOf(ability, radius, lingering.Blocks ? lingering.BlockHeightMeters : 1f);
+
+            if (ability.LingeringPrefab != null)
+            {
+                _effects.Return(attack.Prefab, attack.Visual);
+                Show(attack, ability.LingeringPrefab, scale);
+            }
+            if (!lingering.Blocks) return;
+
+            var shape = new GroundShape(ability, attack.Position, attack.Direction, radius);
+            foreach (FighterBody body in _bodies)
+                if (body.Fighter.IsAlive && shape.Touches(body)) body.Teleport(shape.Outside(body));
+            attack.Barrier = new Barrier(_parent, attack.Position, attack.Direction, scale);
+        }
+
+        private bool Strike(Attack attack, float damage, bool isTick)
+        {
+            AbilityData ability = attack.Ability;
+            var shape = new GroundShape(ability, attack.Position, attack.Direction, ability.RadiusMeters);
             bool hitSomeone = false;
             foreach (FighterBody body in _bodies)
             {
-                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body)) continue;
-
-                Vector3 offset = body.Transform.position - attack.Position;
-                float horizontal = new Vector2(offset.x, offset.z).magnitude;
-                if (horizontal > ability.RadiusMeters + body.BodyRadius || Mathf.Abs(offset.y) > MaxAreaHeightDifference) continue;
+                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body) || !shape.Touches(body)) continue;
 
                 hitSomeone = true;
-                _onHit(attack.Owner, body, ability.Damage);
+                Vector3 direction = Away(body.Transform.position - attack.Position, attack.Direction);
+                _onHit(new AttackHit(attack.Owner, body, ability, damage, direction, isTick));
             }
-            attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, hitSomeone);
+            return hitSomeone;
         }
 
-        /// <summary>The ground under the crosshair, no farther than the range. The owner may be in the air.</summary>
-        private Vector3 GroundPoint(FighterBody owner, float range)
+        private static Vector3 Away(Vector3 offset, Vector3 fallback)
         {
-            Vector3 feet = owner.Transform.position;
-            Vector3 offset = owner.Controller.AimPoint - feet;
             offset.y = 0f;
-            Vector3 point = feet + Vector3.ClampMagnitude(offset, range);
+            fallback.y = 0f;
+            return offset.sqrMagnitude > 0.01f ? offset.normalized : fallback.normalized;
+        }
+
+        /// <summary>The ground below a point. Fighters may be in the air.</summary>
+        private Vector3 OnGround(Vector3 point, float fallbackHeight)
+        {
             Vector3 start = point + Vector3.up * GroundSearchHeight;
             int count = Physics.RaycastNonAlloc(start, Vector3.down, _castResults, GroundSearchDistance);
 
@@ -199,13 +345,40 @@ namespace Arena.Gameplay
             for (int index = 0; index < count; index++)
                 if (BodyOf(_castResults[index].collider) == null) nearest = Mathf.Min(nearest, _castResults[index].distance);
 
-            float ground = float.IsPositiveInfinity(nearest) ? feet.y : start.y - nearest;
+            float ground = float.IsPositiveInfinity(nearest) ? fallbackHeight : start.y - nearest;
             return new Vector3(point.x, ground + SignalHeight, point.z);
+        }
+
+        private void Show(Attack attack, GameObject prefab, Vector3 scale)
+        {
+            attack.Prefab = prefab;
+            attack.Visual = Create(attack, prefab, scale);
+            if (attack.Ability.EffectPrefab != null) return;
+
+            // The placeholder is the same for everybody, so it takes the color of the element.
+            foreach (Renderer renderer in attack.Visual.GetComponentsInChildren<Renderer>())
+                renderer.material.color = _colorOf(attack.Owner);
+        }
+
+        private void ShowImpact(Attack attack, Vector3 scale)
+        {
+            GameObject prefab = attack.Ability.ImpactPrefab;
+            if (prefab == null) return;
+            _impacts.Add(new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds });
+        }
+
+        private GameObject Create(Attack attack, GameObject prefab, Vector3 scale)
+        {
+            GameObject visual = _effects.Take(prefab, attack.Position, Quaternion.LookRotation(attack.Direction));
+            visual.transform.localScale = scale;
+            return visual;
         }
 
         private void Finish(List<Attack> attacks, int index)
         {
-            _effects.Return(attacks[index].Prefab, attacks[index].Visual);
+            Attack attack = attacks[index];
+            attack.Barrier?.Remove();
+            _effects.Return(attack.Prefab, attack.Visual);
             attacks.RemoveAt(index);
         }
 
@@ -214,6 +387,13 @@ namespace Arena.Gameplay
             foreach (FighterBody body in _bodies)
                 if (body.Collider == collider) return body;
             return null;
+        }
+
+        private bool IsOwnBarrier(FighterBody owner, Collider collider)
+        {
+            foreach (Attack area in _areas)
+                if (area.Barrier != null && area.Barrier.Collider == collider) return !IsEnemy(area.Owner, owner);
+            return false;
         }
 
         private static bool IsEnemy(FighterBody owner, FighterBody other) => owner.Fighter.Team != other.Fighter.Team;

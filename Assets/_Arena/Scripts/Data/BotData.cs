@@ -15,6 +15,8 @@ namespace Arena.Data
         [SerializeField] private Vector2 strafeSeconds = new Vector2(0.8f, 2.2f);
         [Tooltip("Probabilità di schivare a ogni cambio di direzione.")]
         [SerializeField, Range(0, 1)] private float dodgeChance = 0.25f;
+        [Tooltip("Probabilità di usare E oppure F prima di una combo.")]
+        [SerializeField, Range(0, 1)] private float abilityChance = 0.3f;
         [Tooltip("Oltre questa Fatica evita le mosse che costano.")]
         [SerializeField, Min(0)] private float cautiousFatigue = 65;
 
@@ -22,6 +24,7 @@ namespace Arena.Data
         public Vector2 PauseSeconds => pauseSeconds;
         public Vector2 StrafeSeconds => strafeSeconds;
         public float DodgeChance => dodgeChance;
+        public float AbilityChance => abilityChance;
         public float CautiousFatigue => cautiousFatigue;
 
         public override void Validate(ValidationReport report)

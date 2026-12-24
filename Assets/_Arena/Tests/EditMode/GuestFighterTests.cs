@@ -21,7 +21,7 @@ namespace Arena.Tests
         {
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");
             catalog.TryGetCharacter("fuoco", out CharacterData character);
-            _fighter = new GuestFighter(new MatchPlayer("a", "A", "fuoco", 0, 0, 0f, 0f), true, character, catalog.Fatigue, catalog.Combos);
+            _fighter = new GuestFighter(new MatchPlayer("a", "A", "fuoco", 0, 0, 0f, 0f), true, character, catalog);
             _used = new List<CombatInput>();
             _releases = new List<AbilityRelease>();
             _fighter.Used += _used.Add;
@@ -82,7 +82,7 @@ namespace Arena.Tests
         }
 
         private void Apply(float ultimate = 0f, bool burnout = false, string comboId = null) =>
-            _fighter.Apply(new FighterState(500f, 10f, ultimate, burnout, Array.Empty<CombatInput>(), comboId));
+            _fighter.Apply(new FighterState(500f, 10f, ultimate, burnout, Array.Empty<CombatInput>(), comboId, Array.Empty<StatusStacks>()));
 
         private void Run(float seconds)
         {

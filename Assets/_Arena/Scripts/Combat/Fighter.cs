@@ -22,6 +22,7 @@ namespace Arena.Combat
         private readonly IEventBus _events;
         private readonly FatigueMeter _fatigue;
         private readonly ComboTracker _combo;
+        private readonly StatusMeter _statuses = new StatusMeter();
 
         private readonly MoveSequence _moves;
         private int _currentAttackId;
@@ -47,12 +48,17 @@ namespace Arena.Combat
             _moves.Started += OnMoveStarted;
             _moves.Released += ability => Released?.Invoke(new AbilityRelease(ability, _currentAttackId));
 
+            _statuses.Damaged += (sourceId, damage) => StatusDamaged?.Invoke(sourceId, damage);
+
             IsLocal = isLocal;
             Health = character.MaxHealth;
             UltimatePercent = player.UltimatePercent;
         }
 
+        public event Action<AbilityData> MoveStarted;
         public event Action<AbilityRelease> Released;
+        /// <summary>A status effect wants to deal damage: who caused it and how much.</summary>
+        public event Action<string, float> StatusDamaged;
 
         public string PlayerId => _player.PlayerId;
         public string DisplayName => _player.DisplayName;
@@ -68,9 +74,10 @@ namespace Arena.Combat
         public float UltimatePercent { get; private set; }
         public IReadOnlyList<CombatInput> ComboHits => _combo.Hits;
         public string CancellableComboId { get; private set; }
+        public IReadOnlyList<StatusStacks> Statuses => _statuses.Stacks;
 
         public bool IsBusy => _moves.IsBusy;
-        public float MoveSpeed => _character.MoveSpeed * _fatigue.MoveSpeedMultiplier;
+        public float MoveSpeed => _character.MoveSpeed * _fatigue.MoveSpeedMultiplier * _statuses.MoveSpeedMultiplier;
 
         public bool TryUse(CombatInput input) => _moves.TryUse(input);
 
@@ -81,12 +88,19 @@ namespace Arena.Combat
 
         public void OnDamageDealt(float damage) => Charge(damage * _ultimateRules.PercentPerDamage);
 
-        public void TakeDamage(float damage)
+        /// <summary>Returns the damage after the effects on this fighter.</summary>
+        public float TakeDamage(float damage)
         {
-            if (!IsAlive) return;
-            Health = Math.Max(0f, Health - damage);
+            if (!IsAlive || damage <= 0f) return 0f;
+            float taken = damage * _statuses.DamageTakenMultiplier;
+            Health = Math.Max(0f, Health - taken);
             _fatigue.OnDamageTaken();
+            return taken;
         }
+
+        public void AddStatus(StatusEffectData status, int stacks, string sourceId) => _statuses.Add(status, stacks, sourceId);
+
+        public int ConsumeStatus(StatusEffectData status) => _statuses.Consume(status);
 
         public void Tick(float deltaSeconds)
         {
@@ -99,13 +113,15 @@ namespace Arena.Combat
             _combo.Tick(deltaSeconds);
             TickCancelWindow(deltaSeconds);
             _moves.Tick(deltaSeconds);
+            _statuses.Tick(deltaSeconds);
         }
 
         private bool CanUse(CombatInput input) =>
             IsAlive && _fatigue.Allows(input) && (input != CombatInput.Ultimate || UltimatePercent >= FullCharge);
 
-        private void OnMoveStarted(CombatInput input, string cancelledCombo)
+        private void OnMoveStarted(AbilityData ability, string cancelledCombo)
         {
+            CombatInput input = ability.Input;
             // Attacking again, for example with the button held, still leaves the time to press E.
             if (!ComboTracker.Follows(input)) CloseCancelWindow();
 
@@ -115,10 +131,13 @@ namespace Arena.Combat
             if (cancelledCombo == null)
             {
                 ChangeFatigue(() => _fatigue.Spend(input));
-                return;
             }
-            ChangeFatigue(_fatigue.SpendSignatureCancel);
-            _events.Publish(new SignatureCancelUsed(PlayerId, cancelledCombo));
+            else
+            {
+                ChangeFatigue(_fatigue.SpendSignatureCancel);
+                _events.Publish(new SignatureCancelUsed(PlayerId, cancelledCombo));
+            }
+            MoveStarted?.Invoke(ability);
         }
 
         private void TickCancelWindow(float deltaSeconds)

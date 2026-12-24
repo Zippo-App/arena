@@ -86,7 +86,15 @@ namespace Arena.Gameplay
             if (fighter.UltimatePercent >= 100f && fighter.TryUse(CombatInput.Ultimate)) return;
             if (!IsCautious && fighter.CancellableComboId != null && fighter.TryUse(CombatInput.Signature)) return;
 
-            if (_sequence == null) ChooseSequence();
+            if (_sequence == null)
+            {
+                if (!IsCautious && Random.value < _data.AbilityChance)
+                {
+                    fighter.TryUse(Random.value < 0.5f ? CombatInput.Signature : CombatInput.Utility);
+                    return;
+                }
+                ChooseSequence();
+            }
             if (!fighter.TryUse(_sequence[_nextInput])) _nextInput = _sequence.Count;
             else _nextInput++;
             if (_nextInput < _sequence.Count) return;

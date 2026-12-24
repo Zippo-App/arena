@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.muro_di_fuoco
   displayName: Muro di Fuoco
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Un muro di fiamme largo 7 metri brucia per 4 secondi chi lo attraversa."
   windupSeconds: 0.2
   recoverySeconds: 0.4
   delivery: 3
-  damage: 140
+  damage: 80
   rangeMeters: 28
-  radiusMeters: 3
+  radiusMeters: 0.8
   metersPerSecond: 0
   impactDelaySeconds: 0.4
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+  shape: 1
+  lengthMeters: 7
+  lingering:
+    seconds: 4
+    tickSeconds: 0.5
+    tickDamage: 20
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

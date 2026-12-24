@@ -21,6 +21,8 @@ namespace Arena.Combat
     /// <summary>A fighter that can receive commands on this machine.</summary>
     public interface IFighter : IFighterView
     {
+        /// <summary>The fighter begins the gesture of an ability.</summary>
+        event Action<AbilityData> MoveStarted;
         event Action<AbilityRelease> Released;
 
         bool IsBusy { get; }

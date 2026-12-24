@@ -57,6 +57,7 @@ namespace Arena.Gameplay
         private readonly List<FighterBody> _bodies = new List<FighterBody>();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private ShoulderCamera _camera;
+        private StatusVisuals _statusVisuals;
         private bool _menuIsOpen;
         private float _secondsSincePacket;
 
@@ -95,7 +96,7 @@ namespace Arena.Gameplay
         protected abstract IFighter CreateFighter(SpawnedPlayer player, CharacterData character);
         protected abstract FighterController CreateController(FighterBody body, SpawnedPlayer player);
         protected abstract void OnReleased(FighterBody body, AbilityRelease release);
-        protected abstract void OnHit(FighterBody attacker, FighterBody target, float damage);
+        protected abstract void OnHit(AttackHit hit);
         protected abstract void OnMessage(string senderId, PacketReader message);
         protected abstract void TickBody(FighterBody body, float deltaSeconds);
         protected abstract void SendPacket();
@@ -106,6 +107,10 @@ namespace Arena.Gameplay
         protected virtual void OnFrameEnd()
         {
         }
+
+        protected int IndexOf(FighterBody body) => _bodies.IndexOf(body);
+
+        protected int IndexOf(FighterBody body, AbilityData ability) => CharacterOf(body).AllAbilities.ToList().IndexOf(ability);
 
         protected void Listen(IDisposable subscription) => _subscriptions.Add(subscription);
 
@@ -126,8 +131,9 @@ namespace Arena.Gameplay
         private void Initialize(MatchSetup setup)
         {
             Setup = setup;
-            Attacks = new AttackSystem(
-                _bodies, setup.Assets, new EffectPool(setup.CreateEffect, transform), body => CharacterOf(body).Element.Color, OnHit);
+            var effects = new EffectPool(setup.CreateEffect, transform);
+            Attacks = new AttackSystem(_bodies, setup.Assets, effects, transform, body => CharacterOf(body).Element.Color, OnHit);
+            _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
 
             foreach (SpawnedPlayer player in setup.Players)
@@ -165,11 +171,16 @@ namespace Arena.Gameplay
             float deltaSeconds = Time.deltaTime;
             Clock += deltaSeconds;
             foreach (FighterBody body in _bodies)
-                if (body.Fighter.IsAlive) TickBody(body, deltaSeconds);
+            {
+                if (!body.Fighter.IsAlive) continue;
+                TickBody(body, deltaSeconds);
+                body.Animate(deltaSeconds);
+            }
 
             // Bodies moved by the network do not go through the CharacterController.
             Physics.SyncTransforms();
             Attacks.Tick(deltaSeconds);
+            _statusVisuals.Tick();
             OnFrameEnd();
 
             _secondsSincePacket += deltaSeconds;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena.Combat;
 using Arena.Core;
 using Arena.Data;
@@ -19,7 +20,11 @@ namespace Arena.Gameplay
         Release = 11,
         /// <summary>The host did not accept a movement.</summary>
         Correction = 12,
-        Event = 13
+        Event = 13,
+        /// <summary>Somebody begins the gesture of an ability.</summary>
+        Move = 14,
+        /// <summary>A hit throws the guest who receives this.</summary>
+        Push = 15
     }
 
     /// <summary>How match messages are written and read. Fighters are identified by their place in the match.</summary>
@@ -47,15 +52,19 @@ namespace Arena.Gameplay
         public static Vector3 Vector(this PacketReader reader) =>
             new Vector3(reader.Float(), reader.Float(), reader.Float());
 
-        public static void WriteState(PacketWriter writer, IFighterView fighter, ComboRuleset combos)
+        public static void WriteState(PacketWriter writer, IFighterView fighter, GameCatalog catalog)
         {
             writer.Float(fighter.Health).Float(fighter.Fatigue).Float(fighter.UltimatePercent).Bool(fighter.IsInBurnout);
             writer.Byte(fighter.ComboHits.Count);
             foreach (CombatInput hit in fighter.ComboHits) writer.Byte((int)hit);
-            writer.Byte(IndexOf(fighter.CancellableComboId, combos));
+            writer.Byte(IndexOf(fighter.CancellableComboId, catalog.Combos));
+
+            List<string> statusIds = catalog.Statuses.Select(status => status.Id).ToList();
+            writer.Byte(fighter.Statuses.Count);
+            foreach (StatusStacks active in fighter.Statuses) writer.Byte(statusIds.IndexOf(active.StatusId)).Byte(active.Stacks);
         }
 
-        public static FighterState ReadState(PacketReader reader, ComboRuleset combos)
+        public static FighterState ReadState(PacketReader reader, GameCatalog catalog)
         {
             float health = reader.Float();
             float fatigue = reader.Float();
@@ -64,8 +73,12 @@ namespace Arena.Gameplay
             var hits = new CombatInput[reader.Byte()];
             for (int index = 0; index < hits.Length; index++) hits[index] = reader.Enum<CombatInput>();
             int combo = reader.Byte();
-            string comboId = combo == NoCombo ? null : ItemAt(combos.Combos, combo).Id;
-            return new FighterState(health, fatigue, ultimate, burnout, hits, comboId);
+            string comboId = combo == NoCombo ? null : ItemAt(catalog.Combos.Combos, combo).Id;
+
+            var statuses = new StatusStacks[reader.Byte()];
+            for (int index = 0; index < statuses.Length; index++)
+                statuses[index] = new StatusStacks(ItemAt(catalog.Statuses, reader.Byte()).Id, reader.Byte());
+            return new FighterState(health, fatigue, ultimate, burnout, hits, comboId, statuses);
         }
 
         public static T ItemAt<T>(IReadOnlyList<T> items, int index) =>

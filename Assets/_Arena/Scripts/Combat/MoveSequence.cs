@@ -39,7 +39,7 @@ namespace Arena.Combat
         }
 
         /// <summary>The second argument is the combo closed by this move, or null.</summary>
-        public event Action<CombatInput, string> Started;
+        public event Action<AbilityData, string> Started;
         public event Action<AbilityData> Released;
 
         public bool IsBusy => _phase != Phase.Idle;
@@ -80,7 +80,7 @@ namespace Arena.Combat
             _current = cancelledCombo != null ? _character.GetSignatureCancel(cancelledCombo) : _character.GetAbility(input);
             _phase = Phase.Windup;
             _phaseSecondsLeft = _current.WindupSeconds;
-            Started?.Invoke(input, cancelledCombo);
+            Started?.Invoke(_current, cancelledCombo);
         }
 
         private void TickPhase(float deltaSeconds)

@@ -11,7 +11,7 @@ namespace Arena.Combat
     {
         public FighterState(
             float health, float fatigue, float ultimatePercent, bool isInBurnout,
-            IReadOnlyList<CombatInput> comboHits, string cancellableComboId)
+            IReadOnlyList<CombatInput> comboHits, string cancellableComboId, IReadOnlyList<StatusStacks> statuses)
         {
             Health = health;
             Fatigue = fatigue;
@@ -19,6 +19,7 @@ namespace Arena.Combat
             IsInBurnout = isInBurnout;
             ComboHits = comboHits;
             CancellableComboId = cancellableComboId;
+            Statuses = statuses;
         }
 
         public float Health { get; }
@@ -27,6 +28,7 @@ namespace Arena.Combat
         public bool IsInBurnout { get; }
         public IReadOnlyList<CombatInput> ComboHits { get; }
         public string CancellableComboId { get; }
+        public IReadOnlyList<StatusStacks> Statuses { get; }
     }
 
     /// <summary>
@@ -44,26 +46,28 @@ namespace Arena.Combat
 
         private readonly MatchPlayer _player;
         private readonly CharacterData _character;
-        private readonly FatigueRuleset _fatigueRules;
+        private readonly GameCatalog _catalog;
         private readonly MoveSequence _moves;
         private FighterState _state;
         private bool _isDefeated;
         private float _hideCancelSeconds;
         private float _hideUltimateSeconds;
 
-        public GuestFighter(MatchPlayer player, bool isLocal, CharacterData character, FatigueRuleset fatigueRules, ComboRuleset comboRules)
+        public GuestFighter(MatchPlayer player, bool isLocal, CharacterData character, GameCatalog catalog)
         {
             _player = player;
             _character = character;
-            _fatigueRules = fatigueRules;
+            _catalog = catalog;
             IsLocal = isLocal;
-            _state = new FighterState(character.MaxHealth, player.Fatigue, player.UltimatePercent, false, Array.Empty<CombatInput>(), null);
+            _state = new FighterState(character.MaxHealth, player.Fatigue, player.UltimatePercent, false,
+                Array.Empty<CombatInput>(), null, Array.Empty<StatusStacks>());
 
-            _moves = new MoveSequence(character, comboRules, CanUse, () => CancellableComboId);
+            _moves = new MoveSequence(character, catalog.Combos, CanUse, () => CancellableComboId);
             _moves.Started += OnMoveStarted;
             _moves.Released += ability => Released?.Invoke(new AbilityRelease(ability, Fighter.NoComboAttack));
         }
 
+        public event Action<AbilityData> MoveStarted;
         public event Action<AbilityRelease> Released;
         /// <summary>A move started here and the host has to be told.</summary>
         public event Action<CombatInput> Used;
@@ -77,13 +81,19 @@ namespace Arena.Combat
         public float Health => _isDefeated ? 0f : _state.Health;
         public float MaxHealth => _character.MaxHealth;
         public float Fatigue => _state.Fatigue;
-        public float MaxFatigue => _fatigueRules.MaxFatigue;
+        public float MaxFatigue => _catalog.Fatigue.MaxFatigue;
         public bool IsInBurnout => _state.IsInBurnout;
         public float UltimatePercent => _hideUltimateSeconds > 0f ? 0f : _state.UltimatePercent;
         public IReadOnlyList<CombatInput> ComboHits => _state.ComboHits;
         public string CancellableComboId => _hideCancelSeconds > 0f ? null : _state.CancellableComboId;
+        public IReadOnlyList<StatusStacks> Statuses => _state.Statuses;
         public bool IsBusy => _moves.IsBusy;
-        public float MoveSpeed => _character.MoveSpeed * (IsInBurnout ? _fatigueRules.BurnoutMoveSpeedMultiplier : 1f);
+        public float MoveSpeed => _character.MoveSpeed * (IsInBurnout ? _catalog.Fatigue.BurnoutMoveSpeedMultiplier : 1f) * StatusSpeedMultiplier;
+
+        private float StatusSpeedMultiplier => _state.Statuses.Aggregate(1f, (speed, active) =>
+            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status)
+                ? speed * StatusMeter.SpeedMultiplier(status, active.Stacks)
+                : speed);
 
         public void Apply(FighterState state)
         {
@@ -111,14 +121,16 @@ namespace Arena.Combat
 
         private bool CanUse(CombatInput input) =>
             IsAlive
-            && (!IsInBurnout || _fatigueRules.InputsAllowedInBurnout.Contains(input))
+            && (!IsInBurnout || _catalog.Fatigue.InputsAllowedInBurnout.Contains(input))
             && (input != CombatInput.Ultimate || UltimatePercent >= FullCharge);
 
-        private void OnMoveStarted(CombatInput input, string cancelledCombo)
+        private void OnMoveStarted(AbilityData ability, string cancelledCombo)
         {
+            CombatInput input = ability.Input;
             if (cancelledCombo != null) _hideCancelSeconds = ConfirmationSeconds;
             if (input == CombatInput.Ultimate) _hideUltimateSeconds = ConfirmationSeconds;
             Used?.Invoke(input);
+            MoveStarted?.Invoke(ability);
         }
     }
 }

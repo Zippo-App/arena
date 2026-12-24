@@ -2,6 +2,18 @@ using System.Collections.Generic;
 
 namespace Arena.Core
 {
+    public readonly struct StatusStacks
+    {
+        public StatusStacks(string statusId, int stacks)
+        {
+            StatusId = statusId;
+            Stacks = stacks;
+        }
+
+        public string StatusId { get; }
+        public int Stacks { get; }
+    }
+
     /// <summary>What HUD, VFX and audio can read about a fighter.</summary>
     public interface IFighterView
     {
@@ -21,5 +33,7 @@ namespace Arena.Core
         IReadOnlyList<CombatInput> ComboHits { get; }
         /// <summary>The valid combo that E can close right now, or null.</summary>
         string CancellableComboId { get; }
+        /// <summary>Marks left by the opponents, such as Crepa or Bruciatura.</summary>
+        IReadOnlyList<StatusStacks> Statuses { get; }
     }
 }

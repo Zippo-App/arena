@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.eruzione
   displayName: Eruzione
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Il terreno esplode sotto il mirino: solleva i nemici e lascia 2 Crepe."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 3
   damage: 140
   rangeMeters: 28
-  radiusMeters: 2.5
+  radiusMeters: 3
   metersPerSecond: 0
   impactDelaySeconds: 0.4
+  target:
+    statusStacks: 2
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 2
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

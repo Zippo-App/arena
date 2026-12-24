@@ -59,7 +59,8 @@ namespace Arena.App
 
         private IEnumerable<GameObject> PrefabsOf(CharacterData character) =>
             character.AllAbilities
-                .SelectMany(ability => ability.PreloadPrefabs.Append(_gameplayAssets.EffectOf(ability)))
+                .SelectMany(ability => ability.AllPrefabs.Append(_gameplayAssets.EffectOf(ability)))
+                .Append(character.StatusEffect == null ? null : character.StatusEffect.VfxPrefab)
                 .Where(prefab => prefab != null)
                 .Prepend(_gameplayAssets.ModelOf(character));
     }

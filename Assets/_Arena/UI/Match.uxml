@@ -6,6 +6,7 @@
     <ui:VisualElement class="hud" picking-mode="Ignore">
         <ui:Label name="message" class="hud-message" />
         <ui:Label name="combo" class="hud-combo" />
+        <ui:Label name="statuses" class="hud-statuses" />
         <ui:VisualElement class="hud-bar">
             <ui:VisualElement name="health-fill" class="hud-fill health-fill" />
             <ui:Label name="health-text" class="hud-text" />

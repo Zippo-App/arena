@@ -512,6 +512,18 @@
     margin-left: -320px;
 }
 
+.hud-statuses,
+.other-statuses {
+    height: 28px;
+    font-size: 20px;
+    color: var(--accent-hover);
+    -unity-text-align: middle-center;
+}
+
+.other-statuses {
+    -unity-text-align: middle-left;
+}
+
 .hud-message,
 .hud-combo {
     height: 40px;

@@ -22,7 +22,7 @@ namespace Arena.Gameplay
         protected override IFighter CreateFighter(SpawnedPlayer player, CharacterData character)
         {
             var fighter = new GuestFighter(
-                player.Player, player.Control == PlayerControl.Local, character, Setup.Catalog.Fatigue, Setup.Catalog.Combos);
+                player.Player, player.Control == PlayerControl.Local, character, Setup.Catalog);
             fighter.Used += OnUsed;
             return fighter;
         }
@@ -50,10 +50,10 @@ namespace Arena.Gameplay
         protected override void OnReleased(FighterBody body, AbilityRelease release)
         {
             if (AttackSystem.Handles(release.Ability)) Attacks.Launch(body, release, Attacks.Aim(body, release.Ability));
-            else if (release.Ability.Delivery == AbilityDelivery.Dash) body.Dash(release.Ability);
+            if (release.Ability.Delivery == AbilityDelivery.Dash) body.Dash(release.Ability);
         }
 
-        protected override void OnHit(FighterBody attacker, FighterBody target, float damage)
+        protected override void OnHit(AttackHit hit)
         {
         }
 
@@ -81,6 +81,12 @@ namespace Arena.Gameplay
                 case MatchMessage.Release:
                     OnRemoteRelease(message);
                     break;
+                case MatchMessage.Move:
+                    OnRemoteMove(message);
+                    break;
+                case MatchMessage.Push:
+                    LocalBody.Push(message.Vector(), message.Float(), message.Float());
+                    break;
                 case MatchMessage.Correction:
                     LocalBody.Teleport(message.Vector());
                     break;
@@ -102,9 +108,16 @@ namespace Arena.Gameplay
             {
                 Vector3 position = message.Vector();
                 float yaw = message.Float();
-                ((GuestFighter)body.Fighter).Apply(MatchMessages.ReadState(message, Setup.Catalog.Combos));
+                ((GuestFighter)body.Fighter).Apply(MatchMessages.ReadState(message, Setup.Catalog));
                 if (body.Controller is NetworkController network) network.Receive(time, position, yaw);
             }
+        }
+
+        private void OnRemoteMove(PacketReader message)
+        {
+            FighterBody body = MatchMessages.ItemAt(Bodies, message.Byte());
+            AbilityData ability = MatchMessages.ItemAt(CharacterOf(body).AllAbilities, message.Byte());
+            if (!body.Fighter.IsLocal) body.Animation?.Play(ability);
         }
 
         private void OnRemoteRelease(PacketReader message)

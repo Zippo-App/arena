@@ -19,6 +19,7 @@ namespace Arena.UI
             public IFighterView Fighter;
             public VisualElement Root;
             public VisualElement Health;
+            public Label Statuses;
         }
 
         private readonly GameCatalog _catalog;
@@ -37,6 +38,7 @@ namespace Arena.UI
         private readonly Label _fatigueText;
         private readonly Label _ultimateText;
         private readonly Label _combo;
+        private readonly Label _statuses;
         private readonly Label _message;
         private readonly VisualElement _menu;
         private readonly VisualElement _result;
@@ -65,6 +67,7 @@ namespace Arena.UI
             _ultimateFill = Get<VisualElement>("ultimate-fill");
             _ultimateText = Get<Label>("ultimate-text");
             _combo = Get<Label>("combo");
+            _statuses = Get<Label>("statuses");
             _message = Get<Label>("message");
             _menu = Get<VisualElement>("menu");
             _result = Get<VisualElement>("result");
@@ -113,10 +116,12 @@ namespace Arena.UI
             SetFill(_ultimateFill, _local.UltimatePercent / 100f);
             _ultimateText.text = _local.UltimatePercent >= 100f ? "Q pronta" : $"Q {Mathf.FloorToInt(_local.UltimatePercent)}%";
             _combo.text = ComboText();
+            _statuses.text = StatusText(_local);
 
             foreach (Row row in _rows)
             {
                 SetFill(row.Health, row.Fighter.Health / row.Fighter.MaxHealth);
+                row.Statuses.text = StatusText(row.Fighter);
                 row.Root.EnableInClassList("eliminated", !row.Fighter.IsAlive);
             }
 
@@ -173,7 +178,13 @@ namespace Arena.UI
             root.EnableInClassList("ally", fighter.Team == _local.Team);
             CreateLabel("other-name", root, $"{fighter.DisplayName}, {character.DisplayName}");
             VisualElement track = CreateElement("other-track", root);
-            return new Row { Fighter = fighter, Root = root, Health = CreateElement("other-fill", track) };
+            return new Row
+            {
+                Fighter = fighter,
+                Root = root,
+                Health = CreateElement("other-fill", track),
+                Statuses = CreateLabel("other-statuses", root)
+            };
         }
 
         private string ComboText()
@@ -185,6 +196,10 @@ namespace Arena.UI
             }
             return InputNames.Of(_local.ComboHits);
         }
+
+        private string StatusText(IFighterView fighter) =>
+            string.Join("  ", fighter.Statuses.Select(active =>
+                _catalog.TryGetStatus(active.StatusId, out StatusEffectData status) ? $"{status.DisplayName} x{active.Stacks}" : ""));
 
         private void ShowMessage(string text)
         {

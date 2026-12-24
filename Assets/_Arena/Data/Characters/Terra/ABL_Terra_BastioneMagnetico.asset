@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.bastione_magnetico
   displayName: Bastione Magnetico
-  dataVersion: 1
+  dataVersion: 2
   input: 4
-  description: 
+  description: "Alza un muro davanti a s\xe9 per 4 secondi. Ferma i colpi nemici e lascia passare quelli della propria squadra."
   windupSeconds: 0.1
   recoverySeconds: 0.3
-  delivery: 0
+  delivery: 3
   damage: 0
-  rangeMeters: 0
-  radiusMeters: 0
+  rangeMeters: 2.5
+  radiusMeters: 0.5
   metersPerSecond: 0
-  impactDelaySeconds: 0
+  impactDelaySeconds: 0.1
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+  shape: 1
+  lengthMeters: 5
+  lingering:
+    seconds: 4
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 2.6
+    blockRadiusMeters: 0.3
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

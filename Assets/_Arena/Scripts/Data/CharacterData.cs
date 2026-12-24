@@ -74,6 +74,8 @@ namespace Arena.Data
             report.Require(maxHealth > 0, name, "maxHealth deve essere maggiore di 0");
             report.Require(moveSpeed > 0, name, "moveSpeed deve essere maggiore di 0");
             report.Require(abilities.All(ability => ability != null), name, "riferimento vuoto tra le abilità");
+            report.Require(statusEffect != null || AllAbilities.All(ability => ability == null || ability.Target.StatusStacks == 0),
+                name, "un'abilità lascia accumuli ma manca l'effetto di stato");
             foreach (CombatInput input in Enum.GetValues(typeof(CombatInput)))
             {
                 int count = abilities.Count(ability => ability != null && ability.Input == input);

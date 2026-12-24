@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: terra.crepa
   displayName: Crepa
-  dataVersion: 1
-  description: 
+  dataVersion: 2
+  description: "Ogni Crepa rallenta e aumenta i danni subiti."
+  durationSeconds: 6
+  maxStacks: 3
+  damagePerSecond: 0
+  extraDamagePercent: 5
+  slowPercent: 6
   icon: {fileID: 0}
   vfxPrefab: {fileID: 0}

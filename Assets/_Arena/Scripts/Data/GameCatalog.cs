@@ -40,6 +40,12 @@ namespace Arena.Data
         public bool TryGetArena(string id, out ArenaData arena) => TryFind(arenas, id, out arena);
         public bool TryGetMode(string id, out ModeData mode) => TryFind(modes, id, out mode);
 
+        /// <summary>The effects of all the characters. The order is the same on every machine.</summary>
+        public IReadOnlyList<StatusEffectData> Statuses =>
+            characters.Where(character => character.StatusEffect != null).Select(character => character.StatusEffect).Distinct().ToList();
+
+        public bool TryGetStatus(string id, out StatusEffectData status) => TryFind(Statuses.ToList(), id, out status);
+
         public override void Validate(ValidationReport report)
         {
             base.Validate(report);

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.pilastro_tettonico
   displayName: Pilastro Tettonico
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: 
+  description: "Un pilastro emerge dal suolo, solleva chi colpisce, lascia 1 Crepa e resta come riparo per 4 secondi."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 3
@@ -25,7 +25,26 @@ MonoBehaviour:
   radiusMeters: 2
   metersPerSecond: 0
   impactDelaySeconds: 0.5
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 1.5
+  shape: 0
+  lengthMeters: 0
+  lingering:
+    seconds: 4
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 3
+    blockRadiusMeters: 0.8
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

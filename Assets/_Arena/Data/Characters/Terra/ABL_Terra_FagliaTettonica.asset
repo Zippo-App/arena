@@ -14,18 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.faglia_tettonica
   displayName: Faglia Tettonica
-  dataVersion: 1
+  dataVersion: 2
   input: 5
-  description: 
+  description: "Una faglia si apre in linea retta fino a 24 metri: solleva chi colpisce e lascia 3 Crepe."
   windupSeconds: 0.5
   recoverySeconds: 0.6
   delivery: 3
   damage: 300
-  rangeMeters: 28
-  radiusMeters: 5
+  rangeMeters: 24
+  radiusMeters: 2
   metersPerSecond: 0
   impactDelaySeconds: 0.8
+  target:
+    statusStacks: 3
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 2.5
+  shape: 2
+  lengthMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  dashDirection: 0
   effectPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}
