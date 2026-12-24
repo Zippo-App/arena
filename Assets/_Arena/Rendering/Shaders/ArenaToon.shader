@@ -7,9 +7,9 @@ Shader "Arena/Toon"
         [MainColor] _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
         [NoScaleOffset] _EmissionMap ("Luci", 2D) = "black" {}
         [HDR] _EmissionColor ("Intensità delle luci", Color) = (2, 2, 2, 1)
-        _ShadowTint ("Colore dell'ombra", Color) = (0.42, 0.38, 0.55, 1)
+        _ShadowTint ("Colore dell'ombra", Color) = (0.68, 0.65, 0.77, 1)
         _ShadowEdge ("Inizio dell'ombra", Range(-1, 1)) = 0.12
-        _RimColor ("Luce sul bordo", Color) = (0.45, 0.85, 0.72, 1)
+        _RimColor ("Luce sul bordo", Color) = (0.7, 0.93, 0.87, 1)
         _RimWidth ("Larghezza della luce sul bordo", Range(0, 1)) = 0.3
         _OutlineColor ("Contorno", Color) = (0.05, 0.03, 0.06, 1)
         _OutlineWidth ("Spessore del contorno", Range(0, 0.01)) = 0.0021

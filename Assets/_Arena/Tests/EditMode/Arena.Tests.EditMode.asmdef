@@ -5,6 +5,7 @@
         "Arena.Core",
         "Arena.Data",
         "Arena.Combat",
+        "Arena.Gameplay",
         "Arena.Lobby",
         "Arena.Settings",
         "UnityEngine.TestRunner",

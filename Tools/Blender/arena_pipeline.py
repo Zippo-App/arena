@@ -197,6 +197,8 @@ def export_unity():
         # Blender documents this option as unsafe for armatures and animation.
         bake_space_transform=not rules["armature"],
         use_mesh_modifiers=True,
+        # The hard edges of the style are part of the model.
+        mesh_smooth_type="FACE",
         add_leaf_bones=False,
         bake_anim=category == "ANM",
         bake_anim_use_nla_strips=False,

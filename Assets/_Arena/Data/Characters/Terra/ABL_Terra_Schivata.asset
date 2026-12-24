@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 0}
-  preview: {fileID: 0}
+  preview: {fileID: 32900000, guid: e1f8688ade0a6f44677cf2d0ee991944, type: 3}

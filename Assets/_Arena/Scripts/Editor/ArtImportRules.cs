@@ -7,8 +7,8 @@ namespace Arena.EditorTools
 {
     /// <summary>
     /// Applies the import settings of Docs/PIPELINE_ASSET.md to everything under Art/.
-    /// Settings are forced only on the first import, so later manual changes are kept. Characters and
-    /// their clips are the exception: the animation code depends on them.
+    /// Settings are forced only on the first import, so later manual changes are kept. The
+    /// exceptions are the settings that code and data depend on.
     /// </summary>
     public sealed class ArtImportRules : AssetPostprocessor
     {
@@ -72,14 +72,18 @@ namespace Arena.EditorTools
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(ArtRoot) || !IsFirstImport) return;
+            if (!assetPath.StartsWith(ArtRoot)) return;
 
             var importer = (TextureImporter)assetImporter;
             string fileName = Path.GetFileNameWithoutExtension(assetPath);
+            // The data refer to these pictures as sprites.
+            bool isSprite = fileName.StartsWith("POR_") || fileName.StartsWith("ICN_");
+            if (!isSprite && !IsFirstImport) return;
 
-            if (fileName.StartsWith("POR_") || fileName.StartsWith("ICN_"))
+            if (isSprite)
             {
                 importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
                 importer.mipmapEnabled = false;
             }
             else if (fileName.EndsWith("_Normal"))

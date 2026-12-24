@@ -1,4 +1,49 @@
 {
   "format_version": 1,
-  "generations": []
+  "generations": [
+    {
+      "asset": "CHR_Base",
+      "version": 1,
+      "task_id": "01a2a8e1-f10f-7747-bbf0-94602915fae0",
+      "date": "2026-12-24",
+      "kind": "image_to_3d",
+      "model": "meshy-t2.5 + meshy-n1",
+      "prompt": "",
+      "file": "ArtSource/Meshy/CHR_Base_v001.glb",
+      "notes": "Corpo comune a tutti i personaggi, da immagine di riferimento, posa a T, 25000 triangoli"
+    },
+    {
+      "asset": "CHR_Terra",
+      "version": 1,
+      "task_id": "01a2a8d7-998e-7545-9727-2c046a14b000",
+      "date": "2026-12-24",
+      "kind": "image_to_3d",
+      "model": "meshy-t2.5 + meshy-n1",
+      "prompt": "",
+      "file": "ArtSource/Meshy/CHR_Terra_v001.glb",
+      "notes": "Usato per elmo e pezzi dell'armatura, da immagine di riferimento"
+    },
+    {
+      "asset": "CHR_Fuoco",
+      "version": 1,
+      "task_id": "01a2a8d7-9f65-75c5-9b07-4ac59a6a1edb",
+      "date": "2026-12-24",
+      "kind": "image_to_3d",
+      "model": "meshy-t2.5 + meshy-n1",
+      "prompt": "",
+      "file": "ArtSource/Meshy/CHR_Fuoco_v001.glb",
+      "notes": "Usato per elmo e pezzi dell'armatura, da immagine di riferimento"
+    },
+    {
+      "asset": "CHR_Scheletro",
+      "version": 1,
+      "task_id": "01a2a8e6-8d5f-73fc-9b11-0eac9d28c0dc",
+      "date": "2026-12-24",
+      "kind": "rig",
+      "model": "",
+      "prompt": "",
+      "file": "ArtSource/Meshy/CHR_Scheletro_v001.glb",
+      "notes": "Scheletro del corpo comune. Le animazioni vengono dalla libreria Meshy, numeri delle azioni: Idle 89, Jump 466, Dodge 156, Death 189, Terra 192 96 127 138, Fuoco 129 130 125 468 126"
+    }
+  ]
 }

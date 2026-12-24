@@ -34,8 +34,6 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
-VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
-
 - I moduli dipendono solo da `Core` e `Data`. L'unica eccezione è `Gameplay`, che usa le regole di `Combat`.
 - Comunicano con eventi su `IEventBus`. Per esempio, il Combat pubblica la combo valida e l'HUD la mostra senza conoscere il Combat. Vita, Fatica e Ultimate si leggono da `IFighterView`.
 - `Arena.App` è l'unico modulo che conosce tutti gli altri.
@@ -59,6 +57,13 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile` o `Area`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
+
+### Aspetto dei personaggi
+
+- `Fighter` e `HostMatch` non conoscono modelli e animazioni. `FighterBody` crea il `modelPrefab` del personaggio e parla solo con `IFighterAnimation`.
+- `FighterAnimation` sceglie le animazioni: corsa e salto dal movimento, i gesti dalle abilità. Le gambe seguono la direzione della corsa e il busto resta sul mirino.
+- `GestureTiming` adatta il gesto a preparazione e recupero dell'abilità: il colpo parte sempre al 40% dell'animazione.
+- Gli effetti sono prefab collegati ai dati. `EffectMotion` ed `EffectParticles` ne muovono le parti.
 
 I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari).
 
@@ -99,7 +104,7 @@ Per rinominare un campo C# già usato negli asset serve `[FormerlySerializedAs("
 | Combo | Aggiungi una voce in `RUL_Combo` |
 | Modalità | Crea l'asset e aggiungilo a `CAT_Game`: compare da sola nella finestra Gioca |
 | Arena | Crea scena e asset, poi aggiungi l'asset a `CAT_Game` |
-| Effetto di un'abilità | Trascina il prefab in `effectPrefab`. Se manca si usa il segnaposto di `GPL_Assets` |
+| Effetto di un'abilità | Trascina il prefab in `effectPrefab`. Se manca si usa il segnaposto di `GPL_Assets`. `impactPrefab` è l'impatto, `lingeringPrefab` ciò che resta a terra |
 | Effetti da precaricare | Trascina i prefab in `preloadPrefabs` dell'abilità |
 | Impostazione | Aggiungi una voce in `SET_Default` |
 

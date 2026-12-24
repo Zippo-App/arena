@@ -40,9 +40,28 @@ Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Rough
    blender -b ArtSource/Blender/CHR_Terra_v001.blend -P Tools/Blender/arena_pipeline.py -- export
    ```
 
-6. **Unity.** Al primo import applica da solo rig Humanoid, tipo di texture e materiali, e segnala i nomi non conformi.
+6. **Unity.** Al primo import applica da solo tipo di rig, animazioni e texture, e segnala i nomi non conformi. I materiali si fanno a mano, accanto al modello.
 
 Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
+
+## Personaggi
+
+- **Un solo corpo.** Tutti usano il corpo e lo scheletro di `CHR_Base_v001.glb` e `CHR_Scheletro_v001.glb`, alti 1,80 m. Per elemento cambiano elmo, zaino, avambracci, colori.
+- **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
+- **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
+- **Materiali.** Shader `Arena/Toon`: colori piatti, ombra netta, contorno scuro e luce sul bordo
+
+### Aggiungere un elemento
+
+1. Apri `ArtSource/Blender/CHR_Terra_v001.blend` e salvalo come `CHR_<Elemento>_v001.blend`.
+2. Sostituisci elmo, zaino e avambracci, cambia i colori ed esporta.
+3. In Unity duplica il prefab `CHR_Terra`, assegna il nuovo modello e i materiali, poi collegalo a `modelPrefab` nei dati del personaggio.
+
+## Effetti e arena
+
+- I colori sono nei vertici, senza texture. L'alfa del colore indica quanto la superficie brilla. Shader `Arena/Flat`.
+- Le forme si generano con `Tools/Blender/effetti.py` e `Tools/Blender/arena_elementale.py`. I comandi sono in testa ai due file.
+- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi.
 
 ## Registro Meshy
 

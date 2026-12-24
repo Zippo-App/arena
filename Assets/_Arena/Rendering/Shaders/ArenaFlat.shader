@@ -5,7 +5,7 @@ Shader "Arena/Flat"
     {
         [MainColor] _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
         _Glow ("Intensità delle parti luminose", Range(0, 6)) = 1.6
-        _ShadowTint ("Colore dell'ombra", Color) = (0.42, 0.38, 0.55, 1)
+        _ShadowTint ("Colore dell'ombra", Color) = (0.68, 0.65, 0.77, 1)
         _OutlineColor ("Contorno", Color) = (0.05, 0.03, 0.06, 1)
         _OutlineWidth ("Spessore del contorno", Range(0, 0.01)) = 0.0018
     }
