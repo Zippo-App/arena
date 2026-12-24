@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="roster">
+        <ui:VisualElement name="portrait" class="roster-picture" />
+        <ui:ScrollView name="moves" class="roster-moves" horizontal-scroller-visibility="Hidden" />
+        <ui:VisualElement class="roster-preview">
+            <ui:VisualElement name="video" class="video">
+                <ui:Label name="no-video" text="Video in arrivo" class="no-video" />
+            </ui:VisualElement>
+            <ui:Label name="move-title" class="move-title" />
+            <ui:Label name="move-details" class="move-details" />
+            <ui:Label name="move-description" class="move-description" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="roster-bar">
+        <ui:VisualElement name="selector" class="selector" />
+    </ui:VisualElement>
+    <ui:Button name="back-button" text="Indietro" class="secondary-button roster-back" />
+</ui:UXML>

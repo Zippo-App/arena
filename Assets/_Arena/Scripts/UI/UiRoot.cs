@@ -10,22 +10,26 @@ namespace Arena.UI
     public sealed class UiRoot : IDisposable
     {
         private readonly HomeScreen _home;
+        private readonly RosterScreen _roster;
+        private readonly SettingsScreen _settingsScreen;
         private readonly LobbyScreen _lobby;
         private readonly LoadingScreen _loading;
         private readonly MatchScreen _match;
+        private readonly ISettingsService _settings;
         private readonly PanelSettings _panel;
         private readonly GameObject _document;
         private readonly IDisposable[] _subscriptions;
         private UiScreen _visible;
 
-        public UiRoot(UiAssets assets, GameCatalog catalog, ILobbyService lobby, IEventBus events)
+        public UiRoot(UiAssets assets, GameCatalog catalog, ILobbyService lobby, ISettingsService settings, IEventBus events)
         {
+            _settings = settings;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
             _panel.themeStyleSheet = assets.Theme;
             _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             _panel.referenceResolution = assets.ReferenceResolution;
-            _panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            _panel.match = 0.5f;
+            // Never smaller than the reference, so layouts also fit on ultrawide and 16:10 monitors.
+            _panel.screenMatchMode = PanelScreenMatchMode.Expand;
 
             // Inactive while it is set up: UIDocument creates its panel as soon as it is enabled.
             _document = new GameObject("UI");
@@ -36,7 +40,9 @@ namespace Arena.UI
 
             VisualElement root = document.rootVisualElement;
             root.styleSheets.Add(assets.Styles);
-            _home = new HomeScreen(assets.Home, root, catalog, lobby);
+            _home = new HomeScreen(assets.Home, root, catalog, lobby, OpenRoster, OpenSettings);
+            _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster);
+            _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
             _match = new MatchScreen(assets.Match, root, catalog, lobby);
@@ -45,6 +51,7 @@ namespace Arena.UI
             {
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
+                events.Subscribe<SettingChanged>(changed => _settingsScreen.Refresh(changed.SettingId)),
                 events.Subscribe<MatchStarted>(OnMatchStarted)
             };
             Show(_home);
@@ -53,8 +60,29 @@ namespace Arena.UI
         public void Dispose()
         {
             foreach (IDisposable subscription in _subscriptions) subscription.Dispose();
+            _roster.Dispose();
             UnityEngine.Object.Destroy(_document);
             UnityEngine.Object.Destroy(_panel);
+        }
+
+        private void OpenRoster()
+        {
+            _roster.Open();
+            Show(_roster);
+        }
+
+        private void CloseRoster()
+        {
+            _roster.Close();
+            Show(_home);
+        }
+
+        private void OpenSettings() => Show(_settingsScreen);
+
+        private void CloseSettings()
+        {
+            _settings.Save();
+            Show(_home);
         }
 
         private void OnLobbyChanged(LobbyChanged change)

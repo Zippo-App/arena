@@ -10,6 +10,8 @@ namespace Arena.UI
         [SerializeField] private StyleSheet styles;
         [SerializeField] private Vector2Int referenceResolution = new Vector2Int(1920, 1080);
         [SerializeField] private VisualTreeAsset home;
+        [SerializeField] private VisualTreeAsset roster;
+        [SerializeField] private VisualTreeAsset settings;
         [SerializeField] private VisualTreeAsset lobby;
         [SerializeField] private VisualTreeAsset loading;
         [SerializeField] private VisualTreeAsset match;
@@ -18,6 +20,8 @@ namespace Arena.UI
         public StyleSheet Styles => styles;
         public Vector2Int ReferenceResolution => referenceResolution;
         public VisualTreeAsset Home => home;
+        public VisualTreeAsset Roster => roster;
+        public VisualTreeAsset Settings => settings;
         public VisualTreeAsset Lobby => lobby;
         public VisualTreeAsset Loading => loading;
         public VisualTreeAsset Match => match;

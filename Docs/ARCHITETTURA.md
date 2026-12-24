@@ -18,7 +18,7 @@
 Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 
 ```
-Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby  <-  Arena.App
+Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
                             <-  Arena.Editor
 ```
 
@@ -26,6 +26,7 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby  <-  Arena.App
 |---|---|
 | `Arena.UI` | Schermate UI Toolkit. Layout in `Assets/_Arena/UI/*.uxml`, stile in `Arena.uss` |
 | `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento |
+| `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
 Combat, VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
@@ -40,6 +41,14 @@ Combat, VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
 `LobbyRoom` contiene le regole e gira solo su chi ospita la stanza. Ogni giocatore riceve uno `LobbySnapshot` filtrato per lui: la scelta degli altri non viene nascosta dall'interfaccia, non viene proprio inviata fino al caricamento.
 
 L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyService`, con giocatori simulati. Per l'online si aggiunge un'altra implementazione e si cambia una riga in `GameApp`.
+
+## Impostazioni
+
+- `SET_Default` elenca le voci. La schermata si costruisce da sola a partire da quell'elenco.
+- I valori del giocatore stanno in `settings.json`, salvati per `id`. Aggiungere o togliere una voce non rovina i file esistenti.
+- Se cambia la struttura del file si aumenta `saveFormatVersion` e si aggiunge la conversione in `SettingsService.Load`. Un file non riconosciuto viene conservato come `settings.json.bak`.
+- Chi deve reagire a una voce ascolta `SettingChanged`, come fanno `DisplaySettings` e `AudioSettingsApplier`.
+- Un nuovo mirino richiede un'opzione in `SET_Default` e la classe `.crosshair--id` in `Arena.uss`.
 
 ## Scene
 

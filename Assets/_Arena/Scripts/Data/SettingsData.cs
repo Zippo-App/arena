@@ -39,6 +39,8 @@ namespace Arena.Data
         [SerializeField] private float max = 1;
         [SerializeField] private float step = 0.05f;
         [SerializeField] private float defaultValue;
+        [Tooltip("Formato del numero mostrato: 0, 0.0, 0% (moltiplica per 100).")]
+        [SerializeField] private string numberFormat = "0.0";
 
         [Header("Choice")]
         [SerializeField] private List<SettingOption> options = new List<SettingOption>();
@@ -52,6 +54,7 @@ namespace Arena.Data
         public float Max => max;
         public float Step => step;
         public float DefaultValue => defaultValue;
+        public string NumberFormat => numberFormat;
         public IReadOnlyList<SettingOption> Options => options;
         public string DefaultOptionId => defaultOptionId;
 

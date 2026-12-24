@@ -15,7 +15,7 @@
 - Gli altri giocatori sono **simulati**. Il gioco online non c'è ancora, quindi **Unisciti a Lobby** controlla il codice ma non può ancora entrare in una stanza.
 - Personaggi e ritratti sono segnaposto fino allo Step 5.
 - Durante il match non ci si muove: controlli e camera di gioco arrivano nello Step 4.
-- Addestramento, Roster e Impostazioni mostrano solo un avviso, fino agli step 3 e 6.
+- Addestramento mostra solo un avviso, fino allo Step 6.
 
 ## Definition of Done
 

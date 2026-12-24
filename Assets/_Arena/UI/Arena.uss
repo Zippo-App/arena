@@ -35,6 +35,9 @@
 .primary-button,
 .secondary-button,
 .arena-button,
+.stepper-button,
+.selector-card,
+.move-button,
 .character-card {
     margin: 0;
     padding: 0 28px;
@@ -50,6 +53,9 @@
 .unity-button.mode-button:hover:enabled,
 .unity-button.secondary-button:hover:enabled,
 .unity-button.arena-button:hover:enabled,
+.unity-button.stepper-button:hover:enabled,
+.unity-button.selector-card:hover:enabled,
+.unity-button.move-button:hover:enabled,
 .unity-button.character-card:hover:enabled {
     background-color: var(--raised-hover);
     border-color: var(--accent);
@@ -61,6 +67,7 @@
 .unity-button.primary-button:focus,
 .unity-button.secondary-button:focus,
 .unity-button.arena-button:focus,
+.unity-button.stepper-button:focus,
 .unity-button.character-card:focus {
     border-color: var(--text);
 }
@@ -441,4 +448,309 @@
 
 .match-panel .secondary-button {
     margin-top: 20px;
+}
+
+/* Roster: 1/4 picture, 1/4 moves, 2/4 video */
+
+.roster {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    background-color: var(--ink);
+}
+
+.roster-picture {
+    width: 25%;
+}
+
+.roster-portrait {
+    flex-grow: 1;
+}
+
+.roster-portrait .portrait-initial {
+    font-size: 260px;
+}
+
+.roster-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 28px 32px;
+    background-color: var(--panel);
+}
+
+.roster-name {
+    font-size: 52px;
+    -unity-font-style: bold;
+    color: var(--text);
+}
+
+.roster-health {
+    color: var(--muted);
+}
+
+/* The bottom space keeps the list clear of the selector */
+.roster-moves {
+    width: 25%;
+    padding: 40px 24px 0 32px;
+    margin-bottom: 172px;
+}
+
+.move-button {
+    height: 52px;
+    margin-bottom: 6px;
+    padding: 0 16px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.move-keys {
+    width: 132px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    color: var(--text);
+}
+
+.move-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 19px;
+    -unity-text-align: middle-left;
+    color: var(--muted);
+}
+
+.roster-moves .section-title {
+    margin: 6px 0 10px 0;
+}
+
+.roster-preview {
+    width: 50%;
+    padding: 40px 48px 172px 24px;
+}
+
+.video {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background-color: rgb(10, 9, 8);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.no-video {
+    color: var(--muted);
+}
+
+.move-title {
+    margin-top: 24px;
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: var(--text);
+}
+
+.move-details,
+.move-description {
+    margin-top: 8px;
+    white-space: normal;
+    color: var(--muted);
+}
+
+.move-description {
+    color: var(--text);
+}
+
+.roster-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    align-items: center;
+}
+
+.selector {
+    flex-direction: row;
+}
+
+.selector-card {
+    width: 128px;
+    height: 132px;
+    margin: 0 8px;
+    padding: 0;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+.selector-portrait {
+    flex-grow: 1;
+}
+
+.selector-portrait .portrait-initial {
+    font-size: 48px;
+}
+
+.selector-name {
+    margin: 4px 0;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    color: var(--text);
+}
+
+.roster-back {
+    position: absolute;
+    left: 32px;
+    top: 32px;
+}
+
+/* Settings */
+
+.settings-body {
+    flex-grow: 1;
+    flex-direction: row;
+    margin: 32px 0;
+}
+
+.settings-list {
+    width: 66%;
+    padding-right: 64px;
+}
+
+.settings-side {
+    width: 34%;
+}
+
+.setting-group {
+    margin-bottom: 20px;
+}
+
+.setting-row {
+    height: 64px;
+    margin-bottom: 6px;
+    padding: 0 24px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px;
+    background-color: var(--raised);
+}
+
+.setting-name {
+    color: var(--text);
+}
+
+.setting-control {
+    width: 520px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.setting-slider {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.setting-slider .unity-base-slider__tracker {
+    height: 6px;
+    margin-top: -3px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: var(--line);
+}
+
+.setting-slider .unity-base-slider__dragger {
+    width: 16px;
+    height: 28px;
+    margin-top: -14px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--accent);
+}
+
+.setting-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.setting-value {
+    width: 100px;
+    -unity-text-align: middle-right;
+    color: var(--text);
+}
+
+.stepper-button {
+    width: 56px;
+    height: 48px;
+    padding: 0;
+}
+
+.stepper-value {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    color: var(--text);
+}
+
+.crosshair-preview {
+    height: 320px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background-color: rgb(84, 75, 68);
+}
+
+/* Crosshair: one crosshair--id class per option in SET_Default */
+
+.crosshair {
+    width: 32px;
+    height: 32px;
+}
+
+.crosshair-horizontal,
+.crosshair-vertical,
+.crosshair-center {
+    position: absolute;
+    display: none;
+    background-color: rgb(255, 255, 255);
+}
+
+.crosshair-horizontal {
+    left: 4px;
+    top: 15px;
+    width: 24px;
+    height: 2px;
+}
+
+.crosshair-vertical {
+    left: 15px;
+    top: 4px;
+    width: 2px;
+    height: 24px;
+}
+
+.crosshair-center {
+    left: 13px;
+    top: 13px;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.crosshair--dot .crosshair-center,
+.crosshair--cross .crosshair-horizontal,
+.crosshair--cross .crosshair-vertical,
+.crosshair--circle .crosshair-center {
+    display: flex;
+}
+
+.crosshair--circle .crosshair-center {
+    left: 4px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    border-width: 2px;
+    border-radius: 12px;
+    border-color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0);
 }

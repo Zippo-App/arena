@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
 using Arena.Lobby;
+using Arena.Settings;
 using Arena.UI;
 using UnityEngine;
 
@@ -18,6 +20,7 @@ namespace Arena.App
     {
         /// <summary>Part of the loading bar taken by the arena; the rest is models and effects.</summary>
         private const float SceneShare = 0.7f;
+        private const string SettingsFile = "settings.json";
 
         [SerializeField] private GameCatalog catalog;
         [SerializeField] private UiAssets uiAssets;
@@ -26,6 +29,9 @@ namespace Arena.App
 
         private EventBus _events;
         private ILobbyService _lobby;
+        private SettingsService _settings;
+        private DisplaySettings _display;
+        private AudioSettingsApplier _audio;
         private UiRoot _ui;
         private ArenaSceneLoader _arena;
         private MatchAssets _assets;
@@ -37,11 +43,17 @@ namespace Arena.App
         private void Awake()
         {
             _events = new EventBus();
+            _display = new DisplaySettings();
+            _settings = new SettingsService(
+                catalog.Settings, _display,
+                new FileSettingsStorage(Path.Combine(Application.persistentDataPath, SettingsFile)), _events);
+            _display.Start(_settings, _events);
+            _audio = new AudioSettingsApplier(_settings, _events);
             _lobby = new LocalLobbyService(catalog, _events, "Giocatore 1", new System.Random());
             _arena = new ArenaSceneLoader();
             _assets = new MatchAssets(placeholderModel);
             _spawner = new MatchSpawner(catalog, _assets);
-            _ui = new UiRoot(uiAssets, catalog, _lobby, _events);
+            _ui = new UiRoot(uiAssets, catalog, _lobby, _settings, _events);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
         }
 
@@ -57,6 +69,10 @@ namespace Arena.App
         {
             _lobbySubscription?.Dispose();
             _ui?.Dispose();
+            _display?.Dispose();
+            _audio?.Dispose();
+            // Covers closing the game from the settings screen.
+            _settings?.Save();
         }
 
         private void OnLobbyChanged(LobbyChanged change)

@@ -25,6 +25,7 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 0
+    numberFormat: 0.0
     options:
     - id: fullscreen
       displayName: Intero
@@ -39,6 +40,7 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 0
+    numberFormat: 0.0
     options: []
     defaultOptionId: 
   - id: camera.sensitivity
@@ -49,6 +51,7 @@ MonoBehaviour:
     max: 10
     step: 0.1
     defaultValue: 1
+    numberFormat: 0.0
     options: []
     defaultOptionId: 
   - id: camera.fov
@@ -59,6 +62,7 @@ MonoBehaviour:
     max: 100
     step: 1
     defaultValue: 75
+    numberFormat: 0
     options: []
     defaultOptionId: 
   - id: hud.crosshair
@@ -69,6 +73,7 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 0
+    numberFormat: 0.0
     options:
     - id: dot
       displayName: Punto
@@ -85,6 +90,7 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 1
+    numberFormat: 0%
     options: []
     defaultOptionId: 
   - id: audio.music
@@ -95,6 +101,7 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 0.8
+    numberFormat: 0%
     options: []
     defaultOptionId: 
   - id: audio.sfx
@@ -105,5 +112,6 @@ MonoBehaviour:
     max: 1
     step: 0.05
     defaultValue: 1
+    numberFormat: 0%
     options: []
     defaultOptionId: 

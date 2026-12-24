@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
@@ -17,7 +18,7 @@ namespace Arena.UI
         private readonly Label _joinMessage;
         private readonly ILobbyService _lobby;
 
-        public HomeScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby)
+        public HomeScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, Action openRoster, Action openSettings)
             : base(layout, parent)
         {
             _lobby = lobby;
@@ -30,8 +31,8 @@ namespace Arena.UI
 
             _playButton.clicked += () => OpenModes(!_modeWindow.visible);
             Get<Button>("training-button").clicked += () => ShowNotice("L'area di addestramento arriva nello Step 6.");
-            Get<Button>("roster-button").clicked += () => ShowNotice("Il Roster arriva nello Step 3.");
-            Get<Button>("settings-button").clicked += () => ShowNotice("Le Impostazioni arrivano nello Step 3.");
+            Get<Button>("roster-button").clicked += openRoster;
+            Get<Button>("settings-button").clicked += openSettings;
 
             VisualElement list = Get<VisualElement>("mode-list");
             foreach (ModeData mode in catalog.Modes.OrderBy(mode => mode.MenuOrder))
