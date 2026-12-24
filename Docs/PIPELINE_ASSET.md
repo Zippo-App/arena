@@ -44,6 +44,8 @@ Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Rough
 
 6. **Unity.** Al primo import applica da solo tipo di rig, animazioni e texture, e segnala i nomi non conformi. I materiali si fanno a mano, accanto al modello.
 
+I file `.meta` devono contenere le impostazioni complete. Con il solo `guid` Unity li legge come una versione vecchissima e importa immagini e modelli in modo sbagliato.
+
 Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 
 ## Personaggi

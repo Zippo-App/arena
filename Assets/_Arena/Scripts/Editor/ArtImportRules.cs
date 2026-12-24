@@ -19,9 +19,6 @@ namespace Arena.EditorTools
 
         private bool IsFirstImport => assetImporter.importSettingsMissing;
 
-        /// <summary>To raise when a rule changes: Unity then imports the files again by itself.</summary>
-        public override uint GetVersion() => 1;
-
         private void OnPreprocessAsset()
         {
             if (!assetPath.StartsWith(ArtRoot) || AssetDatabase.IsValidFolder(assetPath)) return;
@@ -76,27 +73,23 @@ namespace Arena.EditorTools
 
         private void OnPreprocessTexture()
         {
-            bool isInterface = assetPath.StartsWith(InterfaceRoot);
-            if (!isInterface && !assetPath.StartsWith(ArtRoot)) return;
+            if (assetPath.StartsWith(InterfaceRoot) && IsFirstImport)
+            {
+                // Thin lines and cut corners lose their edges when compressed.
+                var picture = (TextureImporter)assetImporter;
+                picture.mipmapEnabled = false;
+                picture.textureCompression = TextureImporterCompression.Uncompressed;
+                picture.alphaIsTransparency = true;
+                return;
+            }
+
+            if (!assetPath.StartsWith(ArtRoot)) return;
 
             var importer = (TextureImporter)assetImporter;
             string fileName = Path.GetFileNameWithoutExtension(assetPath);
             // The data refer to these pictures as sprites.
             bool isSprite = fileName.StartsWith("POR_") || fileName.StartsWith("ICN_");
-            // A .meta with only the guid makes Unity import the picture as a cubemap, which nothing here uses.
-            bool isCubemap = importer.textureShape != TextureImporterShape.Texture2D;
-            if (!isSprite && !isCubemap && !IsFirstImport) return;
-
-            if (isCubemap || IsFirstImport) ApplyDefaults(importer);
-
-            if (isInterface)
-            {
-                // Thin lines and cut corners lose their edges when compressed.
-                importer.mipmapEnabled = false;
-                importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.alphaIsTransparency = true;
-                return;
-            }
+            if (!isSprite && !IsFirstImport) return;
 
             if (isSprite)
             {
@@ -112,20 +105,6 @@ namespace Arena.EditorTools
             {
                 importer.sRGBTexture = false;
             }
-        }
-
-        private static void ApplyDefaults(TextureImporter importer)
-        {
-            importer.textureType = TextureImporterType.Default;
-            importer.textureShape = TextureImporterShape.Texture2D;
-            importer.sRGBTexture = true;
-            importer.alphaSource = TextureImporterAlphaSource.FromInput;
-            importer.mipmapEnabled = true;
-            importer.wrapMode = TextureWrapMode.Repeat;
-            importer.filterMode = FilterMode.Bilinear;
-            importer.npotScale = TextureImporterNPOTScale.ToNearest;
-            importer.maxTextureSize = 2048;
-            importer.textureCompression = TextureImporterCompression.Compressed;
         }
     }
 }
