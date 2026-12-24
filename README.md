@@ -6,7 +6,7 @@ Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28
 
 ## Requisiti
 
-- Unity **6000.3 LTS** con il modulo *Windows Build Support*. Il progetto indica la 6000.3.31f1: con un'altra patch 6000.3 accetta il cambio di versione che Unity Hub propone
+- Unity **6000.7.1f1 LTS** con il modulo *Windows Build Support*
 - Git con **Git LFS**
 - Blender 4.2 o successivo, solo per la pipeline degli asset
 
