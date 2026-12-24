@@ -1,5 +1,5 @@
-// Effects: flat colors from the vertices. Alpha 1 glows, alpha 0 is lit like the characters.
-Shader "Arena/Effect"
+// Effects and arenas: flat colors from the vertices. Alpha 1 glows, alpha 0 is lit like the characters.
+Shader "Arena/Flat"
 {
     Properties
     {
@@ -36,13 +36,15 @@ Shader "Arena/Effect"
 
         Pass
         {
-            Name "Effect"
+            Name "Flat"
             Tags { "LightMode" = "UniversalForward" }
             Cull Off
 
             HLSLPROGRAM
             #pragma vertex Vertex
             #pragma fragment Fragment
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -52,12 +54,14 @@ Shader "Arena/Effect"
                 half4 color : COLOR;
                 half3 normalWS : TEXCOORD0;
                 half fog : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
 
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.color = input.color;
                 output.fog = ComputeFogFactor(output.positionCS.z);
@@ -66,8 +70,8 @@ Shader "Arena/Effect"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                Light sun = GetMainLight();
-                half lit = step(0.1h, dot(normalize(input.normalWS), sun.direction));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                half lit = step(0.1h, dot(normalize(input.normalWS), sun.direction)) * step(0.5h, sun.shadowAttenuation);
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
                 half3 solid = color * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sun.color;
                 half3 result = lerp(solid, color * _Glow, input.color.a);
@@ -108,6 +112,33 @@ Shader "Arena/Effect"
             half4 Fragment(Varyings input) : SV_Target
             {
                 return half4(MixFog(_OutlineColor.rgb, input.fog), 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+
+            float4 Vertex(Attributes input) : SV_POSITION
+            {
+                float3 position = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normal = TransformObjectToWorldNormal(input.normalOS);
+                return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(position, normal, _LightDirection)));
+            }
+
+            half4 Fragment() : SV_Target
+            {
+                return 0;
             }
             ENDHLSL
         }
