@@ -40,6 +40,7 @@ namespace Arena.Gameplay
         public ArenaData Arena;
         public IReadOnlyList<SpawnedPlayer> Players;
         public Func<GameObject, Transform, GameObject> CreateEffect;
+        public Func<CharacterData, GameObject> CreateModel;
         public Camera Camera;
         public ISettingsService Settings;
         public IEventBus Events;
@@ -67,11 +68,18 @@ namespace Arena.Gameplay
         protected bool HasEnded { get; private set; }
         /// <summary>Seconds since the start, on this machine.</summary>
         protected float Clock { get; private set; }
+        /// <summary>Null in normal matches.</summary>
+        protected virtual ITrainingControls Training => null;
 
         public static MatchRunner Begin(MatchSetup setup, bool isHost)
         {
-            var match = new GameObject("Match");
-            MatchRunner runner = isHost ? (MatchRunner)match.AddComponent<HostMatch>() : match.AddComponent<GuestMatch>();
+            if (isHost) return Begin<HostMatch>(setup);
+            return Begin<GuestMatch>(setup);
+        }
+
+        public static T Begin<T>(MatchSetup setup) where T : MatchRunner
+        {
+            T runner = new GameObject("Match").AddComponent<T>();
             runner.Initialize(setup);
             return runner;
         }
@@ -101,6 +109,11 @@ namespace Arena.Gameplay
         protected abstract void TickBody(FighterBody body, float deltaSeconds);
         protected abstract void SendPacket();
 
+        /// <summary>Called for each fighter that enters, before it has a controller.</summary>
+        protected virtual void OnAdded(FighterBody body)
+        {
+        }
+
         /// <summary>Called once, when all the bodies are ready.</summary>
         protected abstract void OnBegin();
 
@@ -111,6 +124,21 @@ namespace Arena.Gameplay
         protected int IndexOf(FighterBody body) => _bodies.IndexOf(body);
 
         protected int IndexOf(FighterBody body, AbilityData ability) => CharacterOf(body).AllAbilities.ToList().IndexOf(ability);
+
+        /// <summary>Another fighter takes the place of the local one. The model is already where it has to be.</summary>
+        protected FighterBody ReplaceLocal(FighterBody current, SpawnedPlayer player)
+        {
+            Attacks.Clear();
+            // Disabled now, because Unity destroys it only at the end of the frame.
+            current.Transform.gameObject.SetActive(false);
+            Destroy(current.Transform.gameObject);
+
+            FighterBody body = CreateBody(player);
+            _bodies[IndexOf(current)] = body;
+            _camera.Retarget(body.Transform);
+            body.Controller = CreateLocalController(body);
+            return body;
+        }
 
         protected void Listen(IDisposable subscription) => _subscriptions.Add(subscription);
 
@@ -136,13 +164,7 @@ namespace Arena.Gameplay
             _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
 
-            foreach (SpawnedPlayer player in setup.Players)
-            {
-                setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
-                var body = new FighterBody(CreateFighter(player, character), setup.Catalog.Movement, player.Model);
-                body.Fighter.Released += release => OnReleased(body, release);
-                _bodies.Add(body);
-            }
+            foreach (SpawnedPlayer player in setup.Players) _bodies.Add(CreateBody(player));
 
             for (int index = 0; index < _bodies.Count; index++)
             {
@@ -150,7 +172,7 @@ namespace Arena.Gameplay
                 if (body.Fighter.IsLocal)
                 {
                     _camera.Begin(setup.Catalog.GameCamera, setup.Settings, body.Transform);
-                    body.Controller = new PlayerController(body.Fighter, setup.Catalog.Controls, _camera);
+                    body.Controller = CreateLocalController(body);
                 }
                 else
                 {
@@ -163,8 +185,20 @@ namespace Arena.Gameplay
             setup.Channel.MatchMessageReceived += OnMessage;
             OnBegin();
             SetCursorFree(false);
-            setup.Events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList()));
+            setup.Events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList(), Training));
         }
+
+        private FighterBody CreateBody(SpawnedPlayer player)
+        {
+            Setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
+            var body = new FighterBody(CreateFighter(player, character), Setup.Catalog.Movement, player.Model);
+            body.Fighter.Released += release => OnReleased(body, release);
+            OnAdded(body);
+            return body;
+        }
+
+        private FighterController CreateLocalController(FighterBody body) =>
+            new PlayerController(body.Fighter, Setup.Catalog.Controls, _camera);
 
         private void Update()
         {

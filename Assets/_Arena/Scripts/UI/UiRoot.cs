@@ -23,7 +23,9 @@ namespace Arena.UI
         private UiScreen _visible;
         private UiScreen _openedSettings;
 
-        public UiRoot(UiAssets assets, GameCatalog catalog, ILobbyService lobby, ISettingsService settings, IEventBus events)
+        public UiRoot(
+            UiAssets assets, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
+            ISettingsService settings, IEventBus events, Action quitGame)
         {
             _menuKey = catalog.Controls.Menu;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -43,12 +45,12 @@ namespace Arena.UI
             VisualElement root = document.rootVisualElement;
             _root = root;
             root.styleSheets.Add(assets.Styles);
-            _home = new HomeScreen(assets.Home, root, catalog, lobby, OpenRoster, OpenSettings);
+            _home = new HomeScreen(assets.Home, root, catalog, lobby, training, OpenRoster, OpenSettings, quitGame);
             _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster);
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby, settings, events, OpenSettings);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, OpenSettings);
 
             _subscriptions = new[]
             {
@@ -57,6 +59,12 @@ namespace Arena.UI
                 events.Subscribe<SettingChanged>(OnSettingChanged),
                 events.Subscribe<MatchStarted>(OnMatchStarted),
                 events.Subscribe<HitLanded>(_match.OnHit),
+                events.Subscribe<LocalFighterChanged>(_match.OnLocalFighterChanged),
+                events.Subscribe<ComboStarted>(_match.ComboCheck.OnStarted),
+                events.Subscribe<ComboCompleted>(_match.ComboCheck.OnCompleted),
+                events.Subscribe<ComboMissed>(_match.ComboCheck.OnMissed),
+                events.Subscribe<SignatureCancelUsed>(_match.ComboCheck.OnCancelled),
+                events.Subscribe<TrainingEnded>(OnTrainingEnded),
                 events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
                 events.Subscribe<ComboMissed>(_match.OnComboMissed),
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
@@ -136,8 +144,15 @@ namespace Arena.UI
 
         private void OnMatchStarted(MatchStarted started)
         {
-            _match.Begin(started.Fighters);
+            _match.Begin(started.Fighters, started.Training);
             Show(_match);
+        }
+
+        private void OnTrainingEnded(TrainingEnded ended)
+        {
+            _home.Reset();
+            if (ended.HasFailed) _home.ShowNotice("L'area di addestramento non si è aperta.");
+            Show(_home);
         }
 
         private void Show(UiScreen screen)

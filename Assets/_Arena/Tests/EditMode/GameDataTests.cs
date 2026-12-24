@@ -34,6 +34,7 @@ namespace Arena.Tests
             _catalog.Controls.Validate(report);
             _catalog.GameCamera.Validate(report);
             _catalog.Bots.Validate(report);
+            _catalog.Training.Validate(report);
             foreach (ArenaData arena in _catalog.Arenas) arena.Validate(report);
             foreach (ModeData mode in _catalog.Modes) mode.Validate(report);
             foreach (CharacterData character in _catalog.Characters)

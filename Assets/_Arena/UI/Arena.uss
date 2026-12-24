@@ -52,6 +52,8 @@
 .loading-card,
 .setting-row,
 .hud-bar,
+.combo-check,
+.combo-check-hit,
 .video-frame {
     border-width: 0;
     border-radius: 0;
@@ -70,7 +72,8 @@
 .slot,
 .setting-row,
 .other,
-.hud-bar {
+.hud-bar,
+.combo-check-hit {
     -unity-slice-scale: 0.6px;
 }
 
@@ -78,6 +81,7 @@
 .mode-window,
 .dialog,
 .other,
+.combo-check,
 .roster-caption {
     background-image: url("Textures/UI_Pannello.png");
 }
@@ -90,6 +94,7 @@
 
 .slot-empty,
 .hud-bar,
+.combo-check-hit,
 .video-frame {
     background-image: url("Textures/UI_Fessura.png");
 }
@@ -206,6 +211,12 @@
     margin-bottom: 20px;
     font-size: 34px;
     -unity-text-align: middle-left;
+}
+
+.exit-button {
+    position: absolute;
+    left: 64px;
+    bottom: 56px;
 }
 
 .notice {
@@ -654,6 +665,7 @@
     top: 0;
     right: 0;
     bottom: 0;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     background-color: rgba(11, 9, 13, 0.6);
@@ -662,6 +674,100 @@
 .dialog {
     width: 520px;
     padding: 40px 40px 20px 40px;
+}
+
+/* Training: test controls next to the menu, Combo Check on the right of the screen */
+.training-tools {
+    width: 600px;
+    margin-right: 24px;
+}
+
+.training-label {
+    font-size: 20px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.training-heading {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.training-value {
+    font-size: 24px;
+    -unity-font-definition: var(--font-bold);
+    color: var(--text);
+}
+
+.training-row {
+    flex-direction: row;
+    margin: 0 -6px 20px -6px;
+}
+
+.training-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 60px;
+    margin: 0 6px;
+}
+
+.setting-slider.training-slider {
+    flex-grow: 0;
+    height: 28px;
+    margin-bottom: 18px;
+}
+
+.combo-check {
+    position: absolute;
+    right: 32px;
+    top: 32px;
+    width: 400px;
+    padding: 24px 28px 20px 28px;
+}
+
+.combo-check-hits {
+    flex-direction: row;
+    margin: 0 -4px 12px -4px;
+}
+
+.combo-check-hit {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 56px;
+    margin: 0 4px;
+    font-size: 24px;
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    color: var(--muted);
+}
+
+.combo-check-hit.landed {
+    background-image: url("Textures/UI_Piastra_Pronta.png");
+    color: var(--text);
+}
+
+.combo-check-hit.missed {
+    color: var(--enemy);
+}
+
+.combo-check-line {
+    height: 32px;
+    font-size: 21px;
+    color: var(--text);
+}
+
+.combo-check-cancel {
+    color: var(--accent);
+}
+
+.combo-check-history {
+    margin-top: 8px;
+}
+
+.combo-check-past {
+    height: 28px;
+    font-size: 18px;
+    color: var(--muted);
 }
 
 .result-title {

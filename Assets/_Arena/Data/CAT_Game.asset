@@ -23,6 +23,7 @@ MonoBehaviour:
   gameCamera: {fileID: 11400000, guid: ec9502309bd41db85d9ff707e6f8afa1, type: 2}
   bots: {fileID: 11400000, guid: 361eaed2a5413433053530fee7e02d18, type: 2}
   settings: {fileID: 11400000, guid: 63f61be31b037c41201dc54dda1ef7e1, type: 2}
+  training: {fileID: 11400000, guid: 437cc7983a5df991f99c212da2e003f6, type: 2}
   characters:
   - {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
   - {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}

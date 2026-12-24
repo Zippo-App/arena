@@ -66,8 +66,8 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - I colori sono nei vertici, senza texture. L'alfa del colore indica quanto la superficie brilla.
 - **Arena:** shader `Arena/Flat`. `_Wear` regola graffi e macchie. Le piante hanno il loro materiale, con `_Wear` a 0.
 - **Effetti:** shader `Arena/Effect`. La coordinata UV y sceglie la materia: 0 roccia, 0,5 fumo, 1 fuoco. La x è l'altezza nella fiamma o la quantità di vene accese.
-- Le forme si generano con `Tools/Blender/effetti.py` e `Tools/Blender/arena_elementale.py`. I comandi sono in testa ai due file.
-- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi. Le misure delle collisioni sono in `ArtSource/Blender/ENV_Elementale_v002.json`, scritto insieme al modello.
+- Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`.
+- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi. Le misure delle collisioni sono in `ArtSource/Blender/ENV_Elementale_v002.json`, scritto insieme al modello. Per `ARN_Addestramento` vale lo stesso.
 
 ## Registro Meshy
 

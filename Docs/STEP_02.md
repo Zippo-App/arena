@@ -15,7 +15,7 @@
 - Gli altri giocatori sono **simulati**. Il gioco online arriva con lo [Step 4B](STEP_04B.md).
 - Personaggi e ritratti sono segnaposto fino allo Step 5.
 - Durante il match non ci si muove: controlli e camera di gioco arrivano nello Step 4.
-- Addestramento mostra solo un avviso, fino allo Step 6.
+- Addestramento arriva con lo [Step 6](STEP_06.md).
 
 ## Definition of Done
 

@@ -54,6 +54,15 @@ namespace Arena.Combat
             if (_rules.DamageTakenInterruptsRecovery) _secondsSinceInterruption = 0f;
         }
 
+        /// <summary>Only for training. It also ends a Burnout, unless the value is the maximum.</summary>
+        public void Set(float value)
+        {
+            IsInBurnout = false;
+            Value = 0f;
+            _secondsSinceInterruption = 0f;
+            Add(Math.Max(0f, value));
+        }
+
         public void Tick(float deltaSeconds)
         {
             _secondsSinceDodge += deltaSeconds;

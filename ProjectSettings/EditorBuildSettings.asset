@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Arena/Scenes/ARN_Elementale.unity
     guid: aad2e384e4e6a71be91d7d83bf335ce8
+  - enabled: 1
+    path: Assets/_Arena/Scenes/ARN_Addestramento.unity
+    guid: 9a8a4c2526c7325b5ce35eccfe14b593
   m_configObjects: {}

@@ -43,15 +43,18 @@ namespace Arena.UI
         private readonly VisualElement _menu;
         private readonly VisualElement _result;
         private readonly Label _resultTitle;
+        private readonly Label _menuTitle;
+        private readonly TrainingPanel _training;
         private readonly List<Row> _rows = new List<Row>();
         private IFighterView _local;
         private float _hitMarkerSecondsLeft;
         private float _messageSecondsLeft;
         private bool _menuIsOpen;
+        private bool _isTraining;
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
-            ILobbyService lobby, ISettingsService settings, IEventBus events, Action openSettings)
+            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Action openSettings)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -70,26 +73,39 @@ namespace Arena.UI
             _statuses = Get<Label>("statuses");
             _message = Get<Label>("message");
             _menu = Get<VisualElement>("menu");
+            _menuTitle = Get<Label>("menu-title");
             _result = Get<VisualElement>("result");
             _resultTitle = Get<Label>("result-title");
             Get<VisualElement>("aim").Add(_crosshair);
+            _training = new TrainingPanel(Root, catalog);
 
             Get<Button>("resume-button").clicked += () => SetMenuOpen(false);
             Get<Button>("settings-button").clicked += openSettings;
             _lobby = lobby;
             _lobbyButtons = new[] { Get<Button>("lobby-button"), Get<Button>("result-lobby-button") };
             foreach (Button button in _lobbyButtons) button.clicked += lobby.EndMatch;
-            Get<Button>("quit-button").clicked += lobby.Leave;
+            Get<Button>("quit-button").clicked += () =>
+            {
+                if (_isTraining) training.Leave();
+                else lobby.Leave();
+            };
             Get<Button>("result-quit-button").clicked += lobby.Leave;
         }
 
-        public void Begin(IReadOnlyList<IFighterView> fighters)
+        public ComboCheck ComboCheck => _training.ComboCheck;
+
+        /// <summary>The training controls are null in normal matches.</summary>
+        public void Begin(IReadOnlyList<IFighterView> fighters, ITrainingControls training)
         {
+            _isTraining = training != null;
             _local = fighters.First(fighter => fighter.IsLocal);
             RefreshCrosshair();
-            bool isHost = _lobby.Current.LocalPlayer.IsHost;
+            _training.Begin(training, _local);
+            _menuTitle.text = _isTraining ? "Addestramento" : "Il match continua";
+            bool isHost = !_isTraining && _lobby.Current.LocalPlayer.IsHost;
             foreach (Button button in _lobbyButtons)
             {
+                SetShown(button, !_isTraining);
                 button.SetEnabled(isHost);
                 button.text = isHost ? "Torna in lobby" : "Torna in lobby: decide chi ospita";
             }
@@ -106,6 +122,12 @@ namespace Arena.UI
             Refresh(0f);
         }
 
+        public void OnLocalFighterChanged(LocalFighterChanged change)
+        {
+            _local = change.Fighter;
+            _training.Follow(_local);
+        }
+
         public void Refresh(float deltaSeconds)
         {
             SetFill(_healthFill, _local.Health / _local.MaxHealth);
@@ -117,6 +139,7 @@ namespace Arena.UI
             _ultimateText.text = _local.UltimatePercent >= 100f ? "Q pronta" : $"Q {Mathf.FloorToInt(_local.UltimatePercent)}%";
             _combo.text = ComboText();
             _statuses.text = StatusText(_local);
+            _training.Refresh();
 
             foreach (Row row in _rows)
             {

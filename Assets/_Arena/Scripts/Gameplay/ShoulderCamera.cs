@@ -43,6 +43,9 @@ namespace Arena.Gameplay
             Follow();
         }
 
+        /// <summary>Moves to another fighter, still looking in the same direction.</summary>
+        public void Retarget(Transform target) => _target = target;
+
         public void Look(float mouseX, float mouseY)
         {
             float degrees = _data.DegreesPerMouseUnit * _settings.GetNumber(SettingIds.CameraSensitivity);

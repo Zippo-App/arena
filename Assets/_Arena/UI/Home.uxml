@@ -7,6 +7,7 @@
         <ui:Button name="roster-button" text="Roster" class="menu-button" />
         <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
         <ui:Label name="notice" class="notice" />
+        <ui:Button name="exit-button" text="Esci dal gioco" class="secondary-button exit-button" />
     </ui:VisualElement>
     <ui:VisualElement name="mode-window" class="mode-window">
         <ui:Label text="Scegli la modalità" class="section-title" />

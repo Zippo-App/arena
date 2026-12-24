@@ -147,6 +147,57 @@ namespace Arena.Tests
             Assert.IsFalse(fighter.TryUse(CombatInput.Light));
         }
 
+        [Test]
+        public void TrainingFatigue_AtTheMaximumStartsBurnout_AndAnyOtherValueEndsIt()
+        {
+            Fighter fighter = Create();
+            var changes = new List<bool>();
+            _events.Subscribe<BurnoutChanged>(change => changes.Add(change.Active));
+
+            fighter.SetFatigue(60f);
+            Assert.AreEqual(60f, fighter.Fatigue);
+            Assert.IsFalse(fighter.IsInBurnout);
+            fighter.SetFatigue(fighter.MaxFatigue);
+            Assert.IsTrue(fighter.IsInBurnout);
+            fighter.SetFatigue(0f);
+            Assert.IsFalse(fighter.IsInBurnout);
+            Assert.AreEqual(0f, fighter.Fatigue);
+            CollectionAssert.AreEqual(new[] { true, false }, changes);
+        }
+
+        [Test]
+        public void TrainingBurnout_LastsAsLongAsInAMatch()
+        {
+            Fighter fighter = Create();
+            fighter.SetFatigue(fighter.MaxFatigue);
+            Run(fighter, _catalog.Fatigue.BurnoutDurationSeconds - 0.1f);
+            Assert.IsTrue(fighter.IsInBurnout);
+            Run(fighter, 0.2f);
+            Assert.IsFalse(fighter.IsInBurnout);
+        }
+
+        [Test]
+        public void TrainingCharge_MakesTheUltimateReady()
+        {
+            Fighter fighter = Create();
+            fighter.FillUltimate();
+            Assert.IsTrue(fighter.TryUse(CombatInput.Ultimate));
+        }
+
+        [Test]
+        public void RestoredFighter_IsAliveAndWithoutStatusEffects()
+        {
+            Fighter fighter = Create();
+            fighter.AddStatus(_character.StatusEffect, 2, "b");
+            fighter.TakeDamage(fighter.MaxHealth * 2f);
+            Assert.IsFalse(fighter.IsAlive);
+
+            fighter.Restore();
+            Assert.IsTrue(fighter.IsAlive);
+            Assert.AreEqual(fighter.MaxHealth, fighter.Health);
+            Assert.IsEmpty(fighter.Statuses);
+        }
+
         private Fighter Create(float fatigue = 0f)
         {
             var player = new MatchPlayer("a", "A", "terra", 0, 0, fatigue, 0f);

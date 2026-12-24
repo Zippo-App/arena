@@ -102,6 +102,19 @@ namespace Arena.Combat
 
         public int ConsumeStatus(StatusEffectData status) => _statuses.Consume(status);
 
+        /// <summary>Only for training: full Health and no status effects, also after being eliminated.</summary>
+        public void Restore()
+        {
+            Health = MaxHealth;
+            _statuses.Clear();
+        }
+
+        /// <summary>Only for training. The maximum starts Burnout, any other value ends it.</summary>
+        public void SetFatigue(float value) => ChangeFatigue(() => _fatigue.Set(value));
+
+        /// <summary>Only for training.</summary>
+        public void FillUltimate() => UltimatePercent = FullCharge;
+
         public void Tick(float deltaSeconds)
         {
             if (!IsAlive) return;

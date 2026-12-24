@@ -22,9 +22,38 @@
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="combo-check" class="combo-check" picking-mode="Ignore">
+        <ui:Label text="Combo Check" class="section-title" />
+        <ui:VisualElement name="combo-check-hits" class="combo-check-hits" />
+        <ui:Label name="combo-check-result" class="combo-check-line" />
+        <ui:Label name="combo-check-cancel" class="combo-check-line combo-check-cancel" />
+        <ui:VisualElement name="combo-check-history" class="combo-check-history" />
+    </ui:VisualElement>
     <ui:VisualElement name="menu" class="overlay">
+        <ui:VisualElement name="training-tools" class="dialog training-tools">
+            <ui:Label text="Prove" class="section-title" />
+            <ui:Label text="Personaggio" class="training-label" />
+            <ui:VisualElement name="training-characters" class="training-row" />
+            <ui:VisualElement class="training-heading">
+                <ui:Label text="Fatica" class="training-label" />
+                <ui:Label name="training-fatigue-value" class="training-value" />
+            </ui:VisualElement>
+            <ui:Slider name="training-fatigue" class="setting-slider training-slider" />
+            <ui:VisualElement class="training-row">
+                <ui:Button name="burnout-button" text="Avvia Burnout" class="secondary-button training-button" />
+                <ui:Button name="burnout-reset-button" text="Azzera Fatica" class="secondary-button training-button" />
+            </ui:VisualElement>
+            <ui:Label text="Ultimate e manichini" class="training-label" />
+            <ui:VisualElement class="training-row">
+                <ui:Button name="ultimate-button" text="Carica Q" class="secondary-button training-button" />
+                <ui:Button name="dummies-button" text="Ripara manichini" class="secondary-button training-button" />
+            </ui:VisualElement>
+            <ui:VisualElement class="training-row">
+                <ui:Button name="combo-check-button" class="secondary-button training-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement class="dialog">
-            <ui:Label text="Il match continua" class="section-title" />
+            <ui:Label name="menu-title" class="section-title" />
             <ui:Button name="resume-button" text="Riprendi" class="menu-button" />
             <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
             <ui:Button name="lobby-button" class="menu-button" />

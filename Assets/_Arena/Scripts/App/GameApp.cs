@@ -56,11 +56,16 @@ namespace Arena.App
             _arena = new ArenaSceneLoader();
             _assets = new MatchAssets(gameplayAssets);
             _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
-            _ui = new UiRoot(uiAssets, catalog, _lobby, _settings, _events);
+            var training = new TrainingSession(
+                catalog.Training, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
+            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _events, Quit);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
         }
 
-        private void Start()
+        private void Start() => ShowBackdrop();
+
+        /// <summary>The menus are drawn over an arena.</summary>
+        private void ShowBackdrop()
         {
             ArenaData backdrop = catalog.Arenas.First(arena => arena.Purpose == ArenaPurpose.Match);
             StartCoroutine(_arena.Load(backdrop.SceneName, _ => { }));
@@ -81,6 +86,15 @@ namespace Arena.App
             _audio?.Dispose();
             // Covers closing the game from the settings screen.
             _settings?.Save();
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.ExitPlaymode();
+#else
+            Application.Quit();
+#endif
         }
 
         private void OnLobbyChanged(LobbyChanged change)
@@ -110,20 +124,35 @@ namespace Arena.App
         private void BeginMatch(LobbySnapshot snapshot)
         {
             catalog.TryGetArena(snapshot.ArenaId, out ArenaData arena);
+            MatchSetup setup = PrepareMatch(arena, _spawner.Spawn(snapshot, _arena.Current));
+            _match = MatchRunner.Begin(setup, snapshot.LocalPlayer.IsHost);
+        }
+
+        private void BeginTraining(ArenaData arena, IReadOnlyList<SpawnedPlayer> players) =>
+            _match = MatchRunner.Begin<TrainingMatch>(PrepareMatch(arena, players));
+
+        private void EndTraining()
+        {
+            EndMatch();
+            ShowBackdrop();
+        }
+
+        private MatchSetup PrepareMatch(ArenaData arena, IReadOnlyList<SpawnedPlayer> players)
+        {
             menuCamera.enabled = false;
-            var setup = new MatchSetup
+            return new MatchSetup
             {
                 Catalog = catalog,
                 Assets = gameplayAssets,
                 Arena = arena,
-                Players = _spawner.Spawn(snapshot, _arena.Current),
+                Players = players,
                 CreateEffect = _assets.Take,
+                CreateModel = _spawner.CreateModel,
                 Camera = menuCamera.GetComponent<Camera>(),
                 Settings = _settings,
                 Events = _events,
                 Channel = _lobby
             };
-            _match = MatchRunner.Begin(setup, snapshot.LocalPlayer.IsHost);
         }
 
         private void EndMatch()

@@ -18,7 +18,9 @@ namespace Arena.UI
         private readonly Label _joinMessage;
         private readonly ILobbyService _lobby;
 
-        public HomeScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, Action openRoster, Action openSettings)
+        public HomeScreen(
+            VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
+            Action openRoster, Action openSettings, Action quitGame)
             : base(layout, parent)
         {
             _lobby = lobby;
@@ -30,9 +32,10 @@ namespace Arena.UI
             _notice = Get<Label>("notice");
 
             _playButton.clicked += () => OpenModes(!_modeWindow.visible);
-            Get<Button>("training-button").clicked += () => ShowNotice("L'area di addestramento arriva nello Step 6.");
+            Get<Button>("training-button").clicked += () => EnterTraining(training);
             Get<Button>("roster-button").clicked += openRoster;
             Get<Button>("settings-button").clicked += openSettings;
+            Get<Button>("exit-button").clicked += quitGame;
 
             VisualElement list = Get<VisualElement>("mode-list");
             foreach (ModeData mode in catalog.Modes.OrderBy(mode => mode.MenuOrder))
@@ -56,8 +59,15 @@ namespace Arena.UI
 
         public void Reset()
         {
+            Root.SetEnabled(true);
             OpenModes(false);
             _notice.text = "";
+        }
+
+        public void ShowNotice(string message)
+        {
+            OpenModes(false);
+            _notice.text = message;
         }
 
         public void ShowRejection(LobbyResult reason)
@@ -99,13 +109,15 @@ namespace Arena.UI
             if (_modeWindow.visible && !IsInside(target, _modeWindow) && !IsInside(target, _playButton)) OpenModes(false);
         }
 
+        private void EnterTraining(ITrainingService training)
+        {
+            ShowNotice("Ingresso nell'area di addestramento...");
+            // Until the area is ready nothing else can start.
+            Root.SetEnabled(false);
+            training.Enter();
+        }
+
         private static bool IsInside(VisualElement element, VisualElement container) =>
             element == container || container.Contains(element);
-
-        private void ShowNotice(string message)
-        {
-            OpenModes(false);
-            _notice.text = message;
-        }
     }
 }

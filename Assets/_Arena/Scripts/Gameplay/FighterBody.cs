@@ -125,6 +125,15 @@ namespace Arena.Gameplay
             else Animation.Die(MetersAboveGround());
         }
 
+        /// <summary>Back on its feet after <see cref="Remove"/>, or simply back in its place.</summary>
+        public void Return(Vector3 position)
+        {
+            Transform.gameObject.SetActive(true);
+            Teleport(position);
+            _dashSecondsLeft = 0f;
+            _lastPosition = position;
+        }
+
         private float MetersAboveGround()
         {
             bool isAboveGround = Physics.Raycast(Transform.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit ground, 20f);

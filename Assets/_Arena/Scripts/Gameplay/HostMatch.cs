@@ -12,7 +12,7 @@ namespace Arena.Gameplay
     /// The match that counts. It runs on the machine of the host, or alone when playing offline,
     /// and it is the only one that decides hits, damage and the result.
     /// </summary>
-    public sealed class HostMatch : MatchRunner
+    public class HostMatch : MatchRunner
     {
         /// <summary>Short, because this is also how far in the past guests are hit.</summary>
         private const float GuestDelaySeconds = 0.05f;
@@ -62,11 +62,11 @@ namespace Arena.Gameplay
             return controller;
         }
 
+        protected override void OnAdded(FighterBody body) =>
+            FighterOf(body).StatusDamaged += (attackerId, damage) => Damage(body, attackerId, damage);
+
         protected override void OnBegin()
         {
-            foreach (FighterBody body in Bodies)
-                FighterOf(body).StatusDamaged += (attackerId, damage) => Damage(body, attackerId, damage);
-
             if (_guests.Count == 0) return;
             foreach (IDisposable subscription in MatchMessages.ForwardEvents(Setup.Events, message => Setup.Channel.SendToGuests(message, true)))
                 Listen(subscription);
@@ -228,6 +228,6 @@ namespace Arena.Gameplay
             Setup.Events.Publish(new FighterEliminated(body.Fighter.PlayerId, attackerId));
         }
 
-        private static Fighter FighterOf(FighterBody body) => (Fighter)body.Fighter;
+        protected static Fighter FighterOf(FighterBody body) => (Fighter)body.Fighter;
     }
 }

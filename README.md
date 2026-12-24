@@ -2,7 +2,7 @@
 
 Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28 m. Solo build desktop native: WebGL non è supportato.
 
-**Stato:** Step 5 di 6. Terra e Fuoco sono completi di modelli, animazioni, abilità ed effetti. Si gioca online con il codice stanza o contro avversari simulati.
+**Stato:** Step 6 di 6. Terra e Fuoco sono completi. Si gioca online con il codice stanza, contro avversari simulati o nell'area di addestramento.
 
 ## Requisiti
 
@@ -34,3 +34,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 4A](Docs/STEP_04A.md): combattimento contro avversari simulati
 - [Step 4B](Docs/STEP_04B.md): online con codice stanza e collegamento a Unity Cloud
 - [Step 5](Docs/STEP_05.md): Terra e Fuoco completi, arena e video del Roster
+- [Step 6](Docs/STEP_06.md): addestramento, menu di prova e build Windows

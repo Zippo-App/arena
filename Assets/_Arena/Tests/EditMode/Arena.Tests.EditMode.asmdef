@@ -8,6 +8,7 @@
         "Arena.Gameplay",
         "Arena.Lobby",
         "Arena.Settings",
+        "Arena.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

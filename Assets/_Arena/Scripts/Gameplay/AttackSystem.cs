@@ -139,6 +139,13 @@ namespace Arena.Gameplay
             (isProjectile ? _projectiles : _areas).Add(attack);
         }
 
+        /// <summary>Takes away everything that is flying or lasting, without results.</summary>
+        public void Clear()
+        {
+            for (int index = _projectiles.Count - 1; index >= 0; index--) Finish(_projectiles, index);
+            for (int index = _areas.Count - 1; index >= 0; index--) Finish(_areas, index);
+        }
+
         public void Tick(float deltaSeconds)
         {
             // Backwards, because finished attacks are removed while iterating.

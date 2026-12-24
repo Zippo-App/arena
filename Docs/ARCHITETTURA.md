@@ -58,6 +58,13 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
 
+### Addestramento
+
+- `TrainingSession` apre l'area senza passare dalla lobby e avvia `TrainingMatch`, che eredita da `HostMatch`: colpi, danni e combo sono quelli di una partita.
+- Cambia solo ciò che serve: i manichini usano `DummyController`, si rialzano e nessuno vince.
+- Il menu conosce solo `ITrainingControls`, che riceve con `MatchStarted`. Nelle partite normali è nullo e i controlli di prova non compaiono, quindi online non si possono usare.
+- `ComboCheck` ascolta gli eventi del combattente e non ripete le regole.
+
 ### Aspetto dei personaggi
 
 - `Fighter` e `HostMatch` non conoscono modelli e animazioni. `FighterBody` crea il `modelPrefab` del personaggio e parla solo con `IFighterAnimation`.
@@ -65,7 +72,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 - `GestureTiming` adatta il gesto a preparazione e recupero dell'abilità: il colpo parte sempre al 40% dell'animazione.
 - Gli effetti sono prefab collegati ai dati. `EffectMotion` ed `EffectParticles` ne muovono le parti.
 
-I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari).
+I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari, addestramento).
 
 ## Impostazioni
 

@@ -54,6 +54,12 @@ namespace Arena.Combat
             return entry.Stacks;
         }
 
+        public void Clear()
+        {
+            _entries.Clear();
+            RefreshStacks();
+        }
+
         public void Tick(float deltaSeconds)
         {
             // A copy, because the damage can end the match and change the list.
