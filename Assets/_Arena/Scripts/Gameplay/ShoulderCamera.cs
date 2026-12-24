@@ -39,7 +39,6 @@ namespace Arena.Gameplay
             _target = target;
             _camera = GetComponent<Camera>();
             _menuFieldOfView = _camera.fieldOfView;
-            _camera.fieldOfView = settings.GetNumber(SettingIds.CameraFov);
             Yaw = target.eulerAngles.y;
             Follow();
         }
@@ -60,6 +59,8 @@ namespace Arena.Gameplay
 
         private void Follow()
         {
+            // Read every frame, because settings can change during the match.
+            _camera.fieldOfView = _settings.GetNumber(SettingIds.CameraFov);
             Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0f);
             Vector3 pivot = _target.position + Vector3.up * _data.PivotHeight;
             Vector3 offset = rotation * new Vector3(_data.ShoulderOffset, 0f, -_data.Distance);

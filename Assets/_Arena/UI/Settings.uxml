@@ -10,7 +10,10 @@
         </ui:VisualElement>
         <ui:VisualElement class="page-footer">
             <ui:Button name="reset-button" text="Ripristina predefinite" class="secondary-button" />
-            <ui:Button name="back-button" text="Salva e chiudi" class="primary-button" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="discard-button" text="Chiudi senza salvare" class="secondary-button" />
+                <ui:Button name="save-button" text="Salva e chiudi" class="primary-button" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

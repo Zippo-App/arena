@@ -31,9 +31,15 @@ namespace Arena.Gameplay
             var direction = new Vector3(Axis(_controls.Left, _controls.Right), 0f, Axis(_controls.Back, _controls.Forward));
             MoveDirection = Quaternion.Euler(0f, Yaw, 0f) * Vector3.ClampMagnitude(direction, 1f);
 
+            WantsToJump = Input.GetKeyDown(_controls.Jump);
+
             foreach (CombatBinding binding in _controls.Combat)
-                if (Input.GetKeyDown(binding.Key)) _fighter.TryUse(binding.Input);
+                if (Input.GetKeyDown(binding.Key) || Repeats(binding)) _fighter.TryUse(binding.Input);
         }
+
+        /// <summary>Waits until the fighter is free, so a held key never replaces a command pressed meanwhile.</summary>
+        private bool Repeats(CombatBinding binding) =>
+            binding.RepeatWhileHeld && !_fighter.IsBusy && Input.GetKey(binding.Key);
 
         private static float Axis(KeyCode negative, KeyCode positive) =>
             (Input.GetKey(positive) ? 1f : 0f) - (Input.GetKey(negative) ? 1f : 0f);

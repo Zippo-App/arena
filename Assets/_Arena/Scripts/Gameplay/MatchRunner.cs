@@ -107,7 +107,7 @@ namespace Arena.Gameplay
             _catalog.TryGetCharacter(spawned.Player.CharacterId, out CharacterData character);
             var fighter = new Fighter(
                 spawned.Player, spawned.IsLocal, character, _catalog.Fatigue, _catalog.Combos, _catalog.Ultimate, _events);
-            var body = new FighterBody(fighter, spawned.Model);
+            var body = new FighterBody(fighter, _catalog.Movement, spawned.Model);
             fighter.Released += release => OnReleased(body, release);
             return body;
         }

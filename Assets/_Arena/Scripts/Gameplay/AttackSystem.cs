@@ -15,6 +15,9 @@ namespace Arena.Gameplay
         private const float MaxAreaHeightDifference = 3f;
         /// <summary>Lifts the area signal above the floor so they do not flicker.</summary>
         private const float SignalHeight = 0.03f;
+        /// <summary>Starts a little above the feet, to find steps without climbing on walls.</summary>
+        private const float GroundSearchHeight = 0.5f;
+        private const float GroundSearchDistance = 20f;
 
         private sealed class Attack
         {
@@ -164,14 +167,22 @@ namespace Arena.Gameplay
             attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, hitSomeone);
         }
 
-        /// <summary>The ground under the crosshair, no farther than the range.</summary>
-        private static Vector3 GroundPoint(FighterBody owner, float range)
+        /// <summary>The ground under the crosshair, no farther than the range. The owner may be in the air.</summary>
+        private Vector3 GroundPoint(FighterBody owner, float range)
         {
             Vector3 feet = owner.Transform.position;
             Vector3 offset = owner.Controller.AimPoint - feet;
             offset.y = 0f;
             Vector3 point = feet + Vector3.ClampMagnitude(offset, range);
-            return new Vector3(point.x, feet.y + SignalHeight, point.z);
+            Vector3 start = point + Vector3.up * GroundSearchHeight;
+            int count = Physics.RaycastNonAlloc(start, Vector3.down, _castResults, GroundSearchDistance);
+
+            float nearest = float.PositiveInfinity;
+            for (int index = 0; index < count; index++)
+                if (BodyOf(_castResults[index].collider) == null) nearest = Mathf.Min(nearest, _castResults[index].distance);
+
+            float ground = float.IsPositiveInfinity(nearest) ? feet.y : start.y - nearest;
+            return new Vector3(point.x, ground + SignalHeight, point.z);
         }
 
         private void Finish(List<Attack> attacks, int index)

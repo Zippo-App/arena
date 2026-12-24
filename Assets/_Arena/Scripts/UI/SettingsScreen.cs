@@ -21,7 +21,16 @@ namespace Arena.UI
             _settings = settings;
             Get<VisualElement>("crosshair-preview").Add(_crosshair);
             Get<Button>("reset-button").clicked += settings.ResetToDefaults;
-            Get<Button>("back-button").clicked += close;
+            Get<Button>("discard-button").clicked += () =>
+            {
+                settings.DiscardChanges();
+                close();
+            };
+            Get<Button>("save-button").clicked += () =>
+            {
+                settings.Save();
+                close();
+            };
 
             VisualElement categories = Get<VisualElement>("categories");
             foreach (IGrouping<string, SettingDefinition> category in data.Settings.GroupBy(setting => setting.Category))

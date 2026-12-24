@@ -18,6 +18,7 @@ MonoBehaviour:
   fatigue: {fileID: 11400000, guid: d15e107838a514b81bac69f0df72773c, type: 2}
   combos: {fileID: 11400000, guid: 1248971f70f70f0f566d873efd7839a9, type: 2}
   ultimate: {fileID: 11400000, guid: 496b1c9f07bcbdf61325e89e8ac1123c, type: 2}
+  movement: {fileID: 11400000, guid: a95c3e08fa17afd50c2f615cca462ac5, type: 2}
   controls: {fileID: 11400000, guid: 7b8c7a526fd7d05bd75f011f1ccd0cc3, type: 2}
   gameCamera: {fileID: 11400000, guid: ec9502309bd41db85d9ff707e6f8afa1, type: 2}
   bots: {fileID: 11400000, guid: 361eaed2a5413433053530fee7e02d18, type: 2}

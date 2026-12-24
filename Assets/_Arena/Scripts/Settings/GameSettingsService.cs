@@ -34,6 +34,8 @@ namespace Arena.Settings
         private readonly IEventBus _events;
         private readonly Dictionary<string, float> _numbers = new Dictionary<string, float>();
         private readonly Dictionary<string, string> _options = new Dictionary<string, string>();
+        private Dictionary<string, float> _savedNumbers;
+        private Dictionary<string, string> _savedOptions;
         private bool _hasUnsavedChanges;
 
         public GameSettingsService(SettingsData data, ISystemChoices systemChoices, ISettingsStorage storage, IEventBus events)
@@ -45,6 +47,7 @@ namespace Arena.Settings
 
             foreach (SettingDefinition setting in data.Settings) Assign(setting, setting.DefaultValue, DefaultOption(setting));
             Load();
+            RememberAsSaved();
         }
 
         public float GetNumber(string settingId) => _numbers[settingId];
@@ -79,6 +82,24 @@ namespace Arena.Settings
                 });
             }
             _storage.Write(JsonUtility.ToJson(file, true));
+            RememberAsSaved();
+        }
+
+        public void DiscardChanges()
+        {
+            foreach (SettingDefinition setting in _data.Settings)
+            {
+                _savedNumbers.TryGetValue(setting.Id, out float number);
+                _savedOptions.TryGetValue(setting.Id, out string option);
+                Change(setting, number, option);
+            }
+            _hasUnsavedChanges = false;
+        }
+
+        private void RememberAsSaved()
+        {
+            _savedNumbers = new Dictionary<string, float>(_numbers);
+            _savedOptions = new Dictionary<string, string>(_options);
             _hasUnsavedChanges = false;
         }
 

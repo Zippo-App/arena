@@ -13,6 +13,7 @@ namespace Arena.UI
     public sealed class LobbyScreen : UiScreen
     {
         private const string SelectedClass = "selected";
+        private const string ConfirmedClass = "confirmed";
 
         private sealed class Slot
         {
@@ -53,7 +54,7 @@ namespace Arena.UI
 
             _inviteButton.text = lobby.InvitesAreSimulated ? "Aggiungi giocatore simulato" : "Invita giocatore";
             _inviteButton.clicked += lobby.Invite;
-            _lockButton.clicked += () => lobby.LockCharacter(_highlightedCharacterId);
+            _lockButton.clicked += ConfirmOrChangeCharacter;
             _readyButton.clicked += () => lobby.SetReady(!lobby.Current.LocalPlayer.IsReady);
             Get<Button>("leave-button").clicked += lobby.Leave;
 
@@ -147,6 +148,12 @@ namespace Arena.UI
                 : "Sta scegliendo";
         }
 
+        private void ConfirmOrChangeCharacter()
+        {
+            if (_lobby.Current.LocalPlayer.HasLockedCharacter) _lobby.UnlockCharacter();
+            else _lobby.LockCharacter(_highlightedCharacterId);
+        }
+
         private Button CreateCharacterButton(CharacterData character)
         {
             var button = new Button(() =>
@@ -169,19 +176,20 @@ namespace Arena.UI
                 entry.Value.EnableInClassList(SelectedClass, entry.Key == _highlightedCharacterId);
                 entry.Value.SetEnabled(!local.HasLockedCharacter);
             }
-            _lockButton.SetEnabled(!local.HasLockedCharacter && _highlightedCharacterId != null);
-            _lockButton.text = local.HasLockedCharacter ? "Personaggio bloccato" : "Conferma personaggio";
+            _lockButton.SetEnabled(!local.IsReady && _highlightedCharacterId != null);
+            _lockButton.EnableInClassList(ConfirmedClass, local.HasLockedCharacter);
+            _lockButton.text = local.HasLockedCharacter ? "Cambia Personaggio" : "Conferma personaggio";
         }
 
         private static string Hint(LobbySnapshot snapshot)
         {
             LobbyPlayerView local = snapshot.LocalPlayer;
-            if (!local.HasLockedCharacter) return "Gli altri non vedono la tua scelta. Una volta confermata resta fino a fine match.";
+            if (!local.HasLockedCharacter) return "Gli altri non vedono la tua scelta. Puoi cambiarla finché non sei pronto.";
 
             int missing = snapshot.MinPlayers - snapshot.Players.Count;
             if (missing == 1) return "Manca 1 giocatore per iniziare.";
             if (missing > 1) return $"Mancano {missing} giocatori per iniziare.";
-            return local.IsReady ? "In attesa che tutti siano pronti." : "Premi Pronto quando vuoi iniziare.";
+            return local.IsReady ? "In attesa che tutti siano pronti. Per cambiare personaggio annulla il pronto." : "Premi Pronto quando vuoi iniziare.";
         }
     }
 }

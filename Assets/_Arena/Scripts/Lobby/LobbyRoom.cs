@@ -119,6 +119,18 @@ namespace Arena.Lobby
             return LobbyResult.Ok;
         }
 
+        public LobbyResult UnlockCharacter(string playerId)
+        {
+            Player player = Find(playerId);
+            if (player == null) return LobbyResult.UnknownPlayer;
+            if (Phase != LobbyPhase.Gathering) return LobbyResult.WrongPhase;
+            if (player.IsReady) return LobbyResult.AlreadyReady;
+            if (player.CharacterId == null) return LobbyResult.CharacterNotLocked;
+
+            player.CharacterId = null;
+            return LobbyResult.Ok;
+        }
+
         public LobbyResult SetReady(string playerId, bool ready)
         {
             Player player = Find(playerId);

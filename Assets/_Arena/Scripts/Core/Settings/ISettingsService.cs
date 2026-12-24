@@ -40,6 +40,8 @@ namespace Arena.Core
         void SetNumber(string settingId, float value);
         void SetOption(string settingId, string optionId);
         void ResetToDefaults();
+        /// <summary>Goes back to the values of the last save.</summary>
+        void DiscardChanges();
         /// <summary>Writes the changes to disk, if there are any.</summary>
         void Save();
     }

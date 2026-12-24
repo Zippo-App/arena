@@ -5,7 +5,7 @@
 - **Home:** arena 3D a tutto schermo e colonna sinistra larga 1/3 con i quattro pulsanti
 - **Gioca:** finestra a destra con le modalità lette da `CAT_Game`. Si chiude cliccando in qualsiasi altro punto
 - **Unisciti a Lobby:** campo per il codice di una lobby esistente
-- **Lobby:** arena, inviti, blind pick bloccato fino a fine match, Pronto
+- **Lobby:** arena, inviti, blind pick modificabile fino al Pronto, Pronto
 - **Loading Match:** ritratti, nomi e barra per ogni giocatore; il match parte quando tutti sono al 100%
 - **Spawn:** posizioni opposte a 28 m, 0 Fatica, 0% Ult
 - `ARN_Elementale`: arena provvisoria in forme semplici, metà Terra e metà Fuoco

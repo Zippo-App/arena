@@ -97,6 +97,16 @@
     background-color: var(--raised-hover);
 }
 
+.unity-button.confirmed {
+    border-color: var(--ready);
+    background-color: rgb(52, 104, 46);
+}
+
+.unity-button.confirmed:hover:enabled {
+    border-color: var(--ready);
+    background-color: rgb(64, 124, 56);
+}
+
 /* Home: one third of the width, full height */
 
 .navigation {
@@ -201,6 +211,15 @@
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
+}
+
+.button-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.button-row > .primary-button {
+    margin-left: 16px;
 }
 
 .page-title {

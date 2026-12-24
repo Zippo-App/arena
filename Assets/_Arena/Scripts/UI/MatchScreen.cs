@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
@@ -46,7 +47,7 @@ namespace Arena.UI
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
-            ILobbyService lobby, ISettingsService settings, IEventBus events)
+            ILobbyService lobby, ISettingsService settings, IEventBus events, Action openSettings)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -69,6 +70,7 @@ namespace Arena.UI
             Get<VisualElement>("aim").Add(_crosshair);
 
             Get<Button>("resume-button").clicked += () => SetMenuOpen(false);
+            Get<Button>("settings-button").clicked += openSettings;
             Get<Button>("lobby-button").clicked += lobby.EndMatch;
             Get<Button>("quit-button").clicked += lobby.Leave;
             Get<Button>("result-lobby-button").clicked += lobby.EndMatch;
@@ -78,7 +80,7 @@ namespace Arena.UI
         public void Begin(IReadOnlyList<IFighterView> fighters)
         {
             _local = fighters.First(fighter => fighter.IsLocal);
-            _crosshair.Show(_settings.GetOption(SettingIds.Crosshair), _settings.GetOption(SettingIds.CrosshairColor));
+            RefreshCrosshair();
             _menuIsOpen = false;
             SetShown(_menu, false);
             SetShown(_result, false);
@@ -114,6 +116,9 @@ namespace Arena.UI
             _messageSecondsLeft -= deltaSeconds;
             if (_messageSecondsLeft <= 0f) _message.text = "";
         }
+
+        public void RefreshCrosshair() =>
+            _crosshair.Show(_settings.GetOption(SettingIds.Crosshair), _settings.GetOption(SettingIds.CrosshairColor));
 
         public void ToggleMenu()
         {
@@ -183,6 +188,8 @@ namespace Arena.UI
             if (_menuIsOpen == open) return;
             _menuIsOpen = open;
             SetShown(_menu, open);
+            // The clicked button must not react to the jump key.
+            Root.focusController?.focusedElement?.Blur();
             _events.Publish(new MatchMenuChanged(open));
         }
 

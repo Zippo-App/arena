@@ -102,6 +102,25 @@ namespace Arena.Tests
             CollectionAssert.AreEqual(new[] { SettingIds.CameraFov }, _changes);
         }
 
+        [Test]
+        public void DiscardChanges_GoesBackToTheLastSave()
+        {
+            GameSettingsService settings = Create();
+            settings.SetNumber(SettingIds.CameraFov, 80f);
+            settings.Save();
+            settings.SetNumber(SettingIds.CameraFov, 95f);
+            settings.SetOption(SettingIds.Crosshair, "cross");
+            _changes.Clear();
+
+            settings.DiscardChanges();
+            settings.Save();
+
+            Assert.AreEqual(80f, settings.GetNumber(SettingIds.CameraFov));
+            Assert.AreEqual("dot", settings.GetOption(SettingIds.Crosshair));
+            CollectionAssert.AreEquivalent(new[] { SettingIds.CameraFov, SettingIds.Crosshair }, _changes);
+            Assert.AreEqual(1, _storage.Writes);
+        }
+
         [TestCase(500f, 100f)]
         [TestCase(-5f, 60f)]
         [TestCase(82.4f, 82f)]

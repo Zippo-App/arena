@@ -8,11 +8,17 @@ namespace Arena.Gameplay
         /// <summary>On the ground, at most 1 long.</summary>
         public Vector3 MoveDirection { get; protected set; }
         public float Yaw { get; protected set; }
+        /// <summary>True only in the frame in which the jump is asked.</summary>
+        public bool WantsToJump { get; protected set; }
         public Vector3 AimPoint { get; protected set; }
 
         public abstract void Tick(float deltaSeconds);
 
         /// <summary>Called instead of Tick while the fighter must stand still.</summary>
-        public void Stop() => MoveDirection = Vector3.zero;
+        public void Stop()
+        {
+            MoveDirection = Vector3.zero;
+            WantsToJump = false;
+        }
     }
 }

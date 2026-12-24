@@ -82,6 +82,7 @@ namespace Arena.Lobby
 
         public void SelectArena(string arenaId) => Run(room => room.SelectArena(LocalPlayerId, arenaId));
         public void LockCharacter(string characterId) => Run(room => room.LockCharacter(LocalPlayerId, characterId));
+        public void UnlockCharacter() => Run(room => room.UnlockCharacter(LocalPlayerId));
         public void SetReady(bool ready) => Run(room => room.SetReady(LocalPlayerId, ready));
         public void ReportLoadProgress(float progress) => Run(room => room.ReportLoadProgress(LocalPlayerId, progress));
 

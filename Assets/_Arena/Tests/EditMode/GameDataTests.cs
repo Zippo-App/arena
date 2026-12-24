@@ -29,6 +29,7 @@ namespace Arena.Tests
             _catalog.Fatigue.Validate(report);
             _catalog.Combos.Validate(report);
             _catalog.Ultimate.Validate(report);
+            _catalog.Movement.Validate(report);
             _catalog.Settings.Validate(report);
             _catalog.Controls.Validate(report);
             _catalog.GameCamera.Validate(report);

@@ -46,7 +46,7 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void LockedCharacter_CannotChangeUntilMatchEnds()
+        public void LockedCharacter_CannotChangeDuringTheMatch()
         {
             LobbyRoom room = CreateRoom(2, 1, 2, 2);
             LockAndReady(room, "p1");
@@ -62,6 +62,25 @@ namespace Arena.Tests
 
             Assert.AreEqual(LobbyResult.Ok, room.EndMatch("p1"));
             Assert.AreEqual(LobbyResult.Ok, room.LockCharacter("p1", "fuoco"));
+        }
+
+        [Test]
+        public void LockedCharacter_CanChangeUntilReady()
+        {
+            LobbyRoom room = CreateRoom(2, 1, 2, 2);
+            Assert.AreEqual(LobbyResult.CharacterNotLocked, room.UnlockCharacter("p1"));
+            LockAndReady(room, "p1");
+            Assert.AreEqual(LobbyResult.AlreadyReady, room.UnlockCharacter("p1"));
+
+            room.SetReady("p1", false);
+            Assert.AreEqual(LobbyResult.Ok, room.UnlockCharacter("p1"));
+            Assert.AreEqual(LobbyResult.CharacterNotLocked, room.SetReady("p1", true));
+            Assert.AreEqual(LobbyResult.Ok, room.LockCharacter("p1", "fuoco"));
+            Assert.AreEqual("fuoco", View(room, "p1", "p1").CharacterId);
+
+            LockAndReady(room, "p2");
+            room.SetReady("p1", true);
+            Assert.AreEqual(LobbyResult.WrongPhase, room.UnlockCharacter("p1"));
         }
 
         [Test]

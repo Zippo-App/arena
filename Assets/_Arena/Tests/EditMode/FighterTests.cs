@@ -72,6 +72,19 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void AttackingAgain_KeepsTheTimeToCloseTheComboWithE()
+        {
+            Fighter fighter = Create();
+            for (int hit = 0; hit < 3; hit++) Attack(fighter, CombatInput.Light, true);
+            string combo = fighter.CancellableComboId;
+            Attack(fighter, CombatInput.Light, true);
+
+            Assert.AreEqual(combo, fighter.CancellableComboId);
+            Assert.IsTrue(fighter.TryUse(CombatInput.Signature));
+            Assert.IsNull(fighter.CancellableComboId);
+        }
+
+        [Test]
         public void HeavyFinisherCombo_CannotBeCancelled()
         {
             Fighter fighter = Create();

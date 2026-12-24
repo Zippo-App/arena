@@ -9,18 +9,19 @@ namespace Arena.Gameplay
     {
         private const float Height = 1.8f;
         private const float Radius = 0.35f;
-        private const float Gravity = -20f;
         /// <summary>Keeps the body pressed to the ground on slopes and steps.</summary>
         private const float GroundedSpeed = -2f;
         private static readonly Vector3 MuzzleOffset = new Vector3(0.35f, 1.3f, 0.4f);
 
         private readonly CharacterController _collider;
+        private readonly MovementRuleset _movement;
         private Vector3 _dashVelocity;
         private float _dashSecondsLeft;
         private float _verticalSpeed;
 
-        public FighterBody(Fighter fighter, GameObject model)
+        public FighterBody(Fighter fighter, MovementRuleset movement, GameObject model)
         {
+            _movement = movement;
             Fighter = fighter;
             Transform = model.transform;
             _collider = model.AddComponent<CharacterController>();
@@ -44,10 +45,19 @@ namespace Arena.Gameplay
 
             Vector3 horizontal = _dashSecondsLeft > 0f ? _dashVelocity : Controller.MoveDirection * Fighter.MoveSpeed;
             _dashSecondsLeft -= deltaSeconds;
-            _verticalSpeed = _collider.isGrounded ? GroundedSpeed : _verticalSpeed + Gravity * deltaSeconds;
+            _verticalSpeed = NextVerticalSpeed(deltaSeconds);
 
             Velocity = horizontal;
             _collider.Move((horizontal + Vector3.up * _verticalSpeed) * deltaSeconds);
+        }
+
+        private float NextVerticalSpeed(float deltaSeconds)
+        {
+            if (_collider.isGrounded)
+                return Controller.WantsToJump ? Mathf.Sqrt(2f * _movement.Gravity * _movement.JumpHeightMeters) : GroundedSpeed;
+
+            bool hitsCeiling = _verticalSpeed > 0f && (_collider.collisionFlags & CollisionFlags.Above) != 0;
+            return (hitsCeiling ? 0f : _verticalSpeed) - _movement.Gravity * deltaSeconds;
         }
 
         /// <summary>Goes where the fighter is moving, or forward when standing still.</summary>

@@ -19,17 +19,24 @@ MonoBehaviour:
   back: 115
   left: 97
   right: 100
+  jump: 32
   menu: 27
   combat:
   - input: 0
     key: 304
+    repeatWhileHeld: 0
   - input: 1
     key: 323
+    repeatWhileHeld: 1
   - input: 2
     key: 324
+    repeatWhileHeld: 1
   - input: 3
     key: 101
+    repeatWhileHeld: 0
   - input: 4
     key: 102
+    repeatWhileHeld: 0
   - input: 5
     key: 113
+    repeatWhileHeld: 0

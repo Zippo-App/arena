@@ -16,7 +16,9 @@ namespace Arena.Core
         InvalidCode = 10,
         RoomNotFound = 11,
         /// <summary>This build cannot reach rooms on other machines.</summary>
-        OnlineUnavailable = 12
+        OnlineUnavailable = 12,
+        /// <summary>The player has to cancel Ready first.</summary>
+        AlreadyReady = 13
     }
 
     /// <summary>
@@ -36,8 +38,9 @@ namespace Arena.Core
         void JoinRoom(string roomCode);
         void Invite();
         void SelectArena(string arenaId);
-        /// <summary>Cannot be undone until the match ends.</summary>
         void LockCharacter(string characterId);
+        /// <summary>Lets the player choose again. Possible until they are ready.</summary>
+        void UnlockCharacter();
         void SetReady(bool ready);
         void ReportLoadProgress(float progress);
         void EndMatch();

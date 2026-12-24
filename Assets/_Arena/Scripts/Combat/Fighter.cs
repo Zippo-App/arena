@@ -155,7 +155,8 @@ namespace Arena.Combat
         {
             _buffered = null;
             string cancelledCombo = input == CombatInput.Signature ? CancellableComboId : null;
-            CloseCancelWindow();
+            // Attacking again, for example with the button held, still leaves the time to press E.
+            if (!ComboTracker.Follows(input)) CloseCancelWindow();
 
             _current = cancelledCombo != null ? _character.GetSignatureCancel(cancelledCombo) : _character.GetAbility(input);
             _currentAttackId = ComboTracker.Follows(input) ? _combo.RegisterAttack(input) : NoComboAttack;
@@ -212,11 +213,8 @@ namespace Arena.Combat
         private void OnComboCompleted(ComboDefinition combo)
         {
             _fatigue.RecoverFromCombo();
-            if (combo.SignatureCancellable)
-            {
-                CancellableComboId = combo.Id;
-                _cancelSecondsLeft = _comboRules.SignatureCancelWindowSeconds;
-            }
+            CancellableComboId = combo.SignatureCancellable ? combo.Id : null;
+            _cancelSecondsLeft = _comboRules.SignatureCancelWindowSeconds;
             _events.Publish(new ComboCompleted(PlayerId, combo.Id));
         }
 

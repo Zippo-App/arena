@@ -15,17 +15,16 @@ namespace Arena.UI
         private readonly LobbyScreen _lobby;
         private readonly LoadingScreen _loading;
         private readonly MatchScreen _match;
-        private readonly ISettingsService _settings;
         private readonly KeyCode _menuKey;
         private readonly PanelSettings _panel;
         private readonly GameObject _document;
         private readonly VisualElement _root;
         private readonly IDisposable[] _subscriptions;
         private UiScreen _visible;
+        private UiScreen _openedSettings;
 
         public UiRoot(UiAssets assets, GameCatalog catalog, ILobbyService lobby, ISettingsService settings, IEventBus events)
         {
-            _settings = settings;
             _menuKey = catalog.Controls.Menu;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
             _panel.themeStyleSheet = assets.Theme;
@@ -49,13 +48,13 @@ namespace Arena.UI
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby, settings, events);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, settings, events, OpenSettings);
 
             _subscriptions = new[]
             {
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
-                events.Subscribe<SettingChanged>(changed => _settingsScreen.Refresh(changed.SettingId)),
+                events.Subscribe<SettingChanged>(OnSettingChanged),
                 events.Subscribe<MatchStarted>(OnMatchStarted),
                 events.Subscribe<HitLanded>(_match.OnHit),
                 events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
@@ -93,12 +92,18 @@ namespace Arena.UI
             Show(_home);
         }
 
-        private void OpenSettings() => Show(_settingsScreen);
-
-        private void CloseSettings()
+        private void OpenSettings()
         {
-            _settings.Save();
-            Show(_home);
+            _openedSettings = _visible;
+            Show(_settingsScreen);
+        }
+
+        private void CloseSettings() => Show(_openedSettings);
+
+        private void OnSettingChanged(SettingChanged change)
+        {
+            _settingsScreen.Refresh(change.SettingId);
+            _match.RefreshCrosshair();
         }
 
         private void OnLobbyChanged(LobbyChanged change)

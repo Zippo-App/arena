@@ -53,7 +53,7 @@ L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyServ
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
 
-I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari).
+I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari).
 
 ## Impostazioni
 
