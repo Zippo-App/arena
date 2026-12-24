@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96b3c44d775477b96a4e1d506be04bc1, type: 3}
+  m_Name: MOD_3v3
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.ModeData
+  id: mode.3v3
+  displayName: "3v3"
+  dataVersion: 1
+  menuOrder: 2
+  teamCount: 2
+  playersPerTeam: 3
+  minPlayers: 6
+  startingFatigue: 0
+  startingUltimatePercent: 0

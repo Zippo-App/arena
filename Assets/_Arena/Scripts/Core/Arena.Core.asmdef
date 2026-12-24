@@ -1,0 +1,7 @@
+{
+    "name": "Arena.Core",
+    "rootNamespace": "Arena.Core",
+    "references": [],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

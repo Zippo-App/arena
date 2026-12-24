@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Arena.Core;
+using UnityEngine;
+using UnityEngine.Video;
+
+namespace Arena.Data
+{
+    /// <summary>The ability released when a given valid combo is cancelled with E.</summary>
+    [Serializable]
+    public sealed class SignatureCancelVariant
+    {
+        [SerializeField] private string comboId;
+        [SerializeField] private AbilityData ability;
+
+        public string ComboId => comboId;
+        public AbilityData Ability => ability;
+    }
+
+    [Serializable]
+    public sealed class ComboPreview
+    {
+        [SerializeField] private string comboId;
+        [SerializeField] private VideoClip clip;
+
+        public string ComboId => comboId;
+        public VideoClip Clip => clip;
+    }
+
+    [CreateAssetMenu(menuName = "Arena/Personaggi/Personaggio", fileName = "CHR_Nuovo")]
+    public sealed class CharacterData : DataDefinition
+    {
+        [SerializeField] private ElementData element;
+        [SerializeField, Min(1)] private float maxHealth = 1000;
+        [SerializeField] private StatusEffectData statusEffect;
+
+        [Header("Moveset")]
+        [Tooltip("Una abilità per ciascun comando: Shift, MS, MD, E, F, Q.")]
+        [SerializeField] private List<AbilityData> abilities = new List<AbilityData>();
+        [Tooltip("Una variante di E per ogni combo cancellabile.")]
+        [SerializeField] private List<SignatureCancelVariant> signatureCancels = new List<SignatureCancelVariant>();
+
+        [Header("Presentazione")]
+        [SerializeField] private GameObject modelPrefab;
+        [SerializeField] private Sprite portrait;
+        [SerializeField] private List<ComboPreview> comboPreviews = new List<ComboPreview>();
+
+        public ElementData Element => element;
+        public float MaxHealth => maxHealth;
+        public StatusEffectData StatusEffect => statusEffect;
+        public IReadOnlyList<AbilityData> Abilities => abilities;
+        public IReadOnlyList<SignatureCancelVariant> SignatureCancels => signatureCancels;
+        public GameObject ModelPrefab => modelPrefab;
+        public Sprite Portrait => portrait;
+        public IReadOnlyList<ComboPreview> ComboPreviews => comboPreviews;
+
+        public AbilityData GetAbility(CombatInput input) =>
+            abilities.Find(ability => ability != null && ability.Input == input);
+
+        public AbilityData GetSignatureCancel(string comboId) =>
+            signatureCancels.Find(variant => variant.ComboId == comboId)?.Ability;
+
+        public override void Validate(ValidationReport report)
+        {
+            base.Validate(report);
+            report.Require(element != null, name, "elemento mancante");
+            report.Require(maxHealth > 0, name, "maxHealth deve essere maggiore di 0");
+            report.Require(abilities.All(ability => ability != null), name, "riferimento vuoto tra le abilità");
+            foreach (CombatInput input in Enum.GetValues(typeof(CombatInput)))
+            {
+                int count = abilities.Count(ability => ability != null && ability.Input == input);
+                report.Require(count == 1, name, $"serve esattamente una abilità per {input}, trovate {count}");
+            }
+
+            report.Expect(statusEffect != null, name, "effetto di stato mancante");
+            report.Expect(modelPrefab != null, name, "modello mancante");
+            report.Expect(portrait != null, name, "ritratto mancante");
+        }
+
+        /// <summary>Checks the links between this character and the combos in use.</summary>
+        public void ValidateAgainst(ComboRuleset combos, ValidationReport report)
+        {
+            foreach (ComboDefinition combo in combos.Combos)
+            {
+                int count = signatureCancels.Count(variant => variant.ComboId == combo.Id && variant.Ability != null);
+                int expected = combo.SignatureCancellable ? 1 : 0;
+                report.Require(count == expected, name, $"{combo.Id}: attese {expected} varianti di E, trovate {count}");
+            }
+
+            foreach (string comboId in signatureCancels.Select(variant => variant.ComboId)
+                         .Concat(comboPreviews.Select(preview => preview.ComboId)))
+                report.Require(combos.TryGetCombo(comboId, out _), name, $"combo '{comboId}' inesistente");
+        }
+    }
+}

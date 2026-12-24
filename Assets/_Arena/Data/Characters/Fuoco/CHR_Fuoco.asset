@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11ca2cbbbb6d9894e40f9ddf3290a1e3, type: 3}
+  m_Name: CHR_Fuoco
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
+  id: fuoco
+  displayName: Fuoco
+  dataVersion: 1
+  element: {fileID: 11400000, guid: d4a046e322564b8bc475f8ec4782a9a6, type: 2}
+  maxHealth: 950
+  statusEffect: {fileID: 11400000, guid: e65bd2375d506e45135c963fa0b1556f, type: 2}
+  abilities:
+  - {fileID: 11400000, guid: bdad3ef58b92e9ff266c660114d86e2d, type: 2}
+  - {fileID: 11400000, guid: c71cee07a9e68574a3baed8b953f33c6, type: 2}
+  - {fileID: 11400000, guid: 735341eeda44c3175cc7684147f262eb, type: 2}
+  - {fileID: 11400000, guid: 13ee8bef796ff52a93911485e1413f86, type: 2}
+  - {fileID: 11400000, guid: 59df0ad6f170ba3b139e34c0570133e9, type: 2}
+  - {fileID: 11400000, guid: 7900425d4df1b3b3111094e20307ad8a, type: 2}
+  signatureCancels:
+  - comboId: combo.ms_ms_ms
+    ability: {fileID: 11400000, guid: a3a644a0f31caa72f358334fc1049e00, type: 2}
+  - comboId: combo.md_md_ms
+    ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
+  - comboId: combo.md_ms_ms
+    ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
+  modelPrefab: {fileID: 0}
+  portrait: {fileID: 0}
+  comboPreviews: []

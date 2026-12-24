@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba105c7029eb866b6eab1bfac6d2f8e1, type: 3}
+  m_Name: RUL_Fatigue
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.FatigueRuleset
+  id: fatigue.default
+  displayName: Fatica
+  dataVersion: 1
+  maxFatigue: 100
+  costs:
+  - input: 0
+    cost: 30
+  - input: 1
+    cost: 0
+  - input: 2
+    cost: 8
+  - input: 3
+    cost: 12
+  - input: 4
+    cost: 18
+  - input: 5
+    cost: 0
+  signatureCancelCost: 12
+  dodgeRepeatWindowSeconds: 5
+  dodgeRepeatCostMultiplier: 2
+  heavyFinisherWhiffPenalty: 16
+  comboCompletionRecovery: 15
+  passiveRecoveryPerSecond: 1
+  passiveRecoveryDelaySeconds: 3
+  inputsInterruptingRecovery: 02000000030000000400000000000000
+  damageTakenInterruptsRecovery: 1
+  burnoutDurationSeconds: 3
+  burnoutMoveSpeedMultiplier: 0.6
+  inputsAllowedInBurnout: 01000000
+  burnoutRecovery: 0

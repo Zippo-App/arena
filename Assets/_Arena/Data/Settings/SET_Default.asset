@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9196fe37a8b2b3708705cb0784a0ac3b, type: 3}
+  m_Name: SET_Default
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.SettingsData
+  id: settings.default
+  displayName: Impostazioni
+  dataVersion: 1
+  saveFormatVersion: 1
+  settings:
+  - id: display.mode
+    displayName: Schermo
+    category: Schermo
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    options:
+    - id: fullscreen
+      displayName: Intero
+    - id: borderless
+      displayName: Borderless
+    defaultOptionId: borderless
+  - id: display.resolution
+    displayName: Risoluzione
+    category: Schermo
+    kind: 2
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    options: []
+    defaultOptionId: 
+  - id: camera.sensitivity
+    displayName: "Sensibilit\u00e0 visuale"
+    category: Visuale
+    kind: 0
+    min: 0.1
+    max: 10
+    step: 0.1
+    defaultValue: 1
+    options: []
+    defaultOptionId: 
+  - id: camera.fov
+    displayName: FOV
+    category: Visuale
+    kind: 0
+    min: 60
+    max: 100
+    step: 1
+    defaultValue: 75
+    options: []
+    defaultOptionId: 
+  - id: hud.crosshair
+    displayName: Mirino
+    category: Visuale
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    options:
+    - id: dot
+      displayName: Punto
+    - id: cross
+      displayName: Croce
+    - id: circle
+      displayName: Cerchio
+    defaultOptionId: dot
+  - id: audio.master
+    displayName: Volume generale
+    category: Audio
+    kind: 0
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 1
+    options: []
+    defaultOptionId: 
+  - id: audio.music
+    displayName: Musica
+    category: Audio
+    kind: 0
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0.8
+    options: []
+    defaultOptionId: 
+  - id: audio.sfx
+    displayName: Effetti
+    category: Audio
+    kind: 0
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 1
+    options: []
+    defaultOptionId: 

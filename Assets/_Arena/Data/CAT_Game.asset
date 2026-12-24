@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5320442ce75c3e5bf051b426665dcf66, type: 3}
+  m_Name: CAT_Game
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.GameCatalog
+  id: catalog.main
+  displayName: Catalogo di gioco
+  dataVersion: 1
+  fatigue: {fileID: 11400000, guid: d15e107838a514b81bac69f0df72773c, type: 2}
+  combos: {fileID: 11400000, guid: 1248971f70f70f0f566d873efd7839a9, type: 2}
+  settings: {fileID: 11400000, guid: 63f61be31b037c41201dc54dda1ef7e1, type: 2}
+  characters:
+  - {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
+  - {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}
+  arenas:
+  - {fileID: 11400000, guid: 718c89c7b6daf4d3d4e465becf1d7a39, type: 2}
+  - {fileID: 11400000, guid: 683393b57a3c733253f153ffb8795e39, type: 2}
+  modes:
+  - {fileID: 11400000, guid: 2641ca3de0721bd59285a770b66a9223, type: 2}
+  - {fileID: 11400000, guid: 95dc03aceb17621780cfe3cccafd1421, type: 2}
+  - {fileID: 11400000, guid: d4ffbd6cebc5339be979710d2da6beda, type: 2}
+  - {fileID: 11400000, guid: 8dee15c47f4549fac501aa4a3aaf65bd, type: 2}

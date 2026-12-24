@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using System.Linq;
+using Arena.Core;
+using UnityEngine;
+
+namespace Arena.Data
+{
+    /// <summary>
+    /// The single entry point to game content. New characters, arenas and modes
+    /// become available by adding their asset here.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Arena/Catalogo", fileName = "CAT_Game")]
+    public sealed class GameCatalog : DataDefinition
+    {
+        [SerializeField] private FatigueRuleset fatigue;
+        [SerializeField] private ComboRuleset combos;
+        [SerializeField] private SettingsData settings;
+        [SerializeField] private List<CharacterData> characters = new List<CharacterData>();
+        [SerializeField] private List<ArenaData> arenas = new List<ArenaData>();
+        [SerializeField] private List<ModeData> modes = new List<ModeData>();
+
+        public FatigueRuleset Fatigue => fatigue;
+        public ComboRuleset Combos => combos;
+        public SettingsData Settings => settings;
+        public IReadOnlyList<CharacterData> Characters => characters;
+        public IReadOnlyList<ArenaData> Arenas => arenas;
+        public IReadOnlyList<ModeData> Modes => modes;
+
+        public bool TryGetCharacter(string id, out CharacterData character) => TryFind(characters, id, out character);
+        public bool TryGetArena(string id, out ArenaData arena) => TryFind(arenas, id, out arena);
+        public bool TryGetMode(string id, out ModeData mode) => TryFind(modes, id, out mode);
+
+        public override void Validate(ValidationReport report)
+        {
+            base.Validate(report);
+            report.Require(fatigue != null, name, "regole Fatica mancanti");
+            report.Require(combos != null, name, "regole Combo mancanti");
+            report.Require(settings != null, name, "impostazioni mancanti");
+            ValidateList(characters, "personaggi", report);
+            ValidateList(arenas, "arene", report);
+            ValidateList(modes, "modalità", report);
+
+            if (combos != null)
+                foreach (CharacterData character in characters.Where(item => item != null))
+                    character.ValidateAgainst(combos, report);
+
+            foreach (ModeData mode in modes.Where(item => item != null))
+            {
+                report.Require(arenas.Any(arena => arena != null && arena.Supports(mode)), name, $"nessuna arena supporta la modalità {mode.Id}");
+                if (fatigue != null)
+                    report.Require(mode.StartingFatigue < fatigue.MaxFatigue, name, $"{mode.Id}: la Fatica iniziale causa subito il Burnout");
+            }
+        }
+
+        private void ValidateList<T>(List<T> items, string label, ValidationReport report) where T : DataDefinition
+        {
+            report.Require(items.Count > 0, name, $"nessun elemento in {label}");
+            report.Require(items.All(item => item != null), name, $"riferimento vuoto in {label}");
+            List<string> ids = items.Where(item => item != null).Select(item => item.Id).ToList();
+            report.Require(ids.Distinct().Count() == ids.Count, name, $"id duplicati in {label}");
+        }
+
+        private static bool TryFind<T>(List<T> items, string id, out T result) where T : DataDefinition
+        {
+            result = items.Find(item => item != null && item.Id == id);
+            return result != null;
+        }
+    }
+}

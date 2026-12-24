@@ -1,0 +1,51 @@
+# Unity: cartelle generate
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# File di progetto rigenerati dall'IDE
+.vs/
+.idea/
+.vscode/
+.utmp/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+
+# Build
+*.exe
+*.app
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+
+# Blender: salvataggi automatici
+*.blend[0-9]*
+*.blend@
+
+# Python
+__pycache__/
+*.pyc
+
+# Segreti: chiavi API (es. Meshy) mai nel repository
+.env
+.env.*
+*.key
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
