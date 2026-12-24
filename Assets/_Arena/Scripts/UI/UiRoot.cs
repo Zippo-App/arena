@@ -44,7 +44,7 @@ namespace Arena.UI
             _subscriptions = new[]
             {
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
-                events.Subscribe<LobbyCommandRejected>(rejected => _lobby.ShowRejection(rejected.Reason)),
+                events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
                 events.Subscribe<MatchStarted>(OnMatchStarted)
             };
             Show(_home);
@@ -76,6 +76,12 @@ namespace Arena.UI
                 _loading.Refresh(snapshot);
                 Show(_loading);
             }
+        }
+
+        private void OnCommandRejected(LobbyCommandRejected rejected)
+        {
+            if (_visible == _home) _home.ShowRejection(rejected.Reason);
+            else _lobby.ShowRejection(rejected.Reason);
         }
 
         private void OnMatchStarted(MatchStarted started)

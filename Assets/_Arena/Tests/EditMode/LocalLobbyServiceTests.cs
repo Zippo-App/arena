@@ -76,6 +76,27 @@ namespace Arena.Tests
             CollectionAssert.AreEqual(new[] { LobbyResult.RoomFull }, _rejections);
         }
 
+        [TestCase("K7RM2P", LobbyResult.OnlineUnavailable)]
+        [TestCase(" k7rm2p ", LobbyResult.OnlineUnavailable)]
+        [TestCase("K7RM", LobbyResult.InvalidCode)]
+        [TestCase("K7-M2P", LobbyResult.InvalidCode)]
+        [TestCase("", LobbyResult.InvalidCode)]
+        public void JoiningByCode_IsRejectedOffline(string typed, LobbyResult expected)
+        {
+            _lobby.JoinRoom(typed);
+
+            CollectionAssert.AreEqual(new[] { expected }, _rejections);
+            Assert.IsNull(_lobby.Current);
+        }
+
+        [Test]
+        public void CreatedRoom_HasAWellFormedCode()
+        {
+            _lobby.CreateRoom("mode.1v1", "arena.elementale");
+
+            Assert.IsTrue(RoomCode.IsWellFormed(_lobby.Current.RoomCode));
+        }
+
         [Test]
         public void Leaving_PublishesAnEmptyLobby()
         {

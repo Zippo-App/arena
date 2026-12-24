@@ -3,7 +3,8 @@
 ## Contenuto
 
 - **Home:** arena 3D a tutto schermo e colonna sinistra larga 1/3 con i quattro pulsanti
-- **Gioca:** finestra a destra con le modalità lette da `CAT_Game`
+- **Gioca:** finestra a destra con le modalità lette da `CAT_Game`. Si chiude cliccando in qualsiasi altro punto
+- **Unisciti a Lobby:** campo per il codice di una lobby esistente
 - **Lobby:** arena, inviti, blind pick bloccato fino a fine match, Pronto
 - **Loading Match:** ritratti, nomi e barra per ogni giocatore; il match parte quando tutti sono al 100%
 - **Spawn:** posizioni opposte a 28 m, 0 Fatica, 0% Ult
@@ -11,7 +12,7 @@
 
 ## Cosa è provvisorio
 
-- Gli altri giocatori sono **simulati**. Il gioco online non c'è ancora.
+- Gli altri giocatori sono **simulati**. Il gioco online non c'è ancora, quindi **Unisciti a Lobby** controlla il codice ma non può ancora entrare in una stanza.
 - Personaggi e ritratti sono segnaposto fino allo Step 5.
 - Durante il match non ci si muove: controlli e camera di gioco arrivano nello Step 4.
 - Addestramento, Roster e Impostazioni mostrano solo un avviso, fino agli step 3 e 6.
@@ -21,7 +22,8 @@
 Apri `Assets/_Arena/Scenes/Boot.unity` e premi **Play**:
 
 - [ ] La Home mostra l'arena che ruota e la colonna a sinistra
-- [ ] **Gioca** apre la finestra con 1v1, 2v2, 3v3 e Tutti contro tutti
+- [ ] **Gioca** apre la finestra con 1v1, 2v2, 3v3, Tutti contro tutti e Unisciti a Lobby
+- [ ] La finestra si chiude cliccando sull'arena o sulla colonna, non cliccando al suo interno
 - [ ] In lobby, degli altri si legge "Personaggio scelto" ma non quale
 - [ ] Dopo **Conferma personaggio** la scelta non si può più cambiare
 - [ ] Con tutti pronti parte il caricamento, con i personaggi rivelati e una barra ciascuno
@@ -30,7 +32,7 @@ Apri `Assets/_Arena/Scenes/Boot.unity` e premi **Play**:
 
 In Editor:
 
-- [ ] **Test Runner > EditMode > Run All**: 40 test superati
+- [ ] **Test Runner > EditMode > Run All**: 46 test superati
 - [ ] **Arena > Valida dati**: 0 errori, 43 contenuti da completare
 
 Build desktop:

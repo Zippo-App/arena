@@ -1,6 +1,7 @@
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Arena.UI
@@ -10,14 +11,24 @@ namespace Arena.UI
     {
         private readonly VisualElement _modeWindow;
         private readonly Label _notice;
+        private readonly Button _playButton;
+        private readonly VisualElement _joinPanel;
+        private readonly TextField _codeField;
+        private readonly Label _joinMessage;
+        private readonly ILobbyService _lobby;
 
         public HomeScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby)
             : base(layout, parent)
         {
+            _lobby = lobby;
+            _playButton = Get<Button>("play-button");
+            _joinPanel = Get<VisualElement>("join-panel");
+            _codeField = Get<TextField>("code-field");
+            _joinMessage = Get<Label>("join-message");
             _modeWindow = Get<VisualElement>("mode-window");
             _notice = Get<Label>("notice");
 
-            Get<Button>("play-button").clicked += () => OpenModes(!_modeWindow.visible);
+            _playButton.clicked += () => OpenModes(!_modeWindow.visible);
             Get<Button>("training-button").clicked += () => ShowNotice("L'area di addestramento arriva nello Step 6.");
             Get<Button>("roster-button").clicked += () => ShowNotice("Il Roster arriva nello Step 3.");
             Get<Button>("settings-button").clicked += () => ShowNotice("Le Impostazioni arrivano nello Step 3.");
@@ -30,6 +41,15 @@ namespace Arena.UI
                 button.AddToClassList("mode-button");
                 list.Add(button);
             }
+
+            Get<Button>("join-button").clicked += () => OpenJoinPanel(_joinPanel.style.display == DisplayStyle.None);
+            Get<Button>("enter-button").clicked += Join;
+            _codeField.RegisterValueChangedCallback(change => _codeField.SetValueWithoutNotify(RoomCode.Normalize(change.newValue)));
+            _codeField.RegisterCallback<KeyDownEvent>(OnCodeKeyDown, TrickleDown.TrickleDown);
+
+            // The whole screen catches the pointer, so a click on the arena also closes the window.
+            Root.pickingMode = PickingMode.Position;
+            Root.RegisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
             Reset();
         }
 
@@ -39,11 +59,43 @@ namespace Arena.UI
             _notice.text = "";
         }
 
+        public void ShowRejection(LobbyResult reason) => _joinMessage.text = LobbyMessages.Describe(reason);
+
         private void OpenModes(bool open)
         {
             _modeWindow.visible = open;
             _notice.text = "";
+            OpenJoinPanel(false);
         }
+
+        private void OpenJoinPanel(bool open)
+        {
+            _joinPanel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            _codeField.value = "";
+            _joinMessage.text = "";
+            if (open) _codeField.Focus();
+        }
+
+        private void Join()
+        {
+            _joinMessage.text = "";
+            _lobby.JoinRoom(_codeField.value);
+        }
+
+        private void OnCodeKeyDown(KeyDownEvent key)
+        {
+            if (key.keyCode == KeyCode.Return || key.keyCode == KeyCode.KeypadEnter) Join();
+        }
+
+        private void OnPointerDown(PointerDownEvent press)
+        {
+            var target = press.target as VisualElement;
+            // Gioca already opens and closes the window by itself.
+            if (_modeWindow.visible && !IsInside(target, _modeWindow) && !IsInside(target, _playButton)) OpenModes(false);
+        }
+
+        private static bool IsInside(VisualElement element, VisualElement container) =>
+            element == container || container.Contains(element);
 
         private void ShowNotice(string message)
         {

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Arena.UI
@@ -84,7 +83,7 @@ namespace Arena.UI
             _hint.text = Hint(snapshot);
         }
 
-        public void ShowRejection(LobbyResult reason) => _hint.text = Describe(reason);
+        public void ShowRejection(LobbyResult reason) => _hint.text = LobbyMessages.Describe(reason);
 
         private void BuildRoom(LobbySnapshot snapshot)
         {
@@ -183,20 +182,6 @@ namespace Arena.UI
             if (missing == 1) return "Manca 1 giocatore per iniziare.";
             if (missing > 1) return $"Mancano {missing} giocatori per iniziare.";
             return local.IsReady ? "In attesa che tutti siano pronti." : "Premi Pronto quando vuoi iniziare.";
-        }
-
-        private static string Describe(LobbyResult reason)
-        {
-            switch (reason)
-            {
-                case LobbyResult.RoomFull: return "La stanza è piena.";
-                case LobbyResult.HostOnly: return "Solo chi ha creato la stanza può farlo.";
-                case LobbyResult.CharacterAlreadyLocked: return "Hai già confermato il personaggio.";
-                case LobbyResult.CharacterNotLocked: return "Conferma prima il personaggio.";
-                default:
-                    Debug.LogWarning($"[Arena] Comando della lobby rifiutato: {reason}");
-                    return "Operazione non disponibile in questo momento.";
-            }
         }
     }
 }

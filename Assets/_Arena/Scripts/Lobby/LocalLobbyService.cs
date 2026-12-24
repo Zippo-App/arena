@@ -13,8 +13,6 @@ namespace Arena.Lobby
     public sealed class LocalLobbyService : ILobbyService
     {
         private const string LocalPlayerId = "local";
-        private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        private const int CodeLength = 6;
 
         private sealed class SimulatedPlayer
         {
@@ -54,10 +52,17 @@ namespace Arena.Lobby
                 _catalog.Arenas.Where(arena => arena.Supports(mode)).Select(arena => arena.Id),
                 _catalog.Characters.Select(character => character.Id));
 
-            _room = new LobbyRoom(rules, CreateCode(), arenaId);
+            _room = new LobbyRoom(rules, RoomCode.Create(_random), arenaId);
             _simulated.Clear();
             _nextSimulatedNumber = 1;
             Execute(_room.Join(LocalPlayerId, _playerName));
+        }
+
+        /// <summary>Always rejected: an offline game has no other rooms to enter.</summary>
+        public void JoinRoom(string roomCode)
+        {
+            bool wellFormed = RoomCode.IsWellFormed(RoomCode.Normalize(roomCode));
+            _events.Publish(new LobbyCommandRejected(wellFormed ? LobbyResult.OnlineUnavailable : LobbyResult.InvalidCode));
         }
 
         public void Invite()
@@ -139,9 +144,6 @@ namespace Arena.Lobby
         }
 
         private float RandomBetween(float min, float max) => min + (max - min) * (float)_random.NextDouble();
-
-        private string CreateCode() =>
-            new string(Enumerable.Range(0, CodeLength).Select(_ => CodeAlphabet[_random.Next(CodeAlphabet.Length)]).ToArray());
 
         private void Run(Func<LobbyRoom, LobbyResult> command)
         {

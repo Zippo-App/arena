@@ -11,7 +11,12 @@ namespace Arena.Core
         UnknownCharacter = 6,
         CharacterAlreadyLocked = 7,
         CharacterNotLocked = 8,
-        AlreadyJoined = 9
+        AlreadyJoined = 9,
+        /// <summary>The room code is not written in a valid way.</summary>
+        InvalidCode = 10,
+        RoomNotFound = 11,
+        /// <summary>This build cannot reach rooms on other machines.</summary>
+        OnlineUnavailable = 12
     }
 
     /// <summary>
@@ -28,6 +33,7 @@ namespace Arena.Core
         bool InvitesAreSimulated { get; }
 
         void CreateRoom(string modeId, string arenaId);
+        void JoinRoom(string roomCode);
         void Invite();
         void SelectArena(string arenaId);
         /// <summary>Cannot be undone until the match ends.</summary>
