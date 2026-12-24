@@ -12,11 +12,21 @@ namespace Arena.Core
         InMatch = 2
     }
 
+    /// <summary>Whether other machines can enter the room.</summary>
+    public enum RoomAccess
+    {
+        /// <summary>Contacting the online services.</summary>
+        Opening = 0,
+        Open = 1,
+        /// <summary>The services could not be reached: only simulated players can be added.</summary>
+        Offline = 2
+    }
+
     /// <summary>What one viewer is allowed to know about a player.</summary>
     public sealed class LobbyPlayerView
     {
         public LobbyPlayerView(
-            string playerId, string displayName, int team, bool isHost, bool isLocal,
+            string playerId, string displayName, int team, bool isHost, bool isLocal, bool isSimulated,
             bool hasLockedCharacter, string characterId, bool isReady, float loadProgress)
         {
             PlayerId = playerId;
@@ -24,6 +34,7 @@ namespace Arena.Core
             Team = team;
             IsHost = isHost;
             IsLocal = isLocal;
+            IsSimulated = isSimulated;
             HasLockedCharacter = hasLockedCharacter;
             CharacterId = characterId;
             IsReady = isReady;
@@ -35,6 +46,8 @@ namespace Arena.Core
         public int Team { get; }
         public bool IsHost { get; }
         public bool IsLocal { get; }
+        /// <summary>Played by the computer of the host.</summary>
+        public bool IsSimulated { get; }
         public bool HasLockedCharacter { get; }
         /// <summary>Null while no character is locked, or while the pick is hidden from this viewer.</summary>
         public string CharacterId { get; }
@@ -47,10 +60,11 @@ namespace Arena.Core
     public sealed class LobbySnapshot
     {
         public LobbySnapshot(
-            LobbyPhase phase, string roomCode, string modeId, string arenaId,
+            LobbyPhase phase, RoomAccess access, string roomCode, string modeId, string arenaId,
             int teamCount, int playersPerTeam, int minPlayers, IReadOnlyList<LobbyPlayerView> players)
         {
             Phase = phase;
+            Access = access;
             RoomCode = roomCode;
             ModeId = modeId;
             ArenaId = arenaId;
@@ -61,6 +75,8 @@ namespace Arena.Core
         }
 
         public LobbyPhase Phase { get; }
+        public RoomAccess Access { get; }
+        /// <summary>Empty until the room is open.</summary>
         public string RoomCode { get; }
         public string ModeId { get; }
         public string ArenaId { get; }

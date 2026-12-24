@@ -57,6 +57,10 @@ namespace Arena.Data
         public Sprite Portrait => portrait;
         public IReadOnlyList<ComboPreview> ComboPreviews => comboPreviews;
 
+        /// <summary>Base moves first, then the variants of E. The order is the same on every machine.</summary>
+        public IReadOnlyList<AbilityData> AllAbilities =>
+            abilities.Concat(signatureCancels.Select(variant => variant.Ability)).ToList();
+
         public AbilityData GetAbility(CombatInput input) =>
             abilities.Find(ability => ability != null && ability.Input == input);
 

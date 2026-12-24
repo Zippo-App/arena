@@ -19,7 +19,7 @@ namespace Arena.Gameplay
         private float _dashSecondsLeft;
         private float _verticalSpeed;
 
-        public FighterBody(Fighter fighter, MovementRuleset movement, GameObject model)
+        public FighterBody(IFighter fighter, MovementRuleset movement, GameObject model)
         {
             _movement = movement;
             Fighter = fighter;
@@ -30,11 +30,10 @@ namespace Arena.Gameplay
             _collider.center = new Vector3(0f, Height / 2f, 0f);
         }
 
-        public Fighter Fighter { get; }
+        public IFighter Fighter { get; }
         public FighterController Controller { get; set; }
         public Transform Transform { get; }
         public Collider Collider => _collider;
-        public Vector3 Velocity { get; private set; }
         public Vector3 Chest => Transform.position + Vector3.up * (Height * 0.6f);
         public Vector3 Muzzle => Transform.TransformPoint(MuzzleOffset);
         public float BodyRadius => Radius;
@@ -47,7 +46,6 @@ namespace Arena.Gameplay
             _dashSecondsLeft -= deltaSeconds;
             _verticalSpeed = NextVerticalSpeed(deltaSeconds);
 
-            Velocity = horizontal;
             _collider.Move((horizontal + Vector3.up * _verticalSpeed) * deltaSeconds);
         }
 
@@ -68,6 +66,18 @@ namespace Arena.Gameplay
                 : Transform.forward;
             _dashVelocity = direction * ability.MetersPerSecond;
             _dashSecondsLeft = ability.RangeMeters / ability.MetersPerSecond;
+        }
+
+        /// <summary>For a body moved by another machine. Physics.SyncTransforms has to follow.</summary>
+        public void Follow(Vector3 position, float yaw) =>
+            Transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+
+        public void Teleport(Vector3 position)
+        {
+            // While enabled, the CharacterController would bring the body back.
+            _collider.enabled = false;
+            Transform.position = position;
+            _collider.enabled = true;
         }
 
         public void Remove() => Transform.gameObject.SetActive(false);

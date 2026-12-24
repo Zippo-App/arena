@@ -2,12 +2,13 @@
 
 Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28 m. Solo build desktop native: WebGL non è supportato.
 
-**Stato:** Step 4A di 6. Si gioca un match completo contro avversari simulati, con modelli ed effetti segnaposto. Il gioco online arriva con lo Step 4B.
+**Stato:** Step 4B di 6. Si gioca online con il codice stanza o contro avversari simulati, con modelli ed effetti segnaposto.
 
 ## Requisiti
 
 - Unity **6000.7.1f1 LTS** con il modulo *Windows Build Support*
 - Git con **Git LFS**
+- Un progetto Unity Cloud collegato, solo per il gioco online: vedi [Step 4B](Docs/STEP_04B.md)
 - Blender 4.2 o successivo, solo per la pipeline degli asset
 
 ## Primo avvio
@@ -30,3 +31,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 2](Docs/STEP_02.md): menu, lobby, blind pick e caricamento
 - [Step 3](Docs/STEP_03.md): Roster e Impostazioni
 - [Step 4A](Docs/STEP_04A.md): combattimento contro avversari simulati
+- [Step 4B](Docs/STEP_04B.md): online con codice stanza e collegamento a Unity Cloud

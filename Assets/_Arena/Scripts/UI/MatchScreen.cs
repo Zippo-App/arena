@@ -24,6 +24,8 @@ namespace Arena.UI
         private readonly GameCatalog _catalog;
         private readonly ISettingsService _settings;
         private readonly IEventBus _events;
+        private readonly ILobbyService _lobby;
+        private readonly Button[] _lobbyButtons;
         private readonly CrosshairView _crosshair = new CrosshairView();
         private readonly VisualElement _others;
         private readonly VisualElement _hitMarker;
@@ -71,9 +73,10 @@ namespace Arena.UI
 
             Get<Button>("resume-button").clicked += () => SetMenuOpen(false);
             Get<Button>("settings-button").clicked += openSettings;
-            Get<Button>("lobby-button").clicked += lobby.EndMatch;
+            _lobby = lobby;
+            _lobbyButtons = new[] { Get<Button>("lobby-button"), Get<Button>("result-lobby-button") };
+            foreach (Button button in _lobbyButtons) button.clicked += lobby.EndMatch;
             Get<Button>("quit-button").clicked += lobby.Leave;
-            Get<Button>("result-lobby-button").clicked += lobby.EndMatch;
             Get<Button>("result-quit-button").clicked += lobby.Leave;
         }
 
@@ -81,6 +84,12 @@ namespace Arena.UI
         {
             _local = fighters.First(fighter => fighter.IsLocal);
             RefreshCrosshair();
+            bool isHost = _lobby.Current.LocalPlayer.IsHost;
+            foreach (Button button in _lobbyButtons)
+            {
+                button.SetEnabled(isHost);
+                button.text = isHost ? "Torna in lobby" : "Torna in lobby: decide chi ospita";
+            }
             _menuIsOpen = false;
             SetShown(_menu, false);
             SetShown(_result, false);

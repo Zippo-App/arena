@@ -39,6 +39,7 @@ namespace Arena.Lobby
         {
             public string Id;
             public string Name;
+            public bool IsSimulated;
             public int Team;
             public string CharacterId;
             public bool IsReady;
@@ -46,33 +47,45 @@ namespace Arena.Lobby
         }
 
         private readonly LobbyRules _rules;
-        private readonly string _code;
         private readonly List<Player> _players = new List<Player>();
         private string _arenaId;
+        private RoomAccess _access = RoomAccess.Opening;
+        private string _code = "";
 
-        public LobbyRoom(LobbyRules rules, string code, string arenaId)
+        public LobbyRoom(LobbyRules rules, string arenaId)
         {
             if (!rules.ArenaIds.Contains(arenaId))
                 throw new ArgumentException($"Arena '{arenaId}' non disponibile per {rules.ModeId}");
 
             _rules = rules;
-            _code = code;
             _arenaId = arenaId;
         }
 
         public LobbyPhase Phase { get; private set; } = LobbyPhase.Gathering;
-        public int PlayerCount => _players.Count;
+        public bool IsFull => _players.Count >= _rules.MaxPlayers;
 
         /// <summary>The first player in the room. When they leave, the next one takes over.</summary>
         private string HostId => _players.Count > 0 ? _players[0].Id : null;
 
-        public LobbyResult Join(string playerId, string displayName)
+        public void Open(string code)
+        {
+            _access = RoomAccess.Open;
+            _code = code;
+        }
+
+        public void StayOffline()
+        {
+            _access = RoomAccess.Offline;
+            _code = "";
+        }
+
+        public LobbyResult Join(string playerId, string displayName, bool isSimulated = false)
         {
             if (Phase != LobbyPhase.Gathering) return LobbyResult.WrongPhase;
             if (Find(playerId) != null) return LobbyResult.AlreadyJoined;
-            if (_players.Count >= _rules.MaxPlayers) return LobbyResult.RoomFull;
+            if (IsFull) return LobbyResult.RoomFull;
 
-            _players.Add(new Player { Id = playerId, Name = displayName, Team = SmallestTeam() });
+            _players.Add(new Player { Id = playerId, Name = displayName, IsSimulated = isSimulated, Team = SmallestTeam() });
             return LobbyResult.Ok;
         }
 
@@ -173,13 +186,14 @@ namespace Arena.Lobby
                 player.Team,
                 player.Id == HostId,
                 player.Id == viewerId,
+                player.IsSimulated,
                 player.CharacterId != null,
                 picksAreRevealed || player.Id == viewerId ? player.CharacterId : null,
                 player.IsReady,
                 player.LoadProgress)).ToList();
 
             return new LobbySnapshot(
-                Phase, _code, _rules.ModeId, _arenaId,
+                Phase, _access, _code, _rules.ModeId, _arenaId,
                 _rules.TeamCount, _rules.PlayersPerTeam, _rules.MinPlayers, views);
         }
 

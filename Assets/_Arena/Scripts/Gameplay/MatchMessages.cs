@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using Arena.Combat;
+using Arena.Core;
+using Arena.Data;
+using UnityEngine;
+
+namespace Arena.Gameplay
+{
+    internal enum MatchMessage
+    {
+        // From a guest to the host.
+        /// <summary>Where the guest is and where it aims. Not reliable.</summary>
+        Pose = 0,
+        Command = 1,
+        // From the host to the guests.
+        /// <summary>Positions and values of everybody. Not reliable.</summary>
+        State = 10,
+        Release = 11,
+        /// <summary>The host did not accept a movement.</summary>
+        Correction = 12,
+        Event = 13
+    }
+
+    /// <summary>How match messages are written and read. Fighters are identified by their place in the match.</summary>
+    internal static class MatchMessages
+    {
+        private const int NoCombo = 255;
+
+        private enum EventKind
+        {
+            HitLanded = 0,
+            ComboStarted = 1,
+            ComboCompleted = 2,
+            ComboMissed = 3,
+            SignatureCancelUsed = 4,
+            BurnoutChanged = 5,
+            FighterEliminated = 6,
+            MatchEnded = 7
+        }
+
+        public static PacketWriter Begin(MatchMessage message) => new PacketWriter().Byte((int)message);
+
+        public static PacketWriter Vector(this PacketWriter writer, Vector3 value) =>
+            writer.Float(value.x).Float(value.y).Float(value.z);
+
+        public static Vector3 Vector(this PacketReader reader) =>
+            new Vector3(reader.Float(), reader.Float(), reader.Float());
+
+        public static void WriteState(PacketWriter writer, IFighterView fighter, ComboRuleset combos)
+        {
+            writer.Float(fighter.Health).Float(fighter.Fatigue).Float(fighter.UltimatePercent).Bool(fighter.IsInBurnout);
+            writer.Byte(fighter.ComboHits.Count);
+            foreach (CombatInput hit in fighter.ComboHits) writer.Byte((int)hit);
+            writer.Byte(IndexOf(fighter.CancellableComboId, combos));
+        }
+
+        public static FighterState ReadState(PacketReader reader, ComboRuleset combos)
+        {
+            float health = reader.Float();
+            float fatigue = reader.Float();
+            float ultimate = reader.Float();
+            bool burnout = reader.Bool();
+            var hits = new CombatInput[reader.Byte()];
+            for (int index = 0; index < hits.Length; index++) hits[index] = reader.Enum<CombatInput>();
+            int combo = reader.Byte();
+            string comboId = combo == NoCombo ? null : ItemAt(combos.Combos, combo).Id;
+            return new FighterState(health, fatigue, ultimate, burnout, hits, comboId);
+        }
+
+        public static T ItemAt<T>(IReadOnlyList<T> items, int index) =>
+            index < items.Count ? items[index] : throw new InvalidPacketException($"{typeof(T).Name} {index} inesistente");
+
+        /// <summary>Sends every event that the interface of a guest needs.</summary>
+        public static IDisposable[] ForwardEvents(IEventBus events, Action<byte[]> send)
+        {
+            PacketWriter Begin(EventKind kind) => MatchMessages.Begin(MatchMessage.Event).Byte((int)kind);
+            return new[]
+            {
+                events.Subscribe<HitLanded>(hit =>
+                    send(Begin(EventKind.HitLanded).Text(hit.AttackerId).Text(hit.TargetId).Float(hit.Damage).ToArray())),
+                events.Subscribe<ComboStarted>(combo =>
+                    send(Begin(EventKind.ComboStarted).Text(combo.PlayerId).ToArray())),
+                events.Subscribe<ComboCompleted>(combo =>
+                    send(Begin(EventKind.ComboCompleted).Text(combo.PlayerId).Text(combo.ComboId).ToArray())),
+                events.Subscribe<ComboMissed>(combo =>
+                    send(Begin(EventKind.ComboMissed).Text(combo.PlayerId).Float(combo.FatiguePenalty).ToArray())),
+                events.Subscribe<SignatureCancelUsed>(cancel =>
+                    send(Begin(EventKind.SignatureCancelUsed).Text(cancel.PlayerId).Text(cancel.ComboId).ToArray())),
+                events.Subscribe<BurnoutChanged>(burnout =>
+                    send(Begin(EventKind.BurnoutChanged).Text(burnout.PlayerId).Bool(burnout.Active).ToArray())),
+                events.Subscribe<FighterEliminated>(eliminated =>
+                    send(Begin(EventKind.FighterEliminated).Text(eliminated.PlayerId).Text(eliminated.AttackerId).ToArray())),
+                events.Subscribe<MatchEnded>(ended =>
+                    send(Begin(EventKind.MatchEnded).Int(ended.WinningTeam).ToArray()))
+            };
+        }
+
+        /// <summary>Publishes on this machine an event that happened on the host.</summary>
+        public static void PublishEvent(PacketReader reader, IEventBus events)
+        {
+            var kind = reader.Enum<EventKind>();
+            switch (kind)
+            {
+                case EventKind.HitLanded:
+                    events.Publish(new HitLanded(reader.Text(), reader.Text(), reader.Float()));
+                    break;
+                case EventKind.ComboStarted:
+                    events.Publish(new ComboStarted(reader.Text()));
+                    break;
+                case EventKind.ComboCompleted:
+                    events.Publish(new ComboCompleted(reader.Text(), reader.Text()));
+                    break;
+                case EventKind.ComboMissed:
+                    events.Publish(new ComboMissed(reader.Text(), reader.Float()));
+                    break;
+                case EventKind.SignatureCancelUsed:
+                    events.Publish(new SignatureCancelUsed(reader.Text(), reader.Text()));
+                    break;
+                case EventKind.BurnoutChanged:
+                    events.Publish(new BurnoutChanged(reader.Text(), reader.Bool()));
+                    break;
+                case EventKind.FighterEliminated:
+                    events.Publish(new FighterEliminated(reader.Text(), reader.Text()));
+                    break;
+                case EventKind.MatchEnded:
+                    events.Publish(new MatchEnded(reader.Int()));
+                    break;
+            }
+        }
+
+        private static int IndexOf(string comboId, ComboRuleset combos)
+        {
+            for (int index = 0; index < combos.Combos.Count; index++)
+                if (combos.Combos[index].Id == comboId) return index;
+            return NoCombo;
+        }
+    }
+}

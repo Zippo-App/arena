@@ -60,7 +60,11 @@ namespace Arena.UI
             _notice.text = "";
         }
 
-        public void ShowRejection(LobbyResult reason) => _joinMessage.text = LobbyMessages.Describe(reason);
+        public void ShowRejection(LobbyResult reason)
+        {
+            bool isJoining = _joinPanel.style.display == DisplayStyle.Flex;
+            (isJoining ? _joinMessage : _notice).text = LobbyMessages.Describe(reason);
+        }
 
         private void OpenModes(bool open)
         {
@@ -79,7 +83,7 @@ namespace Arena.UI
 
         private void Join()
         {
-            _joinMessage.text = "";
+            _joinMessage.text = "Connessione in corso...";
             _lobby.JoinRoom(_codeField.value);
         }
 

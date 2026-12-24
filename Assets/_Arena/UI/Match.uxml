@@ -26,14 +26,14 @@
             <ui:Label text="Il match continua" class="section-title" />
             <ui:Button name="resume-button" text="Riprendi" class="menu-button" />
             <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
-            <ui:Button name="lobby-button" text="Torna in lobby" class="menu-button" />
+            <ui:Button name="lobby-button" class="menu-button" />
             <ui:Button name="quit-button" text="Esci alla Home" class="menu-button" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="result" class="overlay">
         <ui:VisualElement class="dialog">
             <ui:Label name="result-title" class="result-title" />
-            <ui:Button name="result-lobby-button" text="Torna in lobby" class="menu-button" />
+            <ui:Button name="result-lobby-button" class="menu-button" />
             <ui:Button name="result-quit-button" text="Esci alla Home" class="menu-button" />
         </ui:VisualElement>
     </ui:VisualElement>

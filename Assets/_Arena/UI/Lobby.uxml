@@ -5,12 +5,13 @@
             <ui:VisualElement class="room">
                 <ui:Label text="Codice stanza" class="room-label" />
                 <ui:Label name="room-code" class="room-code" />
+                <ui:Button name="copy-button" text="Copia" class="secondary-button" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="lobby-body">
             <ui:VisualElement class="lobby-players">
                 <ui:VisualElement name="teams" class="teams" />
-                <ui:Button name="invite-button" class="secondary-button" />
+                <ui:Button name="simulated-button" text="Aggiungi giocatore simulato" class="secondary-button" />
             </ui:VisualElement>
             <ui:VisualElement class="lobby-choices">
                 <ui:Label text="Arena" class="section-title" />

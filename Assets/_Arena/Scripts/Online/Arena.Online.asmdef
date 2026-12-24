@@ -1,0 +1,14 @@
+{
+    "name": "Arena.Online",
+    "rootNamespace": "Arena.Online",
+    "references": [
+        "Arena.Core",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Networking.Transport",
+        "Unity.Services.Authentication",
+        "Unity.Services.Core",
+        "Unity.Services.Multiplayer"
+    ],
+    "autoReferenced": false
+}

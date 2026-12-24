@@ -43,7 +43,7 @@ namespace Arena.App
                 var player = new MatchPlayer(
                     view.PlayerId, view.DisplayName, view.CharacterId, view.Team,
                     spawnIndices[index], mode.StartingFatigue, mode.StartingUltimatePercent);
-                players.Add(new SpawnedPlayer(player, view.IsLocal, model));
+                players.Add(new SpawnedPlayer(player, ControlOf(view), model));
             }
             return players;
         }
@@ -53,6 +53,11 @@ namespace Arena.App
             if (_root != null) Object.Destroy(_root);
             _root = null;
         }
+
+        private static PlayerControl ControlOf(LobbyPlayerView view) =>
+            view.IsLocal ? PlayerControl.Local
+            : view.IsSimulated ? PlayerControl.Simulated
+            : PlayerControl.Remote;
 
         private GameObject PlaceModel(LobbyPlayerView view, CharacterData character, Transform point)
         {

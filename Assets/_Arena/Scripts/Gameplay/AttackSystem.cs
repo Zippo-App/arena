@@ -6,6 +6,19 @@ using UnityEngine;
 
 namespace Arena.Gameplay
 {
+    /// <summary>Where an attack starts: the muzzle for a projectile, the target point for an area.</summary>
+    public readonly struct AttackPlacement
+    {
+        public AttackPlacement(Vector3 position, Vector3 direction)
+        {
+            Position = position;
+            Direction = direction;
+        }
+
+        public Vector3 Position { get; }
+        public Vector3 Direction { get; }
+    }
+
     /// <summary>
     /// Flies projectiles and times area strikes. It reports every hit through a callback and
     /// tells the attacker whether each combo attack landed or missed.
@@ -51,22 +64,27 @@ namespace Arena.Gameplay
             _onHit = onHit;
         }
 
-        public void LaunchProjectile(FighterBody owner, AbilityRelease release)
+        public static bool Handles(AbilityData ability) =>
+            ability.Delivery == AbilityDelivery.Projectile || ability.Delivery == AbilityDelivery.Area;
+
+        public AttackPlacement Aim(FighterBody owner, AbilityData ability)
         {
+            if (ability.Delivery == AbilityDelivery.Area)
+                return new AttackPlacement(GroundPoint(owner, ability.RangeMeters), Vector3.forward);
+
             Vector3 origin = owner.Muzzle;
-            Vector3 direction = (owner.Controller.AimPoint - origin).normalized;
-            Attack attack = Create(owner, release, origin, direction, release.Ability.RadiusMeters * 2f * Vector3.one);
-            attack.MetersLeft = release.Ability.RangeMeters;
-            _projectiles.Add(attack);
+            return new AttackPlacement(origin, (owner.Controller.AimPoint - origin).normalized);
         }
 
-        public void PlaceStrike(FighterBody owner, AbilityRelease release)
+        public void Launch(FighterBody owner, AbilityRelease release, AttackPlacement placement)
         {
-            float diameter = release.Ability.RadiusMeters * 2f;
-            Attack attack = Create(
-                owner, release, GroundPoint(owner, release.Ability.RangeMeters), Vector3.forward, new Vector3(diameter, 1f, diameter));
-            attack.SecondsLeft = release.Ability.ImpactDelaySeconds;
-            _strikes.Add(attack);
+            AbilityData ability = release.Ability;
+            float diameter = ability.RadiusMeters * 2f;
+            bool isArea = ability.Delivery == AbilityDelivery.Area;
+            Attack attack = Create(owner, release, placement, isArea ? new Vector3(diameter, 1f, diameter) : diameter * Vector3.one);
+            attack.MetersLeft = ability.RangeMeters;
+            attack.SecondsLeft = ability.ImpactDelaySeconds;
+            (isArea ? _strikes : _projectiles).Add(attack);
         }
 
         public void Tick(float deltaSeconds)
@@ -84,10 +102,10 @@ namespace Arena.Gameplay
             }
         }
 
-        private Attack Create(FighterBody owner, AbilityRelease release, Vector3 position, Vector3 direction, Vector3 placeholderScale)
+        private Attack Create(FighterBody owner, AbilityRelease release, AttackPlacement placement, Vector3 placeholderScale)
         {
             GameObject prefab = _assets.EffectOf(release.Ability);
-            GameObject visual = _effects.Take(prefab, position, Quaternion.LookRotation(direction));
+            GameObject visual = _effects.Take(prefab, placement.Position, Quaternion.LookRotation(placement.Direction));
             if (release.Ability.EffectPrefab == null)
             {
                 visual.transform.localScale = placeholderScale;
@@ -101,8 +119,8 @@ namespace Arena.Gameplay
                 Release = release,
                 Prefab = prefab,
                 Visual = visual,
-                Position = position,
-                Direction = direction
+                Position = placement.Position,
+                Direction = placement.Direction
             };
         }
 

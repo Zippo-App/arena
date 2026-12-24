@@ -1,0 +1,131 @@
+using System.Linq;
+using Arena.Combat;
+using Arena.Core;
+using Arena.Data;
+using UnityEngine;
+
+namespace Arena.Gameplay
+{
+    /// <summary>
+    /// The match seen from a machine that is not the host. The local fighter moves at once,
+    /// everything else follows what the host sends. Attacks are only drawn: hits are decided by the host.
+    /// </summary>
+    public sealed class GuestMatch : MatchRunner
+    {
+        /// <summary>About three packets, so a lost one does not stop the movement.</summary>
+        private const float DelaySeconds = 0.1f;
+
+        private float _lastStateTime = float.NegativeInfinity;
+
+        private FighterBody LocalBody => Bodies.First(body => body.Fighter.IsLocal);
+
+        protected override IFighter CreateFighter(SpawnedPlayer player, CharacterData character)
+        {
+            var fighter = new GuestFighter(
+                player.Player, player.Control == PlayerControl.Local, character, Setup.Catalog.Fatigue, Setup.Catalog.Combos);
+            fighter.Used += OnUsed;
+            return fighter;
+        }
+
+        protected override FighterController CreateController(FighterBody body, SpawnedPlayer player) =>
+            new NetworkController(DelaySeconds, body.Transform);
+
+        protected override void OnBegin() => Listen(Setup.Events.Subscribe<FighterEliminated>(OnEliminated));
+
+        protected override void TickBody(FighterBody body, float deltaSeconds)
+        {
+            if (body.Controller is NetworkController network)
+            {
+                network.Tick(deltaSeconds);
+                body.Follow(network.Position, network.Yaw);
+                return;
+            }
+
+            TickController(body, deltaSeconds);
+            ((GuestFighter)body.Fighter).Tick(deltaSeconds);
+            body.Tick(deltaSeconds);
+        }
+
+        /// <summary>Only the local fighter releases moves here. The others arrive as messages.</summary>
+        protected override void OnReleased(FighterBody body, AbilityRelease release)
+        {
+            if (AttackSystem.Handles(release.Ability)) Attacks.Launch(body, release, Attacks.Aim(body, release.Ability));
+            else if (release.Ability.Delivery == AbilityDelivery.Dash) body.Dash(release.Ability);
+        }
+
+        protected override void OnHit(FighterBody attacker, FighterBody target, float damage)
+        {
+        }
+
+        protected override void SendPacket()
+        {
+            FighterBody body = LocalBody;
+            if (!body.Fighter.IsAlive) return;
+            Setup.Channel.SendToHost(
+                MatchMessages.Begin(MatchMessage.Pose)
+                    .Float(Clock)
+                    .Vector(body.Transform.position)
+                    .Float(body.Controller.Yaw)
+                    .Vector(body.Controller.AimPoint)
+                    .ToArray(), false);
+        }
+
+        protected override void OnMessage(string senderId, PacketReader message)
+        {
+            var kind = message.Enum<MatchMessage>();
+            switch (kind)
+            {
+                case MatchMessage.State:
+                    OnState(message);
+                    break;
+                case MatchMessage.Release:
+                    OnRemoteRelease(message);
+                    break;
+                case MatchMessage.Correction:
+                    LocalBody.Teleport(message.Vector());
+                    break;
+                case MatchMessage.Event:
+                    MatchMessages.PublishEvent(message, Setup.Events);
+                    break;
+                default:
+                    throw new InvalidPacketException($"messaggio inatteso: {kind}");
+            }
+        }
+
+        private void OnState(PacketReader message)
+        {
+            float time = message.Float();
+            if (time <= _lastStateTime) return;
+            _lastStateTime = time;
+
+            foreach (FighterBody body in Bodies)
+            {
+                Vector3 position = message.Vector();
+                float yaw = message.Float();
+                ((GuestFighter)body.Fighter).Apply(MatchMessages.ReadState(message, Setup.Catalog.Combos));
+                if (body.Controller is NetworkController network) network.Receive(time, position, yaw);
+            }
+        }
+
+        private void OnRemoteRelease(PacketReader message)
+        {
+            FighterBody body = MatchMessages.ItemAt(Bodies, message.Byte());
+            AbilityData ability = MatchMessages.ItemAt(CharacterOf(body).AllAbilities, message.Byte());
+            var placement = new AttackPlacement(message.Vector(), message.Vector());
+            // The local fighter has already shown its own attack.
+            if (!body.Fighter.IsLocal && AttackSystem.Handles(ability))
+                Attacks.Launch(body, new AbilityRelease(ability, Fighter.NoComboAttack), placement);
+        }
+
+        private void OnEliminated(FighterEliminated eliminated)
+        {
+            FighterBody body = Bodies.FirstOrDefault(candidate => candidate.Fighter.PlayerId == eliminated.PlayerId);
+            if (body == null) return;
+            ((GuestFighter)body.Fighter).Defeat();
+            body.Remove();
+        }
+
+        private void OnUsed(CombatInput input) =>
+            Setup.Channel.SendToHost(MatchMessages.Begin(MatchMessage.Command).Byte((int)input).ToArray(), true);
+    }
+}

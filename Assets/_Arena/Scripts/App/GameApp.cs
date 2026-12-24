@@ -7,6 +7,7 @@ using Arena.Core;
 using Arena.Data;
 using Arena.Gameplay;
 using Arena.Lobby;
+using Arena.Online;
 using Arena.Settings;
 using Arena.UI;
 using UnityEngine;
@@ -29,7 +30,7 @@ namespace Arena.App
         [SerializeField] private OrbitCamera menuCamera;
 
         private EventBus _events;
-        private ILobbyService _lobby;
+        private LobbyService _lobby;
         private GameSettingsService _settings;
         private DisplaySettings _display;
         private AudioSettingsApplier _audio;
@@ -51,7 +52,7 @@ namespace Arena.App
                 new FileSettingsStorage(Path.Combine(Application.persistentDataPath, SettingsFile)), _events);
             _display.Start(_settings, _events);
             _audio = new AudioSettingsApplier(_settings, _events);
-            _lobby = new LocalLobbyService(catalog, _events, "Giocatore 1", new System.Random());
+            _lobby = new LobbyService(catalog, _events, new RelayConnector(), new System.Random());
             _arena = new ArenaSceneLoader();
             _assets = new MatchAssets(gameplayAssets);
             _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
@@ -75,6 +76,7 @@ namespace Arena.App
         {
             _lobbySubscription?.Dispose();
             _ui?.Dispose();
+            _lobby?.Dispose();
             _display?.Dispose();
             _audio?.Dispose();
             // Covers closing the game from the settings screen.
@@ -84,7 +86,11 @@ namespace Arena.App
         private void OnLobbyChanged(LobbyChanged change)
         {
             LobbyPhase phase = change.Snapshot?.Phase ?? LobbyPhase.Gathering;
-            if (phase == _phase) return;
+            if (phase == _phase)
+            {
+                if (_match != null) _match.KeepOnly(change.Snapshot.Players.Select(player => player.PlayerId).ToList());
+                return;
+            }
             _phase = phase;
 
             if (phase == LobbyPhase.Loading)
@@ -104,10 +110,20 @@ namespace Arena.App
         private void BeginMatch(LobbySnapshot snapshot)
         {
             catalog.TryGetArena(snapshot.ArenaId, out ArenaData arena);
-            IReadOnlyList<SpawnedPlayer> players = _spawner.Spawn(snapshot, _arena.Current);
             menuCamera.enabled = false;
-            _match = MatchRunner.Begin(
-                catalog, gameplayAssets, arena, players, _assets.Take, menuCamera.GetComponent<Camera>(), _settings, _events);
+            var setup = new MatchSetup
+            {
+                Catalog = catalog,
+                Assets = gameplayAssets,
+                Arena = arena,
+                Players = _spawner.Spawn(snapshot, _arena.Current),
+                CreateEffect = _assets.Take,
+                Camera = menuCamera.GetComponent<Camera>(),
+                Settings = _settings,
+                Events = _events,
+                Channel = _lobby
+            };
+            _match = MatchRunner.Begin(setup, snapshot.LocalPlayer.IsHost);
         }
 
         private void EndMatch()

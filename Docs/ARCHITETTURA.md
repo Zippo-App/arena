@@ -18,6 +18,7 @@
 Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 
 ```
+Arena.Core  <-  Arena.Online                                       <-  Arena.App
 Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
                             <-  Arena.Combat  <-  Arena.Gameplay       <-  Arena.App
                             <-  Arena.Editor
@@ -27,6 +28,7 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 |---|---|
 | `Arena.UI` | Schermate UI Toolkit. Layout in `Assets/_Arena/UI/*.uxml`, stile in `Arena.uss` |
 | `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento |
+| `Arena.Online` | Connessione tramite Unity Relay. È l'unico modulo che usa i pacchetti di rete di Unity |
 | `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
 | `Arena.Combat` | Regole di un combattente: Fatica, combo, Burnout, tempi delle mosse. Senza fisica |
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
@@ -43,13 +45,18 @@ VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
 
 `LobbyRoom` contiene le regole e gira solo su chi ospita la stanza. Ogni giocatore riceve uno `LobbySnapshot` filtrato per lui: la scelta degli altri non viene nascosta dall'interfaccia, non viene proprio inviata fino al caricamento.
 
-L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyService`, con giocatori simulati. Per l'online si aggiunge un'altra implementazione e si cambia una riga in `GameApp`.
+L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. Dentro, `HostSession` applica le regole e `GuestSession` invia le richieste a chi ospita.
+
+- **Trasporto:** lobby e match usano `INetworkLink` e `IRoomConnector`, senza conoscere Unity Relay. Per cambiare servizio si scrive un altro `IRoomConnector` e si cambia una riga in `GameApp`. I test usano una rete simulata in memoria.
+- **Chi decide:** nel match chi ospita (`HostMatch`) stabilisce colpi, danni, Fatica e combo. Un ospite (`GuestMatch`) muove subito il proprio personaggio e chi ospita ne controlla la velocità con `MovementBudget`.
+- **Ritardo:** gli altri personaggi si vedono con un piccolo ritardo costante, gestito da `PoseBuffer`, così il movimento resta fluido.
+- **Versioni:** entra solo chi ha la stessa `RoomProtocol.Version` e la stessa `dataVersion` di `CAT_Game`. La prima va aumentata quando cambiano i messaggi, la seconda quando cambiano i dati.
 
 ## Combattimento
 
-1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. Un giocatore remoto sarà un'altra implementazione.
+1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. `NetworkController` riporta i comandi di un giocatore remoto.
 2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
-3. `MatchRunner` la porta nel mondo secondo `delivery`: `Dash`, `Projectile` o `Area`.
+3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile` o `Area`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
 

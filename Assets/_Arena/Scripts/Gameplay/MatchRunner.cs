@@ -8,163 +8,186 @@ using UnityEngine;
 
 namespace Arena.Gameplay
 {
+    public enum PlayerControl
+    {
+        /// <summary>Keyboard and mouse of this machine.</summary>
+        Local,
+        Simulated,
+        /// <summary>A person on another machine.</summary>
+        Remote
+    }
+
     /// <summary>A player already placed on their spawn point.</summary>
     public readonly struct SpawnedPlayer
     {
-        public SpawnedPlayer(MatchPlayer player, bool isLocal, GameObject model)
+        public SpawnedPlayer(MatchPlayer player, PlayerControl control, GameObject model)
         {
             Player = player;
-            IsLocal = isLocal;
+            Control = control;
             Model = model;
         }
 
         public MatchPlayer Player { get; }
-        public bool IsLocal { get; }
+        public PlayerControl Control { get; }
         public GameObject Model { get; }
     }
 
-    /// <summary>Runs one match, from the first frame to the last team standing.</summary>
-    public sealed class MatchRunner : MonoBehaviour
+    /// <summary>Everything a match needs from the rest of the game.</summary>
+    public sealed class MatchSetup
     {
+        public GameCatalog Catalog;
+        public GameplayAssets Assets;
+        public ArenaData Arena;
+        public IReadOnlyList<SpawnedPlayer> Players;
+        public Func<GameObject, Transform, GameObject> CreateEffect;
+        public Camera Camera;
+        public ISettingsService Settings;
+        public IEventBus Events;
+        public IMatchChannel Channel;
+    }
+
+    /// <summary>
+    /// What a match has in common on every machine: bodies, attacks, camera and cursor.
+    /// <see cref="HostMatch"/> decides what happens, <see cref="GuestMatch"/> shows it.
+    /// </summary>
+    public abstract class MatchRunner : MonoBehaviour
+    {
+        protected const float SecondsBetweenPackets = 1f / 30f;
+
         private readonly List<FighterBody> _bodies = new List<FighterBody>();
-        private GameCatalog _catalog;
-        private IEventBus _events;
-        private AttackSystem _attacks;
+        private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private ShoulderCamera _camera;
-        private IDisposable _menuSubscription;
         private bool _menuIsOpen;
-        private bool _hasEnded;
+        private float _secondsSincePacket;
 
-        public static MatchRunner Begin(
-            GameCatalog catalog, GameplayAssets assets, ArenaData arena, IReadOnlyList<SpawnedPlayer> players,
-            Func<GameObject, Transform, GameObject> createEffect, Camera camera, ISettingsService settings, IEventBus events)
+        protected MatchSetup Setup { get; private set; }
+        protected AttackSystem Attacks { get; private set; }
+        protected IReadOnlyList<FighterBody> Bodies => _bodies;
+        protected bool HasEnded { get; private set; }
+        /// <summary>Seconds since the start, on this machine.</summary>
+        protected float Clock { get; private set; }
+
+        public static MatchRunner Begin(MatchSetup setup, bool isHost)
         {
-            var runner = new GameObject("Match").AddComponent<MatchRunner>();
-            runner.Initialize(catalog, assets, arena, players, createEffect, camera, settings, events);
+            var match = new GameObject("Match");
+            MatchRunner runner = isHost ? (MatchRunner)match.AddComponent<HostMatch>() : match.AddComponent<GuestMatch>();
+            runner.Initialize(setup);
             return runner;
-        }
-
-        private void Initialize(
-            GameCatalog catalog, GameplayAssets assets, ArenaData arena, IReadOnlyList<SpawnedPlayer> players,
-            Func<GameObject, Transform, GameObject> createEffect, Camera camera, ISettingsService settings, IEventBus events)
-        {
-            _catalog = catalog;
-            _events = events;
-            _attacks = new AttackSystem(_bodies, assets, new EffectPool(createEffect, transform), ColorOf, OnHit);
-
-            foreach (SpawnedPlayer spawned in players) _bodies.Add(CreateBody(spawned));
-
-            _camera = camera.gameObject.AddComponent<ShoulderCamera>();
-            foreach (FighterBody body in _bodies)
-            {
-                if (body.Fighter.IsLocal)
-                {
-                    _camera.Begin(catalog.GameCamera, settings, body.Transform);
-                    body.Controller = new PlayerController(body.Fighter, catalog.Controls, _camera);
-                }
-                else
-                {
-                    body.Controller = new BotController(body, _bodies, catalog.Bots, catalog.Combos.Combos, arena.EngagementRangeMeters);
-                }
-            }
-
-            _menuSubscription = events.Subscribe<MatchMenuChanged>(OnMenuChanged);
-            SetCursorFree(false);
-            events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList()));
-        }
-
-        private void Update()
-        {
-            float deltaSeconds = Time.deltaTime;
-            foreach (FighterBody body in _bodies)
-            {
-                if (!body.Fighter.IsAlive) continue;
-
-                bool canAct = !_hasEnded && !(_menuIsOpen && body.Fighter.IsLocal);
-                if (canAct) body.Controller.Tick(deltaSeconds);
-                else body.Controller.Stop();
-                body.Fighter.Tick(deltaSeconds);
-                body.Tick(deltaSeconds);
-            }
-            _attacks.Tick(deltaSeconds);
-            // After all the attacks of the frame, so fighters who fall together are treated the same.
-            if (!_hasEnded) CheckEnd();
         }
 
         /// <summary>Everything stops at once, although Unity destroys the objects at the end of the frame.</summary>
         public void End()
         {
             enabled = false;
-            _menuSubscription.Dispose();
+            Setup.Channel.MatchMessageReceived -= OnMessage;
+            foreach (IDisposable subscription in _subscriptions) subscription.Dispose();
             _camera.enabled = false;
             Destroy(_camera);
             Destroy(gameObject);
             SetCursorFree(true);
         }
 
-        private FighterBody CreateBody(SpawnedPlayer spawned)
+        /// <summary>Called when somebody leaves the room during the match.</summary>
+        public virtual void KeepOnly(ICollection<string> playerIds)
         {
-            _catalog.TryGetCharacter(spawned.Player.CharacterId, out CharacterData character);
-            var fighter = new Fighter(
-                spawned.Player, spawned.IsLocal, character, _catalog.Fatigue, _catalog.Combos, _catalog.Ultimate, _events);
-            var body = new FighterBody(fighter, _catalog.Movement, spawned.Model);
-            fighter.Released += release => OnReleased(body, release);
-            return body;
         }
 
-        private void OnReleased(FighterBody body, AbilityRelease release)
+        protected abstract IFighter CreateFighter(SpawnedPlayer player, CharacterData character);
+        protected abstract FighterController CreateController(FighterBody body, SpawnedPlayer player);
+        protected abstract void OnReleased(FighterBody body, AbilityRelease release);
+        protected abstract void OnHit(FighterBody attacker, FighterBody target, float damage);
+        protected abstract void OnMessage(string senderId, PacketReader message);
+        protected abstract void TickBody(FighterBody body, float deltaSeconds);
+        protected abstract void SendPacket();
+
+        /// <summary>Called once, when all the bodies are ready.</summary>
+        protected abstract void OnBegin();
+
+        protected virtual void OnFrameEnd()
         {
-            switch (release.Ability.Delivery)
+        }
+
+        protected void Listen(IDisposable subscription) => _subscriptions.Add(subscription);
+
+        protected CharacterData CharacterOf(FighterBody body)
+        {
+            Setup.Catalog.TryGetCharacter(body.Fighter.CharacterId, out CharacterData character);
+            return character;
+        }
+
+        /// <summary>The local player stands still while the menu is open, and everybody does at the end.</summary>
+        protected void TickController(FighterBody body, float deltaSeconds)
+        {
+            bool canAct = !HasEnded && !(_menuIsOpen && body.Fighter.IsLocal);
+            if (canAct) body.Controller.Tick(deltaSeconds);
+            else body.Controller.Stop();
+        }
+
+        private void Initialize(MatchSetup setup)
+        {
+            Setup = setup;
+            Attacks = new AttackSystem(
+                _bodies, setup.Assets, new EffectPool(setup.CreateEffect, transform), body => CharacterOf(body).Element.Color, OnHit);
+            _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
+
+            foreach (SpawnedPlayer player in setup.Players)
             {
-                case AbilityDelivery.Projectile:
-                    _attacks.LaunchProjectile(body, release);
-                    break;
-                case AbilityDelivery.Area:
-                    _attacks.PlaceStrike(body, release);
-                    break;
-                case AbilityDelivery.Dash:
-                    body.Dash(release.Ability);
-                    body.Fighter.ResolveAttack(release.ComboAttackId, false);
-                    break;
-                default:
-                    body.Fighter.ResolveAttack(release.ComboAttackId, false);
-                    break;
+                setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
+                var body = new FighterBody(CreateFighter(player, character), setup.Catalog.Movement, player.Model);
+                body.Fighter.Released += release => OnReleased(body, release);
+                _bodies.Add(body);
             }
+
+            for (int index = 0; index < _bodies.Count; index++)
+            {
+                FighterBody body = _bodies[index];
+                if (body.Fighter.IsLocal)
+                {
+                    _camera.Begin(setup.Catalog.GameCamera, setup.Settings, body.Transform);
+                    body.Controller = new PlayerController(body.Fighter, setup.Catalog.Controls, _camera);
+                }
+                else
+                {
+                    body.Controller = CreateController(body, setup.Players[index]);
+                }
+            }
+
+            Listen(setup.Events.Subscribe<MatchMenuChanged>(OnMenuChanged));
+            Listen(setup.Events.Subscribe<MatchEnded>(_ => OnEnded()));
+            setup.Channel.MatchMessageReceived += OnMessage;
+            OnBegin();
+            SetCursorFree(false);
+            setup.Events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList()));
         }
 
-        private void OnHit(FighterBody attacker, FighterBody target, float damage)
+        private void Update()
         {
-            if (_hasEnded || !target.Fighter.IsAlive) return;
+            float deltaSeconds = Time.deltaTime;
+            Clock += deltaSeconds;
+            foreach (FighterBody body in _bodies)
+                if (body.Fighter.IsAlive) TickBody(body, deltaSeconds);
 
-            target.Fighter.TakeDamage(damage);
-            attacker.Fighter.OnDamageDealt(damage);
-            _events.Publish(new HitLanded(attacker.Fighter.PlayerId, target.Fighter.PlayerId, damage));
-            if (target.Fighter.IsAlive) return;
+            // Bodies moved by the network do not go through the CharacterController.
+            Physics.SyncTransforms();
+            Attacks.Tick(deltaSeconds);
+            OnFrameEnd();
 
-            target.Remove();
-            _events.Publish(new FighterEliminated(target.Fighter.PlayerId, attacker.Fighter.PlayerId));
+            _secondsSincePacket += deltaSeconds;
+            if (_secondsSincePacket < SecondsBetweenPackets) return;
+            _secondsSincePacket %= SecondsBetweenPackets;
+            SendPacket();
         }
 
-        private void CheckEnd()
+        private void OnEnded()
         {
-            List<int> teams = _bodies.Where(body => body.Fighter.IsAlive).Select(body => body.Fighter.Team).Distinct().ToList();
-            if (teams.Count > 1) return;
-
-            _hasEnded = true;
+            HasEnded = true;
             SetCursorFree(true);
-            _events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
         }
 
         private void OnMenuChanged(MatchMenuChanged change)
         {
             _menuIsOpen = change.IsOpen;
-            SetCursorFree(_menuIsOpen || _hasEnded);
-        }
-
-        private Color ColorOf(FighterBody body)
-        {
-            _catalog.TryGetCharacter(body.Fighter.CharacterId, out CharacterData character);
-            return character.Element.Color;
+            SetCursorFree(_menuIsOpen || HasEnded);
         }
 
         private static void SetCursorFree(bool free)

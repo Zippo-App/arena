@@ -10,7 +10,7 @@ namespace Arena.Tests
         private static LobbyRoom CreateRoom(int teams, int playersPerTeam, int minPlayers, int joined)
         {
             var rules = new LobbyRules("mode", teams, playersPerTeam, minPlayers, new[] { "arena", "arena2" }, new[] { "terra", "fuoco" });
-            var room = new LobbyRoom(rules, "ABC123", "arena");
+            var room = new LobbyRoom(rules, "arena");
             for (int number = 1; number <= joined; number++)
                 Assert.AreEqual(LobbyResult.Ok, room.Join("p" + number, "Giocatore " + number));
             return room;

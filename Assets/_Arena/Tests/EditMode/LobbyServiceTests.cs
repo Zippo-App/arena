@@ -9,13 +9,13 @@ using UnityEditor;
 
 namespace Arena.Tests
 {
-    public sealed class LocalLobbyServiceTests
+    public sealed class LobbyServiceTests
     {
         private const float Frame = 0.1f;
         private const int MaxFrames = 200;
 
         private EventBus _events;
-        private LocalLobbyService _lobby;
+        private LobbyService _lobby;
         private List<LobbyResult> _rejections;
 
         [SetUp]
@@ -25,7 +25,7 @@ namespace Arena.Tests
             _events = new EventBus();
             _rejections = new List<LobbyResult>();
             _events.Subscribe<LobbyCommandRejected>(rejected => _rejections.Add(rejected.Reason));
-            _lobby = new LocalLobbyService(catalog, _events, "Test", new Random(7));
+            _lobby = new LobbyService(catalog, _events, new LoopbackNetwork { Failure = LobbyResult.OnlineUnavailable }, new Random(7));
         }
 
         [TestCase("mode.1v1", 1)]
@@ -35,7 +35,9 @@ namespace Arena.Tests
         public void SimulatedPlayers_CompleteTheWholeFlow(string modeId, int invited)
         {
             _lobby.CreateRoom(modeId, "arena.elementale");
-            for (int count = 0; count < invited; count++) _lobby.Invite();
+            _lobby.Tick(Frame);
+            _rejections.Clear();
+            for (int count = 0; count < invited; count++) _lobby.AddSimulatedPlayer();
             _lobby.LockCharacter("terra");
             _lobby.SetReady(true);
 
@@ -57,7 +59,7 @@ namespace Arena.Tests
         public void SimulatedPicks_AreNeverVisibleInTheLobby()
         {
             _lobby.CreateRoom("mode.1v1", "arena.elementale");
-            _lobby.Invite();
+            _lobby.AddSimulatedPlayer();
             _events.Subscribe<LobbyChanged>(change =>
                 Assert.IsTrue(change.Snapshot.Players.All(player => player.IsLocal || player.CharacterId == null)));
 
@@ -70,31 +72,35 @@ namespace Arena.Tests
         public void InvitingIntoAFullRoom_IsRejected()
         {
             _lobby.CreateRoom("mode.1v1", "arena.elementale");
-            _lobby.Invite();
-            _lobby.Invite();
+            _lobby.AddSimulatedPlayer();
+            _lobby.AddSimulatedPlayer();
 
             CollectionAssert.AreEqual(new[] { LobbyResult.RoomFull }, _rejections);
         }
 
-        [TestCase("K7RM2P", LobbyResult.OnlineUnavailable)]
-        [TestCase(" k7rm2p ", LobbyResult.OnlineUnavailable)]
-        [TestCase("K7RM", LobbyResult.InvalidCode)]
-        [TestCase("K7-M2P", LobbyResult.InvalidCode)]
-        [TestCase("", LobbyResult.InvalidCode)]
-        public void JoiningByCode_IsRejectedOffline(string typed, LobbyResult expected)
+        [TestCase("K7RM")]
+        [TestCase("K7-M2P")]
+        [TestCase("")]
+        public void JoiningWithAMalformedCode_IsRejected(string typed)
         {
             _lobby.JoinRoom(typed);
 
-            CollectionAssert.AreEqual(new[] { expected }, _rejections);
+            CollectionAssert.AreEqual(new[] { LobbyResult.InvalidCode }, _rejections);
             Assert.IsNull(_lobby.Current);
         }
 
         [Test]
-        public void CreatedRoom_HasAWellFormedCode()
+        public void WithoutOnlineServices_TheRoomStaysUsable()
         {
             _lobby.CreateRoom("mode.1v1", "arena.elementale");
+            Assert.AreEqual(RoomAccess.Opening, _lobby.Current.Access);
 
-            Assert.IsTrue(RoomCode.IsWellFormed(_lobby.Current.RoomCode));
+            _lobby.Tick(Frame);
+
+            Assert.AreEqual(RoomAccess.Offline, _lobby.Current.Access);
+            CollectionAssert.AreEqual(new[] { LobbyResult.OnlineUnavailable }, _rejections);
+            _lobby.AddSimulatedPlayer();
+            Assert.AreEqual(2, _lobby.Current.Players.Count);
         }
 
         [Test]

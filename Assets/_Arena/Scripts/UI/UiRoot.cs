@@ -112,6 +112,7 @@ namespace Arena.UI
             if (snapshot == null)
             {
                 _home.Reset();
+                _lobby.Reset();
                 Show(_home);
             }
             else if (snapshot.Phase == LobbyPhase.Gathering)

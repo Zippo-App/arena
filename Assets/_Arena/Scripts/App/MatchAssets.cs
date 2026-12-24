@@ -58,8 +58,7 @@ namespace Arena.App
         }
 
         private IEnumerable<GameObject> PrefabsOf(CharacterData character) =>
-            character.Abilities
-                .Concat(character.SignatureCancels.Select(variant => variant.Ability))
+            character.AllAbilities
                 .SelectMany(ability => ability.PreloadPrefabs.Append(_gameplayAssets.EffectOf(ability)))
                 .Where(prefab => prefab != null)
                 .Prepend(_gameplayAssets.ModelOf(character));

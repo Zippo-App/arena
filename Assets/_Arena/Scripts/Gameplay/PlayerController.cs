@@ -10,11 +10,11 @@ namespace Arena.Gameplay
         private const string MouseX = "Mouse X";
         private const string MouseY = "Mouse Y";
 
-        private readonly Fighter _fighter;
+        private readonly IFighter _fighter;
         private readonly ControlsData _controls;
         private readonly ShoulderCamera _camera;
 
-        public PlayerController(Fighter fighter, ControlsData controls, ShoulderCamera camera)
+        public PlayerController(IFighter fighter, ControlsData controls, ShoulderCamera camera)
         {
             _fighter = fighter;
             _controls = controls;

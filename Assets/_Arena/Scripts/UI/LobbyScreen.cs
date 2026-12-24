@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Arena.UI
@@ -29,14 +30,16 @@ namespace Arena.UI
         private readonly VisualElement _teams;
         private readonly VisualElement _arenas;
         private readonly VisualElement _characters;
-        private readonly Button _inviteButton;
+        private readonly Button _simulatedButton;
+        private readonly Button _copyButton;
+        private readonly Label _roomCode;
         private readonly Button _lockButton;
         private readonly Button _readyButton;
         private readonly Label _hint;
         private readonly List<Slot> _slots = new List<Slot>();
         private readonly Dictionary<string, Button> _arenaButtons = new Dictionary<string, Button>();
         private readonly Dictionary<string, Button> _characterButtons = new Dictionary<string, Button>();
-        private string _roomCode;
+        private bool _isBuilt;
         private string _highlightedCharacterId;
 
         public LobbyScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby)
@@ -48,12 +51,14 @@ namespace Arena.UI
             _arenas = Get<VisualElement>("arenas");
             _characters = Get<VisualElement>("characters");
             _hint = Get<Label>("hint");
-            _inviteButton = Get<Button>("invite-button");
+            _simulatedButton = Get<Button>("simulated-button");
+            _copyButton = Get<Button>("copy-button");
+            _roomCode = Get<Label>("room-code");
             _lockButton = Get<Button>("lock-button");
             _readyButton = Get<Button>("ready-button");
 
-            _inviteButton.text = lobby.InvitesAreSimulated ? "Aggiungi giocatore simulato" : "Invita giocatore";
-            _inviteButton.clicked += lobby.Invite;
+            _simulatedButton.clicked += lobby.AddSimulatedPlayer;
+            _copyButton.clicked += () => GUIUtility.systemCopyBuffer = lobby.Current.RoomCode;
             _lockButton.clicked += ConfirmOrChangeCharacter;
             _readyButton.clicked += () => lobby.SetReady(!lobby.Current.LocalPlayer.IsReady);
             Get<Button>("leave-button").clicked += lobby.Leave;
@@ -64,7 +69,9 @@ namespace Arena.UI
 
         public void Refresh(LobbySnapshot snapshot)
         {
-            if (snapshot.RoomCode != _roomCode) BuildRoom(snapshot);
+            if (!_isBuilt) BuildRoom(snapshot);
+            _roomCode.text = CodeText(snapshot);
+            _copyButton.SetEnabled(snapshot.Access == RoomAccess.Open);
 
             LobbyPlayerView local = snapshot.LocalPlayer;
             if (local.HasLockedCharacter) _highlightedCharacterId = local.CharacterId;
@@ -78,21 +85,23 @@ namespace Arena.UI
             }
 
             RefreshCharacters(local);
-            _inviteButton.SetEnabled(snapshot.Players.Count < snapshot.MaxPlayers);
+            _simulatedButton.SetEnabled(local.IsHost && snapshot.Players.Count < snapshot.MaxPlayers);
             _readyButton.SetEnabled(local.HasLockedCharacter);
             _readyButton.text = local.IsReady ? "Annulla pronto" : "Pronto";
             _hint.text = Hint(snapshot);
         }
 
+        /// <summary>The next refresh belongs to another room.</summary>
+        public void Reset() => _isBuilt = false;
+
         public void ShowRejection(LobbyResult reason) => _hint.text = LobbyMessages.Describe(reason);
 
         private void BuildRoom(LobbySnapshot snapshot)
         {
-            _roomCode = snapshot.RoomCode;
+            _isBuilt = true;
             _highlightedCharacterId = null;
             _catalog.TryGetMode(snapshot.ModeId, out ModeData mode);
             Get<Label>("mode-name").text = mode.DisplayName;
-            Get<Label>("room-code").text = snapshot.RoomCode;
 
             BuildSlots(snapshot);
 
@@ -181,10 +190,23 @@ namespace Arena.UI
             _lockButton.text = local.HasLockedCharacter ? "Cambia Personaggio" : "Conferma personaggio";
         }
 
+        private static string CodeText(LobbySnapshot snapshot)
+        {
+            switch (snapshot.Access)
+            {
+                case RoomAccess.Opening: return "in arrivo...";
+                case RoomAccess.Offline: return "non in linea";
+                default: return snapshot.RoomCode;
+            }
+        }
+
         private static string Hint(LobbySnapshot snapshot)
         {
             LobbyPlayerView local = snapshot.LocalPlayer;
             if (!local.HasLockedCharacter) return "Gli altri non vedono la tua scelta. Puoi cambiarla finché non sei pronto.";
+
+            if (snapshot.Access == RoomAccess.Offline && snapshot.Players.Count < snapshot.MinPlayers)
+                return "Lobby non in linea: puoi giocare contro avversari simulati.";
 
             int missing = snapshot.MinPlayers - snapshot.Players.Count;
             if (missing == 1) return "Manca 1 giocatore per iniziare.";

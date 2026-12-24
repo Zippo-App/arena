@@ -80,7 +80,7 @@ namespace Arena.Gameplay
 
         private void Attack()
         {
-            Fighter fighter = _body.Fighter;
+            IFighter fighter = _body.Fighter;
             _aimError = Random.insideUnitSphere * _data.AimErrorMeters;
 
             if (fighter.UltimatePercent >= 100f && fighter.TryUse(CombatInput.Ultimate)) return;
