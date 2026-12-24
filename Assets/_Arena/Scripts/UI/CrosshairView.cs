@@ -3,12 +3,13 @@ using UnityEngine.UIElements;
 namespace Arena.UI
 {
     /// <summary>
-    /// Draws the crosshair chosen in the settings. Each option is a USS class,
-    /// crosshair--id, so a new shape needs an entry in SET_Default and its style.
+    /// Draws the crosshair chosen in the settings. Each option is a USS class, crosshair--id for
+    /// shapes and crosshair-color--id for colours, so a new one needs an entry in SET_Default and its style.
     /// </summary>
     public sealed class CrosshairView : VisualElement
     {
-        private string _styleClass;
+        private string _shapeClass;
+        private string _colorClass;
 
         public CrosshairView()
         {
@@ -19,11 +20,17 @@ namespace Arena.UI
             AddPart("crosshair-center");
         }
 
-        public void Show(string optionId)
+        public void Show(string shapeId, string colorId)
         {
-            if (_styleClass != null) RemoveFromClassList(_styleClass);
-            _styleClass = "crosshair--" + optionId;
-            AddToClassList(_styleClass);
+            ReplaceClass(ref _shapeClass, "crosshair--" + shapeId);
+            ReplaceClass(ref _colorClass, "crosshair-color--" + colorId);
+        }
+
+        private void ReplaceClass(ref string current, string next)
+        {
+            if (current != null) RemoveFromClassList(current);
+            current = next;
+            AddToClassList(next);
         }
 
         private void AddPart(string className)

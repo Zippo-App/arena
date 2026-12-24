@@ -38,10 +38,11 @@ namespace Arena.UI
         public void Refresh(string settingId)
         {
             _refreshRow[settingId]();
-            if (settingId == SettingIds.Crosshair) RefreshCrosshair();
+            if (settingId == SettingIds.Crosshair || settingId == SettingIds.CrosshairColor) RefreshCrosshair();
         }
 
-        private void RefreshCrosshair() => _crosshair.Show(_settings.GetOption(SettingIds.Crosshair));
+        private void RefreshCrosshair() =>
+            _crosshair.Show(_settings.GetOption(SettingIds.Crosshair), _settings.GetOption(SettingIds.CrosshairColor));
 
         private void CreateRow(SettingDefinition setting, VisualElement group)
         {

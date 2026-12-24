@@ -67,6 +67,7 @@ namespace Arena.Tests
             Assert.AreEqual(1f, settings.GetNumber(SettingIds.CameraSensitivity));
             Assert.AreEqual(75f, settings.GetNumber(SettingIds.CameraFov));
             Assert.AreEqual("dot", settings.GetOption(SettingIds.Crosshair));
+            Assert.AreEqual("white", settings.GetOption(SettingIds.CrosshairColor));
             Assert.AreEqual(1f, settings.GetNumber(SettingIds.MasterVolume));
         }
 

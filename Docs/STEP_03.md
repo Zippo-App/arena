@@ -3,7 +3,7 @@
 ## Contenuto
 
 - **Roster:** immagine a tutta altezza (1/4), abilità base e poi 6 combo (1/4), video anteprima (2/4), selettore dei personaggi in basso al centro. Costi e regole mostrati sono letti dagli asset
-- **Impostazioni:** Schermo, Risoluzione, Sensibilità visuale, FOV, Mirino con anteprima, Audio
+- **Impostazioni:** Schermo, Risoluzione, Sensibilità visuale, FOV, Mirino e Colore mirino con anteprima, Audio
 - Salvataggio in `settings.json` con numero di versione
 
 ## Cosa ha effetto adesso
@@ -12,7 +12,7 @@
 |---|---|
 | Schermo, Risoluzione | Subito, ma **solo nella build**: l'Editor le ignora |
 | Volume generale | Collegato, si sentirà quando il gioco avrà suoni |
-| Mirino | Anteprima. Compare in partita dallo Step 4 |
+| Mirino, Colore mirino | Anteprima. Compare in partita dallo Step 4 |
 | Sensibilità, FOV | Salvati. Agiscono con la camera di gioco dello Step 4 |
 | Musica, Effetti | Salvati. Agiscono quando il gioco avrà suoni |
 
@@ -25,7 +25,7 @@ Dalla scena `Boot`, in Play:
 - [ ] **Roster** mostra Terra con le tre colonne e il selettore in basso
 - [ ] Cliccando Fuoco cambiano immagine, abilità e varianti di E
 - [ ] Cliccando un'abilità o una combo cambiano titolo e regole a destra
-- [ ] **Impostazioni** mostra tutte le voci e il mirino cambia nell'anteprima
+- [ ] **Impostazioni** mostra tutte le voci e nell'anteprima cambiano forma e colore del mirino
 - [ ] Cambia il FOV, premi **Salva e chiudi**, ferma e riavvia Play: il valore è rimasto
 - [ ] **Ripristina predefinite** riporta FOV 75 e Borderless
 

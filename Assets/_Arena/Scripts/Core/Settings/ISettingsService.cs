@@ -10,6 +10,7 @@ namespace Arena.Core
         public const string CameraSensitivity = "camera.sensitivity";
         public const string CameraFov = "camera.fov";
         public const string Crosshair = "hud.crosshair";
+        public const string CrosshairColor = "hud.crosshair_color";
         public const string MasterVolume = "audio.master";
         public const string MusicVolume = "audio.music";
         public const string EffectsVolume = "audio.sfx";
