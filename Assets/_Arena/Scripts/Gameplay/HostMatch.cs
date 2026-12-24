@@ -17,6 +17,8 @@ namespace Arena.Gameplay
         /// <summary>Short, because this is also how far in the past guests are hit.</summary>
         private const float GuestDelaySeconds = 0.05f;
         private const float SecondsBetweenCorrections = 0.2f;
+        /// <summary>The countdown of a guest can end a little earlier than here.</summary>
+        private const float EarlyCommandSeconds = 0.4f;
 
         /// <summary>What the host remembers about a player on another machine.</summary>
         private sealed class Guest
@@ -81,13 +83,13 @@ namespace Arena.Gameplay
             {
                 guest.Budget.Tick(deltaSeconds);
                 guest.Controller.Tick(deltaSeconds);
-                FighterOf(body).Tick(deltaSeconds);
+                if (!IsWaiting) FighterOf(body).Tick(deltaSeconds);
                 body.Follow(guest.Controller.Position, guest.Controller.Yaw);
                 return;
             }
 
             TickController(body, deltaSeconds);
-            FighterOf(body).Tick(deltaSeconds);
+            if (!IsWaiting) FighterOf(body).Tick(deltaSeconds);
             body.Tick(deltaSeconds);
         }
 
@@ -182,7 +184,7 @@ namespace Arena.Gameplay
                     break;
                 case MatchMessage.Command:
                     var input = message.Enum<CombatInput>();
-                    if (!HasEnded) guest.Body.Fighter.TryUse(input);
+                    if (!HasEnded && Clock >= Setup.IntroSeconds - EarlyCommandSeconds) guest.Body.Fighter.TryUse(input);
                     break;
                 default:
                     throw new InvalidPacketException($"messaggio inatteso: {kind}");

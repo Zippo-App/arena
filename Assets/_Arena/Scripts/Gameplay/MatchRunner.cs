@@ -38,6 +38,8 @@ namespace Arena.Gameplay
         public GameCatalog Catalog;
         public GameplayAssets Assets;
         public ArenaData Arena;
+        /// <summary>How long everybody stands still at the start.</summary>
+        public float IntroSeconds;
         public IReadOnlyList<SpawnedPlayer> Players;
         public Func<GameObject, Transform, GameObject> CreateEffect;
         public Func<CharacterData, GameObject> CreateModel;
@@ -59,6 +61,8 @@ namespace Arena.Gameplay
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private ShoulderCamera _camera;
         private StatusVisuals _statusVisuals;
+        private MatchFeel _feel;
+        private int _countdown;
         private bool _menuIsOpen;
         private float _secondsSincePacket;
 
@@ -68,6 +72,8 @@ namespace Arena.Gameplay
         protected bool HasEnded { get; private set; }
         /// <summary>Seconds since the start, on this machine.</summary>
         protected float Clock { get; private set; }
+        /// <summary>During the countdown nobody acts and no value changes.</summary>
+        protected bool IsWaiting => Clock < Setup.IntroSeconds;
         /// <summary>Null in normal matches.</summary>
         protected virtual ITrainingControls Training => null;
 
@@ -90,6 +96,7 @@ namespace Arena.Gameplay
             enabled = false;
             Setup.Channel.MatchMessageReceived -= OnMessage;
             foreach (IDisposable subscription in _subscriptions) subscription.Dispose();
+            _feel.Dispose();
             _camera.enabled = false;
             Destroy(_camera);
             Destroy(gameObject);
@@ -151,7 +158,7 @@ namespace Arena.Gameplay
         /// <summary>The local player stands still while the menu is open, and everybody does at the end.</summary>
         protected void TickController(FighterBody body, float deltaSeconds)
         {
-            bool canAct = !HasEnded && !(_menuIsOpen && body.Fighter.IsLocal);
+            bool canAct = !HasEnded && !IsWaiting && !(_menuIsOpen && body.Fighter.IsLocal);
             if (canAct) body.Controller.Tick(deltaSeconds);
             else body.Controller.Stop();
         }
@@ -160,9 +167,11 @@ namespace Arena.Gameplay
         {
             Setup = setup;
             var effects = new EffectPool(setup.CreateEffect, transform);
-            Attacks = new AttackSystem(_bodies, setup.Assets, effects, transform, body => CharacterOf(body).Element.Color, OnHit);
+            Attacks = new AttackSystem(
+                _bodies, setup.Assets, effects, transform, body => CharacterOf(body).Element.Color, OnHit, view => _feel.OnEffect(view));
             _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
+            _feel = new MatchFeel(_bodies, setup, _camera, effects, transform);
 
             foreach (SpawnedPlayer player in setup.Players) _bodies.Add(CreateBody(player));
 
@@ -171,7 +180,7 @@ namespace Arena.Gameplay
                 FighterBody body = _bodies[index];
                 if (body.Fighter.IsLocal)
                 {
-                    _camera.Begin(setup.Catalog.GameCamera, setup.Settings, body.Transform);
+                    _camera.Begin(setup.Catalog.GameCamera, setup.Catalog.Feel, setup.Settings, body.Transform);
                     body.Controller = CreateLocalController(body);
                 }
                 else
@@ -186,6 +195,9 @@ namespace Arena.Gameplay
             OnBegin();
             SetCursorFree(false);
             setup.Events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList(), Training));
+            if (!IsWaiting) return;
+            _camera.BeginIntro(setup.IntroSeconds);
+            Count();
         }
 
         private FighterBody CreateBody(SpawnedPlayer player)
@@ -193,8 +205,21 @@ namespace Arena.Gameplay
             Setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
             var body = new FighterBody(CreateFighter(player, character), Setup.Catalog.Movement, player.Model);
             body.Fighter.Released += release => OnReleased(body, release);
+            body.Fighter.MoveStarted += ability => ShowGesture(body, ability);
+            _feel.Add(body);
             OnAdded(body);
             return body;
+        }
+
+        /// <summary>For a gesture that begins now on this machine.</summary>
+        protected void ShowGesture(FighterBody body, AbilityData ability) => _feel.OnGesture(body, ability);
+
+        private void Count()
+        {
+            int secondsLeft = Mathf.CeilToInt(Setup.IntroSeconds - Clock);
+            if (secondsLeft < 0 || (secondsLeft == _countdown && Clock > 0f)) return;
+            _countdown = secondsLeft;
+            Setup.Events.Publish(new CountdownChanged(secondsLeft));
         }
 
         private FighterController CreateLocalController(FighterBody body) =>
@@ -203,7 +228,9 @@ namespace Arena.Gameplay
         private void Update()
         {
             float deltaSeconds = Time.deltaTime;
+            bool wasWaiting = IsWaiting;
             Clock += deltaSeconds;
+            if (wasWaiting) Count();
             foreach (FighterBody body in _bodies)
             {
                 if (!body.Fighter.IsAlive) continue;
@@ -215,6 +242,7 @@ namespace Arena.Gameplay
             Physics.SyncTransforms();
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
+            _feel.Tick(deltaSeconds);
             OnFrameEnd();
 
             _secondsSincePacket += deltaSeconds;
@@ -226,6 +254,7 @@ namespace Arena.Gameplay
         private void OnEnded()
         {
             HasEnded = true;
+            _feel.OnEnded();
             SetCursorFree(true);
         }
 

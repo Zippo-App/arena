@@ -64,9 +64,11 @@ Shader "Arena/Effect"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "ArenaLighting.hlsl"
 
             struct Varyings
             {
@@ -96,11 +98,11 @@ Shader "Arena/Effect"
                 return output;
             }
 
-            half3 Solid(Varyings input, half3 color, half lit, half3 sunColor)
+            half3 Solid(Varyings input, half3 color, half3 light)
             {
                 ClipSolid(input.metersOS, _Dissolve);
                 half3 worn = ArenaWear(color, input.metersOS + 5.0, distance(input.positionWS, GetCameraPositionWS()), _Wear);
-                half3 result = lerp(worn * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sunColor, color * _Glow, input.color.a);
+                half3 result = lerp(worn * light, color * _Glow, input.color.a);
 
                 // Light in the cracks, thin like the lines on the armor.
                 float crack = ArenaCracks(input.metersOS * 1.5 + 3.0);
@@ -112,7 +114,7 @@ Shader "Arena/Effect"
             }
 
             /// Four steps from the ink of the border to the heart.
-            half3 Torn(Varyings input, half3 color, half lit, half3 sunColor)
+            half3 Torn(Varyings input, half3 color, half3 light)
             {
                 half isFire = step(0.75, input.uvAndFog.y);
                 half facing = abs(dot(normalize(input.normalWS), GetWorldSpaceNormalizeViewDir(input.positionWS)));
@@ -128,7 +130,7 @@ Shader "Arena/Effect"
                     : body < 0.60 ? color * half3(0.86, 0.45, 0.4)
                     : body < 0.94 ? color * _Glow
                     : lerp(color, half3(1, 1, 1), 0.45) * _Glow;
-                half3 tone = color * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sunColor;
+                half3 tone = color * light;
                 half3 smoke = body < 0.08 ? _OutlineColor.rgb : body < 0.36 ? tone * 0.6 : body < 0.70 ? tone * 0.8 : tone;
                 return lerp(smoke, fire, isFire);
             }
@@ -136,10 +138,13 @@ Shader "Arena/Effect"
             half4 Fragment(Varyings input) : SV_Target
             {
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                half lit = step(0.1h, dot(normalize(input.normalWS), sun.direction)) * step(0.5h, sun.shadowAttenuation);
+                half3 normal = normalize(input.normalWS);
+                half lit = ArenaSunlight(sun, input.positionWS, step(0.1h, dot(normal, sun.direction)));
+                half3 ambient = ArenaAmbient(_ShadowTint.rgb, ArenaBounceTint(_ShadowTint.rgb), normal.y, 0);
+                half3 light = lerp(ambient, half3(1, 1, 1), lit) * sun.color + ArenaLamps(input.positionWS, normal) * 1.6h;
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
-                half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, lit, sun.color) : Torn(input, color, lit, sun.color);
-                return half4(MixFog(result, input.uvAndFog.z), 1);
+                half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, light) : Torn(input, color, light);
+                return half4(ArenaFog(result, input.positionWS, input.uvAndFog.z, sun), 1);
             }
             ENDHLSL
         }

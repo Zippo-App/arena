@@ -93,6 +93,39 @@ def background():
     image.resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'UI_Fondo.png'))
 
 
+def danger():
+    """Red borders of the screen when the player is hit or about to fall."""
+    width, height = 480, 270
+    image = Image.new('RGBA', (width, height))
+    pixels = image.load()
+    for y in range(height):
+        for x in range(width):
+            across, down = abs(x / (width - 1) * 2 - 1), abs(y / (height - 1) * 2 - 1)
+            edge = (across ** 4 + down ** 4) ** .25
+            strength = max(0, min(1, (edge - .72) / .4))
+            pixels[x, y] = (176, 34, 26, int(215 * strength ** 1.5))
+    image.save(os.path.join(OUT, 'UI_Pericolo.png'))
+
+
+def direction():
+    """An arc towards the top: who has hit is there."""
+    size = 512
+    full = size * 2
+    image = Image.new('RGBA', (full, full), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+
+    def arc(half, inner, outer, color):
+        turns = [math.radians(-90 - half + half * 2 * i / 40) for i in range(41)]
+        point = lambda angle, radius: (full / 2 + math.cos(angle) * radius, full / 2 + math.sin(angle) * radius)
+        draw.polygon([point(a, outer) for a in turns] + [point(a, inner) for a in reversed(turns)], fill=color)
+
+    arc(25, 410, 470, INK + (255,))
+    arc(23.6, 420, 460, (222, 70, 50, 255))
+    draw.polygon([(full / 2 - 46, 60), (full / 2 + 46, 60), (full / 2, 4)], fill=INK + (255,))
+    draw.polygon([(full / 2 - 28, 58), (full / 2 + 28, 58), (full / 2, 22)], fill=(222, 70, 50, 255))
+    image.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, 'UI_Direzione.png'))
+
+
 plate('Pannello', (24, 24, 30), LINE, opacity=232, border=1, seed=2)
 plate('Fessura', (17, 16, 21), (58, 62, 68), opacity=240, border=1, worn=False)
 plate('Piastra', GRAPHITE, (74, 79, 86), seed=3)
@@ -103,3 +136,5 @@ plate('Principale', (138, 222, 192), (196, 255, 232), seed=4)
 plate('Principale_Sopra', (176, 245, 220), (230, 255, 246), seed=4)
 stripes()
 background()
+danger()
+direction()

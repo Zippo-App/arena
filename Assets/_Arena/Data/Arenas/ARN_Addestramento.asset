@@ -19,4 +19,5 @@ MonoBehaviour:
   sceneName: ARN_Addestramento
   maxPlayers: 1
   engagementRangeMeters: {x: 12, y: 28}
-  thumbnail: {fileID: 0}
+  thumbnail: {fileID: 21300000, guid: ebb2097e2f6ae781571706aa8ad59006, type: 3}
+  look: {fileID: 11400000, guid: b7c5b091f74edbb907ac3f36003af9b0, type: 2}

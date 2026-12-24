@@ -15,7 +15,7 @@ namespace Arena.EditorTools
         private const string ArtRoot = "Assets/_Arena/Art/";
         private const string InterfaceRoot = "Assets/_Arena/UI/Textures/";
         private static readonly Regex NamePattern =
-            new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX)_[A-Z][A-Za-z0-9]*(_[A-Z][A-Za-z0-9]*)*$");
+            new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX|SFX|MUS)_[A-Z][A-Za-z0-9]*(_[A-Z0-9][A-Za-z0-9]*)*$");
 
         private bool IsFirstImport => assetImporter.importSettingsMissing;
 
@@ -71,6 +71,20 @@ namespace Arena.EditorTools
             importer.clipAnimations = clips;
         }
 
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith(ArtRoot) || !IsFirstImport) return;
+
+            var importer = (AudioImporter)assetImporter;
+            bool isMusic = Path.GetFileName(assetPath).StartsWith("MUS_");
+            AudioImporterSampleSettings sample = importer.defaultSampleSettings;
+            sample.compressionFormat = AudioCompressionFormat.Vorbis;
+            // Effects must start at once. Music is long, and its layers must be ready together.
+            sample.loadType = isMusic ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            sample.quality = isMusic ? 0.7f : 0.8f;
+            importer.defaultSampleSettings = sample;
+        }
+
         private void OnPreprocessTexture()
         {
             if (assetPath.StartsWith(InterfaceRoot) && IsFirstImport)
@@ -95,7 +109,8 @@ namespace Arena.EditorTools
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.mipmapEnabled = false;
+                // Icons are shown much smaller than they are drawn.
+                importer.mipmapEnabled = fileName.StartsWith("ICN_");
             }
             else if (fileName.EndsWith("_Normal"))
             {

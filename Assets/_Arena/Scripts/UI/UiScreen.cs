@@ -18,8 +18,13 @@ namespace Arena.UI
 
         protected VisualElement Root { get; }
 
-        public void SetVisible(bool visible) =>
+        public void SetVisible(bool visible)
+        {
             Root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            // The style sheet turns this change into a short fade.
+            Root.style.opacity = 0f;
+            if (visible) Root.schedule.Execute(() => Root.style.opacity = 1f);
+        }
 
         protected T Get<T>(string elementName) where T : VisualElement =>
             Root.Q<T>(elementName) ?? throw new InvalidOperationException($"Elemento '{elementName}' mancante nel layout {GetType().Name}");

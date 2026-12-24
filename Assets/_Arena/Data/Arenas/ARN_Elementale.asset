@@ -19,4 +19,5 @@ MonoBehaviour:
   sceneName: ARN_Elementale
   maxPlayers: 6
   engagementRangeMeters: {x: 12, y: 28}
-  thumbnail: {fileID: 0}
+  thumbnail: {fileID: 21300000, guid: c39395a4458643aab469ec6246be1262, type: 3}
+  look: {fileID: 11400000, guid: a5c5855c9e170cbff91e7832ae81066d, type: 2}

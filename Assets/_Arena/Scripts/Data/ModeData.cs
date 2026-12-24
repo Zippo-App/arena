@@ -17,6 +17,9 @@ namespace Arena.Data
         [Tooltip("Durata minima della schermata che rivela i personaggi, anche se il caricamento è più veloce.")]
         [SerializeField, Min(0)] private float loadingRevealSeconds = 3;
 
+        [Tooltip("Conto alla rovescia prima di poter agire, mentre la camera presenta il personaggio.")]
+        [SerializeField, Min(0)] private float introSeconds = 3;
+
         [Header("Stato allo spawn")]
         [SerializeField, Min(0)] private float startingFatigue;
         [SerializeField, Range(0, 100)] private float startingUltimatePercent;
@@ -27,6 +30,7 @@ namespace Arena.Data
         public int MinPlayers => minPlayers;
         public int MaxPlayers => teamCount * playersPerTeam;
         public float LoadingRevealSeconds => loadingRevealSeconds;
+        public float IntroSeconds => introSeconds;
         public float StartingFatigue => startingFatigue;
         public float StartingUltimatePercent => startingUltimatePercent;
 

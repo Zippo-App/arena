@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be6747828b2855e89ebbcbca0e2bab2e, type: 3}
+  m_Name: FEL_Default
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.FeelData
+  id: feel.default
+  displayName: Impatto
+  dataVersion: 1
+  hits:
+  - minDamage: 0
+    shakeTaken: 0.12
+    shakeDealt: 0.04
+    freezeSeconds: 0
+    flashSeconds: 0.06
+    recoilMeters: 0.02
+  - minDamage: 30
+    shakeTaken: 0.3
+    shakeDealt: 0.12
+    freezeSeconds: 0.03
+    flashSeconds: 0.1
+    recoilMeters: 0.08
+  - minDamage: 65
+    shakeTaken: 0.45
+    shakeDealt: 0.24
+    freezeSeconds: 0.06
+    flashSeconds: 0.13
+    recoilMeters: 0.16
+  - minDamage: 105
+    shakeTaken: 0.62
+    shakeDealt: 0.36
+    freezeSeconds: 0.09
+    flashSeconds: 0.16
+    recoilMeters: 0.24
+  - minDamage: 200
+    shakeTaken: 0.9
+    shakeDealt: 0.55
+    freezeSeconds: 0.12
+    flashSeconds: 0.2
+    recoilMeters: 0.34
+  shakeDecay: 1.5
+  shakeMeters: 0.16
+  shakeDegrees: 2.2
+  shakePerSecond: 22
+  explosionShake: 0.45
+  explosionShakeMeters: 16
+  dashFov: 9
+  heavyFov: 4
+  fovReturnPerSecond: 6
+  maxLights: 8
+  lightIntensity: 5
+  lightRange: {x: 4, y: 11}
+  impactLightBoost: 3
+  impactLightSeconds: 0.45
+  strideMeters: 2.1
+  hardLandingSpeed: 5
+  endTimeScale: 0.3
+  endSlowSeconds: 1.4

@@ -8,7 +8,11 @@ namespace Arena.App
     /// <summary>Keeps one arena scene loaded next to the boot scene.</summary>
     public sealed class ArenaSceneLoader
     {
+        private readonly Action<string> _onLoaded;
         private bool _busy;
+
+        /// <summary>The callback receives the name of each scene that is ready to be seen.</summary>
+        public ArenaSceneLoader(Action<string> onLoaded) => _onLoaded = onLoaded;
 
         /// <summary>The loaded arena. Not valid if the last load failed.</summary>
         public Scene Current { get; private set; }
@@ -39,6 +43,7 @@ namespace Arena.App
             Current = SceneManager.GetSceneByName(sceneName);
             // Fog and ambient light come from the active scene.
             SceneManager.SetActiveScene(Current);
+            _onLoaded(sceneName);
             _busy = false;
         }
     }

@@ -31,6 +31,7 @@ namespace Arena.UI
         {
             _catalog.TryGetMode(snapshot.ModeId, out ModeData mode);
             _catalog.TryGetArena(snapshot.ArenaId, out ArenaData arena);
+            if (arena.Thumbnail != null) Get<VisualElement>("arena-picture").style.backgroundImage = new StyleBackground(arena.Thumbnail);
             Get<Label>("match-title").text = $"{mode.DisplayName}, {arena.DisplayName}";
 
             _players.Clear();

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Arena.Audio;
 using Arena.Core;
 using Arena.Data;
 using Arena.Gameplay;
@@ -10,6 +11,7 @@ using Arena.Lobby;
 using Arena.Online;
 using Arena.Settings;
 using Arena.UI;
+using Arena.Visuals;
 using UnityEngine;
 
 namespace Arena.App
@@ -34,11 +36,16 @@ namespace Arena.App
         private GameSettingsService _settings;
         private DisplaySettings _display;
         private AudioSettingsApplier _audio;
+        private AudioDirector _sounds;
+        private ArenaLook _look;
+        private QualitySettingsApplier _quality;
+        private ArenaData _shownArena;
         private UiRoot _ui;
         private ArenaSceneLoader _arena;
         private MatchAssets _assets;
         private MatchSpawner _spawner;
         private MatchRunner _match;
+        private MenuStage _stage;
         private IDisposable _lobbySubscription;
         private LobbyPhase _phase = LobbyPhase.Gathering;
         private int _loadNumber;
@@ -52,13 +59,17 @@ namespace Arena.App
                 new FileSettingsStorage(Path.Combine(Application.persistentDataPath, SettingsFile)), _events);
             _display.Start(_settings, _events);
             _audio = new AudioSettingsApplier(_settings, _events);
+            _sounds = new AudioDirector(catalog.Sounds, _settings, _events);
+            _look = new ArenaLook(menuCamera.GetComponent<Camera>());
+            _quality = new QualitySettingsApplier(catalog.Quality, _settings, _events, _ => RefreshLook());
             _lobby = new LobbyService(catalog, _events, new RelayConnector(), new System.Random());
-            _arena = new ArenaSceneLoader();
+            _arena = new ArenaSceneLoader(ShowLook);
             _assets = new MatchAssets(gameplayAssets);
             _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
+            _stage = new MenuStage(catalog, gameplayAssets, menuCamera.Stage);
             var training = new TrainingSession(
                 catalog.Training, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
-            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _events, Quit);
+            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _events, menuCamera.GetComponent<Camera>(), Quit);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
         }
 
@@ -69,12 +80,26 @@ namespace Arena.App
         {
             ArenaData backdrop = catalog.Arenas.First(arena => arena.Purpose == ArenaPurpose.Match);
             StartCoroutine(_arena.Load(backdrop.SceneName, _ => { }));
+            _stage.Show();
+        }
+
+        private void ShowLook(string sceneName)
+        {
+            _shownArena = catalog.Arenas.First(arena => arena.SceneName == sceneName);
+            RefreshLook();
+        }
+
+        /// <summary>Also called when the graphics level changes.</summary>
+        private void RefreshLook()
+        {
+            if (_shownArena != null) _look.Show(_shownArena.Look, _quality.Level.AirParticles);
         }
 
         private void Update()
         {
             _lobby.Tick(Time.unscaledDeltaTime);
             _ui.Tick();
+            _sounds.Tick(Time.unscaledDeltaTime);
         }
 
         private void OnDestroy()
@@ -84,6 +109,9 @@ namespace Arena.App
             _lobby?.Dispose();
             _display?.Dispose();
             _audio?.Dispose();
+            _sounds?.Dispose();
+            _quality?.Dispose();
+            _look?.Dispose();
             // Covers closing the game from the settings screen.
             _settings?.Save();
         }
@@ -124,7 +152,9 @@ namespace Arena.App
         private void BeginMatch(LobbySnapshot snapshot)
         {
             catalog.TryGetArena(snapshot.ArenaId, out ArenaData arena);
+            catalog.TryGetMode(snapshot.ModeId, out ModeData mode);
             MatchSetup setup = PrepareMatch(arena, _spawner.Spawn(snapshot, _arena.Current));
+            setup.IntroSeconds = mode.IntroSeconds;
             _match = MatchRunner.Begin(setup, snapshot.LocalPlayer.IsHost);
         }
 
@@ -140,6 +170,7 @@ namespace Arena.App
         private MatchSetup PrepareMatch(ArenaData arena, IReadOnlyList<SpawnedPlayer> players)
         {
             menuCamera.enabled = false;
+            _stage.Hide();
             return new MatchSetup
             {
                 Catalog = catalog,
@@ -159,6 +190,8 @@ namespace Arena.App
         {
             if (_match != null) _match.End();
             _match = null;
+            _stage.Show();
+            _sounds.LeaveMatch();
             menuCamera.enabled = true;
             _spawner.Clear();
             _assets.Release();

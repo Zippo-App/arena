@@ -1,3 +1,4 @@
+using System;
 using Arena.Combat;
 using Arena.Data;
 using UnityEngine;
@@ -37,6 +38,9 @@ namespace Arena.Gameplay
             if (animation != null) fighter.MoveStarted += animation.Play;
             Animation = animation;
         }
+
+        /// <summary>Raised once per frame with the velocity and the seconds of the frame, on every machine.</summary>
+        public event Action<Vector3, float> Moved;
 
         public IFighter Fighter { get; }
         public FighterController Controller { get; set; }
@@ -95,7 +99,12 @@ namespace Arena.Gameplay
         public void Animate(float deltaSeconds)
         {
             Vector3 position = Transform.position;
-            if (deltaSeconds > 0f) Animation?.Tick((position - _lastPosition) / deltaSeconds, deltaSeconds);
+            if (deltaSeconds > 0f)
+            {
+                Vector3 velocity = (position - _lastPosition) / deltaSeconds;
+                Animation?.Tick(velocity, deltaSeconds);
+                Moved?.Invoke(velocity, deltaSeconds);
+            }
             _lastPosition = position;
         }
 

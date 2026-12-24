@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena.App
 {
-    /// <summary>Applies the master volume. Music and effects follow when the game has sounds.</summary>
+    /// <summary>Applies the master volume. Music and effects have their own in Arena.Audio.</summary>
     public sealed class AudioSettingsApplier : IDisposable
     {
         private readonly ISettingsService _settings;

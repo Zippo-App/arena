@@ -13,6 +13,12 @@ namespace Arena.Gameplay
         [Tooltip("Largo 1 metro: viene scalato al diametro dell'abilità.")]
         [SerializeField] private GameObject placeholderArea;
 
+        [Tooltip("Nuvola di polvere di salti e atterraggi.")]
+        [SerializeField] private GameObject dust;
+
+        /// <summary>Can be null.</summary>
+        public GameObject Dust => dust;
+
         public GameObject ModelOf(CharacterData character) =>
             character.ModelPrefab != null ? character.ModelPrefab : placeholderModel;
 

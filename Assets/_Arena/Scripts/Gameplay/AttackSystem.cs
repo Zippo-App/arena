@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arena.Combat;
+using Arena.Core;
 using Arena.Data;
 using UnityEngine;
 
@@ -17,6 +18,30 @@ namespace Arena.Gameplay
 
         public Vector3 Position { get; }
         public Vector3 Direction { get; }
+    }
+
+    /// <summary>An effect that has just appeared, for who lights it and gives it a sound.</summary>
+    public readonly struct EffectView
+    {
+        public EffectView(GameObject visual, FighterBody owner, AbilityData ability, EffectMoment moment, float sizeMeters, Color color, bool isAnnounced)
+        {
+            Visual = visual;
+            Owner = owner;
+            Ability = ability;
+            Moment = moment;
+            SizeMeters = sizeMeters;
+            Color = color;
+            IsAnnounced = isAnnounced;
+        }
+
+        public GameObject Visual { get; }
+        public FighterBody Owner { get; }
+        public AbilityData Ability { get; }
+        public EffectMoment Moment { get; }
+        public float SizeMeters { get; }
+        public Color Color { get; }
+        /// <summary>False when it takes the place of an effect that was already there.</summary>
+        public bool IsAnnounced { get; }
     }
 
     /// <summary>
@@ -73,6 +98,7 @@ namespace Arena.Gameplay
         private readonly Transform _parent;
         private readonly Func<FighterBody, Color> _colorOf;
         private readonly Action<AttackHit> _onHit;
+        private readonly Action<EffectView> _onShown;
         private readonly List<Attack> _projectiles = new List<Attack>();
         private readonly List<Attack> _areas = new List<Attack>();
         private readonly List<Impact> _impacts = new List<Impact>();
@@ -80,7 +106,7 @@ namespace Arena.Gameplay
 
         public AttackSystem(
             IReadOnlyList<FighterBody> bodies, GameplayAssets assets, EffectPool effects, Transform parent,
-            Func<FighterBody, Color> colorOf, Action<AttackHit> onHit)
+            Func<FighterBody, Color> colorOf, Action<AttackHit> onHit, Action<EffectView> onShown)
         {
             _bodies = bodies;
             _assets = assets;
@@ -88,6 +114,7 @@ namespace Arena.Gameplay
             _parent = parent;
             _colorOf = colorOf;
             _onHit = onHit;
+            _onShown = onShown;
         }
 
         /// <summary>A dash that deals damage also strikes the place it starts from.</summary>
@@ -135,7 +162,7 @@ namespace Arena.Gameplay
             };
             bool isProjectile = ability.Delivery == AbilityDelivery.Projectile;
             Show(attack, _assets.EffectOf(ability),
-                isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
+                isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f), true);
             (isProjectile ? _projectiles : _areas).Add(attack);
         }
 
@@ -315,7 +342,7 @@ namespace Arena.Gameplay
             if (ability.LingeringPrefab != null)
             {
                 _effects.Return(attack.Prefab, attack.Visual);
-                Show(attack, ability.LingeringPrefab, scale);
+                Show(attack, ability.LingeringPrefab, scale, false);
             }
             if (!lingering.Blocks) return;
 
@@ -362,10 +389,11 @@ namespace Arena.Gameplay
             return new Vector3(point.x, ground + SignalHeight, point.z);
         }
 
-        private void Show(Attack attack, GameObject prefab, Vector3 scale)
+        private void Show(Attack attack, GameObject prefab, Vector3 scale, bool isNew)
         {
             attack.Prefab = prefab;
             attack.Visual = Create(attack, prefab, scale);
+            Announce(attack, attack.Visual, EffectMoment.Launch, scale, isNew);
             if (attack.Ability.EffectPrefab != null) return;
 
             // The placeholder is the same for everybody, so it takes the color of the element.
@@ -377,8 +405,14 @@ namespace Arena.Gameplay
         {
             GameObject prefab = attack.Ability.ImpactPrefab;
             if (prefab == null) return;
-            _impacts.Add(new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds });
+            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds };
+            _impacts.Add(impact);
+            Announce(attack, impact.Visual, EffectMoment.Impact, scale, true);
         }
+
+        private void Announce(Attack attack, GameObject visual, EffectMoment moment, Vector3 scale, bool isNew) =>
+            _onShown(new EffectView(
+                visual, attack.Owner, attack.Ability, moment, Mathf.Max(scale.x, scale.z), _colorOf(attack.Owner), isNew));
 
         private GameObject Create(Attack attack, GameObject prefab, Vector3 scale)
         {

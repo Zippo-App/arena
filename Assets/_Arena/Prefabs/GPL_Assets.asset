@@ -15,3 +15,4 @@ MonoBehaviour:
   placeholderModel: {fileID: 101, guid: 3f30f632663245af345f519d901ce75a, type: 3}
   placeholderProjectile: {fileID: 101, guid: 564234652f533fb0f0ce40e47737c4da, type: 3}
   placeholderArea: {fileID: 101, guid: f7f4edc01015ba0553093f0d84d1a250, type: 3}
+  dust: {fileID: 100, guid: 854deab0854d1276438d7b9167d6e31c, type: 3}

@@ -25,12 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glow: 1.5
+    - _Glow: 2.2
     - _OutlineWidth: 0.0018
+    - _Translucency: 0.8
     - _Wear: 0
+    - _Wind: 0.05
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0.05, g: 0.03, b: 0.06, a: 1}
-    - _ShadowTint: {r: 0.68, g: 0.65, b: 0.77, a: 1}
+    - _ShadowTint: {r: 0.6, g: 0.6, b: 0.8, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

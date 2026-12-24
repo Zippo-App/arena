@@ -128,7 +128,7 @@ Camera:
   m_GameObject: {fileID: 104}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 2
+  m_ClearFlags: 1
   m_BackGroundColor: {r: 0.74, g: 0.79, b: 0.76, a: 1}
   m_projectionMatrixMode: 1
   m_NormalizedViewPortRect:
@@ -170,10 +170,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f772522c99161e63aca122eeb7dcc16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Arena.App::Arena.App.OrbitCamera
-  radius: 38
-  height: 17
-  degreesPerSecond: 3
-  yawOffset: -13
+  lookAt: {x: 0.6, y: 1.45, z: -16}
+  radius: 4.6
+  height: 0.1
+  swayDegrees: 7
+  swaySeconds: 22
+  fieldOfView: 42
+  stage:
+  - position: {x: 0.7, y: 0, z: -16.6}
+    yaw: 188
+  - position: {x: 2.7, y: 0, z: -15.6}
+    yaw: 160
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

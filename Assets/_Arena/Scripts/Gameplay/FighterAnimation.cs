@@ -34,6 +34,8 @@ namespace Arena.Gameplay
         /// <summary>Longer than the top of a jump, where the vertical speed is close to zero.</summary>
         private const float AirborneMemorySeconds = 0.18f;
         private const float FallMetersPerSecond = 9f;
+        /// <summary>How fast the model comes back after a recoil.</summary>
+        private const float RecoilReturn = 14f;
 
         private const int Idle = 0;
         private const int Run = 1;
@@ -83,6 +85,9 @@ namespace Arena.Gameplay
         private float _spineTurn;
         private float _fallMeters;
         private bool _isDead;
+        private HitFlash _flash;
+        private float _frozenSeconds;
+        private Vector3 _recoil;
 
         private bool IsDashing => _ability != null && _ability.Delivery == AbilityDelivery.Dash;
 
@@ -98,6 +103,7 @@ namespace Arena.Gameplay
                 if (part is SkinnedMeshRenderer skin) skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
             }
 
+            _flash = new HitFlash(instance.GetComponentsInChildren<Renderer>());
             _spine = Array.ConvertAll(spineBones, bone => Find(_model, bone));
             BuildGraph(instance);
         }
@@ -138,8 +144,21 @@ namespace Arena.Gameplay
             _gestureSeconds = 0f;
         }
 
+        public void React(Vector3 direction, HitFeel feel, float flashStrength)
+        {
+            _flash.Begin(flashStrength, feel.FlashSeconds);
+            if (_isDead) return;
+            _recoil = transform.InverseTransformDirection(direction) * feel.RecoilMeters;
+            _model.localPosition = _recoil;
+            if (feel.FreezeSeconds <= _frozenSeconds) return;
+            _frozenSeconds = feel.FreezeSeconds;
+            _layers.SetSpeed(0d);
+        }
+
         public void Die(float metersAboveGround)
         {
+            Unfreeze();
+            _recoil = Vector3.zero;
             _isDead = true;
             _gesture = -1;
             _fallMeters = metersAboveGround;
@@ -149,8 +168,13 @@ namespace Arena.Gameplay
 
         private void Update()
         {
-            if (!_isDead) return;
             float deltaSeconds = Time.deltaTime;
+            _flash.Tick(deltaSeconds);
+            if (!_isDead)
+            {
+                Recover(deltaSeconds);
+                return;
+            }
             BlendBase(Death, deltaSeconds);
             _gestureWeight = Mathf.MoveTowards(_gestureWeight, 0f, deltaSeconds / BlendSeconds);
             _layers.SetInputWeight(WholeBodyLayer, 0f);
@@ -158,6 +182,25 @@ namespace Arena.Gameplay
             TurnLegs(0f, false, deltaSeconds);
             _model.localPosition = Vector3.MoveTowards(
                 _model.localPosition, Vector3.down * _fallMeters, FallMetersPerSecond * deltaSeconds);
+        }
+
+        private void Recover(float deltaSeconds)
+        {
+            if (_frozenSeconds > 0f)
+            {
+                _frozenSeconds -= deltaSeconds;
+                if (_frozenSeconds > 0f) return;
+                Unfreeze();
+            }
+            if (_recoil == Vector3.zero) return;
+            _recoil = _recoil.sqrMagnitude > 0.0001f ? Vector3.Lerp(_recoil, Vector3.zero, RecoilReturn * deltaSeconds) : Vector3.zero;
+            _model.localPosition = _recoil;
+        }
+
+        private void Unfreeze()
+        {
+            _frozenSeconds = 0f;
+            _layers.SetSpeed(1d);
         }
 
         /// <summary>After the clips: turns the chest back towards the aim.</summary>
@@ -181,8 +224,12 @@ namespace Arena.Gameplay
             _gestureSeconds += deltaSeconds;
             double clipSeconds = GestureTiming.ClipSeconds(
                 _gestureSeconds, _ability.WindupSeconds, _ability.RecoverySeconds, gestures[_gesture].Clip.length);
-            _wholeBody.GetInput(_gesture).SetTime(clipSeconds);
-            _upperBody.GetInput(_gesture).SetTime(clipSeconds);
+            // A frozen gesture jumps forward at the end, so the hit of the ability keeps its moment.
+            if (_frozenSeconds <= 0f)
+            {
+                _wholeBody.GetInput(_gesture).SetTime(clipSeconds);
+                _upperBody.GetInput(_gesture).SetTime(clipSeconds);
+            }
 
             // With the layers hidden there is nothing to blend from.
             float step = _gestureWeight <= deltaSeconds / GestureBlendSeconds ? 1f : deltaSeconds / GestureBlendSeconds;

@@ -25,7 +25,7 @@ namespace Arena.UI
 
         public UiRoot(
             UiAssets assets, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
-            ISettingsService settings, IEventBus events, Action quitGame)
+            ISettingsService settings, IEventBus events, Camera camera, Action quitGame)
         {
             _menuKey = catalog.Controls.Menu;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -50,7 +50,8 @@ namespace Arena.UI
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, OpenSettings);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings);
+            ListenToButtons(root, events);
 
             _subscriptions = new[]
             {
@@ -58,7 +59,9 @@ namespace Arena.UI
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
                 events.Subscribe<SettingChanged>(OnSettingChanged),
                 events.Subscribe<MatchStarted>(OnMatchStarted),
-                events.Subscribe<HitLanded>(_match.OnHit),
+                events.Subscribe<HitShown>(_match.OnHit),
+                events.Subscribe<GestureShown>(_match.OnGesture),
+                events.Subscribe<CountdownChanged>(_match.OnCountdown),
                 events.Subscribe<LocalFighterChanged>(_match.OnLocalFighterChanged),
                 events.Subscribe<ComboStarted>(_match.ComboCheck.OnStarted),
                 events.Subscribe<ComboCompleted>(_match.ComboCheck.OnCompleted),
@@ -77,7 +80,8 @@ namespace Arena.UI
         {
             if (_visible != _match) return;
             if (Input.GetKeyDown(_menuKey)) _match.ToggleMenu();
-            _match.Refresh(Time.deltaTime);
+            // Real time, because the end of the match is in slow motion.
+            _match.Refresh(Time.unscaledDeltaTime);
         }
 
         public void Dispose()
@@ -86,6 +90,26 @@ namespace Arena.UI
             _roster.Dispose();
             UnityEngine.Object.Destroy(_document);
             UnityEngine.Object.Destroy(_panel);
+        }
+
+        /// <summary>One place for all the buttons, also the ones created later.</summary>
+        private static void ListenToButtons(VisualElement root, IEventBus events)
+        {
+            root.RegisterCallback<PointerOverEvent>(over =>
+            {
+                if (IsButton(over.target)) events.Publish(new InterfaceTouched(InterfaceTouch.Hover));
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<ClickEvent>(click =>
+            {
+                if (IsButton(click.target)) events.Publish(new InterfaceTouched(InterfaceTouch.Click));
+            }, TrickleDown.TrickleDown);
+        }
+
+        private static bool IsButton(IEventHandler target)
+        {
+            if (!(target is VisualElement element)) return false;
+            Button button = element as Button ?? element.GetFirstAncestorOfType<Button>();
+            return button != null && button.enabledInHierarchy;
         }
 
         private void OpenRoster()

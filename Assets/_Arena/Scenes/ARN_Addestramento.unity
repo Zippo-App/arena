@@ -15,17 +15,17 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.74, g: 0.79, b: 0.76, a: 1}
+  m_FogColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 50
-  m_LinearFogEnd: 130
+  m_LinearFogStart: 45
+  m_LinearFogEnd: 165
   m_AmbientSkyColor: {r: 0.42, g: 0.4, b: 0.42, a: 1}
   m_AmbientEquatorColor: {r: 0.3, g: 0.25, b: 0.22, a: 1}
   m_AmbientGroundColor: {r: 0.14, g: 0.11, b: 0.1, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
-  m_SkyboxMaterial: {fileID: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 4c3444c311f5b1263afa1fe00f16f17d, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -79,8 +79,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.96, b: 0.89, a: 1}
-  m_Intensity: 1.25
+  m_Color: {r: 1, g: 0.88, b: 0.7, a: 1}
+  m_Intensity: 1.6
   m_Range: 10
   m_Shadows:
     m_Type: 2

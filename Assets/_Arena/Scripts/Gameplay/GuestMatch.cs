@@ -42,7 +42,7 @@ namespace Arena.Gameplay
             }
 
             TickController(body, deltaSeconds);
-            ((GuestFighter)body.Fighter).Tick(deltaSeconds);
+            if (!IsWaiting) ((GuestFighter)body.Fighter).Tick(deltaSeconds);
             body.Tick(deltaSeconds);
         }
 
@@ -117,7 +117,9 @@ namespace Arena.Gameplay
         {
             FighterBody body = MatchMessages.ItemAt(Bodies, message.Byte());
             AbilityData ability = MatchMessages.ItemAt(CharacterOf(body).AllAbilities, message.Byte());
-            if (!body.Fighter.IsLocal) body.Animation?.Play(ability);
+            if (body.Fighter.IsLocal) return;
+            body.Animation?.Play(ability);
+            ShowGesture(body, ability);
         }
 
         private void OnRemoteRelease(PacketReader message)

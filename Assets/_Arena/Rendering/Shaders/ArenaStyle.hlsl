@@ -67,4 +67,68 @@ half3 ArenaWear(half3 color, float3 position, float distanceToCamera, half amoun
     return lerp(color * (1.0 - dark * k), half3(0.72, 0.80, 0.77), light * k);
 }
 
+/// Clouds of the sky over the arena, 0 clear and 1 covered. The same shape moves on the ground as a shadow.
+float ArenaCloudCover(float2 metres, float seconds)
+{
+    float3 p = float3(metres * 0.021 + seconds * float2(0.020, 0.011), seconds * 0.006);
+    return ArenaNoise(p) * 0.6 + ArenaNoise(p * 2.4 + 5.0) * 0.28 + ArenaNoise(p * 5.3 + 9.0) * 0.12;
+}
+
+/// Light that comes from everywhere: cold from the sky, warm where the sunny ground reflects it.
+half3 ArenaAmbient(half3 shadowTint, half3 bounceTint, float normalUp, half occlusion)
+{
+    half3 ambient = lerp(bounceTint, shadowTint, smoothstep(-0.7, 0.35, normalUp));
+    // Closed corners get darker and colder, in two steps like the rest of the style.
+    half dark = smoothstep(0.18, 0.30, occlusion) * 0.16 + smoothstep(0.42, 0.56, occlusion) * 0.20 + occlusion * 0.22;
+    return ambient * lerp(half3(1, 1, 1), half3(0.62, 0.56, 0.74), saturate(dark * 1.7));
+}
+
+/// The strength of a lamp or of a flame on a surface, in three flat steps with a short fade between them.
+half ArenaBands(half strength)
+{
+    return smoothstep(0.05, 0.08, strength) * 0.22 + smoothstep(0.20, 0.25, strength) * 0.33 + smoothstep(0.55, 0.63, strength) * 0.45;
+}
+
+/// Leaves move with the wind, more on top. Everything that is near moves together.
+float3 ArenaWind(float3 position, float seconds, float amount)
+{
+    float gust = ArenaNoise(float3(position.xz * 0.11 - seconds * float2(0.55, 0.32), 0.0));
+    float flutter = sin(seconds * 3.1 + dot(position, float3(1.7, 1.1, 1.3)));
+    float push = (gust * 1.3 + flutter * 0.18) * amount * saturate(0.25 + position.y * 0.35);
+    return position + float3(0.8, -0.12, 0.45) * push;
+}
+
+/// The haze takes the color of the sun when looking towards it.
+half3 ArenaHaze(half3 fog, half3 sunColor, float3 fromCamera, float3 toSun)
+{
+    float towards = saturate(dot(fromCamera, toSun));
+    return fog + sunColor * (pow(towards, 5.0) * 0.16 + pow(towards, 40.0) * 0.22);
+}
+
+/// Painted sky: a gradient in flat bands, a sun with a halo and clouds with a lit and a shaded side.
+half3 ArenaSky(float3 direction, float3 toSun, float seconds, half3 horizon, half3 middle, half3 zenith, half3 cloudLit, half3 cloudShade, half3 sunColor)
+{
+    float up = max(direction.y, 0.0);
+    half3 sky = lerp(horizon, middle, smoothstep(0.0, 0.26, up));
+    sky = lerp(sky, zenith, smoothstep(0.18, 0.85, up));
+
+    float towards = saturate(dot(direction, toSun));
+    half3 light = sunColor * (pow(towards, 6.0) * 0.16 + pow(towards, 60.0) * 0.28 + smoothstep(0.9975, 0.9982, towards) * 3.0);
+
+    // Flat layer seen from below, closer together towards the horizon.
+    float2 plane = direction.xz / (up + 0.16);
+    float3 p = float3(plane * 1.05 + seconds * float2(0.008, 0.0045), seconds * 0.004);
+    float shape = ArenaNoise(p) * 0.52 + ArenaNoise(p * 2.3 + 5.0) * 0.27 + ArenaNoise(p * 5.1 + 9.0) * 0.14 + ArenaNoise(p * 11.0 + 3.0) * 0.07;
+    // The same clouds moved towards the sun tell which border is lit.
+    float3 q = p + float3(toSun.xz * 0.16, 0.0);
+    float behind = ArenaNoise(q) * 0.52 + ArenaNoise(q * 2.3 + 5.0) * 0.27 + ArenaNoise(q * 5.1 + 9.0) * 0.14 + ArenaNoise(q * 11.0 + 3.0) * 0.07;
+    half cover = smoothstep(0.535, 0.550, shape) * smoothstep(0.02, 0.14, direction.y);
+    half lit = smoothstep(-0.005, 0.015, shape - behind + 0.02);
+    half core = smoothstep(0.63, 0.645, shape);
+    half3 cloud = lerp(cloudShade, cloudLit, lit * (1.0 - core * 0.55)) + sunColor * pow(towards, 5.0) * 0.20;
+    // Clouds fade into the haze far away.
+    cloud = lerp(horizon, cloud, smoothstep(0.03, 0.30, direction.y));
+    return lerp(sky + light, cloud, cover * 0.94);
+}
+
 #endif

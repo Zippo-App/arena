@@ -19,6 +19,15 @@ namespace Arena.Data
         [Tooltip("Spazio libero attorno alla camera per non entrare nei muri.")]
         [SerializeField, Min(0.01f)] private float collisionRadius = 0.2f;
 
+        [Header("Inizio e fine del match")]
+        [Tooltip("Da che angolo parte la ripresa iniziale. Con 180 si vede il volto.")]
+        [SerializeField, Range(-180, 180)] private float introDegrees = 165;
+        [SerializeField, Min(1)] private float showDistance = 3;
+        [SerializeField] private float outroDegreesPerSecond = 14;
+
+        public float IntroDegrees => introDegrees;
+        public float ShowDistance => showDistance;
+        public float OutroDegreesPerSecond => outroDegreesPerSecond;
         public float PivotHeight => pivotHeight;
         public float ShoulderOffset => shoulderOffset;
         public float Distance => distance;

@@ -43,6 +43,46 @@ MonoBehaviour:
     numberFormat: 0.0
     options: []
     defaultOptionId: 
+  - id: display.quality
+    displayName: "Qualit\u00e0 grafica"
+    category: Schermo
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    numberFormat: 0.0
+    options:
+    - id: high
+      displayName: Alta
+    - id: medium
+      displayName: Media
+    - id: low
+      displayName: Bassa
+    defaultOptionId: high
+  - id: display.frame_limit
+    displayName: Fotogrammi al secondo
+    category: Schermo
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    numberFormat: 0.0
+    options:
+    - id: vsync
+      displayName: Come il monitor
+    - id: fps_60
+      displayName: 60
+    - id: fps_120
+      displayName: 120
+    - id: fps_144
+      displayName: 144
+    - id: fps_240
+      displayName: 240
+    - id: free
+      displayName: Senza limite
+    defaultOptionId: vsync
   - id: camera.sensitivity
     displayName: "Sensibilit\u00e0 visuale"
     category: Visuale
@@ -63,6 +103,17 @@ MonoBehaviour:
     step: 1
     defaultValue: 75
     numberFormat: 0
+    options: []
+    defaultOptionId: 
+  - id: camera.shake
+    displayName: Scosse della camera
+    category: Visuale
+    kind: 0
+    min: 0
+    max: 1
+    step: 0.1
+    defaultValue: 1
+    numberFormat: 0%
     options: []
     defaultOptionId: 
   - id: hud.crosshair
@@ -107,6 +158,21 @@ MonoBehaviour:
     - id: black
       displayName: Nero
     defaultOptionId: white
+  - id: hud.flashes
+    displayName: Lampi
+    category: Visuale
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    numberFormat: 0.0
+    options:
+    - id: full
+      displayName: Normali
+    - id: reduced
+      displayName: Ridotti
+    defaultOptionId: full
   - id: audio.master
     displayName: Volume generale
     category: Audio

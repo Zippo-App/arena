@@ -12,6 +12,9 @@ namespace Arena.Gameplay
         /// <summary>The hit of the gesture falls at the end of the windup of the ability.</summary>
         void Play(AbilityData ability);
 
+        /// <summary>Reacts to a hit that comes from the given horizontal direction. Only what is seen: the body does not move.</summary>
+        void React(Vector3 direction, HitFeel feel, float flashStrength);
+
         /// <summary>Falls and stays on the ground, which is at the given distance below. Tick is not called anymore.</summary>
         void Die(float metersAboveGround);
     }

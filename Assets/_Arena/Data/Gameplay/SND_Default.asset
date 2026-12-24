@@ -1,0 +1,582 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60698804010658061b7ca2b31bc6e31c, type: 3}
+  m_Name: SND_Default
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.SoundData
+  id: sound.default
+  displayName: Suoni
+  dataVersion: 1
+  abilities:
+  - ability: {fileID: 11400000, guid: 41861ab0123f01ba55f2e6c6d1125955, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 1681c4b05162f1ed4dbfbaf81bcfcd03, type: 3}
+      - {fileID: 8300000, guid: 24e8dd25bb3ef8cc4fdae13918da0e6f, type: 3}
+      - {fileID: 8300000, guid: 837b8c50a256e0c2722dce8c654b240f, type: 3}
+      volume: 0.6
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: a77052541fcdeac50d39ca0425f63699, type: 3}
+      - {fileID: 8300000, guid: 35f5bad53c047ee8f0d2a88251ee3922, type: 3}
+      - {fileID: 8300000, guid: 578e847178db775c38b82050d93e122d, type: 3}
+      volume: 0.7
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: cab90db502f712cec0e9746104970abe, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 42592801a9a93a90dc94cbf77d3af0bf, type: 3}
+      - {fileID: 8300000, guid: f364ba87af2ee07af2231e0ceceb7608, type: 3}
+      volume: 0.8
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: 8810fb79b84a0b31799b29808296f750, type: 3}
+      - {fileID: 8300000, guid: 68eaf5d2b359c1668293b912413a40bb, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 91a85e22d6ded873db65afab950076ab, type: 2}
+    gesture:
+      clips:
+      - {fileID: 8300000, guid: 399a962cd17e6676be2c927fa89754c0, type: 3}
+      - {fileID: 8300000, guid: 30ac396ea91fb86bbd07a64038a279f1, type: 3}
+      volume: 0.7
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 8e638472ea1b9203610fd0bd90d1fd03, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 47213875fc3060c7af2cfeda3f96f6fb, type: 3}
+      volume: 0.7
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: 65ce3ad7e5e30b7286abdd32c8aac95d, type: 3}
+      - {fileID: 8300000, guid: b1765502cb5f5d7567d2e352dcf72f77, type: 3}
+      volume: 0.95
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: b9c78b7e9cd5524c47c9b070f6e7d0e5, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 5c52aa8b8ee5b46a7978d8f4c2aa8590, type: 3}
+      volume: 0.85
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: da03b7e94ac95eb79ea1fa3e41b7bfb1, type: 3}
+      volume: 0.95
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 4be72b7997fbcaf56c5d8e104f95f5fc, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 42592801a9a93a90dc94cbf77d3af0bf, type: 3}
+      - {fileID: 8300000, guid: f364ba87af2ee07af2231e0ceceb7608, type: 3}
+      volume: 0.85
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: 233bee1d27a4206cc9a5a84b67144946, type: 3}
+      - {fileID: 8300000, guid: 898d0f24d1a28a2a5f3f8a548e51947b, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 04eb21d258d62c2ea166566d8e558132, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 47213875fc3060c7af2cfeda3f96f6fb, type: 3}
+      volume: 0.75
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: 65ce3ad7e5e30b7286abdd32c8aac95d, type: 3}
+      - {fileID: 8300000, guid: b1765502cb5f5d7567d2e352dcf72f77, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: b999df672cd60886674a14a42c71a737, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: b4fe3ee8160bddb9a3371e08565c3941, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 8dc30e8498453aaf3b168b0c0db000ec, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 82ccb93d8abaf5cece79376ee50eca5c, type: 3}
+      volume: 0.95
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: eb367ff8990a54e275c15340fc58aa7a, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: c71cee07a9e68574a3baed8b953f33c6, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 47c0349d66ed8a82b477184448ef2d7b, type: 3}
+      - {fileID: 8300000, guid: 0ede779d46dc78d308c6545a4de8b3aa, type: 3}
+      - {fileID: 8300000, guid: 5649a034fae9073d31d1105ca0fd154f, type: 3}
+      volume: 0.55
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: fdfe376726f07b501b5842dcacadca8b, type: 3}
+      - {fileID: 8300000, guid: 4db9a6ae616ddd894dccfa164f5256fb, type: 3}
+      - {fileID: 8300000, guid: 6c104c246d32873bbdcc362f0a405efd, type: 3}
+      volume: 0.65
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 735341eeda44c3175cc7684147f262eb, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 1cdfdfe32186daff0df055b072fb724b, type: 3}
+      - {fileID: 8300000, guid: f9ab7a995e222f5c4f7f3a04086a7ee3, type: 3}
+      volume: 0.8
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: e55dd3b81f61809a4f6666c97d3c4abd, type: 3}
+      - {fileID: 8300000, guid: 5959b6f8a090a28d1eab726c3bc86782, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: bdad3ef58b92e9ff266c660114d86e2d, type: 2}
+    gesture:
+      clips:
+      - {fileID: 8300000, guid: 79eb6890669958dc00f5148c5fb4b03c, type: 3}
+      - {fileID: 8300000, guid: 166c2e02ee49b8767eb09a35d0b7b7e5, type: 3}
+      volume: 0.7
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 13ee8bef796ff52a93911485e1413f86, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 6c933447829c6c5c086ae7842d448378, type: 3}
+      volume: 0.7
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: e631d69e8fb32a5672a5c21092ff5b84, type: 3}
+      - {fileID: 8300000, guid: b221f635c05263e4675e0044e5d345ed, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: a214fbab3bbd1720587257a2aa3aa922, type: 3}
+      - {fileID: 8300000, guid: eb911eb836cafaf5fff0234b5095672c, type: 3}
+      volume: 0.85
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: e55dd3b81f61809a4f6666c97d3c4abd, type: 3}
+      - {fileID: 8300000, guid: 5959b6f8a090a28d1eab726c3bc86782, type: 3}
+      volume: 0.85
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: bef7434445324c3f0099b4b90fa82cd3, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: a3a644a0f31caa72f358334fc1049e00, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 6c933447829c6c5c086ae7842d448378, type: 3}
+      volume: 0.75
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: e631d69e8fb32a5672a5c21092ff5b84, type: 3}
+      - {fileID: 8300000, guid: b221f635c05263e4675e0044e5d345ed, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 59df0ad6f170ba3b139e34c0570133e9, type: 2}
+    gesture:
+      clips:
+      - {fileID: 8300000, guid: 3301b566f18fccf795799d3c68d1e996, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 6c933447829c6c5c086ae7842d448378, type: 3}
+      volume: 0.6
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: e631d69e8fb32a5672a5c21092ff5b84, type: 3}
+      - {fileID: 8300000, guid: b221f635c05263e4675e0044e5d345ed, type: 3}
+      volume: 0.9
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 7900425d4df1b3b3111094e20307ad8a, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 04f932fd7b8ee68cfb0c0748e43a7928, type: 3}
+      volume: 0.95
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: d29d3554003c148af2cd7c7bf620f58f, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 90
+      minSecondsBetween: 0.03
+  run:
+    clips:
+    - {fileID: 8300000, guid: 36a20405a7cdc0fdbd9a94a85a097319, type: 3}
+    - {fileID: 8300000, guid: b5f2c58c2447007a71426fcffc744c5b, type: 3}
+    - {fileID: 8300000, guid: 7d8f47e2246fad2b5e27e8fbd3ff9994, type: 3}
+    - {fileID: 8300000, guid: ecca0a119c9e7f308cd04bc6c4fc3128, type: 3}
+    volume: 0.32
+    pitchSemitones: 1.5
+    maxMeters: 22
+    minSecondsBetween: 0.03
+  jump:
+    clips:
+    - {fileID: 8300000, guid: 7081360ea5b5afc975b980edb08a9144, type: 3}
+    - {fileID: 8300000, guid: d658d97fe24e4683105bfc9769815c2a, type: 3}
+    volume: 0.4
+    pitchSemitones: 1
+    maxMeters: 25
+    minSecondsBetween: 0.03
+  land:
+    clips:
+    - {fileID: 8300000, guid: a35ea0fd79de2afe82b0d00fd1e791fe, type: 3}
+    - {fileID: 8300000, guid: ce548b5b92f0cd46bdd1c3fa2cc2df34, type: 3}
+    volume: 0.55
+    pitchSemitones: 1
+    maxMeters: 30
+    minSecondsBetween: 0.03
+  hitDealt:
+    clips:
+    - {fileID: 8300000, guid: 9cee8c470e792a6145e1a21d36f397d6, type: 3}
+    - {fileID: 8300000, guid: ec89a9a6a7696c92aa4afa35c793030e, type: 3}
+    - {fileID: 8300000, guid: 626e4e25e269fffcc80d7aa0ed527ebc, type: 3}
+    volume: 0.6
+    pitchSemitones: 1
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  heavyHitDealt:
+    clips:
+    - {fileID: 8300000, guid: 8ee1ee8c1c2d08ad791d7ca1dc200416, type: 3}
+    - {fileID: 8300000, guid: 3110d37212a99781f8ec144c16280b9a, type: 3}
+    volume: 0.8
+    pitchSemitones: 0.7
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  hitTaken:
+    clips:
+    - {fileID: 8300000, guid: 94baa5e969d08f70e419017d0184be12, type: 3}
+    - {fileID: 8300000, guid: 9196c7ad99f6b5eb262561329966ec5f, type: 3}
+    - {fileID: 8300000, guid: f7588a339014508eae56cc860e05924a, type: 3}
+    volume: 0.75
+    pitchSemitones: 1
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  heavyHitDamage: 100
+  eliminated:
+    clips:
+    - {fileID: 8300000, guid: b1c85f2631a555ccc1305ad7716f325b, type: 3}
+    volume: 0.95
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  comboCompleted:
+    clips:
+    - {fileID: 8300000, guid: 5f803178cf7af650026a355e084d26ef, type: 3}
+    volume: 0.65
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  comboMissed:
+    clips:
+    - {fileID: 8300000, guid: b244a4e5f9745584dfd0943204eb51f5, type: 3}
+    volume: 0.5
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  signatureCancel:
+    clips:
+    - {fileID: 8300000, guid: 14750b038320b19f53285fade02bd013, type: 3}
+    volume: 0.6
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  burnoutBegins:
+    clips:
+    - {fileID: 8300000, guid: 51d632d77bf74c615ede882114cf3069, type: 3}
+    volume: 0.8
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  burnoutEnds:
+    clips:
+    - {fileID: 8300000, guid: 97fd82e218b0b357e4f1b526d65b0bb1, type: 3}
+    volume: 0.6
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  ultimateReady:
+    clips:
+    - {fileID: 8300000, guid: 5d8fa71fa33e92b4fa34be985aaa568e, type: 3}
+    volume: 0.75
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  heartbeat:
+    clips:
+    - {fileID: 8300000, guid: 24801397ca67a93cd0bcebd19fd6773a, type: 3}
+    volume: 0.6
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  heartbeatHealth: 0.25
+  countdown:
+    clips:
+    - {fileID: 8300000, guid: 2429a06dbef0a40de018b0489f2a964a, type: 3}
+    volume: 0.75
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  fight:
+    clips:
+    - {fileID: 8300000, guid: 582e6ea208aa711436f650438818f06c, type: 3}
+    volume: 0.95
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  victory:
+    clips:
+    - {fileID: 8300000, guid: 20fdd7fdb1113979a45624692138fa9d, type: 3}
+    volume: 0.95
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  defeat:
+    clips:
+    - {fileID: 8300000, guid: 24438044cd3b68ad10369c348bd9e895, type: 3}
+    volume: 0.95
+    pitchSemitones: 0
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  hover:
+    clips:
+    - {fileID: 8300000, guid: be715f80619e99d691a0b8d417159009, type: 3}
+    volume: 0.3
+    pitchSemitones: 0.5
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  click:
+    clips:
+    - {fileID: 8300000, guid: 16ddbebfea069ed2e51fabd536a48fed, type: 3}
+    volume: 0.5
+    pitchSemitones: 0.5
+    maxMeters: 45
+    minSecondsBetween: 0.03
+  ambience: {fileID: 8300000, guid: e3d740ee8db5597f72befbd721223e6e, type: 3}
+  ambienceVolume: 0.5
+  menuMusic: {fileID: 8300000, guid: 8decae750a0602a4f7bc6592b658f499, type: 3}
+  matchMusic:
+  - {fileID: 8300000, guid: 17c02458ba8398817092834899ed0f54, type: 3}
+  - {fileID: 8300000, guid: 651ea1037c8fb20361d42d4c73339b31, type: 3}
+  - {fileID: 8300000, guid: b21f73f4391f01173f2f0e60cc7483ce, type: 3}
+  musicVolume: 0.6
+  matchMusicFrom:
+  - 0
+  - 0.25
+  - 0.6
+  musicFadeSeconds: 1.5
+  calmSeconds: 9

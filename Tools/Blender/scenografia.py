@@ -89,7 +89,7 @@ class Shape:
             worn = axes and max(abs(f.normal.dot(a)) for a in axes) < .97
             c = mix(color, (1, 1, 1), edge) if worn else color
             colors.append(shade(q, c) if q else c)
-        # The conversion to Blender turns the space without mirroring it, so the faces keep their side.
+        # The conversion to Blender mirrors the space, so the faces look inside: occlusione.py turns them.
         self.add([v.co for v in b.verts], [[v.index for v in f.verts] for f in b.faces], colors, glow)
         b.free()
 

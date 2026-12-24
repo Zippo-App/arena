@@ -46,5 +46,5 @@ MonoBehaviour:
   impactPrefab: {fileID: 100, guid: 0609538d053017ee9f9f276dc29e16cc, type: 3}
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 61a6df7e92f3cebd6ff900fa8a26f4ca, type: 3}
   preview: {fileID: 32900000, guid: e9aa25f215a3b9c3e3a6eba01ac8526c, type: 3}

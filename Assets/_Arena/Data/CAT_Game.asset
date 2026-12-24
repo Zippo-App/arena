@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.GameCatalog
   id: catalog.main
   displayName: Catalogo di gioco
-  dataVersion: 3
+  dataVersion: 4
   fatigue: {fileID: 11400000, guid: d15e107838a514b81bac69f0df72773c, type: 2}
   combos: {fileID: 11400000, guid: 1248971f70f70f0f566d873efd7839a9, type: 2}
   ultimate: {fileID: 11400000, guid: 496b1c9f07bcbdf61325e89e8ac1123c, type: 2}
@@ -24,6 +24,9 @@ MonoBehaviour:
   bots: {fileID: 11400000, guid: 361eaed2a5413433053530fee7e02d18, type: 2}
   settings: {fileID: 11400000, guid: 63f61be31b037c41201dc54dda1ef7e1, type: 2}
   training: {fileID: 11400000, guid: 437cc7983a5df991f99c212da2e003f6, type: 2}
+  feel: {fileID: 11400000, guid: bb108beaa11e8b7ab318059c028654a5, type: 2}
+  quality: {fileID: 11400000, guid: 0e7bb8db3e2bcf9d2143b83296b2bb9e, type: 2}
+  sounds: {fileID: 11400000, guid: 70eefe393a9602953ee29c3dff04cda0, type: 2}
   characters:
   - {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
   - {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}

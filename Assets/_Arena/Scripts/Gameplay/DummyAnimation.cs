@@ -13,9 +13,15 @@ namespace Arena.Gameplay
         [Tooltip("Quanto si inclina mentre si sposta, per ogni metro al secondo.")]
         [SerializeField, Min(0)] private float leanDegrees = 2.5f;
 
+        [Tooltip("Quanto si piega quando viene colpito, per ogni metro di contraccolpo.")]
+        [SerializeField, Min(0)] private float recoilDegrees = 130f;
+
         private bool _isDown;
         private Vector3 _lean;
         private float _angle;
+        private HitFlash _flash;
+
+        private void Awake() => _flash = new HitFlash(GetComponentsInChildren<Renderer>());
 
         public void Tick(Vector3 velocity, float deltaSeconds)
         {
@@ -29,6 +35,14 @@ namespace Arena.Gameplay
         {
         }
 
+        public void React(Vector3 direction, HitFeel feel, float flashStrength)
+        {
+            _flash.Begin(flashStrength, feel.FlashSeconds);
+            Vector3 local = transform.InverseTransformDirection(direction);
+            // It swings away from the hit and comes back on its own.
+            _lean = Vector3.ClampMagnitude(_lean + new Vector3(local.z, 0f, -local.x) * (feel.RecoilMeters * recoilDegrees), 40f);
+        }
+
         public void Die(float metersAboveGround)
         {
             _isDown = true;
@@ -38,6 +52,7 @@ namespace Arena.Gameplay
 
         private void Update()
         {
+            _flash.Tick(Time.deltaTime);
             _angle = Mathf.MoveTowards(_angle, _isDown ? -fallDegrees : 0f, degreesPerSecond * Time.deltaTime);
             hinge.localRotation = Quaternion.Euler(_angle, 0f, 0f) * Quaternion.Euler(_lean);
         }

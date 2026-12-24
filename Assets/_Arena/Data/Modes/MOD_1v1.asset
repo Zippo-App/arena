@@ -20,5 +20,6 @@ MonoBehaviour:
   playersPerTeam: 1
   minPlayers: 2
   loadingRevealSeconds: 3
+  introSeconds: 3
   startingFatigue: 0
   startingUltimatePercent: 0

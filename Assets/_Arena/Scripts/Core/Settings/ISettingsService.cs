@@ -14,6 +14,16 @@ namespace Arena.Core
         public const string MasterVolume = "audio.master";
         public const string MusicVolume = "audio.music";
         public const string EffectsVolume = "audio.sfx";
+        public const string Quality = "display.quality";
+        public const string FrameLimit = "display.frame_limit";
+        public const string CameraShake = "camera.shake";
+        public const string Flashes = "hud.flashes";
+    }
+
+    /// <summary>Options that code reacts to.</summary>
+    public static class SettingOptions
+    {
+        public const string ReducedFlashes = "reduced";
     }
 
     public readonly struct SettingChoice

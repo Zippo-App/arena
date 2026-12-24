@@ -13,13 +13,49 @@ namespace Arena.UI
     {
         private const float HitMarkerSeconds = 0.12f;
         private const float MessageSeconds = 1.5f;
+        private const float FightSeconds = 0.9f;
+        private const float BannerPopSeconds = 0.25f;
+        private const float NewsSeconds = 4.5f;
+        /// <summary>The end of the match is seen before the result covers it.</summary>
+        private const float ResultDelaySeconds = 2.2f;
+        /// <summary>How long the lost Health stays visible, and how fast it goes away.</summary>
+        private const float LossDelaySeconds = 0.45f;
+        private const float LossPerSecond = 0.6f;
 
         private sealed class Row
         {
             public IFighterView Fighter;
             public VisualElement Root;
             public VisualElement Health;
+            public LossBar Loss;
             public Label Statuses;
+        }
+
+        /// <summary>Shows for a moment, behind the bar, the Health that was just lost.</summary>
+        private sealed class LossBar
+        {
+            private readonly VisualElement _fill;
+            private float _shown;
+            private float _last;
+            private float _waitSeconds;
+
+            public LossBar(VisualElement fill) => _fill = fill;
+
+            public void Refresh(float amount, float deltaSeconds)
+            {
+                if (amount < _last) _waitSeconds = LossDelaySeconds;
+                _last = amount;
+                _waitSeconds -= deltaSeconds;
+                if (_waitSeconds <= 0f) _shown -= LossPerSecond * deltaSeconds;
+                _shown = Mathf.Max(_shown, amount);
+                SetFill(_fill, _shown);
+            }
+        }
+
+        private sealed class News
+        {
+            public Label Label;
+            public float SecondsLeft;
         }
 
         private readonly GameCatalog _catalog;
@@ -31,6 +67,13 @@ namespace Arena.UI
         private readonly VisualElement _others;
         private readonly VisualElement _hitMarker;
         private readonly VisualElement _healthFill;
+        private readonly LossBar _healthLoss;
+        private readonly AbilityBar _abilities;
+        private readonly DamageNumbers _numbers;
+        private readonly HurtView _hurt;
+        private readonly Label _banner;
+        private readonly VisualElement _news;
+        private readonly Label _resultStats;
         private readonly VisualElement _fatigueFill;
         private readonly VisualElement _fatigueBar;
         private readonly VisualElement _ultimateFill;
@@ -46,15 +89,25 @@ namespace Arena.UI
         private readonly Label _menuTitle;
         private readonly TrainingPanel _training;
         private readonly List<Row> _rows = new List<Row>();
+        private readonly List<News> _newsItems = new List<News>();
+        private readonly Dictionary<string, string> _names = new Dictionary<string, string>();
         private IFighterView _local;
         private float _hitMarkerSecondsLeft;
         private float _messageSecondsLeft;
         private bool _menuIsOpen;
         private bool _isTraining;
+        private bool _hasEnded;
+        private float _resultDelay;
+        private float _bannerSeconds;
+        private float _bannerSecondsLeft;
+        private float _damageDealt;
+        private float _damageTaken;
+        private int _combosCompleted;
+        private int _eliminations;
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
-            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Action openSettings)
+            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Camera camera, Action openSettings)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -63,6 +116,13 @@ namespace Arena.UI
             _others = Get<VisualElement>("others");
             _hitMarker = Get<VisualElement>("hit-marker");
             _healthFill = Get<VisualElement>("health-fill");
+            _healthLoss = new LossBar(Get<VisualElement>("health-loss"));
+            _abilities = new AbilityBar(Get<VisualElement>("abilities"), catalog);
+            _numbers = new DamageNumbers(Get<VisualElement>("numbers"), camera);
+            _hurt = new HurtView(Get<VisualElement>("hurt"), Get<VisualElement>("hurt-arc"), camera);
+            _banner = Get<Label>("banner");
+            _news = Get<VisualElement>("news");
+            _resultStats = Get<Label>("result-stats");
             _healthText = Get<Label>("health-text");
             _fatigueBar = Get<VisualElement>("fatigue-bar");
             _fatigueFill = Get<VisualElement>("fatigue-fill");
@@ -99,6 +159,20 @@ namespace Arena.UI
         {
             _isTraining = training != null;
             _local = fighters.First(fighter => fighter.IsLocal);
+            _abilities.Follow(_local);
+            _numbers.Clear();
+            _hurt.Clear();
+            _news.Clear();
+            _newsItems.Clear();
+            _names.Clear();
+            foreach (IFighterView fighter in fighters) _names[fighter.PlayerId] = fighter.DisplayName;
+            _hasEnded = false;
+            _banner.text = "";
+            _bannerSecondsLeft = 0f;
+            _damageDealt = 0f;
+            _damageTaken = 0f;
+            _combosCompleted = 0;
+            _eliminations = 0;
             RefreshCrosshair();
             _training.Begin(training, _local);
             _menuTitle.text = _isTraining ? "Addestramento" : "Il match continua";
@@ -126,24 +200,34 @@ namespace Arena.UI
         {
             _local = change.Fighter;
             _training.Follow(_local);
+            _abilities.Follow(_local);
         }
 
         public void Refresh(float deltaSeconds)
         {
             SetFill(_healthFill, _local.Health / _local.MaxHealth);
+            _healthLoss.Refresh(_local.Health / _local.MaxHealth, deltaSeconds);
+            _abilities.Refresh(_local, deltaSeconds);
+            _numbers.Refresh(deltaSeconds);
+            _hurt.Refresh(_local, deltaSeconds);
+            RefreshBanner(deltaSeconds);
+            RefreshNews(deltaSeconds);
+            RefreshResult(deltaSeconds);
             _healthText.text = $"{Mathf.CeilToInt(_local.Health)}";
             SetFill(_fatigueFill, _local.Fatigue / _local.MaxFatigue);
             _fatigueBar.EnableInClassList("burnout", _local.IsInBurnout);
             _fatigueText.text = _local.IsInBurnout ? "BURNOUT" : $"Fatica {Mathf.FloorToInt(_local.Fatigue)}";
             SetFill(_ultimateFill, _local.UltimatePercent / 100f);
             _ultimateText.text = _local.UltimatePercent >= 100f ? "Q pronta" : $"Q {Mathf.FloorToInt(_local.UltimatePercent)}%";
-            _combo.text = ComboText();
+            // The name of the variant of E is written on its slot.
+            _combo.text = _local.CancellableComboId != null ? "" : InputNames.Of(_local.ComboHits);
             _statuses.text = StatusText(_local);
             _training.Refresh();
 
             foreach (Row row in _rows)
             {
                 SetFill(row.Health, row.Fighter.Health / row.Fighter.MaxHealth);
+                row.Loss.Refresh(row.Fighter.Health / row.Fighter.MaxHealth, deltaSeconds);
                 row.Statuses.text = StatusText(row.Fighter);
                 row.Root.EnableInClassList("eliminated", !row.Fighter.IsAlive);
             }
@@ -159,17 +243,40 @@ namespace Arena.UI
 
         public void ToggleMenu()
         {
-            if (_result.style.display == DisplayStyle.None) SetMenuOpen(!_menuIsOpen);
+            if (!_hasEnded) SetMenuOpen(!_menuIsOpen);
         }
 
-        public void OnHit(HitLanded hit)
+        public void OnHit(HitShown hit)
         {
-            if (hit.AttackerId == _local.PlayerId) _hitMarkerSecondsLeft = HitMarkerSeconds;
+            if (hit.TargetId == _local.PlayerId)
+            {
+                _damageTaken += hit.Damage;
+                _hurt.OnHit(hit, _local.MaxHealth, _settings.GetOption(SettingIds.Flashes) == SettingOptions.ReducedFlashes);
+            }
+            else if (hit.AttackerId == _local.PlayerId)
+            {
+                _damageDealt += hit.Damage;
+                _hitMarkerSecondsLeft = HitMarkerSeconds;
+                _numbers.Add(hit);
+            }
+        }
+
+        public void OnGesture(GestureShown gesture)
+        {
+            if (gesture.PlayerId == _local.PlayerId) _abilities.OnGesture(gesture.AbilityId);
+        }
+
+        public void OnCountdown(CountdownChanged countdown)
+        {
+            bool begins = countdown.SecondsLeft == 0;
+            ShowBanner(begins ? "COMBATTI" : $"{countdown.SecondsLeft}", begins ? FightSeconds : 1f);
         }
 
         public void OnComboCompleted(ComboCompleted completed)
         {
-            if (completed.PlayerId == _local.PlayerId) ShowMessage($"Combo valida: Fatica -{_catalog.Fatigue.ComboCompletionRecovery:0}");
+            if (completed.PlayerId != _local.PlayerId) return;
+            _combosCompleted++;
+            ShowMessage($"Combo valida: Fatica -{_catalog.Fatigue.ComboCompletionRecovery:0}");
         }
 
         public void OnComboMissed(ComboMissed missed)
@@ -180,6 +287,8 @@ namespace Arena.UI
 
         public void OnEliminated(FighterEliminated eliminated)
         {
+            if (eliminated.AttackerId == _local.PlayerId) _eliminations++;
+            if (!_isTraining) AddNews(eliminated);
             if (eliminated.PlayerId != _local.PlayerId) return;
             _message.text = "Sei stato eliminato. Premi Esc per uscire";
             _messageSecondsLeft = float.PositiveInfinity;
@@ -188,10 +297,64 @@ namespace Arena.UI
         public void OnMatchEnded(MatchEnded ended)
         {
             SetMenuOpen(false);
-            _resultTitle.text = ended.WinningTeam == MatchEnded.NoTeam ? "Pareggio"
+            string title = ended.WinningTeam == MatchEnded.NoTeam ? "Pareggio"
                 : ended.WinningTeam == _local.Team ? "Vittoria"
                 : "Sconfitta";
-            SetShown(_result, true);
+            _hasEnded = true;
+            _resultDelay = ResultDelaySeconds;
+            _message.text = "";
+            _resultTitle.text = title;
+            _resultStats.text =
+                $"Danni inflitti  {_damageDealt:0}\nDanni subiti  {_damageTaken:0}\nCombo valide  {_combosCompleted}\nEliminazioni  {_eliminations}";
+            ShowBanner(title.ToUpperInvariant(), ResultDelaySeconds);
+        }
+
+        private void RefreshResult(float deltaSeconds)
+        {
+            if (!_hasEnded || _resultDelay <= 0f) return;
+            _resultDelay -= deltaSeconds;
+            if (_resultDelay <= 0f) SetShown(_result, true);
+        }
+
+        private void ShowBanner(string text, float seconds)
+        {
+            _banner.text = text;
+            _bannerSeconds = seconds;
+            _bannerSecondsLeft = seconds;
+        }
+
+        /// <summary>Lands from bigger to its size, then fades.</summary>
+        private void RefreshBanner(float deltaSeconds)
+        {
+            if (_bannerSecondsLeft <= 0f) return;
+            _bannerSecondsLeft -= deltaSeconds;
+            float shown = _bannerSeconds - _bannerSecondsLeft;
+            float pop = Mathf.Clamp01(1f - shown / BannerPopSeconds);
+            float size = 1f + pop * pop * 0.8f;
+            _banner.style.scale = new Scale(new Vector3(size, size, 1f));
+            _banner.style.opacity = Mathf.Min(1f - pop, Mathf.Clamp01(_bannerSecondsLeft / BannerPopSeconds));
+            if (_bannerSecondsLeft <= 0f) _banner.text = "";
+        }
+
+        private void AddNews(FighterEliminated eliminated)
+        {
+            string target = _names[eliminated.PlayerId];
+            bool hasAttacker = !string.IsNullOrEmpty(eliminated.AttackerId) && _names.ContainsKey(eliminated.AttackerId);
+            string text = hasAttacker ? $"{_names[eliminated.AttackerId]} elimina {target}" : $"{target} lascia il match";
+            _newsItems.Add(new News { Label = CreateLabel("news-item", _news, text), SecondsLeft = NewsSeconds });
+        }
+
+        private void RefreshNews(float deltaSeconds)
+        {
+            for (int index = _newsItems.Count - 1; index >= 0; index--)
+            {
+                News item = _newsItems[index];
+                item.SecondsLeft -= deltaSeconds;
+                item.Label.style.opacity = Mathf.Clamp01(item.SecondsLeft);
+                if (item.SecondsLeft > 0f) continue;
+                item.Label.RemoveFromHierarchy();
+                _newsItems.RemoveAt(index);
+            }
         }
 
         private Row CreateRow(IFighterView fighter)
@@ -201,23 +364,15 @@ namespace Arena.UI
             root.EnableInClassList("ally", fighter.Team == _local.Team);
             CreateLabel("other-name", root, $"{fighter.DisplayName}, {character.DisplayName}");
             VisualElement track = CreateElement("other-track", root);
+            var loss = new LossBar(CreateElement("other-loss", track));
             return new Row
             {
                 Fighter = fighter,
                 Root = root,
                 Health = CreateElement("other-fill", track),
+                Loss = loss,
                 Statuses = CreateLabel("other-statuses", root)
             };
-        }
-
-        private string ComboText()
-        {
-            if (_local.CancellableComboId != null)
-            {
-                _catalog.TryGetCharacter(_local.CharacterId, out CharacterData character);
-                return "E: " + character.GetSignatureCancel(_local.CancellableComboId).DisplayName;
-            }
-            return InputNames.Of(_local.ComboHits);
         }
 
         private string StatusText(IFighterView fighter) =>
