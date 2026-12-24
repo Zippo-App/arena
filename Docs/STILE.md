@@ -1,0 +1,65 @@
+# Regole di stile
+
+Tutto ciò che si vede nel gioco deve sembrare fatto dalla stessa mano che ha fatto i personaggi: arena, effetti, interfaccia, ritratti, video e ogni contenuto futuro.
+
+## In breve
+
+Fantascienza militare consumata, disegnata a inchiostro. Corpi e volumi solidi, colori piatti, ombre nette. Niente di lucido, morbido o buffo.
+
+## Regole comuni
+
+| Regola | Come |
+|---|---|
+| Volumi | Sfaccettati, con spigoli tagliati. Niente forme tonde e lisce |
+| Colore | Piatto e poco saturo. I toni accesi solo su ciò che emette luce |
+| Ombra | Un solo taglio netto, tinta fredda e violacea |
+| Contorno | Inchiostro quasi nero, più spesso da vicino |
+| Superfici | Graffi, scheggiature e macchie, come sulle armature |
+| Tecnologia | Pannelli, strisce di pericolo, luci sottili |
+
+## Palette
+
+| Uso | RGB |
+|---|---|
+| Inchiostro | 18, 17, 22 |
+| Grafite, piastre e pannelli | 46, 48, 55 |
+| Menta, luce sul bordo e scelte attive | 150, 236, 206 |
+| Ambra, avvisi | 236, 178, 96 |
+| Verde, pronto e alleati | 132, 196, 120 |
+| Rosso, nemici | 206, 84, 66 |
+| Cemento e cielo dell'arena | grigi caldi e verde grigio chiaro |
+
+## Personaggi
+
+Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e colori. Shader `Arena/Toon`.
+
+## Arene
+
+- Neutre: nessuna zona appartiene a un elemento e nessun lato ha vantaggi.
+- Città fantascientifica in rovina, ripresa dalla natura
+- Bordo sempre chiuso da strutture, senza varchi né vuoti
+- Ripari, alture e strutture si leggono da lontano come tali
+- Ciò che non si può scalare deve sembrarlo: l'albero ha la chioma sopra i 12 m.
+- Shader `Arena/Flat`. Le piante usano lo stesso shader senza usura.
+
+## Effetti
+
+- Materia prima della luce: roccia spaccata con vene accese, fuoco strappato, fumo scuro.
+- Contorno a inchiostro anche su fuoco e fumo
+- Movimenti secchi: niente rimbalzi, niente elastico. Alla fine si sgretolano, non rimpiccioliscono e basta.
+- Un elemento nuovo parte da un materiale riconoscibile, non da un colore.
+- Shader `Arena/Effect`
+
+## Interfaccia
+
+- Piastre di grafite con due angoli tagliati, bordo a inchiostro e graffi leggeri
+- Menta per scelta e azione principale, una sola azione principale per schermata
+- Carattere Chakra Petch, licenza OFL. Il testo sul campo di gioco ha il contorno a inchiostro.
+- Colori e piastre stanno in `UI/Arena.uss` e `UI/Textures`. Le piastre si rigenerano con `Tools/UI/piastre.py`.
+
+## Prima di aggiungere una grafica
+
+1. Mettila accanto a un personaggio: sembrano dello stesso gioco?
+2. Si legge a 28 m di distanza, o a colpo d'occhio nell'interfaccia?
+3. Usa i colori della palette?
+4. Ha contorno, ombra netta e segni d'uso?

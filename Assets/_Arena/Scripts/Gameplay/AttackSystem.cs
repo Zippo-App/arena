@@ -29,6 +29,8 @@ namespace Arena.Gameplay
         private const float SignalHeight = 0.03f;
         /// <summary>Starts a little above the feet, to find steps without climbing on walls.</summary>
         private const float GroundSearchHeight = 0.5f;
+        /// <summary>The search starts just above the aimed point, or it could find the floor over a ceiling.</summary>
+        private const float AimLift = 0.05f;
         private const float GroundSearchDistance = 20f;
         private const float ImpactSeconds = 1.5f;
         /// <summary>A projectile that comes back gives up after this distance.</summary>
@@ -110,8 +112,12 @@ namespace Arena.Gameplay
             Vector3 offset = ability.Delivery == AbilityDelivery.Dash ? Vector3.zero
                 : ability.Shape == AreaShape.Line ? direction * (ability.RangeMeters / 2f)
                 : Vector3.ClampMagnitude(toAim, ability.RangeMeters);
+            // Within range it lands on the floor that was aimed at, which can be higher than the owner.
+            bool reachesAim = ability.Delivery == AbilityDelivery.Area && toAim.sqrMagnitude <= ability.RangeMeters * ability.RangeMeters;
+            Vector3 target = feet + offset;
+            if (reachesAim) target.y = Mathf.Max(feet.y, owner.Controller.AimPoint.y + AimLift - GroundSearchHeight);
             // A line starts at the feet of the owner, so its middle must not follow the height of what it crosses.
-            Vector3 center = ability.Shape == AreaShape.Line ? OnGround(feet, feet.y) + offset : OnGround(feet + offset, feet.y);
+            Vector3 center = ability.Shape == AreaShape.Line ? OnGround(feet, feet.y) + offset : OnGround(target, feet.y);
             return new AttackPlacement(center, direction);
         }
 

@@ -15,4 +15,4 @@ MonoBehaviour:
   id: fuoco
   displayName: Fuoco
   dataVersion: 1
-  color: {r: 0.95, g: 0.35, b: 0.1, a: 1}
+  color: {r: 0.68, g: 0.23, b: 0.16, a: 1}

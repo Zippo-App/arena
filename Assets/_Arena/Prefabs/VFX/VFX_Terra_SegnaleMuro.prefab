@@ -111,10 +111,11 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.08
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
   flickerPerSecond: 9

@@ -34,6 +34,7 @@ Transform:
   - {fileID: 113}
   - {fileID: 118}
   - {fileID: 123}
+  - {fileID: 126}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -64,7 +65,7 @@ Transform:
   m_GameObject: {fileID: 102}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.38, y: 0.1, z: 0.1}
+  m_LocalPosition: {x: 0.36, y: 0.1, z: 0.1}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -115,13 +116,14 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
-  flicker: 0.25
-  flickerPerSecond: 3.1
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &107
 GameObject:
   m_ObjectHideFlags: 0
@@ -150,8 +152,8 @@ Transform:
   m_GameObject: {fileID: 107}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.34, y: 0.5, z: -0.12}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_LocalPosition: {x: -0.32, y: 0.5, z: -0.12}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -201,13 +203,14 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
-  flicker: 0.25
-  flickerPerSecond: 3.7
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &112
 GameObject:
   m_ObjectHideFlags: 0
@@ -236,7 +239,7 @@ Transform:
   m_GameObject: {fileID: 112}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1, y: 0.9, z: -0.34}
+  m_LocalPosition: {x: 0.1, y: 0.9, z: -0.32}
   m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -287,13 +290,14 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
-  flicker: 0.25
-  flickerPerSecond: 3.4
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &117
 GameObject:
   m_ObjectHideFlags: 0
@@ -322,7 +326,7 @@ Transform:
   m_GameObject: {fileID: 117}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1, y: 0.2, z: 0.38}
+  m_LocalPosition: {x: -0.1, y: 0.2, z: 0.36}
   m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -373,13 +377,14 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
-  flicker: 0.25
-  flickerPerSecond: 4
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &122
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,9 +434,64 @@ MonoBehaviour:
   emission: 1
   count: 14
   lifeSeconds: 0.8
-  sizeMeters: {x: 0.04, y: 0.1}
+  sizeMeters: {x: 0.05, y: 0.14}
   metersPerSecond: 1.6
   gravity: -0.15
   coneDegrees: 15
   radius: 0.35
+  leavesTrail: 0
+--- !u!1 &125
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 126}
+  - component: {fileID: 127}
+  m_Layer: 0
+  m_Name: Particelle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &126
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 125}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mesh: {fileID: -8243221981538634841, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  emission: 1
+  count: 5
+  lifeSeconds: 0.9
+  sizeMeters: {x: 0.12, y: 0.28}
+  metersPerSecond: 1
+  gravity: -0.1
+  coneDegrees: 15
+  radius: 0.2
   leavesTrail: 0

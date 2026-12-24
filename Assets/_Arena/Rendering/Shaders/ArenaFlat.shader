@@ -1,4 +1,4 @@
-// Effects and arenas: flat colors from the vertices. Alpha 1 glows, alpha 0 is lit like the characters.
+// Arenas: flat colors from the vertices, worn like the armor of the characters. Alpha 1 glows, alpha 0 is lit.
 Shader "Arena/Flat"
 {
     Properties
@@ -6,6 +6,7 @@ Shader "Arena/Flat"
         [MainColor] _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
         _Glow ("Intensità delle parti luminose", Range(0, 6)) = 1.6
         _ShadowTint ("Colore dell'ombra", Color) = (0.68, 0.65, 0.77, 1)
+        _Wear ("Usura", Range(0, 1)) = 0.8
         _OutlineColor ("Contorno", Color) = (0.05, 0.03, 0.06, 1)
         _OutlineWidth ("Spessore del contorno", Range(0, 0.01)) = 0.0018
     }
@@ -13,12 +14,14 @@ Shader "Arena/Flat"
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+    #include "ArenaStyle.hlsl"
 
     CBUFFER_START(UnityPerMaterial)
         half4 _BaseColor;
         half4 _ShadowTint;
         half4 _OutlineColor;
         half _Glow;
+        half _Wear;
         float _OutlineWidth;
     CBUFFER_END
 
@@ -73,7 +76,8 @@ Shader "Arena/Flat"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half lit = step(0.1h, dot(normalize(input.normalWS), sun.direction)) * step(0.5h, sun.shadowAttenuation);
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
-                half3 solid = color * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sun.color;
+                half3 worn = ArenaWear(color, input.positionWS, distance(input.positionWS, GetCameraPositionWS()), _Wear);
+                half3 solid = worn * lerp(_ShadowTint.rgb, half3(1, 1, 1), lit) * sun.color;
                 half3 result = lerp(solid, color * _Glow, input.color.a);
                 return half4(MixFog(result, input.fog), 1);
             }

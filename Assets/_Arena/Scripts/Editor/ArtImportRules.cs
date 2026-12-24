@@ -13,6 +13,7 @@ namespace Arena.EditorTools
     public sealed class ArtImportRules : AssetPostprocessor
     {
         private const string ArtRoot = "Assets/_Arena/Art/";
+        private const string InterfaceRoot = "Assets/_Arena/UI/Textures/";
         private static readonly Regex NamePattern =
             new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX)_[A-Z][A-Za-z0-9]*(_[A-Z][A-Za-z0-9]*)*$");
 
@@ -72,6 +73,16 @@ namespace Arena.EditorTools
 
         private void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith(InterfaceRoot) && IsFirstImport)
+            {
+                // Thin lines and cut corners lose their edges when compressed.
+                var picture = (TextureImporter)assetImporter;
+                picture.mipmapEnabled = false;
+                picture.textureCompression = TextureImporterCompression.Uncompressed;
+                picture.alphaIsTransparency = true;
+                return;
+            }
+
             if (!assetPath.StartsWith(ArtRoot)) return;
 
             var importer = (TextureImporter)assetImporter;

@@ -31,6 +31,7 @@ Transform:
   m_Children:
   - {fileID: 103}
   - {fileID: 108}
+  - {fileID: 111}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -110,12 +111,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.12
+  growSeconds: 0.1
   startScale: {x: 1, y: 0, z: 1}
-  overshoot: 0.12
+  overshoot: 0
   holdSeconds: 0.75
-  shrinkSeconds: 0.3
-  endScale: {x: 1, y: 0, z: 1}
+  shrinkSeconds: 0.45
+  endScale: {x: 1, y: 0.9, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
   flickerPerSecond: 9
@@ -168,9 +170,64 @@ MonoBehaviour:
   emission: 0
   count: 60
   lifeSeconds: 1
-  sizeMeters: {x: 0.12, y: 0.38}
+  sizeMeters: {x: 0.08, y: 0.34}
   metersPerSecond: 9
   gravity: 1
   coneDegrees: 25
+  radius: 0.45
+  leavesTrail: 0
+--- !u!1 &110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 111}
+  - component: {fileID: 112}
+  m_Layer: 0
+  m_Name: Particelle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mesh: {fileID: -1256620152753890188, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  emission: 0
+  count: 40
+  lifeSeconds: 1.2
+  sizeMeters: {x: 0.5, y: 1.3}
+  metersPerSecond: 3
+  gravity: -0.04
+  coneDegrees: 60
   radius: 0.45
   leavesTrail: 0

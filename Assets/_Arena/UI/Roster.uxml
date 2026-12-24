@@ -3,8 +3,10 @@
         <ui:VisualElement name="portrait" class="roster-picture" />
         <ui:ScrollView name="moves" class="roster-moves" horizontal-scroller-visibility="Hidden" />
         <ui:VisualElement class="roster-preview">
-            <ui:VisualElement name="video" class="video">
-                <ui:Label name="no-video" text="Video in arrivo" class="no-video" />
+            <ui:VisualElement class="video-frame">
+                <ui:VisualElement name="video" class="video">
+                    <ui:Label name="no-video" text="Video in arrivo" class="no-video" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="move-title" class="move-title" />
             <ui:Label name="move-details" class="move-details" />

@@ -13,6 +13,13 @@ namespace Arena.Gameplay
     /// </summary>
     public sealed class BotController : FighterController
     {
+        /// <summary>Above this difference the target is on another floor.</summary>
+        private const float FloorHeight = 2f;
+        private const float LookAheadMeters = 1.5f;
+        private const float LookAheadRadius = 0.3f;
+        /// <summary>Directions to try, nearest first, when something is in the way.</summary>
+        private static readonly float[] DetourDegrees = { 0f, 40f, -40f, 80f, -80f, 120f, -120f };
+
         private readonly FighterBody _body;
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly BotData _data;
@@ -50,17 +57,20 @@ namespace Arena.Gameplay
             }
 
             Vector3 toTarget = target.Transform.position - _body.Transform.position;
+            bool isOnOtherFloor = Mathf.Abs(toTarget.y) > FloorHeight;
             toTarget.y = 0f;
+            // One can be exactly above the other.
+            if (toTarget.sqrMagnitude < 0.01f) toTarget = _body.Transform.forward * 0.1f;
             Yaw = Quaternion.LookRotation(toTarget).eulerAngles.y;
             AimPoint = target.Chest + _aimError;
             bool seesTarget = Sees(target);
 
-            Move(toTarget, seesTarget, deltaSeconds);
+            Move(toTarget, seesTarget, isOnOtherFloor, deltaSeconds);
             _pauseSecondsLeft -= deltaSeconds;
             if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack();
         }
 
-        private void Move(Vector3 toTarget, bool seesTarget, float deltaSeconds)
+        private void Move(Vector3 toTarget, bool seesTarget, bool isOnOtherFloor, float deltaSeconds)
         {
             _strafeSecondsLeft -= deltaSeconds;
             if (_strafeSecondsLeft <= 0f)
@@ -72,10 +82,25 @@ namespace Arena.Gameplay
 
             float distance = toTarget.magnitude;
             float comfortable = (_engagementRange.x + _engagementRange.y) / 2f;
-            float approach = !seesTarget || distance > comfortable ? 1f : distance < _engagementRange.x ? -1f : 0f;
+            bool isTooClose = distance < _engagementRange.x;
+            // Right under a raised floor the target can not be seen: stepping back opens the view.
+            float approach = isTooClose && (seesTarget || isOnOtherFloor) ? -1f
+                : !seesTarget || distance > comfortable ? 1f
+                : 0f;
             Vector3 forward = toTarget / distance;
             Vector3 side = Vector3.Cross(Vector3.up, forward) * _strafeSide;
-            MoveDirection = (forward * approach + side).normalized;
+            MoveDirection = AroundObstacles((forward * approach + side).normalized);
+        }
+
+        private Vector3 AroundObstacles(Vector3 direction)
+        {
+            foreach (float degrees in DetourDegrees)
+            {
+                // The side of the strafe comes first, so the bot goes around instead of shaking in place.
+                Vector3 detour = Quaternion.Euler(0f, degrees * _strafeSide, 0f) * direction;
+                if (!Physics.SphereCast(_body.Chest, LookAheadRadius, detour, out _, LookAheadMeters)) return detour;
+            }
+            return direction;
         }
 
         private void Attack()

@@ -62,7 +62,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_LocalScale: {x: 1.15, y: 1.15, z: 1.15}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -110,12 +110,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.06
+  growSeconds: 0.05
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 540, y: 120, z: 0}
   flicker: 0
   flickerPerSecond: 9
@@ -163,14 +164,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -9188728115170210297, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  mesh: {fileID: -1256620152753890188, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 1
-  count: 18
-  lifeSeconds: 0.35
-  sizeMeters: {x: 0.05, y: 0.12}
-  metersPerSecond: 0.5
-  gravity: 0.4
+  count: 22
+  lifeSeconds: 0.45
+  sizeMeters: {x: 0.08, y: 0.22}
+  metersPerSecond: 0.4
+  gravity: -0.05
   coneDegrees: 25
-  radius: 0.3
+  radius: 0.2
   leavesTrail: 1

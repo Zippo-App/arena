@@ -14,18 +14,25 @@ namespace Arena.Gameplay
         [Tooltip("Scala da cui parte, asse per asse. Con Y a 0 esce dal terreno.")]
         [SerializeField] private Vector3 startScale = Vector3.zero;
         [Tooltip("Quanto supera la misura finale prima di assestarsi.")]
-        [SerializeField, Range(0, 1)] private float overshoot = 0.15f;
+        [SerializeField, Range(0, 1)] private float overshoot;
 
         [Tooltip("Dopo quanti secondi sparisce. Con 0 resta.")]
         [SerializeField, Min(0)] private float holdSeconds;
         [SerializeField, Min(0.01f)] private float shrinkSeconds = 0.2f;
-        [SerializeField] private Vector3 endScale = Vector3.zero;
+        [SerializeField] private Vector3 endScale = Vector3.one;
+        [Tooltip("Si consuma a pezzi mentre sparisce.")]
+        [SerializeField] private bool dissolves = true;
 
         [SerializeField] private Vector3 degreesPerSecond;
         [Tooltip("Tremolio in altezza, per il fuoco.")]
         [SerializeField, Range(0, 1)] private float flicker;
         [SerializeField, Min(0)] private float flickerPerSecond = 9f;
 
+        private static readonly int Dissolve = Shader.PropertyToID("_Dissolve");
+
+        private Renderer _renderer;
+        private MaterialPropertyBlock _properties;
+        private float _dissolved;
         private Vector3 _scale;
         private Quaternion _rotation;
         private float _seconds;
@@ -34,6 +41,8 @@ namespace Arena.Gameplay
         {
             _scale = transform.localScale;
             _rotation = transform.localRotation;
+            _renderer = GetComponent<Renderer>();
+            _properties = new MaterialPropertyBlock();
         }
 
         private void OnEnable()
@@ -54,16 +63,30 @@ namespace Arena.Gameplay
         {
             float seconds = _seconds - delaySeconds;
             Vector3 scale;
+            float gone = 0f;
             if (seconds < 0f) scale = Vector3.zero;
             else if (holdSeconds > 0f && seconds > growSeconds + holdSeconds)
-                scale = Vector3.Lerp(Vector3.one, endScale, (seconds - growSeconds - holdSeconds) / shrinkSeconds);
+            {
+                gone = Mathf.Clamp01((seconds - growSeconds - holdSeconds) / shrinkSeconds);
+                scale = gone < 1f ? Vector3.Lerp(Vector3.one, endScale, gone) : Vector3.zero;
+            }
             else scale = Vector3.LerpUnclamped(startScale, Vector3.one, Grow(seconds));
 
             if (flicker > 0f) scale.y *= 1f + flicker * Mathf.Sin(_seconds * flickerPerSecond * Mathf.PI * 2f);
             transform.localScale = Vector3.Scale(_scale, scale);
+            if (dissolves) SetDissolve(gone);
         }
 
-        /// <summary>Fast start, then a small bounce back to 1.</summary>
+        private void SetDissolve(float amount)
+        {
+            if (_renderer == null || Mathf.Approximately(amount, _dissolved)) return;
+            _dissolved = amount;
+            _properties.SetFloat(Dissolve, amount);
+            // Without properties the renderer goes back to the faster shared path.
+            _renderer.SetPropertyBlock(amount > 0f ? _properties : null);
+        }
+
+        /// <summary>Fast start and hard stop, with an optional bounce.</summary>
         private float Grow(float seconds)
         {
             if (seconds >= growSeconds) return 1f;

@@ -31,6 +31,7 @@ Transform:
   m_Children:
   - {fileID: 103}
   - {fileID: 108}
+  - {fileID: 111}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -110,15 +111,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.06
+  growSeconds: 0.05
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
-  degreesPerSecond: {x: 0, y: 0, z: 300}
-  flicker: 0.12
-  flickerPerSecond: 12
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
+  degreesPerSecond: {x: 0, y: 0, z: 140}
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &107
 GameObject:
   m_ObjectHideFlags: 0
@@ -166,11 +168,66 @@ MonoBehaviour:
   mesh: {fileID: -135023266076339699, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 1
-  count: 36
-  lifeSeconds: 0.35
-  sizeMeters: {x: 0.06, y: 0.16}
+  count: 30
+  lifeSeconds: 0.4
+  sizeMeters: {x: 0.06, y: 0.18}
   metersPerSecond: 1
   gravity: -0.2
   coneDegrees: 20
-  radius: 0.3
+  radius: 0.25
+  leavesTrail: 1
+--- !u!1 &110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 111}
+  - component: {fileID: 112}
+  m_Layer: 0
+  m_Name: Particelle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mesh: {fileID: -8243221981538634841, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  emission: 1
+  count: 16
+  lifeSeconds: 0.5
+  sizeMeters: {x: 0.1, y: 0.26}
+  metersPerSecond: 0.5
+  gravity: -0.1
+  coneDegrees: 15
+  radius: 0.12
   leavesTrail: 1

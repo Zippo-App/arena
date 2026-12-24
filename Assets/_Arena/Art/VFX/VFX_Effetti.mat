@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: VFX_Effetti
-  m_Shader: {fileID: 4800000, guid: c57ca52a8b75ed206789b1c0efaa2d9a, type: 3}
+  m_Shader: {fileID: 4800000, guid: e223cc54a5e6b97cbd9cee32dc27cd6d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,8 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glow: 1.6
+    - _Glow: 1.7
     - _OutlineWidth: 0.0018
+    - _Wear: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0.05, g: 0.03, b: 0.06, a: 1}

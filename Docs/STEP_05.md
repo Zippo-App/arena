@@ -6,8 +6,18 @@
 - **Animazioni:** attesa, corsa, salto, schivata, sconfitta e gesti di attacco. I gesti si adattano da soli ai tempi scritti nei dati.
 - **Abilità:** tutte e 18, con tre varianti di E a testa e gli stati Crepa e Bruciatura
 - **Effetti:** proiettili, impatti, aree e stati nello stile del gioco
-- **Arena Elementale:** nuovo aspetto. Muri, ripari e misure di gioco sono quelli di prima.
+- **Arena Elementale:** piazza circolare di 48 m in una città fantascientifica in rovina, invasa dalla natura. È neutra e i due lati sono uguali.
+- **Interfaccia:** menu, lobby, HUD, Roster e Impostazioni con lo stile dei personaggi
 - **Roster:** ritratti e 30 video, uno per abilità e uno per combo
+
+## Arena
+
+- **Bordo:** un anello continuo di edifici, pannelli e cancelli. Il limite invisibile arriva a 12 m, quindi non si esce nemmeno saltando dalle alture.
+- **Alture:** due tratti di strada sopraelevata a 3,4 m, con rampa, e due rovine
+- **Ripari:** due tram, quattro auto, barriere, vasi e muri delle rovine
+- **Albero gigante** al centro: il tronco ferma i colpi, non si scala e la chioma sta sopra i 12 m.
+
+Le regole per ogni grafica, di oggi e futura, sono in [STILE.md](STILE.md).
 
 ## Abilità
 
@@ -37,6 +47,7 @@ I valori sono un punto di partenza da bilanciare. Si cambiano negli asset `ABL_*
 
 - I video del Roster sono ricostruiti fuori da Unity con gli stessi modelli, animazioni e colori. Possono differire in piccoli dettagli dal gioco.
 - Le icone delle abilità non ci sono, perché nessuna schermata le mostra.
+- L'arena usa collisioni semplici: piante, cavi e insegne non fermano né i personaggi né i colpi.
 - Suoni e musica non fanno parte di questo step.
 
 ## Definition of Done
@@ -55,6 +66,11 @@ Prima apertura: Unity importa i nuovi file, serve qualche minuto.
 - [ ] Il muro di Terra ferma i proiettili nemici e non quelli della propria squadra
 - [ ] Crepa e Bruciatura si vedono su chi le subisce
 - [ ] I ripari dell'arena fermano personaggi e colpi dove li si vede
+- [ ] Non si riesce a uscire dall'arena, nemmeno saltando o schivando dalla strada sopraelevata
+- [ ] Si sale sulla strada sopraelevata dalle rampe, e non si sale sull'albero
+- [ ] Gli avversari simulati aggirano gli ostacoli e non restano bloccati
+- [ ] Eruzione e le altre abilità ad area colpiscono anche chi sta in alto
+- [ ] Menu, lobby, HUD, Roster e Impostazioni hanno piastre scure con angoli tagliati, e i testi si leggono
 - [ ] Una partita online tra due copie aggiornate mostra le stesse abilità a entrambi
 
 Per l'online le due copie devono avere la stessa versione: la build va rifatta.

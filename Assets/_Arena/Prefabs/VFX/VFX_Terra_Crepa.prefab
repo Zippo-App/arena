@@ -114,10 +114,11 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
   flickerPerSecond: 9
@@ -150,7 +151,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0.55, y: 0.9, z: 0.0}
-  m_LocalScale: {x: 0.16, y: 0.16, z: 0.16}
+  m_LocalScale: {x: 0.17, y: 0.17, z: 0.17}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -200,11 +201,12 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
-  degreesPerSecond: {x: 0, y: 0, z: 180}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
+  degreesPerSecond: {x: 0, y: 0, z: 120}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &112
@@ -236,7 +238,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -0.275, y: 0.9, z: 0.47850000000000004}
-  m_LocalScale: {x: 0.16, y: 0.16, z: 0.16}
+  m_LocalScale: {x: 0.17, y: 0.17, z: 0.17}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -286,11 +288,12 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
-  degreesPerSecond: {x: 0, y: 0, z: 180}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
+  degreesPerSecond: {x: 0, y: 0, z: 120}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &117
@@ -322,7 +325,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -0.275, y: 0.9, z: -0.47850000000000004}
-  m_LocalScale: {x: 0.16, y: 0.16, z: 0.16}
+  m_LocalScale: {x: 0.17, y: 0.17, z: 0.17}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -372,10 +375,11 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.2
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
-  degreesPerSecond: {x: 0, y: 0, z: 180}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
+  degreesPerSecond: {x: 0, y: 0, z: 120}
   flicker: 0
   flickerPerSecond: 9

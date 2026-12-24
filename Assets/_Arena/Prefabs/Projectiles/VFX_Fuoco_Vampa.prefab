@@ -112,13 +112,14 @@ MonoBehaviour:
   delaySeconds: 0
   growSeconds: 0.08
   startScale: {x: 0, y: 0, z: 0}
-  overshoot: 0.15
+  overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.2
-  endScale: {x: 0, y: 0, z: 0}
+  shrinkSeconds: 0.25
+  endScale: {x: 1, y: 1, z: 1}
+  dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
-  flicker: 0.3
-  flickerPerSecond: 12
+  flicker: 0
+  flickerPerSecond: 9
 --- !u!1 &107
 GameObject:
   m_ObjectHideFlags: 0
@@ -166,11 +167,11 @@ MonoBehaviour:
   mesh: {fileID: -135023266076339699, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 1
-  count: 36
-  lifeSeconds: 0.35
-  sizeMeters: {x: 0.06, y: 0.16}
+  count: 30
+  lifeSeconds: 0.4
+  sizeMeters: {x: 0.06, y: 0.18}
   metersPerSecond: 1
   gravity: -0.2
   coneDegrees: 20
-  radius: 0.3
+  radius: 0.25
   leavesTrail: 1

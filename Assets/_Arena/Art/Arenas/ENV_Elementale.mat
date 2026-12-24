@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _Glow: 1.5
     - _OutlineWidth: 0.0018
+    - _Wear: 0.8
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0.05, g: 0.03, b: 0.06, a: 1}
