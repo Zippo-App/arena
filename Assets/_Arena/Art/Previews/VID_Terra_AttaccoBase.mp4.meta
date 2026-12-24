@@ -2,7 +2,7 @@ fileFormatVersion: 2
 guid: 1ebcc2d30df572a72a4780b9f15312e4
 VideoClipImporter:
   externalObjects: {}
-  serializedVersion: 2
+  serializedVersion: 3
   frameRange: 0
   startFrame: -1
   endFrame: -1
