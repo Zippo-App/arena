@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6a91b9940a8d28f8801ad6315423e17, type: 3}
+  m_Name: UI_Assets
+  m_EditorClassIdentifier: Arena.UI::Arena.UI.UiAssets
+  theme: {fileID: -4733365628477956816, guid: cfd2c4acd258f1a1e42b02957e61b5b5, type: 3}
+  styles: {fileID: 7433441132597879392, guid: 303944806f6bcc8f8756ace2b787dc79, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
+  home: {fileID: 9197481963319205126, guid: 03e72e39d2c18505b2d362cd93502c80, type: 3}
+  lobby: {fileID: 9197481963319205126, guid: cce66ba0ad7a0d0a49b85dd2fdf1289f, type: 3}
+  loading: {fileID: 9197481963319205126, guid: 7d2e6681532e41886fa8b7735450a4e1, type: 3}
+  match: {fileID: 9197481963319205126, guid: 3145014c1f18c7c2a6f1a1173325ca48, type: 3}

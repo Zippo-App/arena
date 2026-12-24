@@ -17,5 +17,6 @@ MonoBehaviour:
   dataVersion: 1
   input: 5
   description: 
+  preloadPrefabs: []
   icon: {fileID: 0}
   preview: {fileID: 0}

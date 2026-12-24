@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
@@ -35,11 +36,17 @@ namespace Arena.EditorTools
             report.Require(definitions.OfType<GameCatalog>().Any(), "Progetto", "nessun GameCatalog trovato");
             foreach (DataDefinition definition in definitions) definition.Validate(report);
 
+            foreach (ArenaData arena in definitions.OfType<ArenaData>())
+                report.Expect(IsInBuild(arena.SceneName), arena.name, $"scena '{arena.SceneName}' non presente in Build Profiles");
+
             foreach (var duplicate in definitions.GroupBy(definition => (definition.GetType(), definition.Id)).Where(group => group.Count() > 1))
                 report.Error("Progetto", $"id '{duplicate.Key.Id}' usato da {string.Join(", ", duplicate.Select(item => item.name))}");
 
             return report;
         }
+
+        private static bool IsInBuild(string sceneName) =>
+            EditorBuildSettings.scenes.Any(scene => scene.enabled && Path.GetFileNameWithoutExtension(scene.path) == sceneName);
 
         private static void Log(ValidationReport report)
         {

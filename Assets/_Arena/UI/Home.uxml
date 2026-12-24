@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="navigation" class="navigation">
+        <ui:Label text="ARENA 2.0" class="game-title" />
+        <ui:Button name="play-button" text="Gioca" class="menu-button" />
+        <ui:Button name="training-button" text="Addestramento" class="menu-button" />
+        <ui:Button name="roster-button" text="Roster" class="menu-button" />
+        <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
+        <ui:Label name="notice" class="notice" />
+    </ui:VisualElement>
+    <ui:VisualElement name="mode-window" class="mode-window">
+        <ui:Label text="Scegli la modalità" class="section-title" />
+        <ui:VisualElement name="mode-list" />
+    </ui:VisualElement>
+</ui:UXML>

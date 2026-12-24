@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="match-panel">
+        <ui:Label text="Match iniziato" class="section-title" />
+        <ui:VisualElement name="players" />
+        <ui:Label text="Il combattimento arriva nello Step 4." class="notice" />
+        <ui:Button name="end-button" text="Termina match" class="secondary-button" />
+    </ui:VisualElement>
+</ui:UXML>

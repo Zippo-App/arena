@@ -19,5 +19,6 @@ MonoBehaviour:
   teamCount: 2
   playersPerTeam: 1
   minPlayers: 2
+  loadingRevealSeconds: 3
   startingFatigue: 0
   startingUltimatePercent: 0

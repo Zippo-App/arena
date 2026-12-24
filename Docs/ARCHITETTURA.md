@@ -18,15 +18,35 @@
 Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 
 ```
-Arena.Core  <-  Arena.Data  <-  Arena.Editor
-     ^              ^
-     |              |
-  UI, Lobby/Netcode, Combat, VFX/Audio, Rig   (dagli step successivi)
+Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby  <-  Arena.App
+                            <-  Arena.Editor
 ```
+
+| Modulo | Compito |
+|---|---|
+| `Arena.UI` | Schermate UI Toolkit. Layout in `Assets/_Arena/UI/*.uxml`, stile in `Arena.uss` |
+| `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento |
+| `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
+
+Combat, VFX/Audio e Rig si aggiungono allo stesso livello di UI e Lobby.
 
 - I moduli di gioco dipendono solo da `Core` e `Data`, mai l'uno dall'altro.
 - Comunicano con eventi su `IEventBus`. Per esempio, il Combat pubblicherà il cambio di Fatica e l'HUD lo ascolterà senza conoscere il Combat.
+- `Arena.App` è l'unico modulo che conosce tutti gli altri.
 - Un evento è una `readonly struct` che implementa `IGameEvent` e sta in `Core`.
+
+## Lobby e rete
+
+`LobbyRoom` contiene le regole e gira solo su chi ospita la stanza. Ogni giocatore riceve uno `LobbySnapshot` filtrato per lui: la scelta degli altri non viene nascosta dall'interfaccia, non viene proprio inviata fino al caricamento.
+
+L'interfaccia parla solo con `ILobbyService`. Oggi lo implementa `LocalLobbyService`, con giocatori simulati. Per l'online si aggiunge un'altra implementazione e si cambia una riga in `GameApp`.
+
+## Scene
+
+- `Boot` contiene il gioco, la camera e l'interfaccia. Resta sempre caricata.
+- Ogni arena è una scena a parte, caricata accanto a `Boot`. Contiene geometria, luci e un componente `ArenaSpawnPoints`, senza camere né interfaccia.
+- I punti di spawn vanno elencati in ordine lungo il perimetro e devono essere almeno quanti i giocatori massimi dell'arena.
+- La scena va aggiunta in **File > Build Profiles > Scene List** e il suo nome scritto in `sceneName`.
 
 ## Dati
 
@@ -48,7 +68,9 @@ Per rinominare un campo C# già usato negli asset serve `[FormerlySerializedAs("
 | Personaggio | Crea l'asset, assegna elemento, 6 abilità e una variante di E per ogni combo cancellabile, poi aggiungilo a `CAT_Game` |
 | Variante di E-cancel | Crea un'abilità con comando `Signature` e collegala alla combo nel personaggio |
 | Combo | Aggiungi una voce in `RUL_Combo` |
-| Arena o modalità | Crea l'asset e aggiungilo a `CAT_Game` |
+| Modalità | Crea l'asset e aggiungilo a `CAT_Game`: compare da sola nella finestra Gioca |
+| Arena | Crea scena e asset, poi aggiungi l'asset a `CAT_Game` |
+| Effetti da precaricare | Trascina i prefab in `preloadPrefabs` dell'abilità |
 | Impostazione | Aggiungi una voce in `SET_Default` |
 
 Un'abilità con un comportamento mai visto, o un'impostazione che agisce su un sistema nuovo, richiederà comunque una classe dedicata: i dati la descrivono, il codice la esegue. Il core resta invariato.

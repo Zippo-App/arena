@@ -1,0 +1,6 @@
+{
+    "name": "Arena.Lobby",
+    "rootNamespace": "Arena.Lobby",
+    "references": ["Arena.Core", "Arena.Data"],
+    "autoReferenced": false
+}

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="page">
+        <ui:Label name="match-title" class="page-title" />
+        <ui:VisualElement name="players" class="loading-players" />
+        <ui:Label text="Il match inizia quando tutti hanno finito di caricare." class="loading-note" />
+    </ui:VisualElement>
+</ui:UXML>

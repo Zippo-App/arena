@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="page">
+        <ui:VisualElement class="page-header">
+            <ui:Label name="mode-name" class="page-title" />
+            <ui:VisualElement class="room">
+                <ui:Label text="Codice stanza" class="room-label" />
+                <ui:Label name="room-code" class="room-code" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="lobby-body">
+            <ui:VisualElement class="lobby-players">
+                <ui:VisualElement name="teams" class="teams" />
+                <ui:Button name="invite-button" class="secondary-button" />
+            </ui:VisualElement>
+            <ui:VisualElement class="lobby-choices">
+                <ui:Label text="Arena" class="section-title" />
+                <ui:VisualElement name="arenas" class="choice-row" />
+                <ui:Label text="Il tuo personaggio" class="section-title" />
+                <ui:VisualElement name="characters" class="choice-row" />
+                <ui:Button name="lock-button" class="secondary-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="page-footer">
+            <ui:Button name="leave-button" text="Esci dalla lobby" class="secondary-button" />
+            <ui:Label name="hint" class="hint" />
+            <ui:Button name="ready-button" class="primary-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
