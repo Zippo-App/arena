@@ -2,7 +2,10 @@ fileFormatVersion: 2
 guid: bf83ddd4dec21a1d1134f5d4716f4d78
 ModelImporter:
   serializedVersion: 22200
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      74: -623603649343465320
+    second: ANM_Comune_Dodge
   externalObjects: {}
   materials:
     materialImportMode: 0

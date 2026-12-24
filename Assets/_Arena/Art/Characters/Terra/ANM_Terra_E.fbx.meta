@@ -2,7 +2,10 @@ fileFormatVersion: 2
 guid: 9a6f91464a2f3ca1cf3dcca0a946faba
 ModelImporter:
   serializedVersion: 22200
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      74: -623603649343465320
+    second: ANM_Terra_E
   externalObjects: {}
   materials:
     materialImportMode: 0

@@ -52,27 +52,27 @@ MonoBehaviour:
   - 'mixamorig:Spine'
   - 'mixamorig:Spine1'
   - 'mixamorig:Spine2'
-  idle: {fileID: -2626634918946112621, guid: e94f59e20036ef2bed533cd176c92773, type: 3}
-  run: {fileID: -1339561071074249862, guid: d99d88096ef9f23013808635881c3f74, type: 3}
-  jump: {fileID: -5137530692625636061, guid: 5e1c414a14462a2b0f25bd51cea8d870, type: 3}
-  death: {fileID: -4718314996445790969, guid: 9140acb127f38a4d7e540c16f2f93cd2, type: 3}
+  idle: {fileID: -623603649343465320, guid: e94f59e20036ef2bed533cd176c92773, type: 3}
+  run: {fileID: -623603649343465320, guid: d99d88096ef9f23013808635881c3f74, type: 3}
+  jump: {fileID: -623603649343465320, guid: 5e1c414a14462a2b0f25bd51cea8d870, type: 3}
+  death: {fileID: -623603649343465320, guid: 9140acb127f38a4d7e540c16f2f93cd2, type: 3}
   runMetersPerSecond: 6
   gestures:
   - ability: {fileID: 11400000, guid: c71cee07a9e68574a3baed8b953f33c6, type: 2}
-    clip: {fileID: -3918742263983846119, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
+    clip: {fileID: -623603649343465320, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
   - ability: {fileID: 11400000, guid: 735341eeda44c3175cc7684147f262eb, type: 2}
-    clip: {fileID: -1682509468657547599, guid: 02cc91ff3677eeedc418d89bedf645f1, type: 3}
+    clip: {fileID: -623603649343465320, guid: 02cc91ff3677eeedc418d89bedf645f1, type: 3}
   - ability: {fileID: 11400000, guid: 13ee8bef796ff52a93911485e1413f86, type: 2}
-    clip: {fileID: -6351748335057669605, guid: e60ff0ebf74742c3623a44c5f8d79f8b, type: 3}
+    clip: {fileID: -623603649343465320, guid: e60ff0ebf74742c3623a44c5f8d79f8b, type: 3}
   - ability: {fileID: 11400000, guid: a3a644a0f31caa72f358334fc1049e00, type: 2}
-    clip: {fileID: 3019203220700056985, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
+    clip: {fileID: -623603649343465320, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
   - ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
-    clip: {fileID: 3019203220700056985, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
+    clip: {fileID: -623603649343465320, guid: 811eea22a6517f031fe166ea0591bef4, type: 3}
   - ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
-    clip: {fileID: -3918742263983846119, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
+    clip: {fileID: -623603649343465320, guid: ea0c5ed64fbdbe08c356db8f5b4c613a, type: 3}
   - ability: {fileID: 11400000, guid: 59df0ad6f170ba3b139e34c0570133e9, type: 2}
-    clip: {fileID: 1976306432217396921, guid: 9925eb0eb368ef3429eebe9e66abf221, type: 3}
+    clip: {fileID: -623603649343465320, guid: 9925eb0eb368ef3429eebe9e66abf221, type: 3}
   - ability: {fileID: 11400000, guid: 7900425d4df1b3b3111094e20307ad8a, type: 2}
-    clip: {fileID: -7706594569929447113, guid: 35e07fe504954792beb1e784040e571a, type: 3}
+    clip: {fileID: -623603649343465320, guid: 35e07fe504954792beb1e784040e571a, type: 3}
   - ability: {fileID: 11400000, guid: bdad3ef58b92e9ff266c660114d86e2d, type: 2}
-    clip: {fileID: -4795397719183206137, guid: bf83ddd4dec21a1d1134f5d4716f4d78, type: 3}
+    clip: {fileID: -623603649343465320, guid: bf83ddd4dec21a1d1134f5d4716f4d78, type: 3}

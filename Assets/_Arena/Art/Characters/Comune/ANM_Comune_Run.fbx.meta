@@ -2,7 +2,10 @@ fileFormatVersion: 2
 guid: d99d88096ef9f23013808635881c3f74
 ModelImporter:
   serializedVersion: 22200
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      74: -623603649343465320
+    second: ANM_Comune_Run
   externalObjects: {}
   materials:
     materialImportMode: 0

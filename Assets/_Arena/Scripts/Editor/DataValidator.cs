@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Arena.EditorTools
 {
     /// <summary>
-    /// Validates every data asset in the project. From the command line:
+    /// Validates every data asset and every link in the project. From the command line:
     /// Unity -batchmode -quit -projectPath . -executeMethod Arena.EditorTools.DataValidator.ValidateFromCommandLine
     /// </summary>
     public static class DataValidator
@@ -42,6 +42,7 @@ namespace Arena.EditorTools
             foreach (var duplicate in definitions.GroupBy(definition => (definition.GetType(), definition.Id)).Where(group => group.Count() > 1))
                 report.Error("Progetto", $"id '{duplicate.Key.Id}' usato da {string.Join(", ", duplicate.Select(item => item.name))}");
 
+            ReferenceValidator.Validate(report);
             return report;
         }
 

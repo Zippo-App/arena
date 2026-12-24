@@ -2,7 +2,10 @@ fileFormatVersion: 2
 guid: 02cc91ff3677eeedc418d89bedf645f1
 ModelImporter:
   serializedVersion: 22200
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      74: -623603649343465320
+    second: ANM_Fuoco_Heavy
   externalObjects: {}
   materials:
     materialImportMode: 0
