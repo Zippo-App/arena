@@ -77,16 +77,23 @@ namespace Arena.EditorTools
 
         /// <summary>
         /// Uses the tar program of Windows, which also writes zip files, because the compression classes
-        /// of .NET are not available to every editor configuration.
+        /// of .NET are not available to every editor configuration. The file gets its name only when it is
+        /// complete, so nobody can open or send half of it.
         /// </summary>
         private static bool TryCompress(string folder, string zip)
         {
+            string unfinished = Path.ChangeExtension(zip, null) + "-in-corso.zip";
             try
             {
                 File.Delete(zip);
+                File.Delete(unfinished);
+                // Listed one by one: with "." every path would start with "./", which Windows Explorer can refuse.
+                string names = string.Join(" ", new DirectoryInfo(folder).GetFileSystemInfos()
+                    .Where(item => !item.Name.Contains(DebugFolderMark))
+                    .Select(item => $"\"{item.Name}\""));
                 var start = new ProcessStartInfo(
                     Path.Combine(Environment.SystemDirectory, "tar.exe"),
-                    $"-a -c -f \"{Path.GetFullPath(zip)}\" --exclude=*{DebugFolderMark}* -C \"{Path.GetFullPath(folder)}\" .")
+                    $"-a -c -f \"{Path.GetFullPath(unfinished)}\" -C \"{Path.GetFullPath(folder)}\" {names}")
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true
@@ -94,8 +101,10 @@ namespace Arena.EditorTools
                 using (Process process = Process.Start(start))
                 {
                     process.WaitForExit();
-                    return process.ExitCode == 0;
+                    if (process.ExitCode != 0) return false;
                 }
+                File.Move(unfinished, zip);
+                return true;
             }
             catch (Exception exception) when (exception is Win32Exception || exception is IOException)
             {
