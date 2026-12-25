@@ -196,6 +196,34 @@ def spinning(seconds, turns, start, end, peak=.3):
     return whoosh(seconds, start, end, peak) * (1 + .6 * np.sin(2 * np.pi * turns * x)) + .5 * sweep(noise(seconds), start * 2, end * 2, 3) * swell(len(x), peak) * (1 + .8 * np.sin(2 * np.pi * turns * x + 1.5))
 
 
+# ---------------------------------------------------------------- acqua
+
+def bubbles(seconds, count, lo=420, hi=1500, decay=.05):
+    """Bolle e gocce: note brevissime che salgono, ognuna da una bolla d'aria che si chiude."""
+    out = np.zeros(int((seconds + .3) * RATE))
+    for _ in range(count):
+        hz, long, at = np.exp(rng.uniform(np.log(lo), np.log(hi))), decay * rng.uniform(.6, 1.8), int(rng.uniform(0, seconds) * RATE)
+        x = t(long * 4)
+        drop = np.sin(2 * np.pi * hz * (x + .4 * x * x / long)) * np.exp(-x / long) * rng.uniform(.3, 1)
+        end = min(len(out), at + len(x))
+        out[at:end] += drop[:end - at]
+    return out * .45
+
+
+def splash(size, seconds, peak=.02):
+    """Massa d'acqua che colpisce: tonfo pieno, scroscio chiuso in alto, bolle dopo."""
+    n = int(seconds * RATE)
+    wash = band(noise(seconds), 240 / size, 3800 / size ** .5) * fall(n, seconds * .7, peak)
+    return drive(mix((0, 1.0, thump(150 / size, 52 / size, .18 * size, .03, .3)), (0, .55, wash), (seconds * .08, .8, bubbles(seconds * .55, int(16 * size), 380 / size, 1500 / size))), 1.2)
+
+
+def pour(seconds, start, end, peak=.3):
+    """Acqua che scorre: soffio basso e gorgoglio continuo, senza il fischio del vento."""
+    x = t(seconds)
+    flow = sweep(noise(seconds), start, end, .9) * swell(len(x), peak) * (1 + .25 * np.sin(2 * np.pi * 5.3 * x + 2 * np.sin(2 * np.pi * 1.7 * x)))
+    return mix((0, 1, flow), (0, .7, bubbles(seconds * .9, int(26 * seconds), 300, 1100)))
+
+
 # ---------------------------------------------------------------- uscita
 
 def save(name, x, peak=.8, tail=.02):
@@ -285,6 +313,21 @@ def effects():
     yield 'Aria_Bolla', lambda: room(mix((0, 1, whoosh(.4, 500, 2600, .5)), (.05, .35, bell(880, .9, .5)), (.05, .25, bell(1319, .8, .5)), (.1, .4, spinning(1.4, 4, 700, 900, .3))), .7, .18), dict(peak=.6)
     yield 'Aria_Tornado', lambda: room(mix((0, 1.1, spinning(2.3, 5, 320, 620, .4)), (0, .8, low(noise(2.3), 160, 3) * swell(int(2.3 * RATE), .35) * 5), (0, .7, gust(1.8, .6))), 1, .16), dict(peak=.9)
     yield 'Aria_Vortice', lambda: mix((0, 1, spinning(2.05, 4, 1500, 300, .75)), (.3, .5, pad(98, 1.7, 1.2)), (0, .5, gust(1.2, .4))), dict(peak=.7)
+
+    yield from several('Acqua_Schivata', 2, lambda: mix((0, 1, pour(.45, 500, 1500, .3)), (.06, .7, splash(.7, .5))), peak=.55)
+    yield from several('Acqua_Lancio', 3, lambda: mix((0, 1, pour(.26, 900, 1900, .15)), (0, .6, thump(230, 90, .08, .02, .4)), (.02, .6, bubbles(.16, 7, 700, 1900))), peak=.55)
+    yield from several('Acqua_LancioPesante', 2, lambda: room(mix((0, 1, splash(1.2, .7, .08)), (0, .8, pour(.55, 380, 1500, .3))), .5, .1), peak=.75)
+    yield from several('Acqua_Impatto', 3, lambda: room(splash(.85, .42), .4, .1), peak=.65)
+    yield from several('Acqua_ImpattoPesante', 2, lambda: room(mix((0, 1, splash(1.6, .95)), (.05, .5, pour(.8, 900, 300, .1))), .8, .16), peak=.85)
+    yield from several('Acqua_Frusta', 2, lambda: room(mix((0, .7, pour(.4, 420, 2400, .8)), (.10, 1, splash(1.0, .6)), (.10, .5, band(noise(.05), 900, 5200) * fall(int(.05 * RATE), .03))), .5, .1), peak=.75)
+    yield 'Acqua_Segnale', lambda: mix((0, 1, pour(.5, 320, 1300, .9)), (0, .6, bubbles(.45, 14, 500, 1500))), dict(peak=.5)
+    yield from several('Acqua_Cascata', 2, lambda: room(mix((0, 1.2, splash(1.9, 1.2)), (0, 1, pour(1.1, 1400, 340, .12)), (.08, .7, thump(74, 34, .5, .05, .3))), 1, .18), peak=.92)
+    yield 'Acqua_Mulinello', lambda: room(mix((0, 1, pour(1.6, 420, 700, .3)), (.05, .3, bell(587, 1.0, .5)), (.15, .3, bell(880, .9, .5))), .7, .18), dict(peak=.6)
+    yield 'Acqua_Tsunami', lambda: room(mix((0, 1.3, low(noise(2.4), 150, 3) * swell(int(2.4 * RATE), .3) * 5), (0, 1.1, pour(2.4, 260, 900, .35)), (.25, .9, splash(2.2, 1.7, .12)), (0, .8, thump(64, 28, 1.1, .12, .4))), 1.4, .2, 2600), dict(peak=1)
+    yield from several('Acqua_Risacca', 2, lambda: room(mix((0, 1, pour(1.5, 340, 1100, .25)), (.05, .8, splash(1.3, .8, .08)), (.75, .6, pour(.8, 1100, 300, .4))), .8, .15), peak=.8)
+    yield 'Acqua_Legame', lambda: mix((0, 1, pour(1.6, 700, 1000, .1)), (0, .4, pad(147, 1.5, .1)), (0, .5, bubbles(1.4, 46, 600, 1700))), dict(peak=.62)
+    yield from several('Acqua_Bolla', 2, lambda: mix((0, .9, pour(.35, 1500, 380, .6)), (0, .7, thump(260, 480, .22, .04, .1)), (.05, .6, bubbles(.35, 16, 380, 1000, .08))), peak=.62)
+    yield from several('Acqua_Implosione', 2, lambda: room(mix((0, .8, whoosh(.16, 500, 2200, .95)), (.12, 1.3, splash(1.7, 1.0)), (.12, .7, thump(120, 32, .5, .03, .6))), .9, .18), peak=.92)
 
     # Conferme: note della stessa scala della musica, in re minore.
     yield from several('Colpo', 3, lambda: mix((0, 1, thump(420, 180, .05, .01, 1.2)), (0, .35, bell(1175 * rng.uniform(.99, 1.01), .09))), peak=.5)

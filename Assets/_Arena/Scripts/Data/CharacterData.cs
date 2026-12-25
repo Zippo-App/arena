@@ -24,6 +24,8 @@ namespace Arena.Data
         [SerializeField, Min(1)] private float maxHealth = 1000;
         [SerializeField, Min(0.1f)] private float moveSpeed = 6;
         [SerializeField] private StatusEffectData statusEffect;
+        [Tooltip("Quello che lasciano le abilità che stordiscono. Facoltativo.")]
+        [SerializeField] private StatusEffectData stunEffect;
 
         [Header("Moveset")]
         [Tooltip("Una abilità per ciascun comando: Shift, MS, MD, E, F, Q.")]
@@ -42,6 +44,8 @@ namespace Arena.Data
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public StatusEffectData StatusEffect => statusEffect;
+        /// <summary>Null for characters that never stun.</summary>
+        public StatusEffectData StunEffect => stunEffect;
         public IReadOnlyList<AbilityData> Abilities => abilities;
         public IReadOnlyList<SignatureCancelVariant> SignatureCancels => signatureCancels;
         /// <summary>Replaces the heavy attack while aiming at an own structure. Null for characters that do not raise any.</summary>
@@ -69,6 +73,8 @@ namespace Arena.Data
             report.Require(abilities.All(ability => ability != null), name, "riferimento vuoto tra le abilità");
             report.Require(statusEffect != null || AllAbilities.All(ability => ability == null || ability.Target.StatusStacks == 0),
                 name, "un'abilità lascia accumuli ma manca l'effetto di stato");
+            report.Require((stunEffect != null && stunEffect.Stuns) || AllAbilities.All(ability => ability == null || !ability.Attached.Stuns),
+                name, "un'abilità stordisce ma manca lo stordimento");
             report.Require(structureThrow == null || (structureThrow.Delivery == AbilityDelivery.Structure && structureThrow.Input == CombatInput.Heavy),
                 name, "il lancio delle strutture deve essere un MD di tipo Structure");
             foreach (CombatInput input in Enum.GetValues(typeof(CombatInput)))

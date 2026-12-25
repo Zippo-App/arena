@@ -32,7 +32,9 @@ namespace Arena.Combat
         public float MoveSpeedMultiplier =>
             _entries.Aggregate(1f, (speed, entry) => speed * SpeedMultiplier(entry.Data, entry.Stacks));
 
-        public static float SpeedMultiplier(StatusEffectData status, int stacks) => 1f - status.SlowPercent * stacks / 100f;
+        public bool IsStunned => _entries.Any(entry => entry.Data.Stuns);
+
+        public static float SpeedMultiplier(StatusEffectData status, int stacks) => status.Stuns ? 0f : 1f - status.SlowPercent * stacks / 100f;
 
         public void Add(StatusEffectData status, int stacks, string sourceId)
         {

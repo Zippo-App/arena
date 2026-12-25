@@ -59,7 +59,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. `NetworkController` riporta i comandi di un giocatore remoto.
 2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
-3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area`, `Structure` o `Dive`.
+3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area`, `Structure`, `Dive` o `Wave`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
 
@@ -80,8 +80,15 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 ### In aria
 
 - Uno stato con **Marks Airborne** resta su chi è stato sollevato finché non tocca terra. Lo tiene solo l'host, in `HostMatch.TickAir`, che lo dà anche al suo proprietario quando è in volo. La discesa lenta viaggia con il messaggio `Push`, perché ognuno cade sulla propria macchina.
-- Ogni colpo dice cosa fa al corpo con `HitMotion`: spinta, schianto o attrazione. Se il bersaglio è un ospite, l'host gli manda `Push`, `Slam` o `Pull` e allarga il suo `MovementBudget`.
+- Ogni colpo dice cosa fa al corpo con `HitMotion`: spinta, schianto, attrazione o trascinamento. Se il bersaglio è un ospite, l'host gli manda `Push`, `Slam` o `Pull` e allarga il suo `MovementBudget`.
 - Un proiettile riflesso cambia proprietario. Per chi l'ha lanciato la combo conta un colpo mancato.
+
+### Onde, effetti sul bersaglio e cura
+
+- Con `Wave` corre sul terreno un fronte largo **Length Meters**, diviso in strisce da 1 m (`WaveFront`): ognuna si ferma al primo ostacolo. Con **Returns** l'onda torna indietro e trascina solo al ritorno. Chi è trascinato riceve `Push` con la velocità dell'onda.
+- **Attached** è ciò che un proiettile lascia su chi colpisce, come un raggio o una bolla. Lo gestisce `AttachedEffects`. L'host decide chi è colpito e manda `Attach`; il disegno lo fa ogni macchina.
+- Uno stato con **Stuns** ferma il corpo e il gesto in corso. Viaggia con gli altri stati.
+- **Heal Percent** di un'area cura chi l'ha creata per ogni danno inflitto finché dura. La calcola solo l'host, in `HostMatch.Damage`.
 
 ### Eventi solo per lo spettacolo
 

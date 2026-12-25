@@ -166,7 +166,8 @@ namespace Arena.Gameplay
             if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
                 damage += effect.DamagePerConsumedStack * target.ConsumeStatus(hit.Status);
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage);
-            if (!target.IsAlive) return;
+            if (!target.IsAlive || HasEnded) return;
+            if (!hit.IsTick && hit.Ability.Attached.Exists) Attach(hit);
 
             if (hit.StatusStacks > 0) target.AddStatus(hit.Status, hit.StatusStacks, hit.Attacker.Fighter.PlayerId);
             bool goesInAir = hit.StatusStacks > 0 && hit.Status.MarksAirborne;
@@ -185,7 +186,21 @@ namespace Arena.Gameplay
                 case HitMotion.Pull:
                     Pull(hit.Target, hit.Center, hit.Ability);
                     break;
+                case HitMotion.Carry:
+                    Push(hit.Target, hit.Direction, hit.CarryMeters, 0f, 1f, hit.Ability.MetersPerSecond);
+                    break;
             }
+        }
+
+        /// <summary>Only the host knows for sure who was hit, so guests wait for its word.</summary>
+        private void Attach(AttackHit hit)
+        {
+            StatusEffectData stun = CharacterOf(hit.Attacker).StunEffect;
+            if (hit.Ability.Attached.Stuns) FighterOf(hit.Target).AddStatus(stun, 1, hit.Attacker.Fighter.PlayerId);
+            Attacks.Attach(hit.Attacker, hit.Ability, hit.Target);
+            Setup.Channel.SendToGuests(
+                MatchMessages.Begin(MatchMessage.Attach)
+                    .Byte(IndexOf(hit.Attacker)).Byte(IndexOf(hit.Attacker, hit.Ability)).Byte(IndexOf(hit.Target)).ToArray(), true);
         }
 
         /// <summary>
@@ -220,15 +235,16 @@ namespace Arena.Gameplay
             float taken = FighterOf(target).TakeDamage(damage);
             FighterBody attacker = Bodies.First(body => body.Fighter.PlayerId == attackerId);
             FighterOf(attacker).OnDamageDealt(taken);
+            FighterOf(attacker).Heal(taken * Attacks.HealPercentOf(attacker) / 100f);
             Setup.Events.Publish(new HitLanded(attackerId, target.Fighter.PlayerId, taken));
             if (!target.Fighter.IsAlive) Eliminate(target, attackerId);
         }
 
-        private void Push(FighterBody target, Vector3 direction, float pushMeters, float liftMeters, float fallMultiplier)
+        private void Push(FighterBody target, Vector3 direction, float pushMeters, float liftMeters, float fallMultiplier, float metersPerSecond = FighterBody.PushMetersPerSecond)
         {
             if (!_guests.TryGetValue(target.Fighter.PlayerId, out Guest guest))
             {
-                target.Push(direction, pushMeters, liftMeters, fallMultiplier);
+                target.Push(direction, pushMeters, liftMeters, fallMultiplier, metersPerSecond);
                 return;
             }
             // Up and down again.
@@ -236,7 +252,7 @@ namespace Arena.Gameplay
             Setup.Channel.SendToGuest(
                 target.Fighter.PlayerId,
                 MatchMessages.Begin(MatchMessage.Push)
-                    .Vector(direction).Float(pushMeters).Float(liftMeters).Float(fallMultiplier).ToArray(), true);
+                    .Vector(direction).Float(pushMeters).Float(liftMeters).Float(fallMultiplier).Float(metersPerSecond).ToArray(), true);
         }
 
         private void Slam(FighterBody target)

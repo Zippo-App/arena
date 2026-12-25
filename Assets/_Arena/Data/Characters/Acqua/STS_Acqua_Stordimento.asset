@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627952291cb7d2f3e7d51775c4d5c896, type: 3}
+  m_Name: STS_Acqua_Stordimento
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
+  id: acqua.stordimento
+  displayName: Stordito
+  dataVersion: 1
+  description: "Dentro la bolla non ti muovi e non puoi agire."
+  durationSeconds: 0.5
+  maxStacks: 1
+  groundSeconds: 0
+  groundRadiusMeters: 0
+  damagePerSecond: 0
+  extraDamagePercent: 0
+  slowPercent: 0
+  stuns: 1
+  marksAirborne: 0
+  fallSlowPercent: 0
+  icon: {fileID: 0}
+  vfxPrefab: {fileID: 0}

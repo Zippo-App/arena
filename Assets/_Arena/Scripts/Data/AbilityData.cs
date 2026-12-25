@@ -20,7 +20,9 @@ namespace Arena.Data
         /// <summary>Throws a pillar or a wall of the user that is still standing. The damage is dealt where it breaks.</summary>
         Structure = 4,
         /// <summary>The user leaps during the windup, then dives towards the crosshair. It strikes around the place of the contact.</summary>
-        Dive = 5
+        Dive = 5,
+        /// <summary>A front as wide as lengthMeters that runs along the ground from the user. It hits each enemy once and can carry them along.</summary>
+        Wave = 6
     }
 
     public enum AreaShape
@@ -53,7 +55,7 @@ namespace Arena.Data
         [SerializeField, Min(0)] private int statusStacks;
         [Tooltip("Danno in più per ogni accumulo già presente, che viene consumato. Con 0 non consuma nulla.")]
         [SerializeField, Min(0)] private float damagePerConsumedStack;
-        [Tooltip("Metri di spinta, in direzione opposta al colpo.")]
+        [Tooltip("Metri di spinta, in direzione opposta al colpo. Un'onda trascina con sé fino a questi metri, nel verso in cui va.")]
         [SerializeField, Min(0)] private float pushMeters;
         [Tooltip("Altezza a cui il bersaglio viene sollevato.")]
         [SerializeField, Min(0)] private float liftMeters;
@@ -96,6 +98,9 @@ namespace Arena.Data
         [Tooltip("Chi è preso dal primo colpo viene attirato al centro a questa velocità finché l'area dura. Spinta e sollevamento arrivano solo con l'esplosione finale.")]
         [SerializeField, Min(0)] private float pullMetersPerSecond;
 
+        [Tooltip("Finché dura, chi l'ha creata recupera Vita pari a questa percentuale di tutto il danno che infligge.")]
+        [SerializeField, Range(0, 100)] private float healPercent;
+
         public float Seconds => seconds;
         public float TickSeconds => tickSeconds;
         public float TickDamage => tickDamage;
@@ -109,6 +114,37 @@ namespace Arena.Data
         public float PursuitMetersPerSecond => pursuitMetersPerSecond;
         public bool TicksMoveTargets => ticksMoveTargets;
         public float PullMetersPerSecond => pullMetersPerSecond;
+        public float HealPercent => healPercent;
+    }
+
+    /// <summary>What a projectile leaves on the enemy it hits. It follows them, and nothing takes it away before the end.</summary>
+    [Serializable]
+    public sealed class AttachedEffect
+    {
+        [Tooltip("Con 0 il proiettile non lascia nulla su chi colpisce.")]
+        [SerializeField, Min(0)] private float seconds;
+        [Tooltip("Ogni quanti secondi fa danno. Con 0 non fa danno finché dura.")]
+        [SerializeField, Min(0)] private float tickSeconds;
+        [SerializeField, Min(0)] private float tickDamage;
+        [Tooltip("Danno quando finisce.")]
+        [SerializeField, Min(0)] private float finalDamage;
+        [Tooltip("Lascia lo stordimento del personaggio.")]
+        [SerializeField] private bool stuns;
+        [Tooltip("Il prefab, lungo 1 metro, va da chi ha colpito al bersaglio. Altrimenti sta sul bersaglio.")]
+        [SerializeField] private bool linksToUser;
+        [SerializeField] private GameObject prefab;
+        [Tooltip("Compare per un momento quando finisce. Facoltativo.")]
+        [SerializeField] private GameObject endPrefab;
+
+        public float Seconds => seconds;
+        public float TickSeconds => tickSeconds;
+        public float TickDamage => tickDamage;
+        public float FinalDamage => finalDamage;
+        public bool Stuns => stuns;
+        public bool LinksToUser => linksToUser;
+        public GameObject Prefab => prefab;
+        public GameObject EndPrefab => endPrefab;
+        public bool Exists => seconds > 0f;
     }
 
     /// <summary>One command that shoots several projectiles, one after the other.</summary>
@@ -190,7 +226,7 @@ namespace Arena.Data
 
         [Header("Area")]
         [SerializeField] private AreaShape shape;
-        [Tooltip("Solo muri: larghezza di ognuno.")]
+        [Tooltip("Solo muri e onde: larghezza di ognuno.")]
         [SerializeField, Min(0)] private float lengthMeters;
         [Tooltip("Solo cono: apertura in gradi. Il raggio è la metà della larghezza alla partenza.")]
         [SerializeField, Range(0, 120)] private float coneDegrees;
@@ -202,7 +238,7 @@ namespace Arena.Data
         [Header("Proiettile")]
         [Tooltip("All'impatto colpisce tutti entro questo raggio. Con 0 colpisce solo chi tocca.")]
         [SerializeField, Min(0)] private float explosionRadiusMeters;
-        [Tooltip("Attraversa i nemici e torna a chi l'ha lanciato, colpendo sia all'andata sia al ritorno.")]
+        [Tooltip("Attraversa i nemici e torna a chi l'ha lanciato, colpendo sia all'andata sia al ritorno. Un'onda colpisce una volta sola e trascina solo al ritorno.")]
         [SerializeField] private bool returns;
         [Tooltip("Insegue il nemico più vicino girando al massimo di questi gradi al secondo. Con 0 va dritto.")]
         [SerializeField, Min(0)] private float homingDegreesPerSecond;
@@ -211,6 +247,7 @@ namespace Arena.Data
         [Tooltip("Distanza massima tra un nemico e il successivo.")]
         [SerializeField, Min(0)] private float bounceMeters;
         [SerializeField] private Salvo salvo = new Salvo();
+        [SerializeField] private AttachedEffect attached = new AttachedEffect();
 
         [Header("Scatto")]
         [SerializeField] private DashDirection dashDirection;
@@ -268,6 +305,7 @@ namespace Arena.Data
         public int Bounces => bounces;
         public float BounceMeters => bounceMeters;
         public Salvo Salvo => salvo;
+        public AttachedEffect Attached => attached;
         public ClosingWallsShape ClosingWalls => closingWalls;
         public DashDirection DashDirection => dashDirection;
         public bool IsUnderground => isUnderground;
@@ -292,6 +330,8 @@ namespace Arena.Data
                 if (lingeringPrefab != null) yield return lingeringPrefab;
                 if (chargePrefab != null) yield return chargePrefab;
                 if (trail.Prefab != null) yield return trail.Prefab;
+                if (attached.Prefab != null) yield return attached.Prefab;
+                if (attached.EndPrefab != null) yield return attached.EndPrefab;
                 foreach (GameObject prefab in preloadPrefabs)
                     if (prefab != null) yield return prefab;
             }
@@ -305,7 +345,7 @@ namespace Arena.Data
         {
             base.Validate(report);
             bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile || delivery == AbilityDelivery.Structure
-                || delivery == AbilityDelivery.Dive;
+                || delivery == AbilityDelivery.Dive || delivery == AbilityDelivery.Wave;
             report.Require(!moves || metersPerSecond > 0, name, "metersPerSecond deve essere maggiore di 0");
             report.Require(delivery == AbilityDelivery.None || rangeMeters > 0 || IsAroundUser, name, "rangeMeters deve essere maggiore di 0");
             report.Require((delivery != AbilityDelivery.Area && delivery != AbilityDelivery.Dive) || radiusMeters > 0, name, "radiusMeters deve essere maggiore di 0");
@@ -317,6 +357,12 @@ namespace Arena.Data
             report.Require(shape != AreaShape.ClosingWalls || (closingWalls.DistanceMeters > 0 && closingWalls.ClosingSeconds > 0), name,
                 "le pareti devono avere distanza e durata della chiusura");
             report.Require(shape != AreaShape.Cone || coneDegrees > 0, name, "coneDegrees deve essere maggiore di 0");
+            report.Require(delivery != AbilityDelivery.Wave || (shape == AreaShape.Wall && radiusMeters > 0), name,
+                "un'onda deve avere forma Wall e radiusMeters maggiore di 0");
+            report.Require(!attached.Exists || delivery == AbilityDelivery.Projectile, name, "solo un proiettile può restare su chi colpisce");
+            report.Require(!attached.Exists || attached.Prefab != null, name, "prefab di quello che resta sul bersaglio mancante");
+            report.Require(attached.TickDamage <= 0 || attached.TickSeconds > 0, name, "attached.tickSeconds deve essere maggiore di 0");
+            report.Require(lingering.HealPercent <= 0 || lingering.Seconds > 0, name, "per curare l'area deve durare");
             report.Require(bounces == 0 || bounceMeters > 0, name, "bounceMeters deve essere maggiore di 0");
             report.Require((!lingering.ReflectsProjectiles && lingering.PursuitMetersPerSecond <= 0 && lingering.PullMetersPerSecond <= 0)
                 || lingering.Seconds > 0, name, "per riflettere, inseguire o attirare l'area deve durare");

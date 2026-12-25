@@ -111,6 +111,10 @@ namespace Arena.Gameplay
             /// <summary>What was thrown, for a structure in flight.</summary>
             public Attack Structure;
 
+            /// <summary>For <see cref="AbilityDelivery.Wave"/>.</summary>
+            public WaveFront Wave;
+            public readonly HashSet<FighterBody> AlreadyCarried = new HashSet<FighterBody>();
+
             public AbilityData Ability => Release.Ability;
             public bool Destroys => HasStruck && Ability.Lingering.DestroysProjectiles;
             public bool Reflects => HasStruck && Ability.Lingering.ReflectsProjectiles;
@@ -133,6 +137,8 @@ namespace Arena.Gameplay
         private readonly List<Attack> _projectiles = new List<Attack>();
         private readonly List<Attack> _areas = new List<Attack>();
         private readonly List<Attack> _thrown = new List<Attack>();
+        private readonly List<Attack> _waves = new List<Attack>();
+        private readonly AttachedEffects _attached;
         /// <summary>The structure under the crosshair when the heavy attack of a fighter began.</summary>
         private readonly Dictionary<FighterBody, Attack> _grabbed = new Dictionary<FighterBody, Attack>();
         private readonly List<Impact> _impacts = new List<Impact>();
@@ -150,6 +156,7 @@ namespace Arena.Gameplay
             _characterOf = characterOf;
             _onHit = onHit;
             _onShown = onShown;
+            _attached = new AttachedEffects(effects, onHit, onShown, StatusOf, ColorOf);
             _marks = new GroundMarks(
                 bodies, effects, StatusOf, position => OnGround(position, position.y), onStepped);
         }
@@ -160,6 +167,7 @@ namespace Arena.Gameplay
             || ability.Delivery == AbilityDelivery.Area
             || ability.Delivery == AbilityDelivery.Structure
             || ability.Delivery == AbilityDelivery.Dive
+            || ability.Delivery == AbilityDelivery.Wave
             || (ability.Delivery == AbilityDelivery.Dash && (ability.Damage > 0f || ability.Trail.Exists));
 
         /// <summary>What is seen of the own structure under the crosshair, or null.</summary>
@@ -196,7 +204,7 @@ namespace Arena.Gameplay
             toAim.y = 0f;
             Vector3 direction = toAim.sqrMagnitude > 0.01f ? toAim.normalized : owner.Transform.forward;
 
-            Vector3 offset = ability.Delivery == AbilityDelivery.Dash || ability.Shape == AreaShape.Cone ? Vector3.zero
+            Vector3 offset = ability.Delivery == AbilityDelivery.Dash || ability.Delivery == AbilityDelivery.Wave || ability.Shape == AreaShape.Cone ? Vector3.zero
                 : ability.Shape == AreaShape.Line ? direction * (ability.RangeMeters / 2f)
                 : Vector3.ClampMagnitude(toAim, ability.RangeMeters);
             // Within range it lands on the floor that was aimed at, which can be higher than the owner.
@@ -260,9 +268,23 @@ namespace Arena.Gameplay
                 return;
             }
             bool isProjectile = ability.Delivery == AbilityDelivery.Projectile;
+            if (ability.Delivery == AbilityDelivery.Wave)
+                attack.Wave = new WaveFront(ability, attack.Position, attack.Direction, OnGround, (from, direction, meters) => IsBlocked(owner, from, direction, meters));
             Show(attack, _assets.EffectOf(ability),
                 isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f), true);
-            (isProjectile ? _projectiles : _areas).Add(attack);
+            (isProjectile ? _projectiles : attack.Wave != null ? _waves : _areas).Add(attack);
+        }
+
+        /// <summary>What a projectile leaves on who it has hit. The hits it deals are reported like the others.</summary>
+        public void Attach(FighterBody owner, AbilityData ability, FighterBody target) => _attached.Add(owner, ability, target);
+
+        /// <summary>How much of the damage dealt by a fighter comes back as Health now.</summary>
+        public float HealPercentOf(FighterBody owner)
+        {
+            float percent = 0f;
+            foreach (Attack area in _areas)
+                if (area.Owner == owner && area.HasStruck) percent = Mathf.Max(percent, area.Ability.Lingering.HealPercent);
+            return percent;
         }
 
         /// <summary>Takes away everything that is flying or lasting, without results.</summary>
@@ -271,6 +293,8 @@ namespace Arena.Gameplay
             for (int index = _projectiles.Count - 1; index >= 0; index--) Finish(_projectiles, index);
             for (int index = _areas.Count - 1; index >= 0; index--) Finish(_areas, index);
             for (int index = _thrown.Count - 1; index >= 0; index--) Finish(_thrown, index);
+            for (int index = _waves.Count - 1; index >= 0; index--) Finish(_waves, index);
+            _attached.Clear();
             _grabbed.Clear();
             _marks.Clear();
         }
@@ -288,6 +312,10 @@ namespace Arena.Gameplay
             for (int index = _thrown.Count - 1; index >= 0; index--)
                 if (AdvanceStructure(_thrown[index], deltaSeconds)) Finish(_thrown, index);
 
+            for (int index = _waves.Count - 1; index >= 0; index--)
+                if (AdvanceWave(_waves[index], deltaSeconds)) Finish(_waves, index);
+
+            _attached.Tick(deltaSeconds);
             _marks.Tick(deltaSeconds);
 
             for (int index = _impacts.Count - 1; index >= 0; index--)
@@ -609,6 +637,48 @@ namespace Arena.Gameplay
             }
             if (isBlocked && target != null && TryBounce(attack, target)) return false;
             return EndProjectile(attack);
+        }
+
+        /// <summary>
+        /// Returns true when the wave is over: at the end of the way, or when obstacles have stopped all of it.
+        /// Each enemy is hit once, and carried once: forward, or back to the user by a wave that returns.
+        /// </summary>
+        private bool AdvanceWave(Attack attack, float deltaSeconds)
+        {
+            AbilityData ability = attack.Ability;
+            WaveFront wave = attack.Wave;
+            float left = ability.MetersPerSecond * deltaSeconds;
+            bool isOver = false;
+            while (left > 0f && !isOver)
+            {
+                float step = Mathf.Min(left, StructureStepMeters);
+                left -= step;
+                isOver = !wave.Advance(attack.IsReturning ? -step : step);
+                foreach (FighterBody body in _bodies)
+                    if (body.CanBeHitBy(attack.Owner) && wave.Touches(body)) HitWithWave(attack, body);
+                if (!isOver || attack.IsReturning || !ability.Returns) continue;
+                attack.IsReturning = true;
+                isOver = false;
+                attack.Visual.transform.rotation = Quaternion.LookRotation(-attack.Direction);
+            }
+            attack.Position = wave.Center;
+            attack.Visual.transform.position = attack.Position;
+            if (!isOver) return false;
+            ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
+            return EndProjectile(attack);
+        }
+
+        private void HitWithWave(Attack attack, FighterBody target)
+        {
+            TargetEffect effect = attack.Ability.Target;
+            float carry = attack.IsReturning == attack.Ability.Returns ? Mathf.Min(effect.PushMeters, attack.Wave.MetersToCarry(target, attack.IsReturning)) : 0f;
+            bool isFirst = attack.AlreadyHit.Add(target);
+            bool carries = carry > 0f && attack.AlreadyCarried.Add(target);
+            if (!isFirst && !carries) return;
+            attack.HasHit = true;
+            _onHit(new AttackHit(
+                attack.Owner, target, attack.Ability, isFirst ? attack.Ability.Damage : 0f, attack.Direction * (attack.IsReturning ? -1f : 1f), !isFirst,
+                attack.Status, isFirst ? effect.StatusStacks : 0, carries ? HitMotion.Carry : HitMotion.None, attack.Position, carry));
         }
 
         private static bool EndProjectile(Attack attack)

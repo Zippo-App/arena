@@ -14,7 +14,7 @@ namespace Arena.Gameplay
         private const float GroundSearchHeight = 0.2f;
         /// <summary>Keeps the body pressed to the ground on slopes and steps.</summary>
         private const float GroundedSpeed = -2f;
-        private const float PushMetersPerSecond = 14f;
+        public const float PushMetersPerSecond = 14f;
         /// <summary>Enough to hide the whole model.</summary>
         private const float UndergroundMeters = 2.1f;
         /// <summary>Part of a dash under the ground spent going down, and then again coming up.</summary>
@@ -49,6 +49,7 @@ namespace Arena.Gameplay
         private float _pullHeight;
         private float _pullSecondsLeft;
         private Vector3 _lastPosition;
+        private bool _wasStunned;
 
         public FighterBody(IFighter fighter, MovementRuleset movement, GameObject model)
         {
@@ -196,7 +197,7 @@ namespace Arena.Gameplay
             }
             if (_isSlammed) return -SlamMetersPerSecond;
             if (_collider.isGrounded)
-                return Controller.WantsToJump ? SpeedToReach(_movement.JumpHeightMeters) : GroundedSpeed;
+                return Controller.WantsToJump && !Fighter.IsStunned ? SpeedToReach(_movement.JumpHeightMeters) : GroundedSpeed;
 
             bool hitsCeiling = _verticalSpeed > 0f && (_collider.collisionFlags & CollisionFlags.Above) != 0;
             return (hitsCeiling ? 0f : _verticalSpeed) - _movement.Gravity * deltaSeconds;
@@ -215,12 +216,12 @@ namespace Arena.Gameplay
             _jumpAfterDashMeters = jumpMeters;
         }
 
-        /// <summary>Thrown by a hit. The direction is horizontal. With a fall multiplier it comes down more slowly, once.</summary>
-        public void Push(Vector3 direction, float meters, float liftMeters, float fallMultiplier = 1f)
+        /// <summary>Thrown by a hit, or carried by a wave at its speed. The direction is horizontal. With a fall multiplier it comes down more slowly, once.</summary>
+        public void Push(Vector3 direction, float meters, float liftMeters, float fallMultiplier = 1f, float metersPerSecond = PushMetersPerSecond)
         {
             // Nothing stops a leap or a dive.
             if (_leap != null || _diveVelocity != Vector3.zero) return;
-            if (meters > 0f) MoveFast(direction, meters, PushMetersPerSecond);
+            if (meters > 0f) MoveFast(direction, meters, metersPerSecond);
             if (liftMeters <= 0f) return;
             StopGliding();
             _isSlammed = false;
@@ -260,6 +261,8 @@ namespace Arena.Gameplay
         /// <summary>To call once per frame, after every movement.</summary>
         public void Animate(float deltaSeconds)
         {
+            if (Fighter.IsStunned && !_wasStunned) StopDashing();
+            _wasStunned = Fighter.IsStunned;
             Vector3 position = Transform.position;
             _undergroundSecondsLeft = Mathf.Max(0f, _undergroundSecondsLeft - deltaSeconds);
             if (deltaSeconds > 0f)
@@ -270,6 +273,15 @@ namespace Arena.Gameplay
                 Moved?.Invoke(velocity, deltaSeconds);
             }
             _lastPosition = position;
+        }
+
+        /// <summary>Also the dash and the leap that are about to begin. A dive that has begun goes on.</summary>
+        private void StopDashing()
+        {
+            _dashSecondsLeft = 0f;
+            _undergroundSecondsLeft = 0f;
+            _leap = null;
+            StopGliding();
         }
 
         /// <summary>From the gesture and not from the jump, which happens only on the machine of the player.</summary>

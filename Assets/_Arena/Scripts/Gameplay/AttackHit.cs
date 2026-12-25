@@ -12,7 +12,9 @@ namespace Arena.Gameplay
         /// <summary>It was already lifted: thrown down.</summary>
         Slam,
         /// <summary>Drawn to the center of the area as long as it lasts.</summary>
-        Pull
+        Pull,
+        /// <summary>Taken along by a wave, for <see cref="AttackHit.CarryMeters"/>.</summary>
+        Carry
     }
 
     /// <summary>One contact between an ability and a fighter, before the rules are applied.</summary>
@@ -20,7 +22,7 @@ namespace Arena.Gameplay
     {
         public AttackHit(
             FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick,
-            StatusEffectData status, int statusStacks, HitMotion motion, Vector3 center)
+            StatusEffectData status, int statusStacks, HitMotion motion, Vector3 center, float carryMeters = 0f)
         {
             Attacker = attacker;
             Target = target;
@@ -32,6 +34,7 @@ namespace Arena.Gameplay
             StatusStacks = statusStacks;
             Motion = motion;
             Center = center;
+            CarryMeters = carryMeters;
         }
 
         public FighterBody Attacker { get; }
@@ -49,5 +52,6 @@ namespace Arena.Gameplay
         public HitMotion Motion { get; }
         /// <summary>Of the attack, at the moment of the hit.</summary>
         public Vector3 Center { get; }
+        public float CarryMeters { get; }
     }
 }

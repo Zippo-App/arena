@@ -43,9 +43,9 @@ La durata del Tornado nell'asset è 4,1 s, perché l'ottavo colpo arriva a 4 sec
 
 ## Vento, non acqua
 
-Quando arriverà il personaggio dell'acqua, i due non si devono confondere:
+Aria e [Acqua](STEP_12.md) non si devono confondere:
 
-| | Aria | Riservato all'acqua |
+| | Aria | Acqua |
 |---|---|---|
 | Colori | Bianco, grigio, ocra | Azzurro, blu, turchese |
 | Forma | Fili sottili che corrono, si strappano e lasciano buchi | Masse piene e continue |
@@ -62,7 +62,7 @@ Anche giallo, viola e verde sono riservati a elementi futuri: la tabella dei col
 
 ## Cose da sapere
 
-- Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 7.
+- Host e ospiti devono usare entrambi questa versione: il protocollo della stanza, 7 in questo step, è ora l'8.
 - `VFX_Aria.mat` è la polvere nell'aria dell'arena, non c'entra con il personaggio.
 
 ## Dove si trova

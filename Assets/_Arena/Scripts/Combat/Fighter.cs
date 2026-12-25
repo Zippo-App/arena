@@ -79,6 +79,8 @@ namespace Arena.Combat
         public bool IsBusy => _moves.IsBusy;
         public float MoveSpeed => _character.MoveSpeed * _fatigue.MoveSpeedMultiplier * _statuses.MoveSpeedMultiplier;
 
+        public bool IsStunned => _statuses.IsStunned;
+
         public bool TryUse(CombatInput input) => _moves.TryUse(input);
 
         public void ResolveAttack(int comboAttackId, bool hit)
@@ -98,7 +100,17 @@ namespace Arena.Combat
             return taken;
         }
 
-        public void AddStatus(StatusEffectData status, int stacks, string sourceId) => _statuses.Add(status, stacks, sourceId);
+        public void Heal(float health)
+        {
+            if (IsAlive && health > 0f) Health = Math.Min(MaxHealth, Health + health);
+        }
+
+        public void AddStatus(StatusEffectData status, int stacks, string sourceId)
+        {
+            _statuses.Add(status, stacks, sourceId);
+            // An attack that never leaves is a miss.
+            if (status.Stuns && _moves.Interrupt()) ResolveAttack(_currentAttackId, false);
+        }
 
         public int ConsumeStatus(StatusEffectData status) => _statuses.Consume(status);
 
@@ -130,7 +142,7 @@ namespace Arena.Combat
         }
 
         private bool CanUse(CombatInput input) =>
-            IsAlive && _fatigue.Allows(input) && (input != CombatInput.Ultimate || UltimatePercent >= FullCharge);
+            IsAlive && !IsStunned && _fatigue.Allows(input) && (input != CombatInput.Ultimate || UltimatePercent >= FullCharge);
 
         private void OnMoveStarted(AbilityData ability, string cancelledCombo)
         {

@@ -27,6 +27,8 @@ namespace Arena.Combat
 
         bool IsBusy { get; }
         float MoveSpeed { get; }
+        /// <summary>It can neither move nor act.</summary>
+        bool IsStunned { get; }
 
         /// <summary>
         /// Uses a command now, or keeps it for a moment if the fighter is still busy.

@@ -24,6 +24,9 @@ namespace Arena.Data
         [Tooltip("Percentuale di velocità di movimento persa.")]
         [SerializeField, Range(0, 100)] private float slowPercent;
 
+        [Tooltip("Finché dura non ci si muove e non si agisce. Interrompe il gesto in corso.")]
+        [SerializeField] private bool stuns;
+
         [Header("In volo")]
         [Tooltip("Dura finché non si tocca terra. Lo riceve chi viene sollevato da un'abilità che lo lascia, e il personaggio stesso quando è in volo.")]
         [SerializeField] private bool marksAirborne;
@@ -45,6 +48,7 @@ namespace Arena.Data
         public float DamagePerSecond => damagePerSecond;
         public float ExtraDamagePercent => extraDamagePercent;
         public float SlowPercent => slowPercent;
+        public bool Stuns => stuns;
         public bool MarksAirborne => marksAirborne;
         public float FallSlowPercent => fallSlowPercent;
         public Sprite Icon => icon;
@@ -57,7 +61,7 @@ namespace Arena.Data
             report.Require(!IsOnGround || groundRadiusMeters > 0f, name, "groundRadiusMeters deve essere maggiore di 0");
             report.Require(!marksAirborne || !IsOnGround, name, "uno stato di chi vola non può restare a terra");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
-            report.Expect(vfxPrefab != null, name, "effetto visivo mancante");
+            report.Expect(vfxPrefab != null || stuns, name, "effetto visivo mancante");
         }
     }
 }

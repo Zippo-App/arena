@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11ca2cbbbb6d9894e40f9ddf3290a1e3, type: 3}
+  m_Name: CHR_Acqua
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
+  id: acqua
+  displayName: Acqua
+  dataVersion: 1
+  element: {fileID: 11400000, guid: fed758993969e3a2522442aa798aa672, type: 2}
+  maxHealth: 900
+  moveSpeed: 6
+  statusEffect: {fileID: 11400000, guid: baff7159bf97122fec3d196fd56f789f, type: 2}
+  stunEffect: {fileID: 11400000, guid: a1eefe5a5d60fcd1481533d1e78ea75a, type: 2}
+  abilities:
+  - {fileID: 11400000, guid: a4599634bd4ef62cf08a9bcec84a59b3, type: 2}
+  - {fileID: 11400000, guid: 1765b77b7cca654bc8f2181db1885d6e, type: 2}
+  - {fileID: 11400000, guid: 9f64bdf8eaaaa00b9ea5782146d35147, type: 2}
+  - {fileID: 11400000, guid: 3d88dccfedeeca715329d50a01f64eb3, type: 2}
+  - {fileID: 11400000, guid: 550aab05d2a0d08a4cba60f73d02a84b, type: 2}
+  - {fileID: 11400000, guid: be0862b7cbde5df66b6979fcb9769449, type: 2}
+  signatureCancels:
+  - comboId: combo.ms_ms_ms
+    ability: {fileID: 11400000, guid: ed6076aaca8aa35bda2a33f97adc8ee2, type: 2}
+  - comboId: combo.md_md_ms
+    ability: {fileID: 11400000, guid: dd5d13fb0318c1a6e1fbf62914c9b8d9, type: 2}
+  - comboId: combo.md_ms_ms
+    ability: {fileID: 11400000, guid: f281a3ea32b0e9aae8312ea0a679d3de, type: 2}
+  structureThrow: {fileID: 0}
+  modelPrefab: {fileID: 100, guid: 37bc1a2674213c2a2ad31d270afcb3b7, type: 3}
+  portrait: {fileID: 21300000, guid: f1d0edede1986fd86dd3d2528f1f5304, type: 3}

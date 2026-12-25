@@ -28,7 +28,9 @@ namespace Arena.Gameplay
         /// <summary>A hit throws down the guest who receives this.</summary>
         Slam = 16,
         /// <summary>An area draws the guest who receives this to its center.</summary>
-        Pull = 17
+        Pull = 17,
+        /// <summary>An ability stays on who it has hit.</summary>
+        Attach = 18
     }
 
     /// <summary>How match messages are written and read. Fighters are identified by their place in the match.</summary>

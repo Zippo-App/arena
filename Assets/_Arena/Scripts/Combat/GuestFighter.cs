@@ -90,6 +90,9 @@ namespace Arena.Combat
         public bool IsBusy => _moves.IsBusy;
         public float MoveSpeed => _character.MoveSpeed * (IsInBurnout ? _catalog.Fatigue.BurnoutMoveSpeedMultiplier : 1f) * StatusSpeedMultiplier;
 
+        public bool IsStunned => _state.Statuses.Any(active =>
+            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status) && status.Stuns);
+
         private float StatusSpeedMultiplier => _state.Statuses.Aggregate(1f, (speed, active) =>
             _catalog.TryGetStatus(active.StatusId, out StatusEffectData status)
                 ? speed * StatusMeter.SpeedMultiplier(status, active.Stacks)
@@ -98,6 +101,7 @@ namespace Arena.Combat
         public void Apply(FighterState state)
         {
             _state = state;
+            if (IsStunned) _moves.Interrupt();
             if (state.CancellableComboId == null) _hideCancelSeconds = 0f;
             if (state.UltimatePercent < FullCharge) _hideUltimateSeconds = 0f;
         }
@@ -121,6 +125,7 @@ namespace Arena.Combat
 
         private bool CanUse(CombatInput input) =>
             IsAlive
+            && !IsStunned
             && (!IsInBurnout || _catalog.Fatigue.InputsAllowedInBurnout.Contains(input))
             && (input != CombatInput.Ultimate || UltimatePercent >= FullCharge);
 

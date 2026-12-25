@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Acqua_MulinelloDAcqua
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: acqua.mulinello_d_acqua
+  displayName: Mulinello d'Acqua
+  dataVersion: 1
+  input: 4
+  description: "Un mulinello ti gira intorno per 5 secondi: recuperi Vita pari al 5% di tutto il danno che infliggi, compresi danni nel tempo e combo."
+  windupSeconds: 0.05
+  recoverySeconds: 0.25
+  delivery: 3
+  damage: 0
+  rangeMeters: 0
+  radiusMeters: 1.4
+  metersPerSecond: 0
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 0
+  lengthMeters: 0
+  coneDegrees: 0
+  heightMeters: 0
+  lingering:
+    seconds: 5
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+    healPercent: 5
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  attached:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    stuns: 0
+    linksToUser: 0
+    prefab: {fileID: 0}
+    endPrefab: {fileID: 0}
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
+  effectPrefab: {fileID: 100, guid: 09b4da4b84f8d11363e8214f838a3ec3, type: 3}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: fe6642b839e745c52548e16ce5e92724, type: 3}
+  preview: {fileID: 32900000, guid: 4b517c12186643c827bb59faa5c37e70, type: 3}

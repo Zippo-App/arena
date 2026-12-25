@@ -96,13 +96,18 @@ namespace Arena.Gameplay
                     OnRemoteMove(message);
                     break;
                 case MatchMessage.Push:
-                    LocalBody.Push(message.Vector(), message.Float(), message.Float(), message.Float());
+                    LocalBody.Push(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
                     break;
                 case MatchMessage.Slam:
                     LocalBody.Slam();
                     break;
                 case MatchMessage.Pull:
                     LocalBody.Pull(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
+                    break;
+                case MatchMessage.Attach:
+                    FighterBody owner = MatchMessages.ItemAt(Bodies, message.Byte());
+                    AbilityData ability = MatchMessages.ItemAt(CharacterOf(owner).AllAbilities, message.Byte());
+                    Attacks.Attach(owner, ability, MatchMessages.ItemAt(Bodies, message.Byte()));
                     break;
                 case MatchMessage.Correction:
                     LocalBody.Teleport(message.Vector());

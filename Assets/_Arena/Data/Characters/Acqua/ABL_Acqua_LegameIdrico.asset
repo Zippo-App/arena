@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Acqua_LegameIdrico
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: acqua.legame_idrico
+  displayName: Legame Idrico
+  dataVersion: 1
+  input: 3
+  description: "Un getto che, se colpisce, ti lega al nemico con un raggio d'acqua per 1,5 secondi: 35 danni ogni mezzo secondo."
+  windupSeconds: 0.15
+  recoverySeconds: 0.35
+  delivery: 2
+  damage: 0
+  rangeMeters: 24
+  radiusMeters: 0.35
+  metersPerSecond: 50
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 0
+  lengthMeters: 0
+  coneDegrees: 0
+  heightMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+    healPercent: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  attached:
+    seconds: 1.5
+    tickSeconds: 0.5
+    tickDamage: 35
+    finalDamage: 0
+    stuns: 0
+    linksToUser: 1
+    prefab: {fileID: 100, guid: 1563f2f2150108701d54af2c1cd2f1e1, type: 3}
+    endPrefab: {fileID: 0}
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 100, guid: d922688f0725bc5db4f45989627725f1, type: 3}
+  effectPrefab: {fileID: 100, guid: 2f29af460eb195866e89d697007ecdc5, type: 3}
+  impactPrefab: {fileID: 100, guid: 3597472044c37f37f94980ce0ec3e19c, type: 3}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: a2f8e3e3c255527fb1cfe2d47cb427c8, type: 3}
+  preview: {fileID: 32900000, guid: faa3913cb4f9e2afa1c891d56428067a, type: 3}

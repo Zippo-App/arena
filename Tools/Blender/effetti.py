@@ -2,16 +2,17 @@
 
 Meshes are 1 m wide and stand on the ground (z up, -y forward). The shader Arena/Effect reads:
   color      flat color; alpha 1 is light, 0 is lit by the sun
-  uv.y       what it is made of: 0 solid, 0.5 smoke, 1 fire, from 2 wind
+  uv.y       what it is made of: 0 solid, 0.5 smoke, 1 fire, 1.7 water, 1.9 skin of a bubble, from 2 wind
   uv.x       solid: how much light comes out of the cracks; smoke and fire: 0 at the root, 1 at the tip
 For fire, alpha says where it burns to: 0 upwards, 1 backwards (projectiles).
 Wind is a band of threads that run along it. uv.x goes from its tail to its head, alpha from one border to the other,
 and uv.y - 2 is how many metres of threads there are. The part after the comma, in 64ths, makes each band different.
+Water is a closed shape. uv.x is where there is foam, alpha where it flows to: 0 downwards, 1 backwards.
 
   blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
   blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 
-The shapes of Aria have their own file: same commands with VFX_FormeAria_v002.blend.
+The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v002.blend and VFX_FormeAcqua_v001.blend.
 """
 import math
 import os
@@ -31,8 +32,11 @@ DUST, SOOT = (.52, .50, .46), (.31, .28, .30)
 # Air has no colour of its own: white threads, and the dust and the dry leaves that it carries. Blue, yellow, violet and green belong to other elements.
 WIND, GUST, SAND = (.97, .96, .92), (.80, .78, .72), (.72, .67, .57)
 LEAVES = ((.70, .46, .18), (.50, .35, .17), (.52, .49, .44))
-SOLID, SMOKE, BURN, AIR = 0.0, .5, 1.0, 2.0
-AIR_SHAPES = {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'}
+# Water is blue and turquoise, never grey, so it cannot be taken for air.
+WATER, AQUA, DEEP = (.10, .52, .92), (.14, .74, .94), (.05, .30, .74)
+SOLID, SMOKE, BURN, LIQUID, SKIN, AIR = 0.0, .5, 1.0, 1.7, 1.9, 2.0
+OWN_FILES = {'FormeAria': {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'},
+             'FormeAcqua': {'WaterBolt', 'WaterBurst', 'WaterCrown', 'WaterWhip', 'WaterRing', 'WaterColumn', 'WaterWhirl', 'WaterWave', 'WaterSurge', 'WaterRope', 'WaterBubble', 'WaterGather', 'WaterTrail', 'WaterDrips', 'Drop', 'Foam'}}
 
 
 class Shape:
@@ -42,6 +46,10 @@ class Shape:
     def add(self, points, faces, color, glow=0, kind=SOLID, height=0.0):
         """Height is one number, or one for each point."""
         first = len(self.points)
+        if kind == LIQUID:                                 # closed: the faces must look outwards, for the ink around it
+            corners = [Vector(p) for p in points]
+            if sum(corners[f[0]].dot(corners[f[i]].cross(corners[f[i + 1]])) for f in faces for i in range(1, len(f) - 1)) < 0:
+                faces = [f[::-1] for f in faces]
         self.points += [tuple(p) for p in points]
         self.heights += list(height) if isinstance(height, (list, tuple)) else [height] * len(points)
         for i, face in enumerate(faces):
@@ -50,7 +58,8 @@ class Shape:
             self.kinds.append(kind)
 
     def build(self, name):
-        if (name in AIR_SHAPES) != ('FormeAria' in OUT):
+        file = next((f for f, names in OWN_FILES.items() if name in names), 'Forme')
+        if not os.path.basename(OUT).startswith(f'VFX_{file}_'):
             return
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.points, [], self.faces)
@@ -705,6 +714,262 @@ for i in range(7):
     band(m, q, lambda t: (x + bend * math.sin(t * 3), 1.05 - 2.1 * t, z + .08 * math.sin(t * 4 + i)), .20, (WIND, GUST)[i % 2], 2, lambda t: (x, 0, .25), 8)
 m.build('AirDash')
 
+# ---------------------------------------------------------------- Acqua
+
+def smooth(knots, t):
+    """A soft curve through some points."""
+    t = max(0, min(1, t)) * (len(knots) - 1)
+    i = min(int(t), len(knots) - 2)
+    t -= i
+    a, b, c, d = (Vector(knots[max(0, min(len(knots) - 1, k))]) for k in (i - 1, i, i + 1, i + 2))
+    return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * .5
+
+
+def stream(shape, place, radius, color, foam=lambda t: 0, backwards=1.0, steps=16, sides=8, metres=(1, 1, 1), thin=1.0, closed=False, up=(0, 0, 1), kind=LIQUID):
+    """A closed jet along place(t). Radius is in metres, and metres says how much the game stretches the shape on each axis.
+    Thin is the thickness along up, with 1 for a round jet."""
+    place3 = lambda t: Vector(p * m for p, m in zip(place(t % 1 if closed else max(0, min(1, t))), metres))
+    points, heights = [], []
+    count = steps if closed else steps + 1
+    for k in range(count):
+        t = k / steps
+        a, b = (t - .01, t + .01) if closed else (max(0, t - .01), min(1, t + .01))
+        d = (place3(b) - place3(a)).normalized()
+        s = d.cross(Vector(up)).normalized()
+        n = s.cross(d)
+        for i in range(sides):
+            c = i * TURN / sides
+            p = place3(t) + (s * math.cos(c) + n * math.sin(c) * thin) * max(.004, radius(t))
+            points.append([v / m for v, m in zip(p, metres)])
+            heights.append(foam(t))
+    faces = [[k * sides + i, (k + 1) % count * sides + i, (k + 1) % count * sides + (i + 1) % sides, k * sides + (i + 1) % sides] for k in range(steps) for i in range(sides)]
+    if not closed:
+        faces += [list(range(sides)), [steps * sides + i for i in range(sides)][::-1]]
+    shape.add(points, faces, color, backwards, kind, heights)
+
+
+def turned(shape, profile, color, foam, backwards=0.0, sides=24, wobble=lambda a, t: 1, axis='z', loop=False):
+    """A shape turned around z, or around the direction of a projectile. Profile is a list of (radius, height)."""
+    points, heights = [], []
+    for k, (r, h) in enumerate(profile):
+        t = k / (len(profile) - 1)
+        for i in range(sides):
+            a = i * TURN / sides
+            w = r * wobble(a, t)
+            x, y = math.cos(a) * w, math.sin(a) * w
+            points.append((x, y, h) if axis == 'z' else (x, h, y))
+            heights.append(foam(a, t))
+    n = len(profile)
+    faces = [[k * sides + i, k * sides + (i + 1) % sides, (k + 1) % n * sides + (i + 1) % sides, (k + 1) % n * sides + i] for k in range(n if loop else n - 1) for i in range(sides)]
+    if not loop:
+        faces += [list(range(sides))[::-1], [(n - 1) * sides + i for i in range(sides)]]
+    shape.add(points, faces if axis == 'z' else [f[::-1] for f in faces], color, backwards, LIQUID, heights)
+
+
+def drop(shape, at, size, color, foam=0.0, direction=(0, 0, 1), backwards=0.0, long=1.0, sides=6):
+    """Round in front and pointed behind: direction is where the point is."""
+    d = Vector(direction).normalized()
+    s = d.orthogonal().normalized()
+    u = d.cross(s)
+    points, heights = [Vector(at) - d * size], [foam]
+    for t in (.12, .32, .55, .78):
+        r = size * math.sin(math.pi * t ** .72) * .92
+        for i in range(sides):
+            a = i * TURN / sides
+            points.append(Vector(at) + d * size * (-1 + t * (2.1 + long)) + (s * math.cos(a) + u * math.sin(a)) * r)
+            heights.append(foam)
+    points.append(Vector(at) + d * size * (1.1 + long))
+    heights.append(foam)
+    faces = [[0, 1 + (i + 1) % sides, 1 + i] for i in range(sides)]
+    faces += [[1 + k * sides + i, 1 + k * sides + (i + 1) % sides, 1 + (k + 1) * sides + (i + 1) % sides, 1 + (k + 1) * sides + i] for k in range(3) for i in range(sides)]
+    faces += [[1 + 3 * sides + i, 1 + 3 * sides + (i + 1) % sides, len(points) - 1] for i in range(sides)]
+    shape.add(points, faces, color, backwards, LIQUID, heights)
+
+
+m, q = Shape(), random.Random(101)                          # jet under pressure: a full head, a twisted tail that breaks into drops
+turned(m, [(.40 * math.sin(min(1, t * 2.9 + .09) * math.pi / 2) * (1 - t) ** .62 + .012, -.55 + 2.35 * t) for t in (i / 16 for i in range(17))], WATER,
+       lambda a, t: .75 * t ** 1.4 + (.16 if t < .1 else 0), 1, 18, lambda a, t: 1 + .15 * math.sin(3 * a + t * 9) * min(1, t * 3), 'y')
+for i in range(2):
+    place, _ = screw(i * math.pi, -1.1, lambda t: .10 + .36 * math.sin(math.pi * (.12 + .70 * t)), lambda t: 1.9 - 2.0 * t)
+    stream(m, place, lambda t: .085 * math.sin(math.pi * (.04 + .92 * t)) ** .7, AQUA, lambda t: .62 * (1 - t), 1, 16, 7, up=(.3, .1, 1))
+for i in range(7):
+    a = q.uniform(0, TURN)
+    drop(m, (math.cos(a) * q.uniform(.10, .34), 1.3 + i * .16, math.sin(a) * q.uniform(.10, .34)), q.uniform(.05, .10), (AQUA, WATER)[i % 2], .1, (0, 1, 0), 1)
+m.build('WaterBolt')
+
+m, q = Shape(), random.Random(102)                          # splash: tongues of water that open from the point of the hit
+for i in range(12):
+    d = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(.25, 1))).normalized()
+    side, far, wide = d.orthogonal().normalized() * q.uniform(-.14, .14), q.uniform(.34, .54), q.uniform(.075, .12)
+    stream(m, lambda t: d * far * (.05 + .95 * t) + side * math.sin(t * math.pi) - Vector((0, 0, .10 * t * t)), lambda t: wide * (.85 - .62 * t + .55 * math.exp(-((t - .92) / .10) ** 2)), (WATER, AQUA, DEEP)[i % 3],
+           lambda t: .15 + .75 * t ** 2, 0, 6, 5, up=(.31, .47, .83))
+for i in range(9):
+    d = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, 1))).normalized()
+    drop(m, d * q.uniform(.50, .66), q.uniform(.025, .05), AQUA, .3, -d, 0)
+m.build('WaterBurst')
+
+
+def crown(shape, r0, r1, height, lobes, thick, color, phase=0.0):
+    """The wall of a splash, thick at the foot and with fingers at the top. Height is in metres."""
+    outside = [(t, r0 + (r1 - r0) * t ** 1.7) for t in (i / 5 for i in range(6))]
+    profile = [(r + thick * (1 - t * .75), t * height) for t, r in outside] + [(r - thick * (1 - t * .75) * .5, t * height) for t, r in outside[::-1]]
+    ts = [t for t, _ in outside] + [t for t, _ in outside[::-1]]
+    points, heights, sides = [], [], lobes * 4
+    for (r, h), t in zip(profile, ts):
+        for i in range(sides):
+            a = i * TURN / sides
+            finger = (.5 + .5 * math.cos(a * lobes + phase)) ** 1.6 * (.8 + .2 * math.sin(a * 3 + phase))
+            w = r * (1 + .05 * finger * t)
+            points.append((math.cos(a) * w, math.sin(a) * w, h * (.50 + .62 * finger * t + .10 * (1 - t))))
+            heights.append(.12 + .72 * t ** 2 * (.55 + .45 * finger) + (.45 if t == 0 else 0))
+    n = len(profile)
+    shape.add(points, [[k * sides + i, k * sides + (i + 1) % sides, (k + 1) % n * sides + (i + 1) % sides, (k + 1) % n * sides + i] for k in range(n) for i in range(sides)], color, 0, LIQUID, heights)
+
+
+m, q = Shape(), random.Random(103)                          # crown of a column that hits the ground, metres in height
+crown(m, .30, .47, 1.35, 9, .045, WATER)
+crown(m, .17, .27, 2.1, 5, .045, AQUA, 1.0)
+for i in range(12):
+    a, r = i * TURN / 12 + q.uniform(-.2, .2), q.uniform(.42, .54)
+    first = len(m.points)
+    drop(m, (0, 0, 0), q.uniform(.09, .16), AQUA, .3, (0, 0, -1))
+    for k in range(first, len(m.points)):                   # the game stretches it on the ground, about five times
+        x, y, z = m.points[k]
+        m.points[k] = (math.cos(a) * r + x / 5, math.sin(a) * r + y / 5, 1.0 + .75 * ((i * .618) % 1) + z)
+m.build('WaterCrown')
+
+m, q = Shape(), random.Random(104)                          # lash: from the hand, wide around the front, with a curled tip
+METRES = (7.4, 9.0, 1.0)
+lash = [(.02, -.04, 1.25), (.17, -.22, 1.10), (.38, -.52, .85), (.44, -.80, 1.15), (.22, -.96, 1.60), (-.10, -1.0, 1.35), (-.38, -.90, 1.20), (-.49, -.74, 1.40), (-.47, -.60, 1.75)]
+stream(m, lambda t: smooth(lash, t), lambda t: .12 + .36 * math.sin(math.pi * min(1, t * 1.05)) ** 1.2 * (1 - .35 * t), WATER, lambda t: .10 + .70 * max(0, t - .45) / .55, 1, 36, 8, METRES)
+stream(m, lambda t: smooth(lash, .04 + .90 * t) + Vector((.035 * math.cos(t * 26), .028 * math.cos(t * 26), .30 * math.sin(t * 26))), lambda t: .085 * math.sin(math.pi * (.05 + .9 * t)) ** .5, AQUA, lambda t: .5, 1, 44, 5, METRES)
+for k, (r, wide, color, z) in enumerate(((.89, 1.25, AQUA, .62), (.72, 1.25, DEEP, .34))):       # the water it throws from the ground
+    at = lambda t: (math.sin(math.radians(27 - 54 * t)) * r * 1.03, -math.cos(math.radians(27 - 54 * t)) * r, z + .10 * math.sin(t * 9 + k))
+    stream(m, at, lambda t: wide * math.sin(math.pi * (.03 + .94 * t)) ** .8 * (.55 + .45 * t), color, lambda t: .18 + .42 * t, 1, 22, 10, METRES, .30)
+for i in range(16):
+    t = (i + .5) / 16
+    p = smooth(lash, .35 + .65 * t)
+    d = Vector((p.x * METRES[0], p.y * METRES[1], 0)).normalized()
+    first = len(m.points)
+    drop(m, (0, 0, 0), q.uniform(.05, .13), (AQUA, WATER)[i % 2], .15, -d)
+    for k in range(first, len(m.points)):
+        v = Vector(m.points[k]) + d * q.uniform(.3, .32) * (1 + i % 3)
+        m.points[k] = (p.x + v.x / METRES[0], p.y + v.y / METRES[1], p.z + v.z + .25 * math.sin(i * 2.4))
+m.build('WaterWhip')
+
+m, q = Shape(), random.Random(105)                          # signal on the ground: ripples that close, one inside the other
+METRES = (5, 5, 1)
+for r, w, color in ((.485, .085, AQUA), (.34, .06, WATER), (.17, .05, AQUA)):
+    stream(m, lambda t: (math.cos(t * TURN) * r, math.sin(t * TURN) * r, .05), lambda t: w * (1 + .35 * math.sin(t * TURN * 5 + r * 9)), color, lambda t: .34 + .22 * math.sin(t * TURN * 4 + r * 20), 0, 30, 5, METRES, .7, True)
+for i in range(6):
+    a = i * TURN / 6 + .3
+    out = Vector((math.cos(a), math.sin(a), 0))
+    stream(m, lambda t: out * (.45 - .09 * t) + Vector((0, 0, .05)), lambda t: .12 * (1 - t) + .01, WATER, lambda t: .2, 0, 4, 6, METRES, .5)
+m.build('WaterRing')
+
+m, q = Shape(), random.Random(106)                          # column that hangs from its top, so it grows downwards. Metres in height
+HIGH = 7.0
+turned(m, [((.40 - .10 * math.sin(math.pi * min(1, t * 1.15)) + .16 * max(0, t - .86) / .14) * (.25 if t == 0 else 1), -HIGH * t) for t in (i / 22 for i in range(23))][::-1], WATER,
+       lambda a, t: .62 * max(0, 1 - t * 7) + .75 * max(0, t - .72) / .28 + .06, 0, 24, lambda a, t: 1 + .10 * math.sin(5 * a + t * 5) + .05 * math.sin(9 * a - t * 8))
+for i in range(4):                                          # jets that turn around it
+    place, _ = turning(i * TURN / 4, .55, lambda t: .40 - .06 * math.sin(math.pi * t), lambda t: -HIGH * (.02 + .97 * t))
+    stream(m, place, lambda t: .30 * math.sin(math.pi * (.04 + .90 * t)) ** .6, AQUA if i % 2 else DEEP, lambda t: .15 + .35 * t ** 3, 0, 14, 6, (4.4, 4.4, 1), up=(.2, .1, 0))
+m.build('WaterColumn')
+
+m, q = Shape(), random.Random(107)                          # whirl around who heals: three arms that rise, open so the body is seen
+METRES = (2.8, 2.8, 1)
+for i in range(3):
+    place, _ = turning(i * TURN / 3, .62, lambda t: .47 - .10 * t, lambda t: .12 + 1.15 * t ** 1.3)
+    stream(m, place, lambda t: .17 * math.sin(math.pi * (.06 + .90 * t)) ** .7 * (1.1 - .5 * t), (WATER, AQUA, WATER)[i], lambda t: .12 + .62 * t ** 3, 1, 18, 7, METRES)
+    place, _ = turning(i * TURN / 3 + .9, .45, lambda t: .50, lambda t: .45 + .30 * t)
+    stream(m, place, lambda t: .055 * math.sin(math.pi * (.05 + .9 * t)), AQUA, lambda t: .55, 1, 12, 5, METRES)
+stream(m, lambda t: (math.cos(t * TURN) * .47, math.sin(t * TURN) * .47, .04), lambda t: .13 * (1 + .3 * math.sin(t * TURN * 6)), DEEP, lambda t: .40 + .25 * math.sin(t * TURN * 6), 1, 36, 6, METRES, .5, True)
+m.build('WaterWhirl')
+
+
+def wave(name, seed, wide, high, deep, slices):
+    """A wave that breaks towards -y: 1 m wide and deep for the game, that stretches it, and metres in height."""
+    shape, q = Shape(), random.Random(seed)
+    outline = [(.50, -.05, .1), (.34, .20, 0), (.17, .58, 0), (.02, .87, .15), (-.13, 1.0, .55), (-.30, .985, .80), (-.42, .86, .95), (-.45, .74, 1.0), (-.36, .79, .70), (-.24, .80, .25), (-.13, .62, 0), (-.10, .38, 0), (-.18, .17, .15), (-.34, .07, .60), (-.50, -.05, .95)]
+    rows, points, heights = 28, [], []
+    for i in range(slices + 1):
+        s = i / slices
+        x, edge = s - .5, math.sin(math.pi * min(1, min(s, 1 - s) * 5) / 2)
+        k = (.22 + .78 * edge) * (1 + .055 * math.sin(s * wide * 1.9 + 1) + .035 * math.sin(s * wide * 4.7))
+        curl = .72 + .28 * edge + .10 * math.sin(s * wide * 2.6 + 2)
+        for j in range(rows + 1):
+            y, z, foam = smooth(outline, j / rows)
+            top = max(0, min(1, (z - .55) / .3))
+            y = y * (1 + (curl - 1) * top) - (1 - edge) * -.10 * top
+            finger = math.exp(-((j / rows - .50) / .05) ** 2) * (.5 + .5 * math.sin(s * wide * 7.3 + 2 * math.sin(s * wide * 1.7)))
+            points.append((x * (.965 + .035 * (1 - max(0, z))), y - .05 * finger, high * (z * k - .13 * finger)))
+            heights.append(max(0, min(1, foam + .25 * (1 - edge))))
+    n = rows + 1
+    faces = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(slices) for j in range(rows)]
+    faces += [[i * n + rows, i * n, (i + 1) * n, (i + 1) * n + rows] for i in range(slices)]
+    faces += [list(range(n))[::-1], [slices * n + j for j in range(n)]]
+    shape.add(points, faces, WATER, .8, LIQUID, heights)
+    for i in range(int(wide * 3.2)):                        # drops thrown from the crest
+        s = (i + q.uniform(.2, .8)) / (wide * 3.2)
+        first = len(shape.points)
+        drop(shape, (0, 0, 0), q.uniform(.05, .13) * high ** .5 * .7, AQUA, .45, (0, .8, -.5), .8)
+        y, z = q.uniform(-.52, -.30), high * (.92 + q.uniform(-.06, .26)) * (.75 + .25 * math.sin(math.pi * s))
+        for k in range(first, len(shape.points)):
+            v = shape.points[k]
+            shape.points[k] = (s - .5 + v[0] / wide, y + v[1] / deep, z + v[2])
+    shape.build(name)
+
+
+wave('WaterWave', 108, 10, 3.1, 3.2, 44)
+wave('WaterSurge', 109, 3, 1.25, 2.0, 20)
+
+m = Shape()                                                 # rope between two fighters: 1 m long, that the game stretches forward
+METRES = (1, 9, 1)
+stream(m, lambda t: (.03 * math.sin(t * 22), -t, .03 * math.cos(t * 17)), lambda t: .085 + .02 * math.sin(t * 40), WATER, lambda t: .12, 1, 30, 7, METRES)
+for i in range(2):
+    stream(m, lambda t: (math.cos(t * TURN * 3.5 + i * math.pi) * .15 * math.sin(math.pi * (.03 + .94 * t)) ** .4, -t, math.sin(t * TURN * 3.5 + i * math.pi) * .15 * math.sin(math.pi * (.03 + .94 * t)) ** .4),
+           lambda t: .045, AQUA, lambda t: .30 + .25 * i, 1, 44, 5, METRES)
+m.build('WaterRope')
+
+m, q = Shape(), random.Random(110)                          # bubble that closes around the enemy: a skin, and two streams that turn on it
+ball(m, (0, 0, 0), (.5, .5, .5), AQUA, SKIN, 3, 0)
+m.heights = [0.0 for _ in m.heights]
+for i, (tilt, w) in enumerate(((.35, .030), (-.75, .022))):
+    turn = Matrix.Rotation(tilt, 3, 'X') @ Matrix.Rotation(i * .8, 3, 'Y')
+    stream(m, lambda t: turn @ Vector((math.cos(t * TURN * .8) * .492, math.sin(t * TURN * .8) * .492, .05 * math.sin(t * TURN * 2))), lambda t: w * math.sin(math.pi * (.04 + .92 * t)) ** .6, (WATER, AQUA)[i], lambda t: .15 + .5 * t ** 2, 1, 34, 6, up=turn @ Vector((0, 0, 1)))
+for i in range(7):
+    d = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, 1))).normalized() * q.uniform(.28, .42)
+    ball(m, d, (.035 + .012 * (i % 3),) * 3, AQUA, SKIN, 1, 0)
+m.build('WaterBubble')
+
+m, q = Shape(), random.Random(111)                          # water that gathers in the hands before a strong move
+for i in range(4):
+    turn = Matrix.Rotation(i * TURN / 4, 3, 'Z') @ Matrix.Rotation(.5 * (-1) ** i, 3, 'X')
+    stream(m, lambda t: turn @ Vector((math.cos(t * 3.4) * (.55 - .46 * t), math.sin(t * 3.4) * (.55 - .46 * t), .10 * math.sin(t * 5))), lambda t: .012 + .075 * t ** 1.2, (WATER, AQUA)[i % 2], lambda t: .45 * (1 - t), 1, 16, 7)
+drop(m, (0, 0, 0), .13, WATER, .1, (0, 0, 1), 0, .2, 12)
+m.build('WaterGather')
+
+m = Shape()                                                 # what a dash leaves: a puddle that is still moving, metres in height
+METRES = (1.8, 1.8, 1)
+rim = [.40 + .07 * math.sin(i * TURN / 26 * 3 + 1) + .035 * math.sin(i * TURN / 26 * 7) for i in range(26)]
+points, heights = [(0, 0, .055)], [0]
+for k, (f, z, foam) in enumerate(((.55, .055, .05), (.86, .075, .35), (1.0, .055, .80), (1.06, -.03, .85))):
+    points += [(math.cos(i * TURN / 26) * rim[i] * f, math.sin(i * TURN / 26) * rim[i] * f, z) for i in range(26)]
+    heights += [foam] * 26
+m.add(points, [[0, 1 + i, 1 + (i + 1) % 26] for i in range(26)] + [[1 + k * 26 + i, 1 + (k + 1) * 26 + i, 1 + (k + 1) * 26 + (i + 1) % 26, 1 + k * 26 + (i + 1) % 26] for k in range(3) for i in range(26)], WATER, 1, LIQUID, heights)
+for i in range(3):
+    a = i * TURN / 3 + .5
+    c = Vector((math.cos(a) * .17, math.sin(a) * .17, .08))
+    stream(m, lambda t: c + Vector((math.cos(t * TURN) * (.07 + .02 * i), math.sin(t * TURN) * (.07 + .02 * i), 0)), lambda t: .022, AQUA, lambda t: .45, 1, 18, 5, METRES, .8, True)
+m.build('WaterTrail')
+
+m, q = Shape(), random.Random(113)                          # on a wet enemy: drops that hang around the body and run down. Metres
+for i in range(9):
+    a = i * TURN * .382
+    drop(m, (math.cos(a) * .42, math.sin(a) * .42, .35 + i * .16), .045 + .018 * (i % 3), (AQUA, WATER)[i % 2], .05, (0, 0, 1), 0, 1.4)
+stream(m, lambda t: (math.cos(t * TURN) * .46, math.sin(t * TURN) * .46, .03), lambda t: .05 * (1 + .4 * math.sin(t * TURN * 5)), WATER, lambda t: .40, 0, 30, 6, thin=.6, closed=True)
+m.build('WaterDrips')
+
 # ---------------------------------------------------------------- small pieces, thrown in many
 
 m = Shape()
@@ -724,6 +989,13 @@ m.build('Wisp')
 m = Shape()
 leaf(m, random.Random(8), (0, 0, 0), 1)
 m.build('Leaf')
+m = Shape()
+drop(m, (0, -.22, 0), .28, AQUA, 0, (0, 1, 0), 1, .5)
+m.build('Drop')
+m = Shape()
+ball(m, (0, 0, 0), (.5, .5, .5), AQUA, LIQUID, 1)
+m.heights = [.9 for _ in m.heights]
+m.build('Foam')
 for name, color in (('Smoke', SOOT), ('Dust', DUST), ('Puff', SAND)):
     m = Shape()
     ball(m, (0, 0, 0), (.5, .5, .5), color, SMOKE, 2)

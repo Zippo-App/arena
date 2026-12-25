@@ -141,9 +141,9 @@ namespace Arena.Gameplay
             _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
         }
 
-        /// <summary>What stays around the bot is wasted on a distant target.</summary>
+        /// <summary>What stays around the bot is wasted on a distant target, unless it heals.</summary>
         private static bool Reaches(AbilityData ability, float distance) =>
-            !ability.IsAroundUser || distance <= ability.RadiusMeters;
+            !ability.IsAroundUser || ability.Lingering.HealPercent > 0f || distance <= ability.RadiusMeters;
 
         private void ChooseSequence(float distance)
         {

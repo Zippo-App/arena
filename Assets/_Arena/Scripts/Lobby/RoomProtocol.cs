@@ -22,7 +22,7 @@ namespace Arena.Lobby
     internal static class RoomProtocol
     {
         /// <summary>To increase whenever a message changes, so that different builds do not mix.</summary>
-        public const int Version = 7;
+        public const int Version = 8;
 
         public static PacketWriter Begin(RoomMessage message) => new PacketWriter().Byte((int)message);
 

@@ -52,7 +52,8 @@ namespace Arena.Data
 
         /// <summary>The effects of all the characters. The order is the same on every machine.</summary>
         public IReadOnlyList<StatusEffectData> Statuses =>
-            characters.Where(character => character.StatusEffect != null).Select(character => character.StatusEffect).Distinct().ToList();
+            characters.SelectMany(character => new[] { character.StatusEffect, character.StunEffect })
+                .Where(status => status != null).Distinct().ToList();
 
         public bool TryGetStatus(string id, out StatusEffectData status) => TryFind(Statuses.ToList(), id, out status);
 
