@@ -6,7 +6,7 @@ Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto 
 
 | Tasto | Abilità | Danno | Come funziona |
 |---|---|---|---|
-| | **Corrente** | | Le abilità che **sollevano** lasciano il nemico In Aria, fino a terra: scende più lento del 40%. Aria lo è anche con un salto normale, ma scende a velocità piena |
+| | **Corrente** | | Chi è **sollevato o in volo** è In Aria fino a terra, Aria compresa. Un nemico sollevato da un'abilità scende più lento del 40% |
 | Shift | Schivata | | Da terra scatto di 6 m. In volo scatto di 4 m che resta alla stessa altezza e finisce con un salto potenziato (2,4 m) con capriola |
 | MS | Attacco Base | 28 | Colpo d'aria veloce, 24 m |
 | MD | Attacco Pesante | 60 | Cono lungo 12 m, spinge di 1 m. Muri e pilastri coprono |
@@ -19,7 +19,7 @@ Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto 
 
 ## Come abbiamo letto il kit
 
-- **Sollevano** Turbolenza, Tornado, Fionda Barometrica e l'esplosione dell'Occhio del Ciclone. Un nemico che salta da solo non è In Aria, quindi Turbolenza lo solleva e non lo schianta.
+- **Sollevano** Turbolenza, Tornado, Fionda Barometrica e l'esplosione dell'Occhio del Ciclone. Anche un nemico che salta o cade è In Aria, quindi Turbolenza lo schianta. La discesa lenta vale solo per chi è stato sollevato da un'abilità.
 - **Danni del Tornado**: Faglia Tettonica fa 300, Meteora 340 se si resta nel fuoco. Con 8 colpi da 40 il Tornado arriva a 320, ma solo a chi non ne esce.
 - **Proiettili semplici** sono quelli di MS e MD. Le abilità speciali e le strutture scagliate da Terra attraversano la bolla.
 - L'Occhio del Ciclone attira solo chi era dentro quando è comparso. L'esplosione colpisce chiunque sia nel raggio.

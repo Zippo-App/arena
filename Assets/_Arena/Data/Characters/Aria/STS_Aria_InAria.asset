@@ -15,7 +15,7 @@ MonoBehaviour:
   id: aria.in_aria
   displayName: Corrente
   dataVersion: 1
-  description: "Le abilit\xE0 che sollevano lasciano il nemico In Aria: scende pi\xF9 lento del 40%. Aria lo \xE8 anche con un salto normale, ma scende a velocit\xE0 piena."
+  description: "Chi \xE8 sollevato o in volo \xE8 In Aria, e lo \xE8 anche Aria. Un nemico sollevato da un'abilit\xE0 scende a terra pi\xF9 lento del 40%."
   durationSeconds: 0.15
   maxStacks: 1
   groundSeconds: 0

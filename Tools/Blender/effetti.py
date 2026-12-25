@@ -838,23 +838,10 @@ for i in range(12):
         m.points[k] = (math.cos(a) * r + x / 5, math.sin(a) * r + y / 5, 1.0 + .75 * ((i * .618) % 1) + z)
 m.build('WaterCrown')
 
-m, q = Shape(), random.Random(104)                          # lash: from the hand, wide around the front, with a curled tip
+m, q = Shape(), random.Random(104)                          # lash: one clean curve from the hand, wide around the front. Nothing else, so it reads at once
 METRES = (7.4, 9.0, 1.0)
-lash = [(.02, -.04, 1.25), (.17, -.22, 1.10), (.38, -.52, .85), (.44, -.80, 1.15), (.22, -.96, 1.60), (-.10, -1.0, 1.35), (-.38, -.90, 1.20), (-.49, -.74, 1.40), (-.47, -.60, 1.75)]
-stream(m, lambda t: smooth(lash, t), lambda t: .12 + .36 * math.sin(math.pi * min(1, t * 1.05)) ** 1.2 * (1 - .35 * t), WATER, lambda t: .10 + .70 * max(0, t - .45) / .55, 1, 36, 8, METRES)
-stream(m, lambda t: smooth(lash, .04 + .90 * t) + Vector((.035 * math.cos(t * 26), .028 * math.cos(t * 26), .30 * math.sin(t * 26))), lambda t: .085 * math.sin(math.pi * (.05 + .9 * t)) ** .5, AQUA, lambda t: .5, 1, 44, 5, METRES)
-for k, (r, wide, color, z) in enumerate(((.89, 1.25, AQUA, .62), (.72, 1.25, DEEP, .34))):       # the water it throws from the ground
-    at = lambda t: (math.sin(math.radians(27 - 54 * t)) * r * 1.03, -math.cos(math.radians(27 - 54 * t)) * r, z + .10 * math.sin(t * 9 + k))
-    stream(m, at, lambda t: wide * math.sin(math.pi * (.03 + .94 * t)) ** .8 * (.55 + .45 * t), color, lambda t: .18 + .42 * t, 1, 22, 10, METRES, .30)
-for i in range(16):
-    t = (i + .5) / 16
-    p = smooth(lash, .35 + .65 * t)
-    d = Vector((p.x * METRES[0], p.y * METRES[1], 0)).normalized()
-    first = len(m.points)
-    drop(m, (0, 0, 0), q.uniform(.05, .13), (AQUA, WATER)[i % 2], .15, -d)
-    for k in range(first, len(m.points)):
-        v = Vector(m.points[k]) + d * q.uniform(.3, .32) * (1 + i % 3)
-        m.points[k] = (p.x + v.x / METRES[0], p.y + v.y / METRES[1], p.z + v.z + .25 * math.sin(i * 2.4))
+lash = [(.02, -.04, 1.25), (.20, -.20, 1.20), (.40, -.48, 1.12), (.42, -.78, 1.10), (.20, -.97, 1.12), (-.12, -1.0, 1.16), (-.38, -.90, 1.22), (-.50, -.74, 1.34)]
+stream(m, lambda t: smooth(lash, t), lambda t: .10 + .30 * math.sin(math.pi * min(1, t * 1.05)) ** 1.2 * (1 - .35 * t), WATER, lambda t: .08 + .74 * max(0, t - .62) / .38, 1, 40, 8, METRES)
 m.build('WaterWhip')
 
 m, q = Shape(), random.Random(105)                          # signal on the ground: ripples that close, one inside the other

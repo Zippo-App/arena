@@ -716,9 +716,8 @@ namespace Arena.Gameplay
             return effect.Moves ? HitMotion.Push : HitMotion.None;
         }
 
-        /// <summary>It has the status of who flies. One that has just landed can still have it for a moment.</summary>
-        private static bool IsInAir(FighterBody target, StatusEffectData status) =>
-            status != null && status.MarksAirborne && target.IsAirborne && target.Fighter.Statuses.Any(active => active.StatusId == status.Id);
+        /// <summary>Lifted, thrown, jumping or falling: for the master of the air it is all the same.</summary>
+        private static bool IsInAir(FighterBody target, StatusEffectData status) => status != null && status.MarksAirborne && target.IsAirborne;
 
         private StatusEffectData StatusOf(FighterBody owner) => _characterOf(owner).StatusEffect;
 

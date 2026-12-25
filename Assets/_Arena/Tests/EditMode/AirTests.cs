@@ -110,7 +110,7 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void Turbulence_OnAnOrdinaryJump_Lifts()
+        public void Turbulence_OnAnOrdinaryJump_Slams()
         {
             PlaceOnGround(10f);
             Raise(Enemy, 1.2f);
@@ -118,8 +118,8 @@ namespace Arena.Tests
             Launch(Owner, Ability("turbolenza"), new Vector3(1000f, 0f, 10f));
             Wait(1f);
 
-            Assert.AreEqual(80f, Hits.Single().Damage);
-            Assert.AreEqual(HitMotion.Push, Hits.Single().Motion);
+            Assert.AreEqual(115f, Hits.Single().Damage);
+            Assert.AreEqual(HitMotion.Slam, Hits.Single().Motion);
         }
 
         [Test]

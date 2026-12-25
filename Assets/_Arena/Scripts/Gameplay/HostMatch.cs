@@ -204,8 +204,9 @@ namespace Arena.Gameplay
         }
 
         /// <summary>
-        /// The status of who flies lasts until the ground. It is for who was lifted, and for the master of the air
-        /// also after an ordinary jump. It goes to everybody with the other values, so guests see it too.
+        /// The status of who flies lasts until the ground. It is for the master of the air and for their enemies,
+        /// also after an ordinary jump. Only who was lifted by an ability comes down more slowly.
+        /// It goes to everybody with the other values, so guests see it too.
         /// </summary>
         private void TickAir(FighterBody body, float deltaSeconds)
         {
@@ -217,9 +218,16 @@ namespace Arena.Gameplay
                 else _lifted.Remove(body);
             }
 
-            StatusEffectData own = CharacterOf(body).StatusEffect;
-            if (isAirborne && own != null && own.MarksAirborne && !_lifted.ContainsKey(body))
-                FighterOf(body).AddStatus(own, 1, body.Fighter.PlayerId);
+            if (!isAirborne || _lifted.ContainsKey(body)) return;
+            FighterBody master = MarksAirborne(body) ? body
+                : Bodies.FirstOrDefault(other => other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other));
+            if (master != null) FighterOf(body).AddStatus(CharacterOf(master).StatusEffect, 1, master.Fighter.PlayerId);
+        }
+
+        private bool MarksAirborne(FighterBody body)
+        {
+            StatusEffectData status = CharacterOf(body).StatusEffect;
+            return status != null && status.MarksAirborne;
         }
 
         protected override void OnStepped(GroundContact contact)

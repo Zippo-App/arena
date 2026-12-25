@@ -209,9 +209,12 @@ Shader "Arena/Effect"
                 half3 ambient = ArenaAmbient(_ShadowTint.rgb, ArenaBounceTint(_ShadowTint.rgb), normal.y, 0);
                 half3 light = lerp(ambient, half3(1, 1, 1), lit) * sun.color + ArenaLamps(input.positionWS, normal) * 1.6h;
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
-                half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, light)
-                    : input.uvAndFog.y < 1.5 ? Torn(input, color, light)
-                    : input.uvAndFog.y < 1.95 ? Water(input, color, light, sun.direction) : Wind(input, color, light);
+                // Never choose with "?": HLSL runs every side of it, so the holes of one material would open in all the others.
+                half3 result;
+                if (input.uvAndFog.y < 0.25) result = Solid(input, color, light);
+                else if (input.uvAndFog.y < 1.5) result = Torn(input, color, light);
+                else if (input.uvAndFog.y < 1.95) result = Water(input, color, light, sun.direction);
+                else result = Wind(input, color, light);
                 // Soft on the faces, stronger where the shape turns away.
                 half turned = 1.0h - abs(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
                 result = lerp(result, _HighlightColor.rgb, _Highlight * (0.06h + 0.20h * step(0.62h, turned)));

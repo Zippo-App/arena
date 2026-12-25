@@ -49,7 +49,7 @@ MonoBehaviour:
     - {fileID: -623603649343465320, guid: 47c96a0e01f54fa97e615f2aba8c3457, type: 3}
   - ability: {fileID: 11400000, guid: 9f64bdf8eaaaa00b9ea5782146d35147, type: 2}
     clips:
-    - {fileID: -623603649343465320, guid: 3ba9be9f34bd9513329c3537d035f6bf, type: 3}
+    - {fileID: -623603649343465320, guid: 9e9641cf0d9519e667282a967605f255, type: 3}
   - ability: {fileID: 11400000, guid: a4599634bd4ef62cf08a9bcec84a59b3, type: 2}
     clips:
     - {fileID: -623603649343465320, guid: bf83ddd4dec21a1d1134f5d4716f4d78, type: 3}
