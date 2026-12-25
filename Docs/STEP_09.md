@@ -1,6 +1,6 @@
 # Step 9: aggiornamento all'avvio
 
-Versione 0.9.0, su `main`. Nessun tag e nessuna release.
+Versione 0.9.1, su `main`, pubblicata nella release [v0.9.1](https://github.com/Zippo-App/arena/releases/tag/v0.9.1). Il contenuto è quello della 0.9.0: è servita a provare l'aggiornamento.
 
 ## Contenuto
 
@@ -32,10 +32,10 @@ Se il computer si spegne nei pochi secondi della sostituzione, il gioco può non
 
 ## Pubblicare un aggiornamento
 
-1. Alza il numero in **Project Settings > Player > Version**, per esempio `0.9.1`.
+1. Alza il numero in **Project Settings > Player > Version**, per esempio `0.9.2`.
 2. Lancia **Arena > Crea build Windows**.
-3. In https://github.com/Zippo-App/arena/releases/new crea il tag `v0.9.1`.
-4. Allega lo zip creato in `Builds`, senza cambiargli nome: `Arena2.0-v0.9.1-Windows.zip`.
+3. In https://github.com/Zippo-App/arena/releases/new crea il tag `v0.9.2`.
+4. Allega lo zip creato in `Builds`, senza cambiargli nome: `Arena2.0-v0.9.2-Windows.zip`.
 5. Lascia attivo **Set as the latest release** e pubblica.
 
 Tag, nome dello zip e versione del gioco devono avere lo stesso numero, altrimenti il gioco ignora la release. Ignora anche bozze e versioni preliminari (*pre-release*).
@@ -46,9 +46,9 @@ Indirizzo, nome dello zip e tempi di attesa sono in `Data/Gameplay/UPD_Default`.
 
 ## Come provarlo
 
-1. Crea la build 0.9.0, estrai lo zip in una cartella come `Documenti` e avvia il gioco. La Home mostra **Versione 0.9.0**.
-2. Pubblica la 0.9.1 come descritto sopra.
-3. Riapri lo stesso `Arena2.0.exe`.
+1. Tieni una copia del gioco con la versione precedente. La Home mostra il suo numero.
+2. Pubblica la versione nuova come descritto sopra.
+3. Apri `Arena2.0.exe` della copia precedente: si aggiorna e si riapre.
 
 ## Verifiche già fatte fuori da Unity
 
@@ -56,7 +56,7 @@ Indirizzo, nome dello zip e tempi di attesa sono in `Data/Gameplay/UPD_Default`.
 - 175 test superati su una versione ridotta delle funzioni di Unity
 - Sostituzione dei file provata con un programma al posto del gioco, su un sistema che imita Windows (Wine). Casi: riuscita, senza internet, file rovinato, file bloccato, cartella con spazi e accenti.
 
-Non sono provati: Windows vero, lo scaricamento reale da GitHub e il gioco aperto in Unity.
+Su Windows vero il passaggio dalla 0.9.0 alla 0.9.1, scaricata da GitHub, è riuscito il 25 dicembre 2026.
 
 ## Definition of Done
 
@@ -64,7 +64,7 @@ Non sono provati: Windows vero, lo scaricamento reale da GitHub e il gioco apert
 - [ ] **Arena > Valida dati**: 0 errori
 - [ ] **Test Runner > EditMode > Run All**: 175 test superati
 - [ ] Nell'Editor si entra subito nella Home
-- [ ] La build 0.9.0 mostra la versione nella Home
-- [ ] Dalla 0.9.0 si passa alla 0.9.1 riaprendo lo stesso `.exe`
+- [x] La build 0.9.0 mostra la versione nella Home
+- [x] Dalla 0.9.0 si passa alla 0.9.1 riaprendo lo stesso `.exe`
 - [ ] Senza internet si entra nella Home
 - [ ] **Gioca senza aggiornare** interrompe lo scaricamento
