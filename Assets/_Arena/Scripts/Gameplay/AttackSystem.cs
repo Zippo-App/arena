@@ -153,7 +153,8 @@ namespace Arena.Gameplay
             || ability.Delivery == AbilityDelivery.Dive
             || (ability.Delivery == AbilityDelivery.Dash && (ability.Damage > 0f || ability.Trail.Exists));
 
-        public bool AimsAtStructure(FighterBody owner) => FindAimed(owner) != null;
+        /// <summary>What is seen of the own structure under the crosshair, or null.</summary>
+        public GameObject AimedStructure(FighterBody owner) => FindAimed(owner)?.Visual;
 
         /// <summary>Remembers the own structure under the crosshair, if there is one.</summary>
         public void Grab(FighterBody owner) => _grabbed[owner] = FindAimed(owner);

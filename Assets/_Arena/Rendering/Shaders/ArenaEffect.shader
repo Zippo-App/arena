@@ -9,6 +9,8 @@ Shader "Arena/Effect"
         _ShadowTint ("Colore dell'ombra", Color) = (0.68, 0.65, 0.77, 1)
         _Wear ("Usura", Range(0, 1)) = 1
         [HideInInspector] _Dissolve ("Scomparsa", Range(0, 1)) = 0
+        [HideInInspector] _Highlight ("Evidenziata perché si può scagliare", Range(0, 1)) = 0
+        _HighlightColor ("Colore dell'evidenziazione", Color) = (0.59, 0.93, 0.81, 1)
         _OutlineColor ("Contorno", Color) = (0.05, 0.03, 0.06, 1)
         _OutlineWidth ("Spessore del contorno", Range(0, 0.01)) = 0.0018
     }
@@ -22,9 +24,11 @@ Shader "Arena/Effect"
         half4 _BaseColor;
         half4 _ShadowTint;
         half4 _OutlineColor;
+        half4 _HighlightColor;
         half _Glow;
         half _Wear;
         half _Dissolve;
+        half _Highlight;
         float _OutlineWidth;
     CBUFFER_END
 
@@ -144,6 +148,9 @@ Shader "Arena/Effect"
                 half3 light = lerp(ambient, half3(1, 1, 1), lit) * sun.color + ArenaLamps(input.positionWS, normal) * 1.6h;
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
                 half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, light) : Torn(input, color, light);
+                // Soft on the faces, stronger where the shape turns away.
+                half turned = 1.0h - abs(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
+                result = lerp(result, _HighlightColor.rgb, _Highlight * (0.06h + 0.20h * step(0.62h, turned)));
                 return half4(ArenaFog(result, input.positionWS, input.uvAndFog.z, sun), 1);
             }
             ENDHLSL
@@ -171,7 +178,7 @@ Shader "Arena/Effect"
             {
                 Varyings output;
                 float3 position = TransformObjectToWorld(input.positionOS.xyz);
-                float thickness = clamp(distance(position, GetCameraPositionWS()) * _OutlineWidth, 0.004, 0.03);
+                float thickness = clamp(distance(position, GetCameraPositionWS()) * _OutlineWidth, 0.004, 0.03) * (1 + _Highlight);
                 // Glowing parts have no ink around them.
                 position += TransformObjectToWorldNormal(input.normalOS) * thickness * (1 - input.color.a);
                 output.positionCS = TransformWorldToHClip(position);
@@ -185,7 +192,7 @@ Shader "Arena/Effect"
                 // Smoke and fire draw their own ink.
                 clip(0.25 - input.metersOSAndKind.w);
                 ClipSolid(input.metersOSAndKind.xyz, _Dissolve);
-                return half4(MixFog(_OutlineColor.rgb, input.fog), 1);
+                return half4(MixFog(lerp(_OutlineColor.rgb, _HighlightColor.rgb, _Highlight), input.fog), 1);
             }
             ENDHLSL
         }

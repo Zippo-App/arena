@@ -67,6 +67,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 - Un personaggio con `structureThrow` può scagliare i propri pilastri e muri. L'abilità collegata ha comando MD e `delivery` `Structure`.
 - Quando MD comincia, `AttackSystem.Grab` cerca la struttura sotto il mirino. Se c'è, alla fine della preparazione parte `structureThrow` al posto dell'attacco pesante. La Fatica e il posto nella combo sono quelli di MD.
+- Mentre il giocatore locale mira una propria struttura, `StructureHighlight` la illumina. È solo un segnale visivo e non passa in rete.
 - Il lancio parte dalla struttura e va verso il punto guardato in quel momento.
 - Il mirino è una linea da `AimOrigin` ad `AimPoint`. Un ospite invia entrambi, così chi ospita trova la stessa struttura.
 

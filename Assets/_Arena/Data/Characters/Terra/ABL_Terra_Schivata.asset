@@ -60,4 +60,4 @@ MonoBehaviour:
   - {fileID: 100, guid: 27a1f8bc27fb3a719951b4f1208ab426, type: 3}
   - {fileID: 100, guid: 27a1f8bc27fb3a719951b4f1208ab426, type: 3}
   icon: {fileID: 21300000, guid: 4613a93412a4256599a9dfc101904db7, type: 3}
-  preview: {fileID: 0}
+  preview: {fileID: 32900000, guid: e1f8688ade0a6f44677cf2d0ee991944, type: 3}

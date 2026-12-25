@@ -1,6 +1,6 @@
-# Step 10: nuove abilità di Terra e Fuoco (in prova)
+# Step 10: nuove abilità di Terra e Fuoco
 
-Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
+Versione 0.9.2, su `main`.
 
 ## Cosa cambia
 
@@ -8,7 +8,7 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 |---|---|
 | **Crepa** | Resta a terra per 2 secondi dove arriva il colpo. Chi ci sta sopra è più lento del 10% e subisce l'8% di danni in più. Sulle pareti verticali non si crea |
 | Terra, Shift | Si tuffa nel terreno per 5 m. Sotto terra i colpi non lo raggiungono |
-| Terra, lancio della struttura | Non lascia più Crepe |
+| Terra, lancio della struttura | Non lascia più Crepe. La struttura che MD può scagliare si illumina leggermente mentre la miri. La vedi solo tu |
 | Terra, Q Faglia Tettonica | Due pareti lunghe 10 m a 6 m dal mirino, una per lato. Dopo 1,5 secondi si schiantano |
 | Terra, Eruzione | 1 Crepa invece di 2 |
 | Terra, Frantuma-Rotta | 3 rocce in fila, 110 danni in tutto |
@@ -18,6 +18,12 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 | Fuoco, Q Meteora | Sostituisce Pioggia Solare: salto, 1 secondo di carica, picchiata sul mirino, area di 5 m che brucia per 3 secondi |
 | Fuoco, Combustione | 3 fiamme che per 2 secondi inseguono il nemico più vicino, 40 danni ciascuna |
 | Fuoco, Muro di Fuoco | Due muri a X, ognuno largo 7 m. 1 Bruciatura al primo contatto |
+
+## Roster
+
+- Al posto delle 6 combo ci sono le 3 che si chiudono con E. Il video mostra tutta la sequenza e l'abilità che ne esce.
+- I 18 video sono tutti nuovi, 9 per personaggio, nell'Arena Elementale.
+- Sono ricostruiti fuori da Unity: tempi, posizioni e colpi vengono dal codice del gioco, modelli, animazioni ed effetti dai suoi file. Rispetto al gioco possono cambiare piccoli dettagli.
 
 ## Valori scelti da noi, facili da cambiare
 
@@ -34,7 +40,7 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 ## Cose da sapere
 
 - Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 5 e il gioco rifiuta le versioni diverse.
-- Le abilità cambiate del tutto non hanno il video di anteprima nella scheda del personaggio, perché quello vecchio mostrava altro. I video vanno registrati di nuovo quando le regole sono definitive.
+- Se cambi l'aspetto o i tempi di un'abilità, il suo video in `Art/Previews` va rifatto. Basta sostituire il file con lo stesso nome.
 
 ## Dove si trova
 
@@ -44,13 +50,14 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 | Pareti della Faglia | `ClosingWalls` |
 | Colpi in serie | `SalvoQueue` |
 | Tuffo e picchiata | `FighterBody`, `AttackSystem` |
+| Luce sulla struttura mirata | `StructureHighlight`, colore in `VFX_Effetti`, Colore dell'evidenziazione |
 | Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_Forme_v004.blend` |
 | Suoni e icone | `Tools/Audio/suoni.py`, `Tools/UI/icone.py` |
 
 ## Verifiche già fatte fuori da Unity
 
 - Il codice cambiato compila.
-- 207 test superati su una versione ridotta delle funzioni di Unity, esclusi quelli dell'aggiornamento, che non è cambiato.
+- 212 test superati su una versione ridotta delle funzioni di Unity, esclusi quelli dell'aggiornamento, che non è cambiato.
 - Partita simulata tra host e ospite: ogni abilità usata da entrambi i lati, con gli stessi danni e senza scarti di posizione.
 - Effetti guardati uno per uno in un'anteprima che copia lo shader del gioco.
 
@@ -58,6 +65,8 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 
 - [ ] Nessun errore rosso in Console
 - [ ] **Arena > Valida dati**: 0 errori
-- [ ] **Test Runner > EditMode > Run All**: 221 test superati
+- [ ] **Test Runner > EditMode > Run All**: 226 test superati
+- [ ] Nel **Roster** ogni abilità e ognuna delle 3 combo mostra il suo video
+- [ ] Con Terra, mirando un proprio pilastro o muro, la struttura si illumina e si spegne quando sposti il mirino
 - [ ] Ogni abilità provata nell'area di addestramento
 - [ ] Una partita online tra due computer con questa versione

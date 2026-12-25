@@ -2,7 +2,7 @@
 
 ## Contenuto
 
-- **Roster:** immagine a tutta altezza (1/4), abilità base e poi 6 combo (1/4), video anteprima (2/4), selettore dei personaggi in basso al centro. Costi e regole mostrati sono letti dagli asset
+- **Roster:** immagine a tutta altezza (1/4), abilità base e poi le 3 combo che si chiudono con E (1/4), video anteprima (2/4), selettore dei personaggi in basso al centro. Costi e regole mostrati sono letti dagli asset
 - **Impostazioni:** Schermo, Risoluzione, Sensibilità visuale, FOV, Mirino e Colore mirino con anteprima, Audio
 - **Chiudi senza salvare** riporta ai valori dell'ultimo salvataggio
 - Salvataggio in `settings.json` con numero di versione

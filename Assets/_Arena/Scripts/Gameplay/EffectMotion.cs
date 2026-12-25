@@ -81,6 +81,8 @@ namespace Arena.Gameplay
         {
             if (_renderer == null || Mathf.Approximately(amount, _dissolved)) return;
             _dissolved = amount;
+            // The same block also carries the light of StructureHighlight.
+            _renderer.GetPropertyBlock(_properties);
             _properties.SetFloat(Dissolve, amount);
             // Without properties the renderer goes back to the faster shared path.
             _renderer.SetPropertyBlock(amount > 0f ? _properties : null);

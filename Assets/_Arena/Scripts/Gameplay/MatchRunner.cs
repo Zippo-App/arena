@@ -62,6 +62,7 @@ namespace Arena.Gameplay
         private ShoulderCamera _camera;
         private StatusVisuals _statusVisuals;
         private MatchFeel _feel;
+        private StructureHighlight _highlight;
         private SalvoQueue _salvos;
         private int _countdown;
         private bool _menuIsOpen;
@@ -179,6 +180,7 @@ namespace Arena.Gameplay
             _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
             _feel = new MatchFeel(_bodies, setup, _camera, effects, transform);
+            _highlight = new StructureHighlight();
 
             foreach (SpawnedPlayer player in setup.Players) _bodies.Add(CreateBody(player));
 
@@ -235,10 +237,14 @@ namespace Arena.Gameplay
             return isThrown ? new AbilityRelease(CharacterOf(body).StructureThrow, release.ComboAttackId) : release;
         }
 
-        private void AnnounceStructure()
+        /// <summary>The local player sees which structure the heavy attack would throw, and the interface is told.</summary>
+        private void TickAimedStructure(float deltaSeconds)
         {
             FighterBody local = _bodies.First(body => body.Fighter.IsLocal);
-            bool isAimed = local.Fighter.IsAlive && CharacterOf(local).StructureThrow != null && Attacks.AimsAtStructure(local);
+            bool canThrow = local.Fighter.IsAlive && CharacterOf(local).StructureThrow != null;
+            GameObject aimed = canThrow ? Attacks.AimedStructure(local) : null;
+            _highlight.Tick(aimed, deltaSeconds);
+            bool isAimed = aimed != null;
             if (isAimed == _structureIsAimed) return;
             _structureIsAimed = isAimed;
             Setup.Events.Publish(new StructureAimed(isAimed));
@@ -277,7 +283,7 @@ namespace Arena.Gameplay
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
             _feel.Tick(deltaSeconds);
-            AnnounceStructure();
+            TickAimedStructure(deltaSeconds);
             OnFrameEnd();
 
             _secondsSincePacket += deltaSeconds;

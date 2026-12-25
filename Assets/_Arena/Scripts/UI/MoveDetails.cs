@@ -23,7 +23,7 @@ namespace Arena.UI
             string text = $"Valida solo con {combos.HitsRequired} colpi a segno su {combo.Inputs.Count}. Recupera {fatigue.ComboCompletionRecovery:0} Fatica.";
             if (combo.Inputs.Last() == CombatInput.Heavy)
                 text += $" Se il finale va a vuoto: Fatica +{fatigue.HeavyFinisherWhiffPenalty:0} oltre al costo del colpo.";
-            text += cancel != null ? $"\nChiudila con E per usare {cancel.DisplayName}." : "\nNon si può chiudere con E.";
+            text += $"\nPoi premi E entro {combos.SignatureCancelWindowSeconds:0.#} s per usare {cancel.DisplayName}.";
             return text;
         }
     }

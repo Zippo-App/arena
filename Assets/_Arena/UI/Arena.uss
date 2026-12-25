@@ -1068,7 +1068,7 @@
 }
 
 .move-keys {
-    width: 132px;
+    width: 156px;
     font-size: 20px;
     -unity-font-definition: var(--font-bold);
     -unity-text-align: middle-left;

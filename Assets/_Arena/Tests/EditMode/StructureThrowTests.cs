@@ -22,7 +22,7 @@ namespace Arena.Tests
         {
             Raise(input, 4f);
             Look(new Vector3(0f, 1.2f, 15f));
-            Assert.IsTrue(Attacks.AimsAtStructure(Owner));
+            Assert.IsNotNull(Attacks.AimedStructure(Owner));
 
             Throw();
             Wait(2f);
@@ -31,7 +31,7 @@ namespace Arena.Tests
             Assert.AreSame(Enemy, hit.Target);
             Assert.AreEqual(Terra.StructureThrow.Damage, hit.Damage);
             Assert.Greater(hit.Direction.z, 0.9f);
-            Assert.IsFalse(Attacks.AimsAtStructure(Owner), "la struttura non deve restare al suo posto");
+            Assert.IsNull(Attacks.AimedStructure(Owner), "la struttura non deve restare al suo posto");
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace Arena.Tests
             Raise(CombatInput.Signature, 4f);
             Look(Enemy, Owner.Chest);
 
-            Assert.IsFalse(Attacks.AimsAtStructure(Enemy));
+            Assert.IsNull(Attacks.AimedStructure(Enemy));
         }
 
         [Test]

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
 using UnityEngine;
-using UnityEngine.Video;
 
 namespace Arena.Data
 {
@@ -16,16 +15,6 @@ namespace Arena.Data
 
         public string ComboId => comboId;
         public AbilityData Ability => ability;
-    }
-
-    [Serializable]
-    public sealed class ComboPreview
-    {
-        [SerializeField] private string comboId;
-        [SerializeField] private VideoClip clip;
-
-        public string ComboId => comboId;
-        public VideoClip Clip => clip;
     }
 
     [CreateAssetMenu(menuName = "Arena/Personaggi/Personaggio", fileName = "CHR_Nuovo")]
@@ -48,7 +37,6 @@ namespace Arena.Data
         [Header("Presentazione")]
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private Sprite portrait;
-        [SerializeField] private List<ComboPreview> comboPreviews = new List<ComboPreview>();
 
         public ElementData Element => element;
         public float MaxHealth => maxHealth;
@@ -60,7 +48,6 @@ namespace Arena.Data
         public AbilityData StructureThrow => structureThrow;
         public GameObject ModelPrefab => modelPrefab;
         public Sprite Portrait => portrait;
-        public IReadOnlyList<ComboPreview> ComboPreviews => comboPreviews;
 
         /// <summary>Base moves first, then the variants of E and the throw. The order is the same on every machine.</summary>
         public IReadOnlyList<AbilityData> AllAbilities =>
@@ -105,8 +92,7 @@ namespace Arena.Data
                 report.Require(count == expected, name, $"{combo.Id}: attese {expected} varianti di E, trovate {count}");
             }
 
-            foreach (string comboId in signatureCancels.Select(variant => variant.ComboId)
-                         .Concat(comboPreviews.Select(preview => preview.ComboId)))
+            foreach (string comboId in signatureCancels.Select(variant => variant.ComboId))
                 report.Require(combos.TryGetCombo(comboId, out _), name, $"combo '{comboId}' inesistente");
         }
     }

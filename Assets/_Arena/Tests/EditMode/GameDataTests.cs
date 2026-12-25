@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
 using Arena.Data;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.Video;
 
 namespace Arena.Tests
 {
@@ -154,6 +156,18 @@ namespace Arena.Tests
         [TestCase(SettingIds.CameraShake)]
         [TestCase(SettingIds.Flashes)]
         public void NewSettings_AreInTheList(string id) => Assert.IsTrue(_catalog.Settings.TryGetSetting(id, out _));
+
+        [Test]
+        public void EveryMoveOfTheRoster_HasItsOwnVideo()
+        {
+            var videos = new HashSet<VideoClip>();
+            foreach (CharacterData character in _catalog.Characters)
+                foreach (AbilityData ability in character.Abilities.Concat(character.SignatureCancels.Select(variant => variant.Ability)))
+                {
+                    Assert.IsTrue(ability.Preview != null, ability.name);
+                    Assert.IsTrue(videos.Add(ability.Preview), ability.name + ": video già usato");
+                }
+        }
 
         [Test]
         public void EveryAbility_HasAnIconAndASound()

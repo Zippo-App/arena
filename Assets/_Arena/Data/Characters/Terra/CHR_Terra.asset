@@ -36,16 +36,3 @@ MonoBehaviour:
   structureThrow: {fileID: 11400000, guid: 14482b4616ef84b7b1e02a6e9705bae8, type: 2}
   modelPrefab: {fileID: 100, guid: a5d73976c5b08cff6ddd45f8f588815e, type: 3}
   portrait: {fileID: 21300000, guid: 386d8ce9807e1e6479899494554f9e3a, type: 3}
-  comboPreviews:
-  - comboId: combo.ms_ms_ms
-    clip: {fileID: 32900000, guid: cc4bd3849ef8d36e6d5959fcf3c30777, type: 3}
-  - comboId: combo.md_md_ms
-    clip: {fileID: 32900000, guid: 4661bb06b8ed3d57d9a9b8dafd5dce77, type: 3}
-  - comboId: combo.md_ms_ms
-    clip: {fileID: 32900000, guid: 0b776d58dc379cd20be05c9efb8f8020, type: 3}
-  - comboId: combo.ms_ms_md
-    clip: {fileID: 32900000, guid: 3d9d2d2b244fa04468fc12fe4aa1d87b, type: 3}
-  - comboId: combo.ms_md_md
-    clip: {fileID: 32900000, guid: ea7d5e1173998f1426047022413736b3, type: 3}
-  - comboId: combo.md_md_md
-    clip: {fileID: 32900000, guid: 29e0f4e7b56fbe732314ec6d2b95087d, type: 3}

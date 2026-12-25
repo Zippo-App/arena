@@ -8,7 +8,7 @@
 - **Effetti:** proiettili, impatti, aree e stati nello stile del gioco
 - **Arena Elementale:** piazza circolare di 48 m in una città fantascientifica in rovina, invasa dalla natura. È neutra e i due lati sono uguali.
 - **Interfaccia:** menu, lobby, HUD, Roster e Impostazioni con lo stile dei personaggi
-- **Roster:** ritratti e 30 video, uno per abilità e uno per combo
+- **Roster:** ritratti e video. Dallo [Step 10](STEP_10.md) sono 18: uno per abilità e uno per ogni combo chiusa con E
 
 ## Arena
 

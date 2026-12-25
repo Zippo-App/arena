@@ -9,7 +9,7 @@ using UnityEngine.Video;
 namespace Arena.UI
 {
     /// <summary>
-    /// Character picture (1/4), abilities and combos (1/4), video preview (2/4),
+    /// Character picture (1/4), abilities and the combos closed with E (1/4), video preview (2/4),
     /// with the character selector at the bottom centre.
     /// </summary>
     public sealed class RosterScreen : UiScreen, IDisposable
@@ -76,11 +76,12 @@ namespace Arena.UI
             foreach (AbilityData ability in character.Abilities.OrderBy(ability => ability.Input))
                 AddMove(InputNames.Of(ability.Input), ability.DisplayName, () => ShowAbility(ability));
 
-            CreateLabel("section-title", _moves, "Combo");
-            foreach (ComboDefinition combo in _catalog.Combos.Combos)
+            // Only the combos that change E: they are the ones with an ability to show.
+            CreateLabel("section-title", _moves, "Combo chiuse con E");
+            foreach (ComboDefinition combo in _catalog.Combos.Combos.Where(combo => combo.SignatureCancellable))
             {
                 AbilityData cancel = character.GetSignatureCancel(combo.Id);
-                AddMove(InputNames.Of(combo.Inputs), cancel != null ? "E: " + cancel.DisplayName : "Non cancellabile", () => ShowCombo(character, combo, cancel));
+                AddMove(KeysOf(combo), cancel.DisplayName, () => ShowCombo(combo, cancel));
             }
         }
 
@@ -111,13 +112,16 @@ namespace Arena.UI
             ShowVideo(ability.Preview);
         }
 
-        private void ShowCombo(CharacterData character, ComboDefinition combo, AbilityData cancel)
+        private void ShowCombo(ComboDefinition combo, AbilityData cancel)
         {
-            _title.text = InputNames.Of(combo.Inputs);
+            _title.text = $"{KeysOf(combo)}, {cancel.DisplayName}";
             _details.text = MoveDetails.Of(combo, cancel, _catalog.Combos, _catalog.Fatigue);
-            _description.text = cancel != null ? cancel.Description : "";
-            ShowVideo(character.ComboPreviews.FirstOrDefault(preview => preview.ComboId == combo.Id)?.Clip);
+            _description.text = cancel.Description;
+            ShowVideo(cancel.Preview);
         }
+
+        private static string KeysOf(ComboDefinition combo) =>
+            InputNames.Of(combo.Inputs.Append(CombatInput.Signature));
 
         private void ShowVideo(VideoClip clip) =>
             _noVideo.style.display = _video.Play(clip) ? DisplayStyle.None : DisplayStyle.Flex;
