@@ -62,19 +62,20 @@ def polar(r, a, y=0.0):
 
 
 class Shape:
-    """Faces with one flat color each. Glow 1 is light, 0 is lit by the sun."""
+    """Faces with one flat color each. Glow 1 is light, 0 is lit by the sun. Move: see dettagli.py."""
 
     def __init__(self, name):
-        self.name, self.points, self.faces, self.colors = name, [], [], []
+        self.name, self.points, self.faces, self.colors, self.moves = name, [], [], [], []
 
-    def add(self, points, faces, colors, glow=0):
+    def add(self, points, faces, colors, glow=0, move=0):
         first = len(self.points)
         self.points += [unity(p) for p in points]
+        self.moves += move if isinstance(move, list) else [move] * len(points)
         for i, face in enumerate(faces):
             self.faces.append([first + k for k in face])
             self.colors.append((*(colors[i] if isinstance(colors, list) else colors), glow))
 
-    def hull(self, points, color, glow=0, axes=None, edge=.16, q=None):
+    def hull(self, points, color, glow=0, axes=None, edge=.16, q=None, move=0):
         """Convex solid. The faces that are not on the axes are worn edges, a little lighter."""
         b = bmesh.new()
         for p in points:
@@ -90,10 +91,10 @@ class Shape:
             c = mix(color, (1, 1, 1), edge) if worn else color
             colors.append(shade(q, c) if q else c)
         # The conversion to Blender mirrors the space, so the faces look inside: occlusione.py turns them.
-        self.add([v.co for v in b.verts], [[v.index for v in f.verts] for f in b.faces], colors, glow)
+        self.add([v.co for v in b.verts], [[v.index for v in f.verts] for f in b.faces], colors, glow, move)
         b.free()
 
-    def box(self, place, center, size, color, yaw=0, pitch=0, roll=0, bevel=.05, chip=0, glow=0, q=None):
+    def box(self, place, center, size, color, yaw=0, pitch=0, roll=0, bevel=.05, chip=0, glow=0, q=None, move=0):
         at = Place(*center, yaw, pitch, roll, place)
         points = []
         for sx in (-1, 1):
@@ -109,13 +110,13 @@ class Shape:
                             if axis != keep:
                                 p[axis] -= s * min(bevel, size[axis] * .4)
                         points.append(at @ p)
-        self.hull(points, color, glow, [at.rot.col[i] for i in range(3)], q=q)
+        self.hull(points, color, glow, [at.rot.col[i] for i in range(3)], q=q, move=move)
 
-    def decal(self, place, points, color, glow=0):
+    def decal(self, place, points, color, glow=0, move=0):
         """A flat drawing on a surface that is already there."""
-        self.add([place @ p for p in points], [list(range(len(points)))], color, glow)
+        self.add([place @ p for p in points], [list(range(len(points)))], color, glow, move)
 
-    def tube(self, points, radii, color, sides=6, q=None):
+    def tube(self, points, radii, color, sides=6, q=None, move=0):
         rings, faces = [], []
         for i, p in enumerate(points):
             along = (Vector(points[min(i + 1, len(points) - 1)]) - Vector(points[max(i - 1, 0)])).normalized()
@@ -129,7 +130,9 @@ class Shape:
             for k in range(sides):
                 faces.append([i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k])
         faces += [list(range(sides))[::-1], [(len(points) - 1) * sides + k for k in range(sides)]]
-        self.add(rings, faces, [shade(q, color, .09) if q else color for _ in faces])
+        if isinstance(move, list):
+            move = [m for m in move for _ in range(sides)]
+        self.add(rings, faces, [shade(q, color, .09) if q else color for _ in faces], move=move)
 
     def build(self, fix=True):
         mesh = bpy.data.meshes.new(self.name)
@@ -139,6 +142,7 @@ class Shape:
         for polygon, color in zip(mesh.polygons, self.colors):
             for loop in polygon.loop_indices:
                 colors.data[loop].color_srgb = color
+        mesh.attributes.new('Moto', 'FLOAT', 'POINT').data.foreach_set('value', self.moves)
         print(self.name, sum(len(p.vertices) - 2 for p in mesh.polygons), 'triangles')
 
 
@@ -269,17 +273,40 @@ def crown(q, center, radius, flat=.8, leaves=16, shape=None, haze=0.0):
         leaf(q, surface, v, radius * q.uniform(.24, .4), .5, q.choice(LEAF[1:]))
 
 
+def canopy(q, center, radius, flat=.7, leaves=70, detail=3):
+    """A mass of leaves to be seen from below and from near: broken in many facets, light above and dark inside."""
+    b = bmesh.new()
+    bmesh.ops.create_icosphere(b, subdivisions=detail, radius=1)
+    seed = Vector((q.uniform(0, 99), q.uniform(0, 99), 0))
+    for v in b.verts:
+        n = v.co.normalized()
+        lumps = noise.noise(n * 1.7 + seed) * .30 + noise.noise(n * 4.3 + seed) * .22 + q.uniform(-.05, .05)
+        v.co = Vector((n.x, max(n.y, -.6) * flat, n.z)) * radius * (.90 + lumps)
+    b.normal_update()
+    b.verts.index_update()
+    colors = []
+    for f in b.faces:
+        t = f.normal.y * .5 + .5 + noise.noise(f.calc_center_median() * .9 + seed) * .35 + q.uniform(-.1, .1)
+        colors.append(shade(q, LEAF[0] if t < .34 else LEAF[1] if t < .66 else LEAF[2] if t < .98 else LEAF[3], .06))
+    green.add([v.co + Vector(center) for v in b.verts], [[v.index for v in f.verts] for f in b.faces], colors)
+    b.free()
+    for _ in range(leaves):
+        v = Vector((q.gauss(0, 1), q.gauss(0, 1) * .9 - .1, q.gauss(0, 1))).normalized()
+        surface = Vector(center) + Vector((v.x, max(v.y, -.6) * flat, v.z)) * radius * .95
+        leaf(q, surface, v, radius * q.uniform(.13, .24), .6, q.choice(LEAF[:2] if v.y < -.2 else LEAF[1:]))
+
+
 def tree(q, place, height, spread, trunk=.2, crowns=4):
     base = place @ (0, 0, 0)
     top = place @ (q.uniform(-.4, .4), height, q.uniform(-.4, .4))
     middle = base.lerp(top, .5) + Vector((q.uniform(-.3, .3), 0, q.uniform(-.3, .3)))
     green.tube([base, middle, top], [trunk, trunk * .72, trunk * .4], BARK, 6, q)
-    crown(q, top + Vector((0, spread * .2, 0)), spread * .72)
+    canopy(q, top + Vector((0, spread * .2, 0)), spread * .72, .8, 34, 2)
     for i in range(crowns):
         a = i * 6.283 / crowns + q.uniform(-.4, .4)
         p = top + Vector((math.cos(a) * spread * .7, q.uniform(-.45, .1) * spread, math.sin(a) * spread * .7))
         green.tube([middle.lerp(top, .4), p], [trunk * .4, trunk * .2], BARK, 5, q)
-        crown(q, p, spread * q.uniform(.42, .58))
+        canopy(q, p, spread * q.uniform(.42, .58), .8, 22, 2)
 
 
 def rubble(q, place, count, spread, size=(.15, .5), color=CONCRETE2):

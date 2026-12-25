@@ -55,6 +55,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Un solo corpo.** Tutti usano il corpo e lo scheletro di `CHR_Base_v001.glb` e `CHR_Scheletro_v001.glb`, alti 1,80 m. Per elemento cambiano elmo, zaino, avambracci, colori.
 - **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
 - **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
+- **Clip dei personaggi.** Si generano tutte con `Tools/Blender/animazioni.py`, dai movimenti in `ArtSource/Meshy/ANM_Libreria_v001.npz`. L'osso `HeadTop_End` non muove la pelle: contiene la rotazione dei fianchi, che serve a tenere il busto verso il mirino. Quali clip usa un personaggio si sceglie in `MOT_<Nome>`.
 - **Materiali.** Shader `Arena/Toon`: colori piatti, ombra netta, contorno scuro e luce sul bordo
 
 ### Aggiungere un elemento
@@ -68,8 +69,8 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - I colori sono nei vertici, senza texture. L'alfa del colore indica quanto la superficie brilla.
 - **Arena:** shader `Arena/Flat`. `_Wear` regola graffi e macchie. Le piante hanno il loro materiale, con `_Wear` a 0.
 - **Effetti:** shader `Arena/Effect`. La coordinata UV y sceglie la materia: 0 roccia, 0,5 fumo, 1 fuoco. La x è l'altezza nella fiamma o la quantità di vene accese.
-- Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`.
-- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi. Le misure delle collisioni sono in `ArtSource/Blender/ENV_Elementale_v002.json`, scritto insieme al modello. Per `ARN_Addestramento` vale lo stesso.
+- Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`, acqua, stoffe, cavi e uccelli in `dettagli.py`.
+- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi. Le misure delle collisioni sono in `ArtSource/Blender/ENV_Elementale_v005.json`, scritto insieme al modello. Per `ARN_Addestramento` vale lo stesso.
 
 ## Icone e suoni
 

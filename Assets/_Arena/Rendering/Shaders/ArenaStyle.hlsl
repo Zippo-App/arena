@@ -63,6 +63,10 @@ half3 ArenaWear(half3 color, float3 position, float distanceToCamera, half amoun
     float scratch = ArenaNoise(position * float3(2.2, 17.0, 2.2) + position.zxy * 3.0);
     dark += step(0.90, scratch) * step(0.5, grime) * 0.22 * near;
 
+    // Sand of the concrete, only within a few steps.
+    float close = saturate(1.0 - distanceToCamera / 9.0);
+    dark += step(0.70, ArenaNoise(position * 34.0)) * 0.16 * close;
+
     half k = amount * (0.35 + 0.65 * near);
     return lerp(color * (1.0 - dark * k), half3(0.72, 0.80, 0.77), light * k);
 }
@@ -96,6 +100,59 @@ float3 ArenaWind(float3 position, float seconds, float amount)
     float flutter = sin(seconds * 3.1 + dot(position, float3(1.7, 1.1, 1.3)));
     float push = (gust * 1.3 + flutter * 0.18) * amount * saturate(0.25 + position.y * 0.35);
     return position + float3(0.8, -0.12, 0.45) * push;
+}
+
+/// Things of the scenery that move. The kinds are written by Tools/Blender/dettagli.py.
+float3 ArenaMove(float3 position, float kind, float seconds)
+{
+    if (kind <= 0.0) return position;
+    if (kind <= 1.0)
+    {
+        // Cloth and cables: the wind passes over them as a wave.
+        float gust = ArenaNoise(float3(position.xz * 0.11 - seconds * float2(0.55, 0.32), 0.0));
+        float wave = sin(seconds * 2.3 - position.y * 2.1 + dot(position.xz, float2(0.9, 0.7)));
+        return position + float3(0.8, 0.10, 0.45) * kind * (gust * 0.45 - 0.12 + wave * (0.05 + gust * 0.10));
+    }
+    if (kind < 10.0) return position;
+
+    // Birds: turn around the middle of the arena, beat the wings for a while and then glide.
+    float bird = floor(kind);
+    float wing = frac(kind) * 2.0;
+    float angle = seconds * 0.16;
+    float s = sin(angle);
+    float c = cos(angle);
+    float beating = smoothstep(-0.2, 0.3, sin(seconds * 0.55 + bird * 1.3));
+    float up = sin(seconds * 9.0 + bird * 1.9) * 0.34 * beating + 0.10 * (1.0 - beating);
+    float3 turned = float3(position.x * c + position.z * s, position.y, position.z * c - position.x * s);
+    return turned + float3(0.0, wing * up + sin(seconds * 0.4 + bird) * 0.7, 0.0);
+}
+
+/// What still water shows of the arena: the sky, the ring of houses around it and the tree in the middle.
+/// Wall: x radius, y height. Tree: x trunk, y leaves, z height of the leaves. In meters, around the origin.
+half3 ArenaMirror(float3 position, float3 direction, float3 toSun, float seconds, float2 wall, float3 tree, half3 horizon, half3 zenith, half3 cloudLit)
+{
+    float up = max(direction.y, 0.02);
+    half3 seen = lerp(horizon, zenith, smoothstep(0.05, 0.75, up));
+    float2 plane = direction.xz / (up + 0.16);
+    seen = lerp(seen, cloudLit, smoothstep(0.535, 0.550, ArenaClouds(float3(plane * 1.05 + seconds * float2(0.008, 0.0045), 1.0))) * 0.85);
+
+    float2 along = direction.xz;
+    float a = max(dot(along, along), 0.0001);
+    float b = dot(position.xz, along);
+    float reach = (-b + sqrt(max(b * b - a * (dot(position.xz, position.xz) - wall.x * wall.x), 0.0))) / a;
+    float3 hit = position + direction * reach;
+    float turn = atan2(hit.x, hit.z) * 5.0929;
+    float height = wall.y * (0.72 + 0.5 * ArenaHash(float3(floor(turn), 3.0, 7.0)));
+    half window = step(0.32, frac(turn * 3.0)) * step(0.45, frac(hit.y / 2.7));
+    half3 house = horizon * lerp(half3(0.25, 0.35, 0.42), half3(0.17, 0.25, 0.32), window);
+    seen = lerp(house, seen, step(height, hit.y) * step(0.01, wall.x) + step(wall.x, 0.01));
+
+    float nearest = max(-b / a, 0.0);
+    float2 side = position.xz + along * nearest;
+    half trunk = step(length(side), tree.x) * step(position.y + direction.y * nearest, tree.z);
+    float2 above = position.xz + along * (tree.z - position.y) / up;
+    half leaves = step(length(above) + ArenaNoise(float3(above * 1.3, 2.0)) * 2.2, tree.y);
+    return lerp(seen, half3(0.055, 0.050, 0.045) + half3(0.0, 0.035, 0.0) * leaves, max(trunk, leaves));
 }
 
 /// The haze takes the color of the sun when looking towards it.

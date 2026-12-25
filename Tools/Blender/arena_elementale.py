@@ -3,8 +3,9 @@
 The two halves of the arena are equal, turned by 180 degrees, so no side has an advantage. Only the
 dressing changes. Positions are in Unity coordinates (x, y up, z), angles are around y in degrees.
 
-  blender -b --factory-startup -P Tools/Blender/arena_elementale.py -- ArtSource/Blender/ENV_Elementale_v002.blend
-  blender -b ArtSource/Blender/ENV_Elementale_v002.blend -P Tools/Blender/arena_pipeline.py -- export
+  blender -b --factory-startup -P Tools/Blender/arena_elementale.py -- ArtSource/Blender/ENV_Elementale_v004.blend
+  blender -b ArtSource/Blender/ENV_Elementale_v004.blend -P Tools/Blender/occlusione.py -- ArtSource/Blender/ENV_Elementale_v005.blend
+  blender -b ArtSource/Blender/ENV_Elementale_v005.blend -P Tools/Blender/arena_pipeline.py -- export
 
 Next to the .blend it writes a .json with the collisions, to copy in the scene ARN_Elementale.
 """
@@ -18,6 +19,7 @@ from mathutils import Vector, noise
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from scenografia import *
+import dettagli as detail
 
 OUT = os.path.abspath(sys.argv[-1])
 RADIUS = 24.0
@@ -96,8 +98,7 @@ def make_floor():
         c = shade(q, CONCRETE if i % 4 else PAINT, .06)
         floor.add([polar(12.02, a0, -.03), polar(12.02, a1, -.03), polar(12.06, a1, y), polar(12.06, a0, y), polar(12.54, a1, y), polar(12.54, a0, y), polar(12.58, a1, -.03), polar(12.58, a0, -.03)],
                   [[0, 3, 2, 1], [3, 5, 4, 2], [5, 7, 6, 4]], [mix(c, (0, 0, 0), .15), c, mix(c, (0, 0, 0), .1)])
-    # Cracks and still water.
-    for _ in range(26):
+    for _ in range(26):                                    # cracks
         a, r = q.uniform(0, 6.283), q.uniform(5, 22)
         p, d = polar(r, a, .008), q.uniform(0, 6.283)
         for _ in range(q.randint(3, 6)):
@@ -105,14 +106,44 @@ def make_floor():
             s = Vector((-step.z, 0, step.x)).normalized() * q.uniform(.02, .045)
             floor.add([p - s, p + s, p + step + s * .5, p + step - s * .5], [[0, 1, 2, 3]], DARK)
             p, d = p + step, d + q.uniform(-.8, .8)
-    for x, z, s in ((-3.5, 6.9, 1.5), (9.9, 5.4, 1.2), (-17.2, 6.6, 1.5), (4.2, 18.3, 1.3)):
-        for m in (1, -1):
-            c = Vector((x * m, 0, z * m))
-            for k, (scale, y, color) in enumerate(((1.12, .009, mix(ASPHALT, SOIL, .4)), (1, .012, mix(SKY, TEAL, .42)), (.5, .015, mix(SKY, (1, 1, 1), .25)))):
-                pts = [c + Vector((math.cos(i * .5236) * s * scale * (1 + .22 * math.sin(i * 2.4 + x)), y, math.sin(i * .5236) * s * .62 * scale * (1 + .2 * math.cos(i * 1.7)))) for i in range(12)]
-                if k == 2:
-                    pts = [p + Vector((s * .22, 0, s * .1)) for p in pts]
-                floor.add(pts[::-1], [list(range(12))], color)
+
+
+def make_ground_details():
+    """What makes the ground worth looking at from near. All flat: nobody trips on it."""
+    q = random.Random(23)
+    for m in (1, -1):                                      # the same water on both halves
+        for x, z, size in ((-3.5, 6.9, 1.9), (10.4, 4.6, 1.5), (-17.2, 6.6, 2.1), (4.2, 18.3, 1.7), (-5.5, 18.6, 1.3), (14.5, 11.8, 1.4)):
+            detail.puddle(q, x * m, z * m, size)
+    for i in range(150):                                   # small tiles where a plate was replaced
+        r, a = q.uniform(13.0, 22.6), q.uniform(0, 6.283)
+        c = polar(r, a)
+        if wild(c.x, c.z) > .45:
+            continue
+        at = Place(c.x, .003, c.z, math.degrees(a) + q.uniform(-3, 3))
+        tone = q.choice((CONCRETE, CONCRETE2, CONCRETE3, mix(CONCRETE, PAINT, .25)))
+        for u in range(3):
+            for v in range(2):
+                if q.random() < .86:
+                    x, z, w, d = (u - 1) * .40, (v - .5) * .40, .185, .185
+                    floor.add([at @ k for k in ((x - w, 0, z - d), (x - w, 0, z + d), (x + w, 0, z + d), (x + w, 0, z - d))], [[0, 1, 2, 3]], shade(q, tone, .10))
+    for _ in range(260):                                   # moss follows the nature that is already there
+        r, a = math.sqrt(q.uniform(4.2 ** 2, 23.6 ** 2)), q.uniform(0, 6.283)
+        p = polar(r, a, .005)
+        if wild(p.x, p.z) > q.uniform(-.3, .5):
+            detail.moss(q, p, q.uniform(.12, .5), shade(q, mix(LEAF[q.choice((0, 1, 1, 2))], SOIL, q.uniform(.1, .45)), .08))
+    for k in range(5):
+        for m in (0, math.pi):
+            detail.manhole(q, polar((5.4, 9.2, 10.6, 14.6, 19.8)[k], k * 1.27 + .5 + m))
+    for k in range(18):                                    # drains along the kerb
+        a = k * 2 * math.pi / 18 + .12
+        detail.grate(q, Place(*polar(12.92, a), math.degrees(a)))
+    for _ in range(1300):                                  # leaves gather below the tree and along the walls
+        r = q.choice((q.uniform(2.6, 11), q.uniform(3, 23.5), q.uniform(21.5, 23.8)))
+        detail.litter(q, polar(r, q.uniform(0, 6.283), .012), q.uniform(.09, .19), shade(q, q.choice((LEAF[1], LEAF[3], (.70, .52, .24), (.62, .36, .20), (.48, .34, .22))), .12))
+    for _ in range(120):                                   # chips of concrete, too small to be a cover
+        p = polar(math.sqrt(q.uniform(5 ** 2, 23.6 ** 2)), q.uniform(0, 6.283))
+        s = q.uniform(.05, .12)
+        built.box(Place(p.x, 0, p.z), (0, s * .3, 0), (s * 1.5, s * .8, s), shade(q, CONCRETE2, .15), q.uniform(0, 180), q.uniform(-20, 20), 0, 0, .2, q=q)
 
 
 def make_undergrowth():
@@ -183,11 +214,11 @@ def make_centre():
         end = pts[-1] + d * far_out + Vector((0, q.uniform(1.8, 3.6), 0))
         elbow = pts[-1] + d * far_out * .45 + Vector((0, 1.1, 0))
         green.tube([pts[-1], elbow, end], [.40, .30, .14], BARK, 6, q)
-        crown(q, end + Vector((0, .9, 0)), q.uniform(2.5, 3.3), .62, 34)
+        canopy(q, end + Vector((0, .9, 0)), q.uniform(2.5, 3.3), .62, 90)
         for side_ in (-1, 1):
             tip = elbow + (d + Vector((-d.z, 0, d.x)) * side_ * .9) * q.uniform(1.8, 2.6) + Vector((0, q.uniform(1.2, 2.2), 0))
             green.tube([elbow, tip], [.2, .09], BARK, 5, q)
-            crown(q, tip + Vector((0, .6, 0)), q.uniform(1.5, 2.1), .65, 18)
+            canopy(q, tip + Vector((0, .6, 0)), q.uniform(1.5, 2.1), .65, 45, 2)
         if i % 2 == 0:
             hanging(q, Place(*(elbow.lerp(end, .6) + Vector((0, -.2, 0)))), q.uniform(1.6, 2.6))
         # Roots break the ring and the road.
@@ -195,7 +226,7 @@ def make_centre():
         root = [Vector((math.cos(b - .07 * k) * r, y, math.sin(b - .07 * k) * r)) for k, (r, y) in enumerate(((1.7, 1.0), (2.3, .52), (2.9, .34), (3.6, .10), (q.uniform(4.2, 5.0), -.08)))]
         green.tube(root, [.42, .32, .24, .16, .05], BARK if i % 3 else BARK2, 6, q)
     for x, z, r in ((0, 0, 3.6), (1.8, 1.4, 2.6), (-1.9, -1.0, 2.7)):
-        crown(q, (x, 18.6 - .5 * abs(x), z), r, .6, 40)
+        canopy(q, (x, 18.6 - .5 * abs(x), z), r, .6, 90)
     for k in range(8):                                     # ivy on the bark
         b = k * .785 + q.uniform(-.2, .2)
         face = Place(math.cos(b) * 2.0, q.uniform(3.5, 6.5), math.sin(b) * 2.0, 270 - math.degrees(b))
@@ -443,6 +474,7 @@ def make_car(home, seed, color):
 def make_walls():
     n, r = 32, RADIUS + .5
     width = 2 * r * math.tan(math.pi / n)
+    segments = []
     for i in range(n):
         q = random.Random(100 + i)
         a = 360 / n * (i + .5)
@@ -476,6 +508,7 @@ def make_walls():
         crown(q, s @ (q.uniform(-1.6, 1.6), block + .3, 2.2), q.uniform(1.1, 2.0), .8, 8)
         near_road = min(abs(a - 90), abs(a - 270)) < 12
         kind = 'gate' if near_road else ('house', 'house', 'panels', 'house', 'barrier')[i % 5]
+        segments.append((s, kind, width, block))
         if kind in ('house', 'gate'):
             top = 3 if kind == 'gate' else q.choice((2, 3, 3))
             for f in range(top):
@@ -530,6 +563,86 @@ def make_walls():
             ivy(q, Place(q.uniform(-.9, .9), top, -.44, parent=s), width * .9, top - .4, 95, size=(.2, .4))
             for _ in range(3):
                 crown(q, s @ (q.uniform(-2, 2), top + .2, q.uniform(0, .5)), q.uniform(.6, 1.1), .5, 9)
+    return segments
+
+
+FALLS = (10, 26)          # segments with the broken pipe, one for each half
+
+
+def make_facades(segments):
+    """People lived here: awnings, balconies, coolers, pipes and flags. Below two meters nothing comes out of the wall."""
+    for i, (s, kind, width, block) in enumerate(segments):
+        q = random.Random(300 + i)
+        behind = Place(0, 0, .69, parent=s)                # the building over the ruined front
+        if i in FALLS:
+            built.tube([s @ (0, 5.1, .5), s @ (0, 5.1, -.55), s @ (0, 4.9, -.8)], [.52, .52, .56], RUST, 10, q)
+            built.box(s, (0, 5.1, -.50), (1.4, 1.4, .12), STEEL, bevel=.08, q=q)
+            detail.waterfall(q, Place(0, 4.95, -.72, parent=s), 4.95, 1.15)
+            pool = s @ (0, 0, -1.9)
+            detail.puddle(q, pool.x, pool.z, 1.9)
+            for _ in range(16):
+                a = q.uniform(0, 6.283)
+                fern(q, pool + Vector((math.cos(a) * 2.0, 0, math.sin(a) * 1.7)), q.uniform(.4, .8), 6)
+            continue
+        if kind == 'house':
+            if q.random() < .55:
+                detail.awning(q, Place(q.choice((-1, 0, 1)) * width * .22, 2.95, -.50, parent=s), width * q.uniform(.45, .8), q.choice(detail.CLOTHS[:3]))
+            if q.random() < .5:
+                detail.cooler(q, Place(q.choice((-1, 1)) * width * .30, q.uniform(3.6, 4.0), -.50, parent=s))
+            if q.random() < .5:
+                detail.pipes(q, Place(q.choice((-.46, .40)) * width, 6.0, -.50, parent=s), 6.0, q.choice((1, 2, 2)))
+            if q.random() < .6:
+                x = q.choice((-1, 1)) * width * .23
+                detail.lit_window(q, Place(x, 4.0, .12, parent=s), width * .3, 1.5)
+        elif kind != 'gate' and q.random() < .8:
+            detail.banner(q, Place(q.uniform(-.6, .6), 4.6, -.52, parent=s), 1.3, q.uniform(2.0, 2.5), q.choice(detail.CLOTHS[:3]))
+        high = 6.9 if kind in ('house', 'gate') else 5.9
+        if block > high + 2.6:
+            what = i % 4
+            if what == 0:
+                detail.balcony(q, Place(q.uniform(-.4, .4), high + .6, 0, parent=behind), width * .62)
+            elif what == 2:
+                detail.banner(q, Place(q.uniform(-.8, .8), block - .5, 0, parent=behind), 1.7, min(5.2, block - high), q.choice(detail.CLOTHS[:3]))
+            for _ in range(2):
+                if q.random() < .6:
+                    detail.cooler(q, Place(q.uniform(-.42, .42) * width, q.uniform(high, block - 1), 0, parent=behind))
+            if q.random() < .5:
+                detail.lit_window(q, Place(q.choice((-1, 0, 1)) * width * .34, math.floor((block - 2) / 2.7) * 2.7 + .8, -.015, parent=behind), 1.2, 1.3)
+            detail.pipes(q, Place(q.choice((-.47, .42)) * width, block, 0, parent=behind), block - 5, 1)
+
+
+def make_cables(segments):
+    """Over the heads of everybody: from the tree to the roofs, and from roof to roof."""
+    q = random.Random(37)
+    def roof(i, side=0):
+        s, kind, width, block = segments[i % 32]
+        return s @ (side * width, min(block - .3, 9.6), .6)
+    for k in range(8):
+        i = k * 4 + 2
+        a = 2 * math.pi * (i + .5) / 32
+        points, free = detail.cable(polar(1.0, a, q.uniform(10.2, 11.2)), roof(i), q.uniform(.9, 1.6))
+        if k % 2:
+            detail.pennants(q, points, free)
+        else:
+            for j in (4, 7, 10):
+                detail.lantern(q, points[j], free[j], q.uniform(.3, .7), detail.AMBER if j != 7 else MINT)
+        for j in (2, 5, 9, 12):
+            for _ in range(3):
+                leaf(q, points[j], (q.uniform(-1, 1), -.3, q.uniform(-1, 1)), q.uniform(.2, .34))
+    for i in range(1, 32, 5):
+        points, free = detail.cable(roof(i, .3), roof(i + 5, -.3), q.uniform(.8, 1.4))
+        detail.pennants(q, points, free) if i % 2 else [detail.lantern(q, points[j], free[j], .4) for j in (4, 7, 10)]
+        detail.cable(roof(i, .1), roof(i + 5, -.1), q.uniform(1.0, 1.8), .016)
+
+
+def make_birds():
+    q = random.Random(41)
+    index = 0
+    for angle, radius, height, count in ((.3, 13, 19, 5), (2.6, 27, 24, 7), (4.5, 19, 28, 6)):
+        for k in range(count):                             # a loose wedge
+            row = (k + 1) // 2 * (1 if k % 2 else -1)
+            detail.bird(q, index, radius + row * 1.1 + q.uniform(-.3, .3), angle - abs(row) * 1.3 / radius, height + q.uniform(-.5, .5), q.uniform(.5, .65))
+            index += 1
 
 
 # ---------------------------------------------------------------- the city around
@@ -632,6 +745,10 @@ for turned in (0, 180):
     make_planter(Place(19.2, 0, 7.4, 21, parent=half), 91 + turned)
     make_planter(Place(-1.8, 0, 21.0, -5, parent=half), 92 + turned)
 make_undergrowth()
-make_walls()
+make_ground_details()
+ring = make_walls()
+make_facades(ring)
+make_cables(ring)
+make_birds()
 make_city()
 save(OUT)

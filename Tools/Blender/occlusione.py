@@ -6,6 +6,7 @@ side and the ground would always be in the shade. Every piece is turned here to 
 Then it splits the large faces near the ground of the scene, so that a corner can be darker than the middle of a wall,
 and writes the result in the UVs, which arenas do not use otherwise. The shader Arena/Flat reads:
   uv.x       0 open, 1 completely closed. A model without UVs reads 0 and looks as before
+  uv.y       how the point moves, from the attribute Moto. See dettagli.py
 The result is a new version of the .blend, to export as usual.
 
   blender -b ArtSource/Blender/ENV_Elementale_v002.blend -P Tools/Blender/occlusione.py -- ArtSource/Blender/ENV_Elementale_v003.blend
@@ -114,6 +115,10 @@ def occlude(objects):
     for obj in objects:
         mesh = obj.data
         values = [0.0] * (len(mesh.loops) * 2)
+        if 'Moto' in mesh.attributes:
+            moves = mesh.attributes['Moto'].data
+            for loop in mesh.loops:
+                values[loop.index * 2 + 1] = moves[loop.vertex_index].value
         for polygon in mesh.polygons:
             if polygon.center.z > HIGHEST or obj.name in OPEN:
                 continue
@@ -132,7 +137,7 @@ def occlude(objects):
         for old in list(mesh.uv_layers):
             mesh.uv_layers.remove(old)
         mesh.uv_layers.new(name='UVMap').data.foreach_set('uv', values)
-        print(obj.name, len(mesh.polygons), 'faces, average', round(sum(values) / len(mesh.loops), 3))
+        print(obj.name, len(mesh.polygons), 'faces, average', round(sum(values[::2]) / len(mesh.loops), 3))
 
 
 objects = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
