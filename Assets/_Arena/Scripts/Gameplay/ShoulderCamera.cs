@@ -32,14 +32,16 @@ namespace Arena.Gameplay
 
         public Vector3 TargetPosition => _target.position;
 
+        /// <summary>Starts level with the fighter: what stands between camera and fighter is not a target.</summary>
+        public Vector3 AimOrigin => _position + _rotation * Vector3.forward * _distance;
+
         /// <summary>The first thing under the crosshair, or a far point in that direction. Shakes never move it.</summary>
         public Vector3 AimPoint
         {
             get
             {
-                // Starts level with the fighter: what stands between camera and fighter is not a target.
                 Vector3 forward = _rotation * Vector3.forward;
-                Vector3 start = _position + forward * _distance;
+                Vector3 start = AimOrigin;
                 return Physics.Raycast(start, forward, out RaycastHit hit, MaxAimDistance)
                     ? hit.point
                     : start + forward * MaxAimDistance;

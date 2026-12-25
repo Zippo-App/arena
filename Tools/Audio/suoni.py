@@ -17,7 +17,7 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 RATE = 44100
-ROOT = Path(__file__).resolve().parents[2] / 'Assets/_Arena/Art/Audio'
+ROOT = Path(__file__).resolve().parents[2] / 'Assets/_Arena/Audio'
 rng = np.random.default_rng(0)
 MADE = {}
 
@@ -192,7 +192,7 @@ def save(name, x, peak=.8, tail=.02):
     fade = min(len(x) // 2, int(.02 * RATE))
     x[-fade:] *= np.linspace(1, 0, fade)
     x = x / np.max(np.abs(x)) * peak
-    path = ROOT / 'Effetti' / f'SFX_{name}.wav'
+    path = ROOT / 'SFX' / f'SFX_{name}.wav'
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), 'wb') as out:
         out.setnchannels(1)
@@ -203,7 +203,7 @@ def save(name, x, peak=.8, tail=.02):
 
 def save_loop(name, x, peak=.8):
     """`x` ha due colonne e finisce dove ricomincia."""
-    path = ROOT / 'Musica' / f'MUS_{name}.ogg'
+    path = ROOT / 'Music' / f'MUS_{name}.ogg'
     path.parent.mkdir(parents=True, exist_ok=True)
     data = (np.clip(x * peak, -1, 1) * 32767).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(RATE), '-ac', '2', '-i', '-',

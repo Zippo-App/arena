@@ -58,6 +58,12 @@ namespace Arena.Gameplay
         private const float AimLift = 0.05f;
         private const float GroundSearchDistance = 20f;
         private const float ImpactSeconds = 1.5f;
+        /// <summary>A structure is thick, so it can not jump over anybody with steps this long.</summary>
+        private const float StructureStepMeters = 0.4f;
+        /// <summary>Looking at the foot of a structure throws it forward instead of into the ground.</summary>
+        private const float MinThrowMeters = 8f;
+        /// <summary>The same structure can be a little apart on two machines.</summary>
+        private const float SameStructureMeters = 1f;
         /// <summary>A projectile that comes back gives up after this distance.</summary>
         private const float MaxReturnMeters = 60f;
 
@@ -82,6 +88,9 @@ namespace Arena.Gameplay
             public float SecondsToTick;
             public Barrier Barrier;
 
+            /// <summary>What was thrown, for a structure in flight.</summary>
+            public Attack Structure;
+
             public AbilityData Ability => Release.Ability;
         }
 
@@ -101,6 +110,9 @@ namespace Arena.Gameplay
         private readonly Action<EffectView> _onShown;
         private readonly List<Attack> _projectiles = new List<Attack>();
         private readonly List<Attack> _areas = new List<Attack>();
+        private readonly List<Attack> _thrown = new List<Attack>();
+        /// <summary>The structure under the crosshair when the heavy attack of a fighter began.</summary>
+        private readonly Dictionary<FighterBody, Attack> _grabbed = new Dictionary<FighterBody, Attack>();
         private readonly List<Impact> _impacts = new List<Impact>();
         private readonly RaycastHit[] _castResults = new RaycastHit[32];
 
@@ -121,10 +133,26 @@ namespace Arena.Gameplay
         public static bool Handles(AbilityData ability) =>
             ability.Delivery == AbilityDelivery.Projectile
             || ability.Delivery == AbilityDelivery.Area
+            || ability.Delivery == AbilityDelivery.Structure
             || (ability.Delivery == AbilityDelivery.Dash && ability.Damage > 0f);
+
+        public bool AimsAtStructure(FighterBody owner) => FindAimed(owner) != null;
+
+        /// <summary>Remembers the own structure under the crosshair, if there is one.</summary>
+        public void Grab(FighterBody owner) => _grabbed[owner] = FindAimed(owner);
+
+        /// <summary>False also when the structure has ended after it was grabbed.</summary>
+        public bool HasGrabbed(FighterBody owner) =>
+            _grabbed.TryGetValue(owner, out Attack structure) && structure != null && _areas.Contains(structure);
 
         public AttackPlacement Aim(FighterBody owner, AbilityData ability)
         {
+            if (ability.Delivery == AbilityDelivery.Structure)
+            {
+                Attack structure = _grabbed[owner];
+                return new AttackPlacement(structure.Position, ThrowDirection(owner, structure));
+            }
+
             if (ability.Delivery == AbilityDelivery.Projectile)
             {
                 Vector3 origin = owner.Muzzle;
@@ -151,6 +179,12 @@ namespace Arena.Gameplay
         public void Launch(FighterBody owner, AbilityRelease release, AttackPlacement placement)
         {
             AbilityData ability = release.Ability;
+            if (ability.Delivery == AbilityDelivery.Structure)
+            {
+                Throw(owner, release, placement);
+                return;
+            }
+
             var attack = new Attack
             {
                 Owner = owner,
@@ -171,6 +205,8 @@ namespace Arena.Gameplay
         {
             for (int index = _projectiles.Count - 1; index >= 0; index--) Finish(_projectiles, index);
             for (int index = _areas.Count - 1; index >= 0; index--) Finish(_areas, index);
+            for (int index = _thrown.Count - 1; index >= 0; index--) Finish(_thrown, index);
+            _grabbed.Clear();
         }
 
         public void Tick(float deltaSeconds)
@@ -182,6 +218,9 @@ namespace Arena.Gameplay
             for (int index = _areas.Count - 1; index >= 0; index--)
                 if (AdvanceArea(_areas[index], deltaSeconds)) Finish(_areas, index);
 
+            for (int index = _thrown.Count - 1; index >= 0; index--)
+                if (AdvanceStructure(_thrown[index], deltaSeconds)) Finish(_thrown, index);
+
             for (int index = _impacts.Count - 1; index >= 0; index--)
             {
                 Impact impact = _impacts[index];
@@ -190,6 +229,152 @@ namespace Arena.Gameplay
                 _effects.Return(impact.Prefab, impact.Visual);
                 _impacts.RemoveAt(index);
             }
+        }
+
+        /// <summary>The nearest own structure on the line of the crosshair, if nothing of the arena covers it.</summary>
+        private Attack FindAimed(FighterBody owner)
+        {
+            Vector3 toAim = owner.Controller.AimPoint - owner.Controller.AimOrigin;
+            var look = new Ray(owner.Controller.AimOrigin, toAim.normalized);
+            Attack aimed = null;
+            // The look goes through structures, so its end is always behind them.
+            float nearest = toAim.magnitude;
+            foreach (Attack area in _areas)
+            {
+                if (area.Owner != owner || area.Barrier == null) continue;
+                if (!area.Barrier.Collider.Raycast(look, out RaycastHit hit, nearest)) continue;
+                nearest = hit.distance;
+                aimed = area;
+            }
+            return aimed;
+        }
+
+        private static Vector3 ThrowDirection(FighterBody owner, Attack structure)
+        {
+            Vector3 center = structure.Position + Vector3.up * (structure.Ability.Lingering.BlockHeightMeters / 2f);
+            Vector3 toAim = owner.Controller.AimPoint - center;
+            Vector3 flat = toAim;
+            flat.y = 0f;
+            if (flat.magnitude >= MinThrowMeters) return toAim.normalized;
+
+            // The aimed point is too near, or behind the center: only the direction of the look counts.
+            Vector3 look = owner.Controller.AimPoint - owner.Controller.AimOrigin;
+            look.y = 0f;
+            return look.sqrMagnitude > 0.01f ? look.normalized : owner.Transform.forward;
+        }
+
+        /// <summary>The structure leaves the ground: it is no longer an obstacle and becomes the projectile.</summary>
+        private void Throw(FighterBody owner, AbilityRelease release, AttackPlacement placement)
+        {
+            Attack structure = NearestStructure(owner, placement.Position);
+            _grabbed.Remove(owner);
+            if (structure == null)
+            {
+                // Only on the machine of a guest, when the structure has already ended there.
+                owner.Fighter.ResolveAttack(release.ComboAttackId, false);
+                return;
+            }
+
+            _areas.Remove(structure);
+            structure.Barrier.Remove();
+            LingeringArea shape = structure.Ability.Lingering;
+            var thrown = new Attack
+            {
+                Owner = owner,
+                Release = release,
+                Structure = structure,
+                Position = structure.Position,
+                Direction = placement.Direction,
+                MetersLeft = release.Ability.RangeMeters,
+                Prefab = structure.Prefab,
+                Visual = structure.Visual
+            };
+            _thrown.Add(thrown);
+            Announce(thrown, thrown.Visual, EffectMoment.Launch,
+                GroundShape.ScaleOf(structure.Ability, shape.BlockRadiusMeters, shape.BlockHeightMeters), true);
+        }
+
+        private Attack NearestStructure(FighterBody owner, Vector3 position)
+        {
+            Attack found = null;
+            float nearest = SameStructureMeters;
+            foreach (Attack area in _areas)
+            {
+                if (area.Owner != owner || area.Barrier == null) continue;
+                float distance = Vector3.Distance(area.Position, position);
+                if (distance > nearest) continue;
+                nearest = distance;
+                found = area;
+            }
+            return found;
+        }
+
+        /// <summary>Returns true when the structure is broken: on the first enemy, on an obstacle or at the end of the range.</summary>
+        private bool AdvanceStructure(Attack attack, float deltaSeconds)
+        {
+            float left = Mathf.Min(attack.Ability.MetersPerSecond * deltaSeconds, attack.MetersLeft);
+            attack.MetersLeft -= left;
+            bool isOver = attack.MetersLeft <= 0f;
+            while (left > 0f && !attack.HasHit)
+            {
+                float step = Mathf.Min(left, StructureStepMeters);
+                bool isBlocked = TryFindWall(attack, step, out float distance);
+                attack.Position += attack.Direction * (isBlocked ? distance : step);
+                attack.HasHit = StrikeWithStructure(attack);
+                isOver |= isBlocked;
+                left = isBlocked ? 0f : left - step;
+            }
+            attack.Visual.transform.position = attack.Position;
+            if (!isOver && !attack.HasHit) return false;
+
+            AbilityData structure = attack.Structure.Ability;
+            Vector3 size = GroundShape.ScaleOf(structure, structure.Lingering.BlockRadiusMeters, 1f);
+            ShowImpact(attack, Mathf.Max(size.x, size.z) * Vector3.one);
+            return EndProjectile(attack);
+        }
+
+        /// <summary>The arena and enemy structures stop it. What it touched from the start does not.</summary>
+        private bool TryFindWall(Attack attack, float distance, out float nearest)
+        {
+            AbilityData structure = attack.Structure.Ability;
+            float radius = structure.Lingering.BlockRadiusMeters;
+            Vector3 center = attack.Position + Vector3.up * (structure.Lingering.BlockHeightMeters / 2f);
+            // A wall also feels obstacles halfway to its ends.
+            bool isWide = structure.Shape == AreaShape.Wall;
+            Vector3 side = Vector3.Cross(Vector3.up, attack.Structure.Direction) * (structure.LengthMeters / 4f);
+
+            nearest = float.PositiveInfinity;
+            for (int place = isWide ? -1 : 0; place <= (isWide ? 1 : 0); place++)
+            {
+                int count = Physics.SphereCastNonAlloc(
+                    center + side * place, radius, attack.Direction, _castResults, distance, Physics.AllLayers);
+                for (int index = 0; index < count; index++)
+                {
+                    RaycastHit hit = _castResults[index];
+                    if (hit.distance <= 0f || hit.distance >= nearest) continue;
+                    if (BodyOf(hit.collider) != null || IsOwnBarrier(attack.Owner, hit.collider)) continue;
+                    nearest = hit.distance;
+                }
+            }
+            return !float.IsPositiveInfinity(nearest);
+        }
+
+        private bool StrikeWithStructure(Attack attack)
+        {
+            AbilityData ability = attack.Ability;
+            AbilityData structure = attack.Structure.Ability;
+            var shape = new GroundShape(
+                structure, attack.Position, attack.Structure.Direction, structure.Lingering.BlockRadiusMeters + ability.RadiusMeters);
+            Vector3 push = attack.Direction;
+            push.y = 0f;
+            bool hitSomeone = false;
+            foreach (FighterBody body in _bodies)
+            {
+                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body) || !shape.Touches(body)) continue;
+                hitSomeone = true;
+                _onHit(new AttackHit(attack.Owner, body, ability, ability.Damage, push.normalized, false));
+            }
+            return hitSomeone;
         }
 
         /// <summary>Returns true when the projectile is finished.</summary>

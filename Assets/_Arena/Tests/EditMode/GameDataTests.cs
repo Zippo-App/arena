@@ -35,6 +35,9 @@ namespace Arena.Tests
             _catalog.GameCamera.Validate(report);
             _catalog.Bots.Validate(report);
             _catalog.Training.Validate(report);
+            _catalog.Feel.Validate(report);
+            _catalog.Quality.Validate(report);
+            _catalog.Sounds.Validate(report);
             foreach (ArenaData arena in _catalog.Arenas) arena.Validate(report);
             foreach (ModeData mode in _catalog.Modes) mode.Validate(report);
             foreach (CharacterData character in _catalog.Characters)
@@ -110,6 +113,42 @@ namespace Arena.Tests
             Assert.AreEqual(players, mode.MaxPlayers);
             Assert.AreEqual(0, mode.StartingFatigue);
             Assert.AreEqual(0, mode.StartingUltimatePercent);
+        }
+
+        [Test]
+        public void GraphicsLevels_AreTheOptionsOfTheSetting()
+        {
+            Assert.IsTrue(_catalog.Settings.TryGetSetting(SettingIds.Quality, out SettingDefinition setting));
+            CollectionAssert.AreEquivalent(setting.Options.Select(option => option.Id), _catalog.Quality.Levels.Select(level => level.Id));
+        }
+
+        [TestCase(SettingIds.FrameLimit)]
+        [TestCase(SettingIds.CameraShake)]
+        [TestCase(SettingIds.Flashes)]
+        public void NewSettings_AreInTheList(string id) => Assert.IsTrue(_catalog.Settings.TryGetSetting(id, out _));
+
+        [Test]
+        public void EveryAbility_HasAnIconAndASound()
+        {
+            foreach (AbilityData ability in _catalog.Characters.SelectMany(character => character.AllAbilities))
+            {
+                Assert.IsNotNull(ability.Icon, $"{ability.Id}: icona mancante");
+                AbilitySounds sounds = _catalog.Sounds.For(ability.Id);
+                Assert.IsNotNull(sounds, $"{ability.Id}: suoni mancanti");
+                Assert.Greater(sounds.Gesture.Clips.Count + sounds.Launch.Clips.Count + sounds.Impact.Clips.Count, 0, ability.Id);
+            }
+        }
+
+        [Test]
+        public void StrongerHits_FeelStronger()
+        {
+            float previous = -1f;
+            foreach (float damage in new[] { 1f, 35f, 70f, 110f, 300f })
+            {
+                HitFeel feel = _catalog.Feel.For(damage);
+                Assert.Greater(feel.ShakeTaken, previous, $"{damage} danni");
+                previous = feel.ShakeTaken;
+            }
         }
 
         private static string Notation(ComboDefinition combo) =>

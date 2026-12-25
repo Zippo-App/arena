@@ -64,6 +64,7 @@ namespace Arena.Gameplay
         private MatchFeel _feel;
         private int _countdown;
         private bool _menuIsOpen;
+        private bool _structureIsAimed;
         private float _secondsSincePacket;
 
         protected MatchSetup Setup { get; private set; }
@@ -204,11 +205,32 @@ namespace Arena.Gameplay
         {
             Setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
             var body = new FighterBody(CreateFighter(player, character), Setup.Catalog.Movement, player.Model);
-            body.Fighter.Released += release => OnReleased(body, release);
+            body.Fighter.Released += release => OnReleased(body, WithStructure(body, release));
             body.Fighter.MoveStarted += ability => ShowGesture(body, ability);
+            if (character.StructureThrow != null)
+                body.Fighter.MoveStarted += ability =>
+                {
+                    if (ability.Input == CombatInput.Heavy) Attacks.Grab(body);
+                };
             _feel.Add(body);
             OnAdded(body);
             return body;
+        }
+
+        /// <summary>A heavy attack begun on an own structure throws it. The cost and the combo stay the ones of the heavy attack.</summary>
+        private AbilityRelease WithStructure(FighterBody body, AbilityRelease release)
+        {
+            bool isThrown = release.Ability.Input == CombatInput.Heavy && Attacks.HasGrabbed(body);
+            return isThrown ? new AbilityRelease(CharacterOf(body).StructureThrow, release.ComboAttackId) : release;
+        }
+
+        private void AnnounceStructure()
+        {
+            FighterBody local = _bodies.First(body => body.Fighter.IsLocal);
+            bool isAimed = local.Fighter.IsAlive && CharacterOf(local).StructureThrow != null && Attacks.AimsAtStructure(local);
+            if (isAimed == _structureIsAimed) return;
+            _structureIsAimed = isAimed;
+            Setup.Events.Publish(new StructureAimed(isAimed));
         }
 
         /// <summary>For a gesture that begins now on this machine.</summary>
@@ -243,6 +265,7 @@ namespace Arena.Gameplay
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
             _feel.Tick(deltaSeconds);
+            AnnounceStructure();
             OnFrameEnd();
 
             _secondsSincePacket += deltaSeconds;

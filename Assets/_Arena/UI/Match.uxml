@@ -15,20 +15,18 @@
         <ui:Label name="combo" class="hud-combo" />
         <ui:Label name="statuses" class="hud-statuses" />
         <ui:VisualElement name="abilities" class="abilities" picking-mode="Ignore" />
+        <ui:VisualElement name="fatigue-bar" class="hud-bar hud-small">
+            <ui:VisualElement name="fatigue-fill" class="hud-fill fatigue-fill" />
+            <ui:Label name="fatigue-text" class="hud-text" />
+        </ui:VisualElement>
         <ui:VisualElement class="hud-bar">
             <ui:VisualElement name="health-loss" class="hud-fill loss-fill" />
             <ui:VisualElement name="health-fill" class="hud-fill health-fill" />
             <ui:Label name="health-text" class="hud-text" />
         </ui:VisualElement>
-        <ui:VisualElement class="hud-row">
-            <ui:VisualElement name="fatigue-bar" class="hud-bar hud-small">
-                <ui:VisualElement name="fatigue-fill" class="hud-fill fatigue-fill" />
-                <ui:Label name="fatigue-text" class="hud-text" />
-            </ui:VisualElement>
-            <ui:VisualElement class="hud-bar hud-small">
-                <ui:VisualElement name="ultimate-fill" class="hud-fill ultimate-fill" />
-                <ui:Label name="ultimate-text" class="hud-text" />
-            </ui:VisualElement>
+        <ui:VisualElement class="hud-bar hud-small">
+            <ui:VisualElement name="ultimate-fill" class="hud-fill ultimate-fill" />
+            <ui:Label name="ultimate-text" class="hud-text" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="combo-check" class="combo-check" picking-mode="Ignore">

@@ -21,6 +21,7 @@ Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 Arena.Core  <-  Arena.Online                                       <-  Arena.App
 Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
                             <-  Arena.Combat  <-  Arena.Gameplay       <-  Arena.App
+                            <-  Arena.Visuals, Arena.Audio         <-  Arena.App
                             <-  Arena.Editor
 ```
 
@@ -32,6 +33,8 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
 | `Arena.Combat` | Regole di un combattente: Fatica, combo, Burnout, tempi delle mosse. Senza fisica |
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
+| `Arena.Visuals` | Luci, cielo, foschia, polvere e qualità grafica |
+| `Arena.Audio` | Musica ed effetti sonori |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
 - I moduli dipendono solo da `Core` e `Data`. L'unica eccezione è `Gameplay`, che usa le regole di `Combat`.
@@ -54,9 +57,20 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. `NetworkController` riporta i comandi di un giocatore remoto.
 2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
-3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile` o `Area`.
+3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area` o `Structure`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
+
+### Lancio delle strutture
+
+- Un personaggio con `structureThrow` può scagliare i propri pilastri e muri. L'abilità collegata ha comando MD e `delivery` `Structure`.
+- Quando MD comincia, `AttackSystem.Grab` cerca la struttura sotto il mirino. Se c'è, alla fine della preparazione parte `structureThrow` al posto dell'attacco pesante. La Fatica e il posto nella combo sono quelli di MD.
+- Il lancio parte dalla struttura e va verso il punto guardato in quel momento.
+- Il mirino è una linea da `AimOrigin` ad `AimPoint`. Un ospite invia entrambi, così chi ospita trova la stessa struttura.
+
+### Eventi solo per lo spettacolo
+
+Gli eventi di `ShowEvents.cs` dicono dove appare un effetto, un impatto o un passo. Li ascoltano `Arena.Visuals`, `Arena.Audio` e l'interfaccia. Non cambiano le regole e non passano dalla rete.
 
 ### Addestramento
 
@@ -73,6 +87,17 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 - Gli effetti sono prefab collegati ai dati. `EffectMotion` ed `EffectParticles` ne muovono le parti.
 
 I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, negli asset delle abilità e in `Data/Gameplay` (comandi, camera, avversari, addestramento).
+
+## Luci, impatto e suoni
+
+| Asset | Cosa contiene |
+|---|---|
+| `LOK_<Arena>` | Sole, ombre, foschia, nuvole e polvere di un'arena. Si collega in `look` |
+| `FEL_Default` | Scosse della camera, fermo sul colpo, lampi, numeri dei danni |
+| `QLT_Default` | I livelli di qualità grafica |
+| `SND_Default` | Musica e suoni di ogni abilità, passo ed evento |
+
+Il fermo sul colpo blocca per un istante solo l'animazione di chi viene colpito: comandi, regole e rete non si fermano. Il tempo rallenta soltanto a partita già decisa.
 
 ## Impostazioni
 
@@ -113,6 +138,8 @@ Per rinominare un campo C# già usato negli asset serve `[FormerlySerializedAs("
 | Arena | Crea scena e asset, poi aggiungi l'asset a `CAT_Game` |
 | Effetto di un'abilità | Trascina il prefab in `effectPrefab`. Se manca si usa il segnaposto di `GPL_Assets`. `impactPrefab` è l'impatto, `lingeringPrefab` ciò che resta a terra |
 | Effetti da precaricare | Trascina i prefab in `preloadPrefabs` dell'abilità |
+| Suoni di un'abilità | Aggiungi una voce in `SND_Default` |
+| Aspetto di un'arena | Crea un `LOK_`, collegalo in `look` e assegna il materiale del cielo alla scena |
 | Impostazione | Aggiungi una voce in `SET_Default` |
 
 Un'abilità con un comportamento mai visto, o un'impostazione che agisce su un sistema nuovo, richiederà comunque una classe dedicata: i dati la descrivono, il codice la esegue. Il core resta invariato.

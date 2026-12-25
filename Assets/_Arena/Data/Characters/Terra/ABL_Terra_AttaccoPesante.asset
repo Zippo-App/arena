@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Attacco Pesante
   dataVersion: 2
   input: 2
-  description: "Scaglia un masso che spinge indietro e lascia 1 Crepa."
+  description: "Scaglia un masso che spinge indietro e lascia 1 Crepa. Mirando un proprio pilastro o muro, scaglia quello."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 2

@@ -32,6 +32,7 @@ namespace Arena.UI
         private readonly GameCatalog _catalog;
         private readonly List<Slot> _slots;
         private CharacterData _character;
+        private bool _structureIsAimed;
 
         public AbilityBar(VisualElement parent, GameCatalog catalog)
         {
@@ -39,7 +40,14 @@ namespace Arena.UI
             _slots = Order.Select(input => Create(input, parent)).ToList();
         }
 
-        public void Follow(IFighterView fighter) => _catalog.TryGetCharacter(fighter.CharacterId, out _character);
+        public void Follow(IFighterView fighter)
+        {
+            _catalog.TryGetCharacter(fighter.CharacterId, out _character);
+            _structureIsAimed = false;
+        }
+
+        /// <summary>The heavy attack is about to throw a structure instead.</summary>
+        public void OnStructureAimed(bool isAimed) => _structureIsAimed = isAimed;
 
         /// <summary>The slot of an ability answers when its gesture begins.</summary>
         public void OnGesture(string abilityId)
@@ -57,12 +65,16 @@ namespace Arena.UI
                 bool isCharged = !isUltimate || fighter.UltimatePercent >= 100f;
                 bool isBlocked = fighter.IsInBurnout && !_catalog.Fatigue.InputsAllowedInBurnout.Contains(slot.Input);
 
-                Show(slot, isCancel ? _character.GetSignatureCancel(fighter.CancellableComboId) : _character.GetAbility(slot.Input));
+                bool isThrow = slot.Input == CombatInput.Heavy && _structureIsAimed && _character.StructureThrow != null;
+
+                Show(slot, isCancel ? _character.GetSignatureCancel(fighter.CancellableComboId)
+                    : isThrow ? _character.StructureThrow
+                    : _character.GetAbility(slot.Input));
                 slot.PressedSecondsLeft -= deltaSeconds;
                 slot.Root.EnableInClassList("ability-pressed", slot.PressedSecondsLeft > 0f);
-                slot.Root.EnableInClassList("ability-ready", !isBlocked && (isCancel || (isUltimate && isCharged)));
+                slot.Root.EnableInClassList("ability-ready", !isBlocked && (isCancel || isThrow || (isUltimate && isCharged)));
                 slot.Root.EnableInClassList("ability-blocked", isBlocked || !isCharged);
-                slot.Name.text = isCancel ? slot.Shown.DisplayName : "";
+                slot.Name.text = isCancel || isThrow ? slot.Shown.DisplayName : "";
                 if (isUltimate) slot.Charge.style.height = Length.Percent(Mathf.Clamp01(fighter.UltimatePercent / 100f) * 100f);
             }
         }

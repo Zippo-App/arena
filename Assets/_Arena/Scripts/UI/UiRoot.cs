@@ -61,6 +61,7 @@ namespace Arena.UI
                 events.Subscribe<MatchStarted>(OnMatchStarted),
                 events.Subscribe<HitShown>(_match.OnHit),
                 events.Subscribe<GestureShown>(_match.OnGesture),
+                events.Subscribe<StructureAimed>(_match.OnStructureAimed),
                 events.Subscribe<CountdownChanged>(_match.OnCountdown),
                 events.Subscribe<LocalFighterChanged>(_match.OnLocalFighterChanged),
                 events.Subscribe<ComboStarted>(_match.ComboCheck.OnStarted),

@@ -105,6 +105,14 @@ namespace Arena.Core
         public int SecondsLeft { get; }
     }
 
+    /// <summary>The crosshair of the local player has just moved on or off a structure that MD can throw.</summary>
+    public readonly struct StructureAimed : IGameEvent
+    {
+        public StructureAimed(bool isAimed) => IsAimed = isAimed;
+
+        public bool IsAimed { get; }
+    }
+
     public enum InterfaceTouch
     {
         Hover = 0,

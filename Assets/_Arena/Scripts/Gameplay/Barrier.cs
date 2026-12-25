@@ -30,7 +30,9 @@ namespace Arena.Gameplay
         public void Remove()
         {
             _object.SetActive(false);
-            Object.Destroy(_object);
+            // The tests of the editor run outside Play, where only the immediate way is allowed.
+            if (Application.isPlaying) Object.Destroy(_object);
+            else Object.DestroyImmediate(_object);
         }
     }
 }

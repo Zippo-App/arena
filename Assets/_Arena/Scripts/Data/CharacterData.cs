@@ -42,6 +42,9 @@ namespace Arena.Data
         [Tooltip("Una variante di E per ogni combo cancellabile.")]
         [SerializeField] private List<SignatureCancelVariant> signatureCancels = new List<SignatureCancelVariant>();
 
+        [Tooltip("Cosa diventa MD quando il mirino è su un proprio pilastro o muro. Facoltativo.")]
+        [SerializeField] private AbilityData structureThrow;
+
         [Header("Presentazione")]
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private Sprite portrait;
@@ -53,13 +56,16 @@ namespace Arena.Data
         public StatusEffectData StatusEffect => statusEffect;
         public IReadOnlyList<AbilityData> Abilities => abilities;
         public IReadOnlyList<SignatureCancelVariant> SignatureCancels => signatureCancels;
+        /// <summary>Replaces the heavy attack while aiming at an own structure. Null for characters that do not raise any.</summary>
+        public AbilityData StructureThrow => structureThrow;
         public GameObject ModelPrefab => modelPrefab;
         public Sprite Portrait => portrait;
         public IReadOnlyList<ComboPreview> ComboPreviews => comboPreviews;
 
-        /// <summary>Base moves first, then the variants of E. The order is the same on every machine.</summary>
+        /// <summary>Base moves first, then the variants of E and the throw. The order is the same on every machine.</summary>
         public IReadOnlyList<AbilityData> AllAbilities =>
-            abilities.Concat(signatureCancels.Select(variant => variant.Ability)).ToList();
+            abilities.Concat(signatureCancels.Select(variant => variant.Ability))
+                .Concat(structureThrow != null ? new[] { structureThrow } : Array.Empty<AbilityData>()).ToList();
 
         public AbilityData GetAbility(CombatInput input) =>
             abilities.Find(ability => ability != null && ability.Input == input);
@@ -76,6 +82,8 @@ namespace Arena.Data
             report.Require(abilities.All(ability => ability != null), name, "riferimento vuoto tra le abilità");
             report.Require(statusEffect != null || AllAbilities.All(ability => ability == null || ability.Target.StatusStacks == 0),
                 name, "un'abilità lascia accumuli ma manca l'effetto di stato");
+            report.Require(structureThrow == null || (structureThrow.Delivery == AbilityDelivery.Structure && structureThrow.Input == CombatInput.Heavy),
+                name, "il lancio delle strutture deve essere un MD di tipo Structure");
             foreach (CombatInput input in Enum.GetValues(typeof(CombatInput)))
             {
                 int count = abilities.Count(ability => ability != null && ability.Input == input);

@@ -669,6 +669,14 @@
     color: var(--text);
 }
 
+/* Same length as the Health below: Fatigue grows from the middle towards both ends */
+.other-fatigue {
+    height: 8px;
+    margin-bottom: 4px;
+    background-color: var(--ink);
+    overflow: hidden;
+}
+
 .other-track {
     height: 10px;
     background-color: var(--ink);
@@ -803,14 +811,9 @@
     opacity: 0.35;
 }
 
-.hud-row {
-    flex-direction: row;
-    justify-content: space-between;
-    margin-top: 10px;
-}
-
 .hud-bar {
     height: 40px;
+    margin-bottom: 6px;
     justify-content: center;
     overflow: hidden;
     padding: 4px;
@@ -818,7 +821,6 @@
 }
 
 .hud-small {
-    width: 49%;
     height: 32px;
 }
 
@@ -838,6 +840,9 @@
 }
 
 .fatigue-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     background-color: rgb(168, 108, 46);
 }
 

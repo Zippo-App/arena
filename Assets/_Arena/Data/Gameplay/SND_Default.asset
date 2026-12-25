@@ -64,6 +64,29 @@ MonoBehaviour:
       pitchSemitones: 1
       maxMeters: 60
       minSecondsBetween: 0.03
+  - ability: {fileID: 11400000, guid: 14482b4616ef84b7b1e02a6e9705bae8, type: 2}
+    gesture:
+      clips: []
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    launch:
+      clips:
+      - {fileID: 8300000, guid: 42592801a9a93a90dc94cbf77d3af0bf, type: 3}
+      - {fileID: 8300000, guid: f364ba87af2ee07af2231e0ceceb7608, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
+    impact:
+      clips:
+      - {fileID: 8300000, guid: 233bee1d27a4206cc9a5a84b67144946, type: 3}
+      - {fileID: 8300000, guid: 898d0f24d1a28a2a5f3f8a548e51947b, type: 3}
+      volume: 1
+      pitchSemitones: 1
+      maxMeters: 60
+      minSecondsBetween: 0.03
   - ability: {fileID: 11400000, guid: 91a85e22d6ded873db65afab950076ab, type: 2}
     gesture:
       clips:

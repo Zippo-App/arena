@@ -6,13 +6,14 @@ using UnityEngine;
 namespace Arena.EditorTools
 {
     /// <summary>
-    /// Applies the import settings of Docs/PIPELINE_ASSET.md to everything under Art/.
+    /// Applies the import settings of Docs/PIPELINE_ASSET.md to everything under Art/ and Audio/.
     /// Settings are forced only on the first import, so later manual changes are kept. The
     /// exceptions are the settings that code and data depend on.
     /// </summary>
     public sealed class ArtImportRules : AssetPostprocessor
     {
         private const string ArtRoot = "Assets/_Arena/Art/";
+        private const string AudioRoot = "Assets/_Arena/Audio/";
         private const string InterfaceRoot = "Assets/_Arena/UI/Textures/";
         private static readonly Regex NamePattern =
             new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX|SFX|MUS)_[A-Z][A-Za-z0-9]*(_[A-Z0-9][A-Za-z0-9]*)*$");
@@ -21,7 +22,8 @@ namespace Arena.EditorTools
 
         private void OnPreprocessAsset()
         {
-            if (!assetPath.StartsWith(ArtRoot) || AssetDatabase.IsValidFolder(assetPath)) return;
+            bool isContent = assetPath.StartsWith(ArtRoot) || assetPath.StartsWith(AudioRoot);
+            if (!isContent || AssetDatabase.IsValidFolder(assetPath)) return;
 
             string fileName = Path.GetFileNameWithoutExtension(assetPath);
             if (!NamePattern.IsMatch(fileName))
@@ -73,7 +75,7 @@ namespace Arena.EditorTools
 
         private void OnPreprocessAudio()
         {
-            if (!assetPath.StartsWith(ArtRoot) || !IsFirstImport) return;
+            if (!assetPath.StartsWith(AudioRoot) || !IsFirstImport) return;
 
             var importer = (AudioImporter)assetImporter;
             bool isMusic = Path.GetFileName(assetPath).StartsWith("MUS_");

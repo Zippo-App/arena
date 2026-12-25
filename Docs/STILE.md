@@ -50,10 +50,26 @@ Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e co
 - Un elemento nuovo parte da un materiale riconoscibile, non da un colore.
 - Shader `Arena/Effect`
 
+## Luce e cielo
+
+- Un sole basso e caldo, ombre fredde e viola. Il terreno al sole riflette un po' di luce calda sulle superfici rivolte in basso.
+- Cielo dipinto a fasce piatte, nuvole con un solo taglio d'ombra. Shader `Arena/Sky`
+- Le ombre delle nuvole attraversano l'arena lentamente.
+- Fiamme, crepe ed esplosioni illuminano ciò che hanno intorno in tre gradini netti.
+- La foschia copre solo ciò che è lontano: a 28 m un personaggio resta leggibile.
+
+## Suono
+
+- Pietra: grave, secco, con detriti. Fuoco: soffio strappato e scoppio.
+- Un colpo più forte suona più grave, non solo più alto di volume.
+- Gli avvisi dell'interfaccia sono brevi e non coprono i colpi.
+
 ## Interfaccia
 
 - Piastre di grafite con due angoli tagliati, bordo a inchiostro e graffi leggeri
 - Menta per scelta e azione principale, una sola azione principale per schermata
+- La Fatica sta sopra la Vita e cresce dal centro verso i due lati. Vita e Ultimate crescono da sinistra.
+- Icone in tre toni: pietra, ombra e un solo accento
 - Carattere Chakra Petch, licenza OFL. Il testo sul campo di gioco ha il contorno a inchiostro.
 - Colori e piastre stanno in `UI/Arena.uss` e `UI/Textures`. Le piastre si rigenerano con `Tools/UI/piastre.py`.
 

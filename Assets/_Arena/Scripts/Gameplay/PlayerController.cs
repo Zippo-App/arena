@@ -26,6 +26,7 @@ namespace Arena.Gameplay
         {
             _camera.Look(Input.GetAxisRaw(MouseX), Input.GetAxisRaw(MouseY));
             Yaw = _camera.Yaw;
+            AimOrigin = _camera.AimOrigin;
             AimPoint = _camera.AimPoint;
 
             var direction = new Vector3(Axis(_controls.Left, _controls.Right), 0f, Axis(_controls.Back, _controls.Forward));

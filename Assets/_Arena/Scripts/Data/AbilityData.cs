@@ -16,7 +16,9 @@ namespace Arena.Data
         /// <summary>Flies towards the crosshair and hits the first obstacle.</summary>
         Projectile = 2,
         /// <summary>Strikes the ground at the crosshair after a delay.</summary>
-        Area = 3
+        Area = 3,
+        /// <summary>Throws a pillar or a wall of the user that is still standing. The damage is dealt where it breaks.</summary>
+        Structure = 4
     }
 
     public enum AreaShape
@@ -171,7 +173,7 @@ namespace Arena.Data
         public override void Validate(ValidationReport report)
         {
             base.Validate(report);
-            bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile;
+            bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile || delivery == AbilityDelivery.Structure;
             report.Require(!moves || metersPerSecond > 0, name, "metersPerSecond deve essere maggiore di 0");
             report.Require(delivery == AbilityDelivery.None || rangeMeters > 0, name, "rangeMeters deve essere maggiore di 0");
             report.Require(delivery != AbilityDelivery.Area || radiusMeters > 0, name, "radiusMeters deve essere maggiore di 0");
@@ -180,7 +182,8 @@ namespace Arena.Data
             report.Require(!lingering.Blocks || lingering.BlockRadiusMeters > 0, name, "blockRadiusMeters deve essere maggiore di 0");
             report.Expect(delivery != AbilityDelivery.None, name, "effetto da definire");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
-            report.Expect(preview != null, name, "video anteprima mancante");
+            // It is part of the heavy attack, which has its own video.
+            report.Expect(preview != null || delivery == AbilityDelivery.Structure, name, "video anteprima mancante");
         }
     }
 }

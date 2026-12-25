@@ -11,6 +11,7 @@ namespace Arena.Gameplay
         {
             _poses = new PoseBuffer(delaySeconds, start.position, start.eulerAngles.y);
             Yaw = start.eulerAngles.y;
+            AimOrigin = start.position;
             AimPoint = start.position + start.forward;
         }
 
@@ -18,7 +19,11 @@ namespace Arena.Gameplay
 
         public void Receive(float time, Vector3 position, float yaw) => _poses.Add(time, position, yaw);
 
-        public void ReceiveAim(Vector3 aimPoint) => AimPoint = aimPoint;
+        public void ReceiveAim(Vector3 origin, Vector3 point)
+        {
+            AimOrigin = origin;
+            AimPoint = point;
+        }
 
         public override void Tick(float deltaSeconds)
         {

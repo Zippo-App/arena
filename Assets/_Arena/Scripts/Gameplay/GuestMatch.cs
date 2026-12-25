@@ -66,6 +66,7 @@ namespace Arena.Gameplay
                     .Float(Clock)
                     .Vector(body.Transform.position)
                     .Float(body.Controller.Yaw)
+                    .Vector(body.Controller.AimOrigin)
                     .Vector(body.Controller.AimPoint)
                     .ToArray(), false);
         }
@@ -140,7 +141,13 @@ namespace Arena.Gameplay
             body.Remove();
         }
 
+        /// <summary>With the aim of this moment, so the host sees the same structure under the crosshair.</summary>
         private void OnUsed(CombatInput input) =>
-            Setup.Channel.SendToHost(MatchMessages.Begin(MatchMessage.Command).Byte((int)input).ToArray(), true);
+            Setup.Channel.SendToHost(
+                MatchMessages.Begin(MatchMessage.Command)
+                    .Byte((int)input)
+                    .Vector(LocalBody.Controller.AimOrigin)
+                    .Vector(LocalBody.Controller.AimPoint)
+                    .ToArray(), true);
     }
 }

@@ -180,10 +180,11 @@ namespace Arena.Gameplay
             switch (kind)
             {
                 case MatchMessage.Pose:
-                    OnPose(guest, message.Float(), message.Vector(), message.Float(), message.Vector());
+                    OnPose(guest, message.Float(), message.Vector(), message.Float(), message.Vector(), message.Vector());
                     break;
                 case MatchMessage.Command:
                     var input = message.Enum<CombatInput>();
+                    guest.Controller.ReceiveAim(message.Vector(), message.Vector());
                     if (!HasEnded && Clock >= Setup.IntroSeconds - EarlyCommandSeconds) guest.Body.Fighter.TryUse(input);
                     break;
                 default:
@@ -204,11 +205,11 @@ namespace Arena.Gameplay
             Setup.Channel.SendToGuests(state.ToArray(), false);
         }
 
-        private void OnPose(Guest guest, float time, Vector3 position, float yaw, Vector3 aimPoint)
+        private void OnPose(Guest guest, float time, Vector3 position, float yaw, Vector3 aimOrigin, Vector3 aimPoint)
         {
             if (time <= guest.LastTime) return;
             guest.LastTime = time;
-            guest.Controller.ReceiveAim(aimPoint);
+            guest.Controller.ReceiveAim(aimOrigin, aimPoint);
 
             if (guest.Budget.TrySpend((position - guest.LastPosition).magnitude))
             {

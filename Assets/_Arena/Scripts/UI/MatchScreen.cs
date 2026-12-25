@@ -26,6 +26,7 @@ namespace Arena.UI
         {
             public IFighterView Fighter;
             public VisualElement Root;
+            public VisualElement Fatigue;
             public VisualElement Health;
             public LossBar Loss;
             public Label Statuses;
@@ -214,7 +215,7 @@ namespace Arena.UI
             RefreshNews(deltaSeconds);
             RefreshResult(deltaSeconds);
             _healthText.text = $"{Mathf.CeilToInt(_local.Health)}";
-            SetFill(_fatigueFill, _local.Fatigue / _local.MaxFatigue);
+            SetFillFromCenter(_fatigueFill, _local.Fatigue / _local.MaxFatigue);
             _fatigueBar.EnableInClassList("burnout", _local.IsInBurnout);
             _fatigueText.text = _local.IsInBurnout ? "BURNOUT" : $"Fatica {Mathf.FloorToInt(_local.Fatigue)}";
             SetFill(_ultimateFill, _local.UltimatePercent / 100f);
@@ -226,6 +227,8 @@ namespace Arena.UI
 
             foreach (Row row in _rows)
             {
+                SetFillFromCenter(row.Fatigue, row.Fighter.Fatigue / row.Fighter.MaxFatigue);
+                row.Root.EnableInClassList("burnout", row.Fighter.IsInBurnout);
                 SetFill(row.Health, row.Fighter.Health / row.Fighter.MaxHealth);
                 row.Loss.Refresh(row.Fighter.Health / row.Fighter.MaxHealth, deltaSeconds);
                 row.Statuses.text = StatusText(row.Fighter);
@@ -265,6 +268,8 @@ namespace Arena.UI
         {
             if (gesture.PlayerId == _local.PlayerId) _abilities.OnGesture(gesture.AbilityId);
         }
+
+        public void OnStructureAimed(StructureAimed structure) => _abilities.OnStructureAimed(structure.IsAimed);
 
         public void OnCountdown(CountdownChanged countdown)
         {
@@ -363,12 +368,14 @@ namespace Arena.UI
             VisualElement root = CreateElement("other", _others);
             root.EnableInClassList("ally", fighter.Team == _local.Team);
             CreateLabel("other-name", root, $"{fighter.DisplayName}, {character.DisplayName}");
+            VisualElement fatigue = CreateElement("fatigue-fill", CreateElement("other-fatigue", root));
             VisualElement track = CreateElement("other-track", root);
             var loss = new LossBar(CreateElement("other-loss", track));
             return new Row
             {
                 Fighter = fighter,
                 Root = root,
+                Fatigue = fatigue,
                 Health = CreateElement("other-fill", track),
                 Loss = loss,
                 Statuses = CreateLabel("other-statuses", root)
@@ -396,6 +403,14 @@ namespace Arena.UI
         }
 
         private static void SetFill(VisualElement fill, float amount) => fill.style.width = Length.Percent(Mathf.Clamp01(amount) * 100f);
+
+        /// <summary>Empty in the middle, and as wide as the bar at the maximum.</summary>
+        private static void SetFillFromCenter(VisualElement fill, float amount)
+        {
+            float percent = Mathf.Clamp01(amount) * 100f;
+            fill.style.left = Length.Percent(50f - percent / 2f);
+            fill.style.width = Length.Percent(percent);
+        }
 
         private static void SetShown(VisualElement element, bool shown) =>
             element.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;

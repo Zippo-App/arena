@@ -10,6 +10,8 @@ namespace Arena.Gameplay
         public float Yaw { get; protected set; }
         /// <summary>True only in the frame in which the jump is asked.</summary>
         public bool WantsToJump { get; protected set; }
+        /// <summary>Where the look starts: for a player it is on the line of the crosshair, not in the fighter.</summary>
+        public Vector3 AimOrigin { get; protected set; }
         public Vector3 AimPoint { get; protected set; }
 
         public abstract void Tick(float deltaSeconds);

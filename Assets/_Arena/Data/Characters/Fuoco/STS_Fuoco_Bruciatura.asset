@@ -18,7 +18,7 @@ MonoBehaviour:
   description: "Ogni Bruciatura infligge danni nel tempo."
   durationSeconds: 4
   maxStacks: 3
-  damagePerSecond: 6
+  damagePerSecond: 8
   extraDamagePercent: 0
   slowPercent: 0
   icon: {fileID: 0}

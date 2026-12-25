@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pilastro Tettonico
   dataVersion: 2
   input: 3
-  description: "Un pilastro emerge dal suolo, solleva chi colpisce, lascia 1 Crepa e resta come riparo per 4 secondi."
+  description: "Un pilastro emerge dal suolo, solleva chi colpisce, lascia 1 Crepa e resta come riparo per 4 secondi. Con MD si pu\xF2 scagliare."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 3

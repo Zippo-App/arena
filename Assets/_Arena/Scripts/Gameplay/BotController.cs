@@ -62,6 +62,7 @@ namespace Arena.Gameplay
             // One can be exactly above the other.
             if (toTarget.sqrMagnitude < 0.01f) toTarget = _body.Transform.forward * 0.1f;
             Yaw = Quaternion.LookRotation(toTarget).eulerAngles.y;
+            AimOrigin = _body.Chest;
             AimPoint = target.Chest + _aimError;
             bool seesTarget = Sees(target);
 
