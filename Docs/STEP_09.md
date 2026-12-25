@@ -1,6 +1,6 @@
 # Step 9: aggiornamento all'avvio
 
-Versione 0.9.0, su un ramo a parte. Nessun tag e nessuna release.
+Versione 0.9.0, su `main`. Nessun tag e nessuna release.
 
 ## Contenuto
 
