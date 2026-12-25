@@ -626,6 +626,9 @@ namespace Arena.Gameplay
                     if (!HasLanded(attack)) return false;
                     attack.SecondsLeft = 0f;
                     attack.Owner.EndDive();
+                    // The dive goes down, but what it leaves lies flat on the ground.
+                    Vector3 flat = Vector3.ProjectOnPlane(attack.Direction, Vector3.up);
+                    attack.Direction = flat.sqrMagnitude > 0.0001f ? flat.normalized : attack.Owner.Transform.forward;
                 }
                 if (attack.SecondsLeft > 0f) return false;
                 attack.HasStruck = true;
@@ -669,7 +672,9 @@ namespace Arena.Gameplay
             foreach (FighterBody body in _bodies)
             {
                 if (!body.CanBeHitBy(owner)) continue;
-                if ((body.Chest - owner.Chest).magnitude > attack.Ability.ContactMeters + body.BodyRadius) continue;
+                float reach = attack.Ability.ContactMeters + body.BodyRadius;
+                // The feet count too: they are what touches the head of an enemy.
+                if (body.MetersFrom(owner.Chest) > reach && body.MetersFrom(feet) > reach) continue;
                 attack.Position = OnGround(body.Transform.position, body.Transform.position.y);
                 return true;
             }

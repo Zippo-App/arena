@@ -32,6 +32,7 @@ namespace Arena.Tests
 
         protected List<AttackHit> Hits { get; } = new List<AttackHit>();
         protected List<GroundContact> Contacts { get; } = new List<GroundContact>();
+        protected List<EffectView> Shown { get; } = new List<EffectView>();
         protected AttackSystem Attacks { get; private set; }
         protected FighterBody Owner { get; private set; }
         protected FighterBody Enemy { get; private set; }
@@ -56,13 +57,14 @@ namespace Arena.Tests
             var assets = AssetDatabase.LoadAssetAtPath<GameplayAssets>("Assets/_Arena/Prefabs/GPL_Assets.asset");
             Hits.Clear();
             Contacts.Clear();
+            Shown.Clear();
 
             // Far from everything that an open scene can contain.
             Owner = CreateBody("a", 0, Character(ownerId), new Vector3(1000f, 0f, 0f));
             Enemy = CreateBody("b", 1, Character(enemyId), new Vector3(1000f, 0f, meters));
             var effects = new EffectPool((prefab, parent) => Create("Effect"), null);
             Attacks = new AttackSystem(
-                new[] { Owner, Enemy }, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, _ => { });
+                new[] { Owner, Enemy }, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, Shown.Add);
         }
 
         protected static void Look(FighterBody body, Vector3 point) => ((Aim)body.Controller).At(body.Chest, point);

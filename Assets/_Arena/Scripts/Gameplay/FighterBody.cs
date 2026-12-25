@@ -60,6 +60,14 @@ namespace Arena.Gameplay
         public Vector3 Chest => Transform.position + Vector3.up * (Height * 0.6f);
         public Vector3 Muzzle => Transform.TransformPoint(MuzzleOffset);
         public float BodyRadius => Radius;
+        /// <summary>From the line between the feet and the top of the head.</summary>
+        public float MetersFrom(Vector3 point)
+        {
+            Vector3 offset = point - Transform.position;
+            offset.y -= Mathf.Clamp(offset.y, 0f, Height);
+            return offset.magnitude;
+        }
+
         /// <summary>During a dash under the ground nothing can hit it.</summary>
         public bool IsUnderground => _undergroundSecondsLeft > 0f;
 

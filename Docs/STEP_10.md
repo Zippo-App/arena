@@ -50,7 +50,7 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 ## Verifiche già fatte fuori da Unity
 
 - Il codice cambiato compila.
-- 204 test superati su una versione ridotta delle funzioni di Unity, esclusi quelli dell'aggiornamento, che non è cambiato.
+- 207 test superati su una versione ridotta delle funzioni di Unity, esclusi quelli dell'aggiornamento, che non è cambiato.
 - Partita simulata tra host e ospite: ogni abilità usata da entrambi i lati, con gli stessi danni e senza scarti di posizione.
 - Effetti guardati uno per uno in un'anteprima che copia lo shader del gioco.
 
@@ -58,6 +58,6 @@ Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
 
 - [ ] Nessun errore rosso in Console
 - [ ] **Arena > Valida dati**: 0 errori
-- [ ] **Test Runner > EditMode > Run All**: 218 test superati
+- [ ] **Test Runner > EditMode > Run All**: 221 test superati
 - [ ] Ogni abilità provata nell'area di addestramento
 - [ ] Una partita online tra due computer con questa versione

@@ -50,6 +50,24 @@ namespace Arena.Tests
             Assert.Less(Owner.Transform.position.y, 0.6f);
         }
 
+        [TestCase(0f)]
+        [TestCase(5f)]
+        [TestCase(20f)]
+        public void Explosion_LiesFlatOnTheGround(float meters)
+        {
+            Owner.Play(Meteor);
+            Move(Owner, Meteor.WindupSeconds);
+            Launch(Owner, Meteor, new Vector3(1000f, 0f, meters));
+            Owner.Dive(Attacks.Aim(Owner, Meteor).Direction, Meteor.MetersPerSecond);
+            // Before the effects go back to the pool.
+            Move(Owner, 1f);
+
+            // The explosion and the fire that stays, not the comet.
+            foreach (EffectView view in Shown.Skip(1))
+                Assert.AreEqual(1f, view.Visual.transform.up.y, 0.001f, view.Moment.ToString());
+            Assert.AreEqual(3, Shown.Count);
+        }
+
         [Test]
         public void DiveFarFromTheEnemy_DoesNotHurt()
         {
