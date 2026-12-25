@@ -66,6 +66,8 @@ namespace Arena.Combat
 
         public void Tick(float deltaSeconds)
         {
+            // Most of the time there are no effects, and the copy below would be garbage at every frame.
+            if (_entries.Count == 0) return;
             // A copy, because the damage can end the match and change the list.
             foreach (Entry entry in _entries.ToList())
             {

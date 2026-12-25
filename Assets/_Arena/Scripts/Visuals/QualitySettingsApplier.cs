@@ -13,17 +13,21 @@ namespace Arena.Visuals
     /// </summary>
     public sealed class QualitySettingsApplier : IDisposable
     {
-        private const string MonitorOption = "vsync";
-        private const string FreeOption = "free";
+        private const string PlainKeyword = "_ARENA_PLAIN";
+        /// <summary>The automatic quality does not give up details to go faster than this.</summary>
+        private const int AutomaticGoalFps = 60;
 
         private readonly QualityData _data;
         private readonly ISettingsService _settings;
         private readonly IDisposable _subscription;
         private readonly Action<GraphicsLevel> _onChanged;
         private readonly UniversalRenderPipelineAsset _pipeline;
-        private readonly int _msaa;
-        private readonly float _scale;
-        private readonly float _shadows;
+        private readonly Action _restorePipeline;
+        private readonly SlownessMeter _slowness = new SlownessMeter();
+        private int _index;
+        private int _screenLines;
+        private bool _wasInMatch;
+        private FramePacing _pacing;
 
         public QualitySettingsApplier(QualityData data, ISettingsService settings, IEventBus events, Action<GraphicsLevel> onChanged)
         {
@@ -31,52 +35,110 @@ namespace Arena.Visuals
             _settings = settings;
             _onChanged = onChanged;
             _pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            if (_pipeline != null)
-            {
-                _msaa = _pipeline.msaaSampleCount;
-                _scale = _pipeline.renderScale;
-                _shadows = _pipeline.shadowDistance;
-            }
+            if (_pipeline != null) _restorePipeline = RememberPipeline(_pipeline);
 
             _subscription = events.Subscribe<SettingChanged>(changed =>
             {
-                if (changed.SettingId == SettingIds.Quality) ApplyLevel();
-                else if (changed.SettingId == SettingIds.FrameLimit) ApplyFrameLimit();
+                if (changed.SettingId == SettingIds.Quality) ChooseLevel();
             });
-            ApplyLevel();
-            ApplyFrameLimit();
+            ChooseLevel();
+            Pace(false, true);
         }
 
-        public GraphicsLevel Level { get; private set; }
+        public GraphicsLevel Level => _data.Levels[_index];
+
+        private bool IsAutomatic => _settings.GetOption(SettingIds.Quality) == SettingOptions.AutomaticQuality;
+
+        public void Tick(float deltaSeconds, bool isInMatch)
+        {
+            Pace(isInMatch, false);
+            if (Screen.height != _screenLines) ApplyScale();
+
+            if (isInMatch != _wasInMatch) _slowness.Restart();
+            _wasInMatch = isInMatch;
+            if (!isInMatch || _index == 0 || !Application.isFocused || !IsAutomatic) return;
+            if (!_slowness.IsSlow(deltaSeconds, GoalFps())) return;
+            ApplyLevel(_index - 1);
+            Debug.Log($"[Arena] Partita lenta: la qualità automatica scende a '{Level.Id}'.");
+        }
 
         public void Dispose()
         {
             _subscription.Dispose();
-            if (_pipeline != null) SetPipeline(_msaa, _scale, _shadows);
+            _restorePipeline?.Invoke();
+            Shader.DisableKeyword(PlainKeyword);
+            OnDemandRendering.renderFrameInterval = 1;
         }
 
-        private void ApplyLevel()
+        private static Action RememberPipeline(UniversalRenderPipelineAsset pipeline)
         {
-            Level = _data.Find(_settings.GetOption(SettingIds.Quality));
-            if (_pipeline != null) SetPipeline(Level.MsaaSamples, Level.RenderScale, Level.ShadowMeters);
-            _onChanged(Level);
+            int msaa = pipeline.msaaSampleCount;
+            float scale = pipeline.renderScale;
+            float shadows = pipeline.shadowDistance;
+            int texels = pipeline.mainLightShadowmapResolution;
+            int cascades = pipeline.shadowCascadeCount;
+            int lights = pipeline.maxAdditionalLightsCount;
+            return () =>
+            {
+                pipeline.msaaSampleCount = msaa;
+                pipeline.renderScale = scale;
+                pipeline.shadowDistance = shadows;
+                pipeline.mainLightShadowmapResolution = texels;
+                pipeline.shadowCascadeCount = cascades;
+                pipeline.maxAdditionalLightsCount = lights;
+            };
         }
 
-        private void SetPipeline(int msaa, float scale, float shadows)
+        private void ChooseLevel()
         {
-            _pipeline.msaaSampleCount = msaa;
-            _pipeline.renderScale = scale;
-            _pipeline.shadowDistance = shadows;
+            int index = _data.IndexOf(_settings.GetOption(SettingIds.Quality));
+            // Only the automatic quality is not in the list.
+            ApplyLevel(index >= 0 ? index : _data.IndexFor(SystemInfo.graphicsMemorySize));
         }
 
-        /// <summary>"vsync" follows the monitor, "free" has no limit, the others are frames per second such as "fps_120".</summary>
-        private void ApplyFrameLimit()
+        private void ApplyLevel(int index)
         {
-            string option = _settings.GetOption(SettingIds.FrameLimit);
-            QualitySettings.vSyncCount = option == MonitorOption ? 1 : 0;
-            Application.targetFrameRate = option == MonitorOption || option == FreeOption
-                ? -1
-                : int.Parse(option.Substring(option.IndexOf('_') + 1));
+            _index = index;
+            _slowness.Restart();
+            GraphicsLevel level = Level;
+            if (_pipeline != null)
+            {
+                _pipeline.msaaSampleCount = level.MsaaSamples;
+                // Without shadows it is the sun that stops casting them. See ArenaLook.
+                if (level.ShadowMeters > 0f) _pipeline.shadowDistance = level.ShadowMeters;
+                _pipeline.mainLightShadowmapResolution = level.ShadowTexels;
+                _pipeline.shadowCascadeCount = level.ShadowCascades;
+                _pipeline.maxAdditionalLightsCount = level.LightsPerObject;
+            }
+            ApplyScale();
+            if (level.PlainSurfaces) Shader.EnableKeyword(PlainKeyword);
+            else Shader.DisableKeyword(PlainKeyword);
+            _onChanged(level);
         }
+
+        private void ApplyScale()
+        {
+            _screenLines = Screen.height;
+            if (_pipeline != null) _pipeline.renderScale = Level.RenderScale(_screenLines);
+        }
+
+        private void Pace(bool isInMatch, bool isFirst)
+        {
+            FramePacing pacing = FramePacing.For(
+                _settings.GetOption(SettingIds.FrameLimit), RefreshRate(), Application.isFocused, isInMatch);
+            if (!isFirst && pacing.Equals(_pacing)) return;
+            _pacing = pacing;
+            QualitySettings.vSyncCount = pacing.VSyncs;
+            Application.targetFrameRate = pacing.TargetFps;
+            OnDemandRendering.renderFrameInterval = pacing.FramesPerDrawing;
+        }
+
+        private float GoalFps()
+        {
+            int limit = FramePacing.LimitOf(_settings.GetOption(SettingIds.FrameLimit), RefreshRate());
+            return limit == FramePacing.NoLimit ? AutomaticGoalFps : Mathf.Min(limit, AutomaticGoalFps);
+        }
+
+        private static float RefreshRate() => (float)Screen.currentResolution.refreshRateRatio.value;
     }
 }

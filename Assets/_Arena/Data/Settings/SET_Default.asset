@@ -43,7 +43,7 @@ MonoBehaviour:
     numberFormat: 0.0
     options: []
     defaultOptionId: 
-  - id: display.quality
+  - id: display.graphics
     displayName: "Qualit\u00e0 grafica"
     category: Schermo
     kind: 1
@@ -53,14 +53,18 @@ MonoBehaviour:
     defaultValue: 0
     numberFormat: 0.0
     options:
+    - id: auto
+      displayName: Automatica
     - id: high
       displayName: Alta
     - id: medium
       displayName: Media
     - id: low
       displayName: Bassa
-    defaultOptionId: high
-  - id: display.frame_limit
+    - id: minimum
+      displayName: Minima
+    defaultOptionId: auto
+  - id: display.fps
     displayName: Fotogrammi al secondo
     category: Schermo
     kind: 1
@@ -72,6 +76,8 @@ MonoBehaviour:
     options:
     - id: vsync
       displayName: Come il monitor
+    - id: fps_30
+      displayName: 30
     - id: fps_60
       displayName: 60
     - id: fps_120
@@ -82,7 +88,7 @@ MonoBehaviour:
       displayName: 240
     - id: free
       displayName: Senza limite
-    defaultOptionId: vsync
+    defaultOptionId: fps_60
   - id: camera.sensitivity
     displayName: "Sensibilit\u00e0 visuale"
     category: Visuale

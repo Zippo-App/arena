@@ -72,6 +72,7 @@ Shader "Arena/Flat"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _ARENA_PLAIN
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArenaLighting.hlsl"
@@ -123,15 +124,23 @@ Shader "Arena/Flat"
             half4 Fragment(Varyings input) : SV_Target
             {
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
+                UNITY_BRANCH
+                if (input.kind > 1.5h && input.kind < 3.5h)
+                {
+                    half3 water = Water(color, input.positionWS, input.kind, ArenaSunlight(sun, input.positionWS, 1.0h), sun);
+                    return half4(ArenaFog(water, input.positionWS, input.fog, sun), 1);
+                }
+
                 half3 normal = normalize(input.normalWS);
                 half towardsSun = dot(normal, sun.direction);
                 // A leaf seen against the sun glows.
                 half through = _Translucency * step(towardsSun, 0.1h) * step(-0.85h, towardsSun);
                 half lit = ArenaSunlight(sun, input.positionWS, max(step(0.1h, towardsSun), through));
 
-                half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
                 // Masses of leaves are not all of one green.
-                color *= lerp(half3(1, 1, 1), lerp(half3(0.80, 0.88, 0.92), half3(1.28, 1.14, 0.80), ArenaClouds(input.positionWS * 0.45)), step(0.01h, _Translucency));
+                UNITY_BRANCH
+                if (_Translucency >= 0.01h) color *= lerp(half3(0.80, 0.88, 0.92), half3(1.28, 1.14, 0.80), ArenaClouds(input.positionWS * 0.45));
                 half3 worn = ArenaWear(color, input.positionWS, distance(input.positionWS, GetCameraPositionWS()), _Wear);
                 half3 ambient = ArenaAmbient(_ShadowTint.rgb, ArenaBounceTint(_ShadowTint.rgb), normal.y, input.closed);
                 half inCorner = 1.0h - saturate(input.closed - 0.5h) * 0.3h;
@@ -140,7 +149,6 @@ Shader "Arena/Flat"
                 // Kind 4 is a lamp about to break.
                 half light = input.kind > 3.5h && input.kind < 5.0h ? lerp(0.35h, 1.0h, step(0.38, ArenaNoise(float3(_Time.y * 5.0, floor(input.positionWS.xz))))) : 1.0h;
                 half3 result = lerp(solid, color * _Glow * light, input.color.a);
-                if (input.kind > 1.5h && input.kind < 3.5h) result = Water(color, input.positionWS, input.kind, ArenaSunlight(sun, input.positionWS, 1.0h), sun);
                 return half4(ArenaFog(result, input.positionWS, input.fog, sun), 1);
             }
             ENDHLSL
