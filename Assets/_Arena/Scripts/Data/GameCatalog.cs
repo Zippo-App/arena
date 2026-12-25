@@ -24,6 +24,7 @@ namespace Arena.Data
         [SerializeField] private FeelData feel;
         [SerializeField] private QualityData quality;
         [SerializeField] private SoundData sounds;
+        [SerializeField] private UpdateData updates;
         [SerializeField] private List<CharacterData> characters = new List<CharacterData>();
         [SerializeField] private List<ArenaData> arenas = new List<ArenaData>();
         [SerializeField] private List<ModeData> modes = new List<ModeData>();
@@ -40,6 +41,7 @@ namespace Arena.Data
         public FeelData Feel => feel;
         public QualityData Quality => quality;
         public SoundData Sounds => sounds;
+        public UpdateData Updates => updates;
         public IReadOnlyList<CharacterData> Characters => characters;
         public IReadOnlyList<ArenaData> Arenas => arenas;
         public IReadOnlyList<ModeData> Modes => modes;
@@ -69,6 +71,7 @@ namespace Arena.Data
             report.Require(feel != null, name, "impatto mancante");
             report.Require(quality != null, name, "qualità grafica mancante");
             report.Require(sounds != null, name, "suoni mancanti");
+            report.Require(updates != null, name, "aggiornamenti mancanti");
             ValidateList(characters, "personaggi", report);
             ValidateList(arenas, "arene", report);
             ValidateList(modes, "modalità", report);

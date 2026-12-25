@@ -2,6 +2,7 @@
     <ui:VisualElement name="navigation" class="navigation">
         <ui:Label text="ARENA 2.0" class="game-title" />
         <ui:VisualElement class="stripes title-stripes" picking-mode="Ignore" />
+        <ui:Label name="version" class="version" />
         <ui:Button name="play-button" text="Gioca" class="menu-button" />
         <ui:Button name="training-button" text="Addestramento" class="menu-button" />
         <ui:Button name="roster-button" text="Roster" class="menu-button" />

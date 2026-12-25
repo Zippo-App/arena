@@ -254,6 +254,26 @@
     white-space: normal;
 }
 
+.version {
+    position: absolute;
+    left: 64px;
+    top: 176px;
+    font-size: 20px;
+    color: var(--muted);
+}
+
+/* Update, before the home screen */
+
+.update-status {
+    font-size: 34px;
+    white-space: normal;
+    color: var(--text);
+}
+
+.bar-track.update-track {
+    margin: 20px 0 4px 0;
+}
+
 /* Centred like the menu buttons, so its top lines up with Gioca */
 .mode-window {
     position: absolute;

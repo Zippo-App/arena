@@ -11,6 +11,7 @@ using Arena.Lobby;
 using Arena.Online;
 using Arena.Settings;
 using Arena.UI;
+using Arena.Updates;
 using Arena.Visuals;
 using UnityEngine;
 
@@ -41,6 +42,7 @@ namespace Arena.App
         private QualitySettingsApplier _quality;
         private ArenaData _shownArena;
         private UiRoot _ui;
+        private UpdateService _updates;
         private ArenaSceneLoader _arena;
         private MatchAssets _assets;
         private MatchSpawner _spawner;
@@ -69,11 +71,25 @@ namespace Arena.App
             _stage = new MenuStage(catalog, gameplayAssets, menuCamera.Stage);
             var training = new TrainingSession(
                 catalog.Training, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
-            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _events, menuCamera.GetComponent<Camera>(), Quit);
+            _updates = CreateUpdates();
+            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _updates, _events, menuCamera.GetComponent<Camera>(), Quit);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
         }
 
-        private void Start() => ShowBackdrop();
+        private void Start()
+        {
+            ShowBackdrop();
+            if (_updates != null) StartCoroutine(_updates.Run());
+        }
+
+        /// <summary>Only the finished Windows game replaces itself: in the editor there is nothing to update.</summary>
+        private UpdateService CreateUpdates()
+        {
+            if (!catalog.Updates.IsEnabled || Application.platform != RuntimePlatform.WindowsPlayer) return null;
+            return new UpdateService(
+                catalog.Updates, Application.version, Environment.GetCommandLineArgs(),
+                new WebReleaseSource(catalog.Updates), new WindowsUpdateInstaller(Application.dataPath), _events, Quit);
+        }
 
         /// <summary>The menus are drawn over an arena.</summary>
         private void ShowBackdrop()

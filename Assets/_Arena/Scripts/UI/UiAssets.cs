@@ -14,6 +14,7 @@ namespace Arena.UI
         [SerializeField] private VisualTreeAsset settings;
         [SerializeField] private VisualTreeAsset lobby;
         [SerializeField] private VisualTreeAsset loading;
+        [SerializeField] private VisualTreeAsset update;
         [SerializeField] private VisualTreeAsset match;
 
         public ThemeStyleSheet Theme => theme;
@@ -24,6 +25,7 @@ namespace Arena.UI
         public VisualTreeAsset Settings => settings;
         public VisualTreeAsset Lobby => lobby;
         public VisualTreeAsset Loading => loading;
+        public VisualTreeAsset Update => update;
         public VisualTreeAsset Match => match;
     }
 }

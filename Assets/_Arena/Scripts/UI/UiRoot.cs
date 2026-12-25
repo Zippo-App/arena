@@ -10,6 +10,7 @@ namespace Arena.UI
     public sealed class UiRoot : IDisposable
     {
         private readonly HomeScreen _home;
+        private readonly UpdateScreen _update;
         private readonly RosterScreen _roster;
         private readonly SettingsScreen _settingsScreen;
         private readonly LobbyScreen _lobby;
@@ -23,9 +24,10 @@ namespace Arena.UI
         private UiScreen _visible;
         private UiScreen _openedSettings;
 
+        /// <param name="updates">Null when the game does not update itself: the home screen opens at once.</param>
         public UiRoot(
             UiAssets assets, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
-            ISettingsService settings, IEventBus events, Camera camera, Action quitGame)
+            ISettingsService settings, IUpdateControls updates, IEventBus events, Camera camera, Action quitGame)
         {
             _menuKey = catalog.Controls.Menu;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -51,6 +53,7 @@ namespace Arena.UI
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
             _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings);
+            if (updates != null) _update = new UpdateScreen(assets.Update, root, updates.Skip);
             ListenToButtons(root, events);
 
             _subscriptions = new[]
@@ -58,6 +61,8 @@ namespace Arena.UI
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
                 events.Subscribe<SettingChanged>(OnSettingChanged),
+                events.Subscribe<UpdateProgressed>(progress => _update.Refresh(progress)),
+                events.Subscribe<UpdateFinished>(OnUpdateFinished),
                 events.Subscribe<MatchStarted>(OnMatchStarted),
                 events.Subscribe<HitShown>(_match.OnHit),
                 events.Subscribe<GestureShown>(_match.OnGesture),
@@ -74,7 +79,7 @@ namespace Arena.UI
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
                 events.Subscribe<MatchEnded>(_match.OnMatchEnded)
             };
-            Show(_home);
+            Show(_update != null ? (UiScreen)_update : _home);
         }
 
         public void Tick()
@@ -111,6 +116,12 @@ namespace Arena.UI
             if (!(target is VisualElement element)) return false;
             Button button = element as Button ?? element.GetFirstAncestorOfType<Button>();
             return button != null && button.enabledInHierarchy;
+        }
+
+        private void OnUpdateFinished(UpdateFinished finished)
+        {
+            _home.ShowNotice(UpdateScreen.Describe(finished.Outcome, Application.version));
+            Show(_home);
         }
 
         private void OpenRoster()

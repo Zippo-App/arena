@@ -20,6 +20,7 @@ Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 ```
 Arena.Core  <-  Arena.Online                                       <-  Arena.App
 Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
+                            <-  Arena.Updates                      <-  Arena.App
                             <-  Arena.Combat  <-  Arena.Gameplay       <-  Arena.App
                             <-  Arena.Visuals, Arena.Audio         <-  Arena.App
                             <-  Arena.Editor
@@ -35,6 +36,7 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
 | `Arena.Visuals` | Luci, cielo, foschia, polvere e qualità grafica |
 | `Arena.Audio` | Musica ed effetti sonori |
+| `Arena.Updates` | Aggiorna il gioco all'avvio, prima della Home. Solo nella build Windows |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
 - I moduli dipendono solo da `Core` e `Data`. L'unica eccezione è `Gameplay`, che usa le regole di `Combat`.

@@ -30,6 +30,7 @@ namespace Arena.UI
             _joinMessage = Get<Label>("join-message");
             _modeWindow = Get<VisualElement>("mode-window");
             _notice = Get<Label>("notice");
+            Get<Label>("version").text = "Versione " + Application.version;
 
             _playButton.clicked += () => OpenModes(!_modeWindow.visible);
             Get<Button>("training-button").clicked += () => EnterTraining(training);
