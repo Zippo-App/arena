@@ -51,7 +51,7 @@ namespace Arena.Gameplay
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player)
         {
             if (player.Control == PlayerControl.Simulated)
-                return new BotController(body, Bodies, Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters);
+                return new BotController(body, Bodies, CharacterOf(body).GetAbility(CombatInput.Utility), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters);
 
             var controller = new NetworkController(GuestDelaySeconds, body.Transform);
             _guests.Add(body.Fighter.PlayerId, new Guest

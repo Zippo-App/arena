@@ -27,7 +27,7 @@ Le regole per ogni grafica, di oggi e futura, sono in [STILE.md](STILE.md).
 | E dopo MS MS MS | Eruzione: esplode il terreno sotto il mirino, 2 Crepe | Combustione: fa esplodere le Bruciature |
 | E dopo MD MD MS | Catapulta: macigno che esplode e respinge | Muro di Fuoco: largo 7 m, dura 4 secondi |
 | E dopo MD MS MS | Frantuma-Rotta: consuma le Crepe per più danni | Vampa di Ritorno: colpisce all'andata e al ritorno |
-| F | Bastione Magnetico: muro che ferma i colpi nemici | Propulsione Inversa: balzo indietro ed esplosione |
+| F | Bastione Magnetico: muro che ferma i colpi nemici | Detonazione: esplosione intorno a sé che distrugge i proiettili nemici per mezzo secondo |
 | Q | Faglia Tettonica: linea di 24 m, 3 Crepe | Pioggia Solare: 3 secondi su 5 m di raggio |
 
 I valori sono un punto di partenza da bilanciare. Si cambiano negli asset `ABL_*` in `Data/Characters`.

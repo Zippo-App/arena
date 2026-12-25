@@ -334,6 +334,15 @@ for i in range(13):
     squash(m, first, y, 3.4)
 m.build('FlameWall')
 
+m, q = Shape(), random.Random(21)                           # crown of fire around who detonates: gaps to see through
+for r, n, h, lean, w in ((.47, 17, 1.5, -.05, .034), (.40, 11, 2.5, -.12, .026)):
+    for i in range(n):
+        a = (i + q.uniform(-.2, .2)) * TURN / n
+        tongue(m, (math.cos(a) * r, math.sin(a) * r, -.05), w * q.uniform(.8, 1.2), h * q.uniform(.7, 1.15),
+               (math.cos(a + .5) * lean, math.sin(a + .5) * lean), FIRE if i % 3 else HOT, q, 8, 5)
+arc(m, .485, .5, 0, TURN, HOT)
+m.build('FireDome')
+
 m, q = Shape(), random.Random(12)                           # explosion: fire that goes up into smoke
 for i in range(6):
     a = i * TURN / 6 + q.uniform(-.3, .3)

@@ -72,6 +72,8 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float blockHeightMeters;
         [Tooltip("Metà dello spessore dell'ostacolo solido.")]
         [SerializeField, Min(0)] private float blockRadiusMeters;
+        [Tooltip("Finché dura distrugge i proiettili e le strutture scagliate dai nemici che entrano nel raggio.")]
+        [SerializeField] private bool destroysProjectiles;
 
         public float Seconds => seconds;
         public float TickSeconds => tickSeconds;
@@ -80,6 +82,7 @@ namespace Arena.Data
         public float BlockHeightMeters => blockHeightMeters;
         public float BlockRadiusMeters => blockRadiusMeters;
         public bool Blocks => blockHeightMeters > 0f;
+        public bool DestroysProjectiles => destroysProjectiles;
     }
 
     [CreateAssetMenu(menuName = "Arena/Personaggi/Abilità", fileName = "ABL_Personaggio_Nuova")]
@@ -97,7 +100,7 @@ namespace Arena.Data
         [Header("Effetto")]
         [SerializeField] private AbilityDelivery delivery;
         [SerializeField, Min(0)] private float damage;
-        [Tooltip("Gittata del proiettile o dell'area, oppure distanza dello scatto.")]
+        [Tooltip("Gittata del proiettile o dell'area, oppure distanza dello scatto. Un'area con 0 sta intorno a chi la usa e lo segue.")]
         [SerializeField, Min(0)] private float rangeMeters = 28;
         [Tooltip("Raggio del proiettile o dell'area.")]
         [SerializeField, Min(0)] private float radiusMeters = 0.2f;
@@ -167,6 +170,8 @@ namespace Arena.Data
                     if (prefab != null) yield return prefab;
             }
         }
+        /// <summary>An area without a range stays around who uses it, instead of going where they aim.</summary>
+        public bool IsAroundUser => delivery == AbilityDelivery.Area && shape == AreaShape.Circle && rangeMeters <= 0f;
         public Sprite Icon => icon;
         public VideoClip Preview => preview;
 
@@ -175,11 +180,12 @@ namespace Arena.Data
             base.Validate(report);
             bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile || delivery == AbilityDelivery.Structure;
             report.Require(!moves || metersPerSecond > 0, name, "metersPerSecond deve essere maggiore di 0");
-            report.Require(delivery == AbilityDelivery.None || rangeMeters > 0, name, "rangeMeters deve essere maggiore di 0");
+            report.Require(delivery == AbilityDelivery.None || rangeMeters > 0 || IsAroundUser, name, "rangeMeters deve essere maggiore di 0");
             report.Require(delivery != AbilityDelivery.Area || radiusMeters > 0, name, "radiusMeters deve essere maggiore di 0");
             report.Require(shape != AreaShape.Wall || lengthMeters > 0, name, "lengthMeters deve essere maggiore di 0");
             report.Require(lingering.TickDamage <= 0 || lingering.TickSeconds > 0, name, "tickSeconds deve essere maggiore di 0");
             report.Require(!lingering.Blocks || lingering.BlockRadiusMeters > 0, name, "blockRadiusMeters deve essere maggiore di 0");
+            report.Require(!lingering.DestroysProjectiles || lingering.Seconds > 0, name, "per distruggere i proiettili l'area deve durare");
             report.Expect(delivery != AbilityDelivery.None, name, "effetto da definire");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
             // It is part of the heavy attack, which has its own video.

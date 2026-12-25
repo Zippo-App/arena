@@ -48,5 +48,5 @@ La specifica non li definisce, o li descrive in due modi. Si cambiano tutti negl
 | Costo dell'E usata come cancel | 12, come E normale | `RUL_Fatigue` |
 | Tutti contro tutti | Da 3 a 6 giocatori | `MOD_TuttiControTutti` |
 | Varianti di E | MS-MS-MS: Eruzione, Combustione. MD-MD-MS: Catapulta, Muro di Fuoco. MD-MS-MS: Frantuma-Rotta, Vampa di Ritorno | `CHR_Terra`, `CHR_Fuoco` |
-| E, F e Q | E: Pilastro Tettonico, Braciere Instabile. F: Bastione Magnetico, Propulsione Inversa. Q: Faglia Tettonica, Pioggia Solare | `CHR_Terra`, `CHR_Fuoco` |
+| E, F e Q | E: Pilastro Tettonico, Braciere Instabile. F: Bastione Magnetico, Detonazione. Q: Faglia Tettonica, Pioggia Solare | `CHR_Terra`, `CHR_Fuoco` |
 | Limiti di FOV e sensibilità | FOV 60–100, predefinito 75. Sensibilità 0,1–10, predefinita 1 | `SET_Default` |

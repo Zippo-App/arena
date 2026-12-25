@@ -64,6 +64,8 @@ namespace Arena.Gameplay
         private const float MinThrowMeters = 8f;
         /// <summary>The same structure can be a little apart on two machines.</summary>
         private const float SameStructureMeters = 1f;
+        /// <summary>Middle of the bubble that destroys projectiles, above the feet of who is inside.</summary>
+        private const float BubbleHeight = 1f;
         /// <summary>A projectile that comes back gives up after this distance.</summary>
         private const float MaxReturnMeters = 60f;
 
@@ -92,6 +94,7 @@ namespace Arena.Gameplay
             public Attack Structure;
 
             public AbilityData Ability => Release.Ability;
+            public bool IsBubble => HasStruck && Ability.Lingering.DestroysProjectiles;
         }
 
         private sealed class Impact
@@ -211,6 +214,7 @@ namespace Arena.Gameplay
 
         public void Tick(float deltaSeconds)
         {
+            FollowUsers();
             // Backwards, because finished attacks are removed while iterating.
             for (int index = _projectiles.Count - 1; index >= 0; index--)
                 if (AdvanceProjectile(_projectiles[index], deltaSeconds)) Finish(_projectiles, index);
@@ -229,6 +233,30 @@ namespace Arena.Gameplay
                 _effects.Return(impact.Prefab, impact.Visual);
                 _impacts.RemoveAt(index);
             }
+        }
+
+        /// <summary>Before the projectiles, so a bubble protects who runs with it.</summary>
+        private void FollowUsers()
+        {
+            foreach (Attack area in _areas)
+            {
+                if (!area.Ability.IsAroundUser || !area.Owner.Fighter.IsAlive) continue;
+                area.Position = area.Owner.Transform.position + Vector3.up * SignalHeight;
+                area.Visual.transform.position = area.Position;
+            }
+        }
+
+        /// <summary>True when the next step of a projectile touches the bubble of an enemy.</summary>
+        private bool IsDestroyed(Attack attack, Vector3 center, float radius, float step)
+        {
+            foreach (Attack area in _areas)
+            {
+                if (!area.IsBubble || !IsEnemy(area.Owner, attack.Owner)) continue;
+                Vector3 toBubble = area.Position + Vector3.up * BubbleHeight - center;
+                float along = Mathf.Clamp(Vector3.Dot(toBubble, attack.Direction), 0f, step);
+                if ((toBubble - attack.Direction * along).magnitude <= area.Ability.RadiusMeters + radius) return true;
+            }
+            return false;
         }
 
         /// <summary>The nearest own structure on the line of the crosshair, if nothing of the arena covers it.</summary>
@@ -314,7 +342,13 @@ namespace Arena.Gameplay
         {
             float left = Mathf.Min(attack.Ability.MetersPerSecond * deltaSeconds, attack.MetersLeft);
             attack.MetersLeft -= left;
+            LingeringArea shape = attack.Structure.Ability.Lingering;
             bool isOver = attack.MetersLeft <= 0f;
+            if (IsDestroyed(attack, attack.Position + Vector3.up * (shape.BlockHeightMeters / 2f), shape.BlockRadiusMeters, left))
+            {
+                isOver = true;
+                left = 0f;
+            }
             while (left > 0f && !attack.HasHit)
             {
                 float step = Mathf.Min(left, StructureStepMeters);
@@ -387,6 +421,12 @@ namespace Arena.Gameplay
                 Vector3 toOwner = attack.Owner.Muzzle - attack.Position;
                 if (!attack.Owner.Fighter.IsAlive || toOwner.magnitude <= step) return EndProjectile(attack);
                 attack.Direction = toOwner.normalized;
+            }
+
+            if (IsDestroyed(attack, attack.Position, ability.RadiusMeters, step))
+            {
+                ShowImpact(attack, ability.RadiusMeters * 4f * Vector3.one);
+                return EndProjectile(attack);
             }
 
             bool isBlocked = TryFindObstacle(attack, step, out FighterBody target, out float distance);

@@ -24,6 +24,7 @@ namespace Arena.Gameplay
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly BotData _data;
         private readonly IReadOnlyList<ComboDefinition> _combos;
+        private readonly AbilityData _utility;
         private readonly Vector2 _engagementRange;
         private IReadOnlyList<CombatInput> _sequence;
         private int _nextInput;
@@ -33,13 +34,14 @@ namespace Arena.Gameplay
         private Vector3 _aimError;
 
         public BotController(
-            FighterBody body, IReadOnlyList<FighterBody> bodies, BotData data,
+            FighterBody body, IReadOnlyList<FighterBody> bodies, AbilityData utility, BotData data,
             IReadOnlyList<ComboDefinition> combos, Vector2 engagementRange)
         {
             _body = body;
             _bodies = bodies;
             _data = data;
             _combos = combos;
+            _utility = utility;
             _engagementRange = engagementRange;
             Yaw = body.Transform.eulerAngles.y;
             _pauseSecondsLeft = RandomIn(data.PauseSeconds);
@@ -68,7 +70,7 @@ namespace Arena.Gameplay
 
             Move(toTarget, seesTarget, isOnOtherFloor, deltaSeconds);
             _pauseSecondsLeft -= deltaSeconds;
-            if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack();
+            if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack(toTarget.magnitude);
         }
 
         private void Move(Vector3 toTarget, bool seesTarget, bool isOnOtherFloor, float deltaSeconds)
@@ -104,7 +106,7 @@ namespace Arena.Gameplay
             return direction;
         }
 
-        private void Attack()
+        private void Attack(float distance)
         {
             IFighter fighter = _body.Fighter;
             _aimError = Random.insideUnitSphere * _data.AimErrorMeters;
@@ -116,8 +118,12 @@ namespace Arena.Gameplay
             {
                 if (!IsCautious && Random.value < _data.AbilityChance)
                 {
-                    fighter.TryUse(Random.value < 0.5f ? CombatInput.Signature : CombatInput.Utility);
-                    return;
+                    CombatInput input = Random.value < 0.5f ? CombatInput.Signature : CombatInput.Utility;
+                    if (input == CombatInput.Signature || Reaches(_utility, distance))
+                    {
+                        fighter.TryUse(input);
+                        return;
+                    }
                 }
                 ChooseSequence();
             }
@@ -128,6 +134,10 @@ namespace Arena.Gameplay
             _sequence = null;
             _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
         }
+
+        /// <summary>What stays around the bot is wasted on a distant target.</summary>
+        private static bool Reaches(AbilityData ability, float distance) =>
+            !ability.IsAroundUser || distance <= ability.RadiusMeters;
 
         private void ChooseSequence()
         {
