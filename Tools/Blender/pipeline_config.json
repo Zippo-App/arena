@@ -5,6 +5,6 @@
     "ANM": {"folder": "Characters", "height_m": null, "max_triangles": null, "armature": true},
     "ENV": {"folder": "Arenas", "height_m": null, "max_triangles": 360000, "armature": false},
     "PRP": {"folder": "Props", "height_m": null, "max_triangles": 8000, "armature": false},
-    "VFX": {"folder": "VFX", "height_m": null, "max_triangles": 20000, "armature": false}
+    "VFX": {"folder": "VFX", "height_m": null, "max_triangles": 24000, "armature": false}
   }
 }

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.eruzione
   displayName: Eruzione
-  dataVersion: 2
+  dataVersion: 3
   input: 3
-  description: "Il terreno esplode sotto il mirino: solleva i nemici e lascia 2 Crepe."
+  description: "Il terreno esplode sotto il mirino: solleva i nemici e lascia a terra 1 Crepa."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 3
@@ -26,7 +26,7 @@ MonoBehaviour:
   metersPerSecond: 0
   impactDelaySeconds: 0.4
   target:
-    statusStacks: 2
+    statusStacks: 1
     damagePerConsumedStack: 0
     pushMeters: 0
     liftMeters: 2

@@ -6,11 +6,12 @@ namespace Arena.Gameplay
     /// <summary>What a fighter does in a frame, the same on every machine.</summary>
     public readonly struct FighterPose
     {
-        public FighterPose(Vector3 velocity, float pitch, bool isTired)
+        public FighterPose(Vector3 velocity, float pitch, bool isTired, float depthMeters)
         {
             Velocity = velocity;
             Pitch = pitch;
             IsTired = isTired;
+            DepthMeters = depthMeters;
         }
 
         /// <summary>Meters per second, in world space.</summary>
@@ -18,6 +19,8 @@ namespace Arena.Gameplay
         /// <summary>Of the aim, in degrees. Positive looks up.</summary>
         public float Pitch { get; }
         public bool IsTired { get; }
+        /// <summary>How far below the ground the model is, during a dash under it.</summary>
+        public float DepthMeters { get; }
     }
 
     /// <summary>Implemented by character models that can move. Models without it stay still.</summary>

@@ -47,13 +47,23 @@ namespace Arena.Gameplay
         }
 
         /// <summary>Only the local fighter releases moves here. The others arrive as messages.</summary>
-        protected override void OnReleased(FighterBody body, AbilityRelease release)
+        protected override void OnReleased(FighterBody body, AbilityRelease release, int shot)
         {
-            if (AttackSystem.Handles(release.Ability)) Attacks.Launch(body, release, Attacks.Aim(body, release.Ability));
-            if (release.Ability.Delivery == AbilityDelivery.Dash) body.Dash(release.Ability);
+            AbilityData ability = release.Ability;
+            if (AttackSystem.Handles(ability))
+            {
+                AttackPlacement placement = Attacks.Aim(body, ability, shot);
+                if (ability.Delivery == AbilityDelivery.Dive) body.Dive(placement.Direction, ability.MetersPerSecond);
+                Attacks.Launch(body, release, placement);
+            }
+            if (ability.Delivery == AbilityDelivery.Dash) body.Dash(ability);
         }
 
         protected override void OnHit(AttackHit hit)
+        {
+        }
+
+        protected override void OnStepped(GroundContact contact)
         {
         }
 
@@ -124,7 +134,7 @@ namespace Arena.Gameplay
             FighterBody body = MatchMessages.ItemAt(Bodies, message.Byte());
             AbilityData ability = MatchMessages.ItemAt(CharacterOf(body).AllAbilities, message.Byte());
             if (body.Fighter.IsLocal) return;
-            body.Animation?.Play(ability);
+            body.Play(ability);
             ShowGesture(body, ability);
         }
 

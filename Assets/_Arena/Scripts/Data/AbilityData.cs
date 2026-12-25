@@ -18,7 +18,9 @@ namespace Arena.Data
         /// <summary>Strikes the ground at the crosshair after a delay.</summary>
         Area = 3,
         /// <summary>Throws a pillar or a wall of the user that is still standing. The damage is dealt where it breaks.</summary>
-        Structure = 4
+        Structure = 4,
+        /// <summary>The user leaps during the windup, then dives towards the crosshair. It strikes around the place of the contact.</summary>
+        Dive = 5
     }
 
     public enum AreaShape
@@ -27,7 +29,11 @@ namespace Arena.Data
         /// <summary>Across the direction of the user, as wide as lengthMeters.</summary>
         Wall = 1,
         /// <summary>From the user towards the crosshair, as long as the range.</summary>
-        Line = 2
+        Line = 2,
+        /// <summary>Two walls that cross in the middle, each as wide as lengthMeters.</summary>
+        Cross = 3,
+        /// <summary>Two walls that rise at the sides of the aimed point and close on it, as long as lengthMeters.</summary>
+        ClosingWalls = 4
     }
 
     public enum DashDirection
@@ -74,6 +80,8 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float blockRadiusMeters;
         [Tooltip("Finché dura distrugge i proiettili e le strutture scagliate dai nemici che entrano nel raggio.")]
         [SerializeField] private bool destroysProjectiles;
+        [Tooltip("Lascia l'effetto di stato solo al primo contatto con ogni nemico, non a ogni colpo.")]
+        [SerializeField] private bool leavesStatusOnce;
 
         public float Seconds => seconds;
         public float TickSeconds => tickSeconds;
@@ -83,6 +91,56 @@ namespace Arena.Data
         public float BlockRadiusMeters => blockRadiusMeters;
         public bool Blocks => blockHeightMeters > 0f;
         public bool DestroysProjectiles => destroysProjectiles;
+        public bool LeavesStatusOnce => leavesStatusOnce;
+    }
+
+    /// <summary>One command that shoots several projectiles, one after the other.</summary>
+    [Serializable]
+    public sealed class Salvo
+    {
+        [SerializeField, Min(1)] private int count = 1;
+        [SerializeField, Min(0)] private float secondsBetween;
+        [Tooltip("Apertura a ventaglio tra un proiettile e il successivo.")]
+        [SerializeField, Range(0, 45)] private float spreadDegrees;
+
+        public int Count => count;
+        public float SecondsBetween => secondsBetween;
+
+        /// <summary>How much a shot turns from the aim. The fan is centered on it.</summary>
+        public float DegreesOf(int shot) => (shot - (count - 1) / 2f) * spreadDegrees;
+    }
+
+    /// <summary>What a dash leaves on its way. Who steps on it gets the stacks of the ability, once for each dash.</summary>
+    [Serializable]
+    public sealed class DashTrail
+    {
+        [Tooltip("Con 0 lo scatto non lascia nulla.")]
+        [SerializeField, Min(0)] private float seconds;
+        [SerializeField, Min(0)] private float radiusMeters = 0.6f;
+        [Tooltip("Largo 1 metro: ripetuto lungo il percorso.")]
+        [SerializeField] private GameObject prefab;
+
+        public float Seconds => seconds;
+        public float RadiusMeters => radiusMeters;
+        public GameObject Prefab => prefab;
+        public bool Exists => seconds > 0f;
+    }
+
+    /// <summary>The walls of <see cref="AreaShape.ClosingWalls"/>. They close after impactDelaySeconds.</summary>
+    [Serializable]
+    public sealed class ClosingWallsShape
+    {
+        [Tooltip("Distanza di ogni parete dal punto mirato.")]
+        [SerializeField, Min(0)] private float distanceMeters;
+        [Tooltip("Durata della chiusura, dal primo movimento allo schianto.")]
+        [SerializeField, Min(0)] private float closingSeconds = 0.25f;
+        [SerializeField, Min(0)] private float heightMeters = 4;
+        [SerializeField, Min(0)] private float thicknessMeters = 1;
+
+        public float DistanceMeters => distanceMeters;
+        public float ClosingSeconds => closingSeconds;
+        public float HeightMeters => heightMeters;
+        public float ThicknessMeters => thicknessMeters;
     }
 
     [CreateAssetMenu(menuName = "Arena/Personaggi/Abilità", fileName = "ABL_Personaggio_Nuova")]
@@ -112,8 +170,9 @@ namespace Arena.Data
 
         [Header("Area")]
         [SerializeField] private AreaShape shape;
-        [Tooltip("Solo muro: larghezza.")]
+        [Tooltip("Solo muri: larghezza di ognuno.")]
         [SerializeField, Min(0)] private float lengthMeters;
+        [SerializeField] private ClosingWallsShape closingWalls = new ClosingWallsShape();
         [SerializeField] private LingeringArea lingering = new LingeringArea();
 
         [Header("Proiettile")]
@@ -121,11 +180,27 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float explosionRadiusMeters;
         [Tooltip("Attraversa i nemici e torna a chi l'ha lanciato, colpendo sia all'andata sia al ritorno.")]
         [SerializeField] private bool returns;
+        [Tooltip("Insegue il nemico più vicino girando al massimo di questi gradi al secondo. Con 0 va dritto.")]
+        [SerializeField, Min(0)] private float homingDegreesPerSecond;
+        [SerializeField] private Salvo salvo = new Salvo();
 
         [Header("Scatto")]
         [SerializeField] private DashDirection dashDirection;
+        [Tooltip("Passa sotto terra: durante lo scatto i colpi non lo raggiungono.")]
+        [SerializeField] private bool isUnderground;
+        [SerializeField] private DashTrail trail = new DashTrail();
+
+        [Header("Picchiata")]
+        [Tooltip("Altezza del salto durante la preparazione.")]
+        [SerializeField, Min(0)] private float leapMeters;
+        [Tooltip("Secondi per arrivare in alto. Il resto della preparazione si passa fermi in aria.")]
+        [SerializeField, Min(0)] private float leapSeconds = 0.3f;
+        [Tooltip("Distanza da un nemico a cui la picchiata lo colpisce.")]
+        [SerializeField, Min(0)] private float contactMeters = 1.2f;
 
         [Header("Aspetto, prefab di 1 metro scalati alle misure dell'abilità")]
+        [Tooltip("Intorno a chi usa l'abilità durante la preparazione. Facoltativo.")]
+        [SerializeField] private GameObject chargePrefab;
         [Tooltip("Proiettile o segnale dell'area. Se manca si usa un segnaposto.")]
         [SerializeField] private GameObject effectPrefab;
         [Tooltip("Compare per un momento quando il colpo arriva.")]
@@ -155,7 +230,16 @@ namespace Arena.Data
         public LingeringArea Lingering => lingering;
         public float ExplosionRadiusMeters => explosionRadiusMeters;
         public bool Returns => returns;
+        public float HomingDegreesPerSecond => homingDegreesPerSecond;
+        public Salvo Salvo => salvo;
+        public ClosingWallsShape ClosingWalls => closingWalls;
         public DashDirection DashDirection => dashDirection;
+        public bool IsUnderground => isUnderground;
+        public DashTrail Trail => trail;
+        public float LeapMeters => leapMeters;
+        public float LeapSeconds => leapSeconds;
+        public float ContactMeters => contactMeters;
+        public GameObject ChargePrefab => chargePrefab;
         public GameObject EffectPrefab => effectPrefab;
         public GameObject ImpactPrefab => impactPrefab;
         public GameObject LingeringPrefab => lingeringPrefab;
@@ -166,6 +250,8 @@ namespace Arena.Data
             {
                 if (impactPrefab != null) yield return impactPrefab;
                 if (lingeringPrefab != null) yield return lingeringPrefab;
+                if (chargePrefab != null) yield return chargePrefab;
+                if (trail.Prefab != null) yield return trail.Prefab;
                 foreach (GameObject prefab in preloadPrefabs)
                     if (prefab != null) yield return prefab;
             }
@@ -178,14 +264,22 @@ namespace Arena.Data
         public override void Validate(ValidationReport report)
         {
             base.Validate(report);
-            bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile || delivery == AbilityDelivery.Structure;
+            bool moves = delivery == AbilityDelivery.Dash || delivery == AbilityDelivery.Projectile || delivery == AbilityDelivery.Structure
+                || delivery == AbilityDelivery.Dive;
             report.Require(!moves || metersPerSecond > 0, name, "metersPerSecond deve essere maggiore di 0");
             report.Require(delivery == AbilityDelivery.None || rangeMeters > 0 || IsAroundUser, name, "rangeMeters deve essere maggiore di 0");
-            report.Require(delivery != AbilityDelivery.Area || radiusMeters > 0, name, "radiusMeters deve essere maggiore di 0");
-            report.Require(shape != AreaShape.Wall || lengthMeters > 0, name, "lengthMeters deve essere maggiore di 0");
+            report.Require((delivery != AbilityDelivery.Area && delivery != AbilityDelivery.Dive) || radiusMeters > 0, name, "radiusMeters deve essere maggiore di 0");
+            bool hasLength = shape == AreaShape.Wall || shape == AreaShape.Cross || shape == AreaShape.ClosingWalls;
+            report.Require(!hasLength || lengthMeters > 0, name, "lengthMeters deve essere maggiore di 0");
             report.Require(lingering.TickDamage <= 0 || lingering.TickSeconds > 0, name, "tickSeconds deve essere maggiore di 0");
             report.Require(!lingering.Blocks || lingering.BlockRadiusMeters > 0, name, "blockRadiusMeters deve essere maggiore di 0");
             report.Require(!lingering.DestroysProjectiles || lingering.Seconds > 0, name, "per distruggere i proiettili l'area deve durare");
+            report.Require(shape != AreaShape.ClosingWalls || (closingWalls.DistanceMeters > 0 && closingWalls.ClosingSeconds > 0), name,
+                "le pareti devono avere distanza e durata della chiusura");
+            report.Require(salvo.Count == 1 || delivery == AbilityDelivery.Projectile, name, "solo i proiettili possono partire in serie");
+            report.Require(delivery != AbilityDelivery.Dive || (leapMeters > 0 && leapSeconds > 0 && windupSeconds >= leapSeconds), name,
+                "il salto deve finire entro la preparazione");
+            report.Require(!trail.Exists || trail.Prefab != null, name, "prefab della scia mancante");
             report.Expect(delivery != AbilityDelivery.None, name, "effetto da definire");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
             // It is part of the heavy attack, which has its own video.

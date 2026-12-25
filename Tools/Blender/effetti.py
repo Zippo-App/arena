@@ -6,8 +6,8 @@ Meshes are 1 m wide and stand on the ground (z up, -y forward). The shader Arena
   uv.x       solid: how much light comes out of the cracks; smoke and fire: 0 at the root, 1 at the tip
 For fire, alpha says where it burns to: 0 upwards, 1 backwards (projectiles).
 
-  blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v002.blend
-  blender -b ArtSource/Blender/VFX_Forme_v002.blend -P Tools/Blender/arena_pipeline.py -- export
+  blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
+  blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 """
 import math
 import os
@@ -172,14 +172,6 @@ for at, size, c in (((.26, .10, .14), .19, STONE), ((-.24, -.14, .10), .2, STONE
     stone(m, q, at, (size, size * .8, size * .9), c, .5, 11)
 m.build('Rock')
 
-m, q = Shape(), random.Random(4)
-sliver(m, (0, .42, 0), (0, -.78, 0), .15, AMBER)
-for i in range(6):
-    a = i * TURN / 6
-    slab_at = Vector((math.cos(a) * .17, .20 - .12 * (i % 3), math.sin(a) * .17))
-    stone(m, q, slab_at, (.13, .30, .13), (STONE2, STONE3, STONE)[i % 3], .6, 10)
-m.build('Shard')
-
 m, q = Shape(), random.Random(5)                            # signal on the ground
 for i in range(4):
     a = i * TURN / 4 + .2
@@ -194,22 +186,6 @@ for i in range(8):
         t = a + q.choice((-1, 1)) * q.uniform(.5, .9)
         crack(m, path[k], path[k] + Vector((math.cos(t), math.sin(t))) * q.uniform(.08, .17), .013, INK, q, .006, 0, 3)
 m.build('Crack')
-
-m, q = Shape(), random.Random(2)                            # the same, along the way forward
-path = [(q.uniform(-.07, .07), .5 - i / 40, q.uniform(.03, .10), q.uniform(.03, .10), q.uniform(.004, .017)) for i in range(41)]
-for i, ((a, b, left, right, heat), (c, d, left2, right2, heat2)) in enumerate(zip(path, path[1:])):
-    flat(m, [(a - left, b), (a + right, b), (c + right2, d), (c - left2, d)], INK, .004, 0)
-    if i % 7 != 5:                                           # the glow is seen only in places
-        flat(m, [(a - heat, b), (a + heat, b), (c + heat2, d), (c - heat2, d)], AMBER, .012)
-    if i % 2:
-        side = (-1) ** (i // 2)
-        end = (a + side * q.uniform(.18, .36), b - q.uniform(.01, .05))
-        crack(m, (a, b), end, .010, INK, q, .006, 0, 4)
-for s in (-1, 1):
-    for i in range(10):
-        y = .5 - i / 10
-        flat(m, [(s * .478, y), (s * .5, y), (s * .5, y - .062), (s * .478, y - .062)], AMBER, .02)
-m.build('CrackLine')
 
 m, q = Shape(), random.Random(7)                            # plates of rock pushed up
 for r, n, h, lean in ((.40, 9, 1.05, .16), (.24, 6, 1.75, .10), (.05, 2, 2.5, .03)):
@@ -260,6 +236,33 @@ hull(m, [(x, y, z) for x in (-.49, .49) for y in (-.12, .12) for z in (.512, .53
 for i in range(4):
     hull(m, [(-.3 + i * .2 + dx, y, z) for dx in (-.003, .003) for y in (-.10, .10) for z in (.10, .94)], AMBER, 1)
 m.build('Wall')
+
+m, q = Shape(), random.Random(31)                           # a wall of rock 1 m long, wide and high: +x is the face with the teeth
+y = -.5
+while y < .47:                                              # slabs of different width, each one cut at an angle
+    w, h, d = q.uniform(.10, .19), q.uniform(.72, .98), q.uniform(.12, .30)
+    a, b, tilt = y, min(.5, y + w), q.uniform(-.10, .10)
+    hull(m, [(x + push, v, z) for z, push, k in ((-.04, .06, 0), (h * .55, 0, .006), (h + tilt, -.10, .022)) for x, v in ((-.42, a + k), (-.42, b - k), (d, a + k + .012), (d * .8, b - k))], q.choice((STONE2, STONE, STONE3)), 0, .9)
+    y = b - .004
+for i in range(15):                                         # long broken teeth, that point at the other wall
+    y, z, r = -.45 + i * .9 / 14 + q.uniform(-.02, .02), q.uniform(.10, .80), q.uniform(.7, 1.3)
+    tip = (q.uniform(.38, .5), y + q.uniform(-.02, .02), z + q.uniform(.02, .12))
+    hull(m, [(.08, y + math.cos(k) * .034 * r, z + math.sin(k) * .085 * r) for k in (.3, 1.5, 2.6, 3.9, 5.2)] + [tip, (tip[0] - .08, tip[1] + .012, tip[2] - .03)], q.choice((STONE, STONE2, STONE3)), 0, .7)
+for i in range(11):                                         # broken ground at its foot
+    y = -.48 + i * .096
+    for s in (-1, 1):
+        stone(m, q, (s * q.uniform(.30, .44), y, .02), (.12, .035, q.uniform(.04, .10)), STONE3, 0, 9)
+m.build('RockWall')
+
+m, q = Shape(), random.Random(33)                           # ground lifted from below, metres in height
+for i in range(7):
+    a = i * TURN / 7 + q.uniform(-.25, .25)
+    slab(m, q, (math.cos(a) * .24, math.sin(a) * .24, -.06), .30, .07, q.uniform(.26, .40), (math.cos(a) * -.05, math.sin(a) * -.05, 0), a + math.pi / 2, (STONE2, STONE3, STONE)[i % 3], .9)
+for i in range(9):
+    a = q.uniform(0, TURN)
+    stone(m, q, (math.cos(a) * q.uniform(.34, .48), math.sin(a) * q.uniform(.34, .48), .02), (.05, .05, .06), STONE3, 0, 8)
+stone(m, q, (0, 0, .02), (.24, .24, .20), STONE3, 1, 12)
+m.build('Mound')
 
 
 def burst(name, colors, count, light, seed, cloud, kind):
@@ -334,15 +337,6 @@ for i in range(13):
     squash(m, first, y, 3.4)
 m.build('FlameWall')
 
-m, q = Shape(), random.Random(21)                           # crown of fire around who detonates: gaps to see through
-for r, n, h, lean, w in ((.47, 17, 1.5, -.05, .034), (.40, 11, 2.5, -.12, .026)):
-    for i in range(n):
-        a = (i + q.uniform(-.2, .2)) * TURN / n
-        tongue(m, (math.cos(a) * r, math.sin(a) * r, -.05), w * q.uniform(.8, 1.2), h * q.uniform(.7, 1.15),
-               (math.cos(a + .5) * lean, math.sin(a + .5) * lean), FIRE if i % 3 else HOT, q, 8, 5)
-arc(m, .485, .5, 0, TURN, HOT)
-m.build('FireDome')
-
 m, q = Shape(), random.Random(12)                           # explosion: fire that goes up into smoke
 for i in range(6):
     a = i * TURN / 6 + q.uniform(-.3, .3)
@@ -380,6 +374,90 @@ m.build('Blade')
 m = Shape()
 tongue(m, (0, 0, 0), .11, .46, (0, 0), FIRE, random.Random(3))
 m.build('Flame')
+
+m, q = Shape(), random.Random(41)                           # what a dash leaves: low flames on burnt ground
+for r, color, z in ((.46, SOOT, .006), (.30, INK, .010)):
+    flat(m, [(math.cos(i * TURN / 14) * r * q.uniform(.82, 1.05), math.sin(i * TURN / 14) * r * q.uniform(.82, 1.05)) for i in range(14)], color, z, 0)
+for i in range(6):
+    a = i * TURN / 6 + q.uniform(-.3, .3)
+    tongue(m, (math.cos(a) * .27, math.sin(a) * .27, -.04), q.uniform(.11, .15), q.uniform(.45, .75), (0, 0), FIRE, q, 8, 5)
+tongue(m, (0, 0, -.04), .17, .95, (0, 0), HOT, q, 8, 5)
+m.build('TrailFlames')
+
+m, q = Shape(), random.Random(43)                           # solar wave: a crest of fire that bends outwards
+sides, rings = 32, 6
+for turn, height, color in ((0, 1, FIRE), (.08, .62, HOT)):
+    points, heights = [], []
+    for k in range(rings + 1):
+        t = k / rings
+        for i in range(sides):
+            a = i * TURN / sides + turn
+            r = .32 + .19 * t ** 1.8 - .05 * math.sin(t * math.pi)
+            z = height * (.88 + .12 * math.sin(i * TURN / 8 + 1) + .08 * math.sin(i * TURN / 5)) * math.sin(t * math.pi * .56) - .04
+            points.append((math.cos(a) * r, math.sin(a) * r, z))
+            heights.append(t * .9)
+    m.add(points, [[k * sides + i, k * sides + (i + 1) % sides, (k + 1) * sides + (i + 1) % sides, (k + 1) * sides + i] for k in range(rings) for i in range(sides)], color, 0, BURN, heights)
+arc(m, .30, .335, 0, TURN, HOT)
+m.build('SolarWave')
+
+m, q = Shape(), random.Random(47)                           # loops of plasma that rise from the ring and fall back on it
+sides, steps = 5, 10
+for i in range(7):
+    a0 = i * TURN / 7 + q.uniform(-.12, .12)
+    a1, high = a0 + q.uniform(.55, .85), q.uniform(1.1, 2.1)
+    for width, color in ((.040, FIRE), (.016, HOT)):
+        points, heights = [], []
+        for k in range(steps + 1):
+            t = k / steps
+            def place(t):
+                a, r = a0 + (a1 - a0) * t, .40 + .10 * math.sin(t * math.pi)
+                return Vector((math.cos(a) * r, math.sin(a) * r, high * math.sin(t * math.pi) ** .8 - .05 if 0 < t < 1 else -.05))
+            p, d = place(t), (place(min(1, t + .03)) - place(max(0, t - .03))).normalized()
+            s = d.cross(Vector((math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))).normalized()
+            u = d.cross(s)
+            for j in range(sides):
+                b = j * TURN / sides
+                # The game stretches the width and not the height, so along z it is thicker.
+                v = (s * math.cos(b) + u * math.sin(b)) * width * (1.3 - .5 * math.sin(t * math.pi))
+                points.append(p + Vector((v.x, v.y, v.z * 3)))
+                heights.append(.12 + .28 * math.sin(t * math.pi))
+        m.add(points, [[k * sides + j, k * sides + (j + 1) % sides, (k + 1) * sides + (j + 1) % sides, (k + 1) * sides + j] for k in range(steps) for j in range(sides)], color, 0, BURN, heights)
+m.build('Prominences')
+
+m, q = Shape(), random.Random(53)                           # comet: a shell of fire around who dives, open behind
+sides, rings = 16, 14
+for scale, color, back in ((1, FIRE, 0), (.72, HOT, .05)):
+    points, heights = [], []
+    for k in range(rings + 1):
+        t = k / rings
+        r = .46 * scale * min(1, math.sin(min(1, t * 2.6 + .10) * math.pi / 2)) * (1 - t * .92) ** .55
+        for i in range(sides):
+            a = i * TURN / sides
+            wave = 1 + .10 * math.sin(3 * a + t * 9)
+            points.append((math.cos(a + t * .9) * r * wave, -.52 + back + t * 2.5 * scale ** .5, math.sin(a + t * .9) * r * wave))
+            heights.append(t * .95)
+    m.add(points, [[k * sides + i, (k + 1) * sides + i, (k + 1) * sides + (i + 1) % sides, k * sides + (i + 1) % sides] for k in range(rings) for i in range(sides)], color, 1, BURN, heights)
+for i in range(9):
+    a, y = i * TURN / 9, q.uniform(-.1, .5)
+    sliver(m, (math.cos(a) * .5, y, math.sin(a) * .5), (math.cos(a) * .42, y + q.uniform(.6, 1.1), math.sin(a) * .42), .016, (HOT, FIRE, EMBER)[i % 3])
+m.build('Comet')
+
+m, q = Shape(), random.Random(59)                           # flames that turn around who gathers them, on the plane of the ground
+sides, steps = 6, 11
+for i in range(3):
+    a0 = i * TURN / 3
+    points, heights = [], []
+    for k in range(steps + 1):
+        t = k / steps
+        a, r, w = a0 - t * 2.0, .46 - .10 * t, .105 * math.sin(min(1, t * 4 + .1) * math.pi / 2) * (1 - t) ** .6 + .004
+        p = Vector((math.cos(a) * r, math.sin(a) * r, .10 * math.sin(a0 * 2 + t * 3)))
+        out = Vector((math.cos(a), math.sin(a), 0))
+        for j in range(sides):
+            b = j * TURN / sides
+            points.append(p + out * math.cos(b) * w + Vector((0, 0, math.sin(b) * w)))
+            heights.append(t * .8)
+    m.add(points, [[k * sides + j, k * sides + (j + 1) % sides, (k + 1) * sides + (j + 1) % sides, (k + 1) * sides + j] for k in range(steps) for j in range(sides)], FIRE if i else HOT, 0, BURN, heights)
+m.build('Swirl')
 
 # ---------------------------------------------------------------- small pieces, thrown in many
 

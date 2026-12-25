@@ -64,8 +64,16 @@ namespace Arena.Gameplay
             return controller;
         }
 
-        protected override void OnAdded(FighterBody body) =>
+        protected override void OnAdded(FighterBody body)
+        {
             FighterOf(body).StatusDamaged += (attackerId, damage) => Damage(body, attackerId, damage);
+            body.Fighter.MoveStarted += ability =>
+            {
+                // A guest leaps on its own machine as soon as the move begins. Up, and down again along the dive.
+                if (ability.Delivery == AbilityDelivery.Dive && _guests.TryGetValue(body.Fighter.PlayerId, out Guest guest))
+                    guest.Budget.Grant(ability.LeapMeters * 2f + ability.RangeMeters);
+            };
+        }
 
         protected override void OnBegin()
         {
@@ -101,12 +109,14 @@ namespace Arena.Gameplay
             if (teams.Count <= 1) Setup.Events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
         }
 
-        protected override void OnReleased(FighterBody body, AbilityRelease release)
+        protected override void OnReleased(FighterBody body, AbilityRelease release, int shot)
         {
             AbilityData ability = release.Ability;
             if (AttackSystem.Handles(ability))
             {
-                AttackPlacement placement = Attacks.Aim(body, ability);
+                AttackPlacement placement = Attacks.Aim(body, ability, shot);
+                if (ability.Delivery == AbilityDelivery.Dive && !_guests.ContainsKey(body.Fighter.PlayerId))
+                    body.Dive(placement.Direction, ability.MetersPerSecond);
                 Attacks.Launch(body, release, placement);
                 Setup.Channel.SendToGuests(
                     MatchMessages.Begin(MatchMessage.Release)
@@ -141,8 +151,13 @@ namespace Arena.Gameplay
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage);
             if (!target.IsAlive) return;
 
-            if (effect.StatusStacks > 0) target.AddStatus(status, hit.IsTick ? 1 : effect.StatusStacks, hit.Attacker.Fighter.PlayerId);
+            if (hit.StatusStacks > 0) target.AddStatus(status, hit.StatusStacks, hit.Attacker.Fighter.PlayerId);
             if (!hit.IsTick && effect.Moves) Push(hit.Target, hit.Direction, effect);
+        }
+
+        protected override void OnStepped(GroundContact contact)
+        {
+            if (!HasEnded) FighterOf(contact.Target).AddStatus(contact.Status, contact.Stacks, contact.Owner.Fighter.PlayerId);
         }
 
         /// <summary>The attacker may already be out of the match, when a status effect goes on without them.</summary>

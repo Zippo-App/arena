@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena.Core;
 using Arena.Data;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace Arena.Gameplay
     {
         private const float ReducedFlash = 0.3f;
         private const float DustSeconds = 1.2f;
+        private const float ChargeLightMeters = 3f;
 
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly MatchSetup _setup;
@@ -24,6 +26,9 @@ namespace Arena.Gameplay
         private readonly IDisposable _subscription;
         private readonly Dictionary<FighterBody, StepTracker> _steps = new Dictionary<FighterBody, StepTracker>();
         private readonly List<(GameObject visual, float endTime)> _dust = new List<(GameObject, float)>();
+        /// <summary>Flames and the like around who prepares an ability.</summary>
+        private readonly List<(GameObject visual, GameObject prefab, FighterBody body, float endTime)> _charges =
+            new List<(GameObject, GameObject, FighterBody, float)>();
         private float _seconds;
         private float _slowSecondsLeft;
 
@@ -52,6 +57,7 @@ namespace Arena.Gameplay
         public void OnGesture(FighterBody body, AbilityData ability)
         {
             _setup.Events.Publish(new GestureShown(body.Fighter.PlayerId, ability.Id, PointOf(body.Chest)));
+            if (ability.ChargePrefab != null) BeginCharge(body, ability);
             if (!body.Fighter.IsLocal) return;
             if (ability.Delivery == AbilityDelivery.Dash) _camera.Kick(_feel.DashFov);
             else if (ability.Input == CombatInput.Heavy || ability.Input == CombatInput.Ultimate) _camera.Kick(-_feel.HeavyFov);
@@ -87,6 +93,7 @@ namespace Arena.Gameplay
         public void Tick(float deltaSeconds)
         {
             _seconds += deltaSeconds;
+            TickCharges();
             _lights.Tick(deltaSeconds);
             for (int index = _dust.Count - 1; index >= 0; index--)
             {
@@ -105,6 +112,28 @@ namespace Arena.Gameplay
             _subscription.Dispose();
             // Also when somebody leaves during the slow motion.
             Time.timeScale = 1f;
+        }
+
+        private void BeginCharge(FighterBody body, AbilityData ability)
+        {
+            GameObject visual = _effects.Take(ability.ChargePrefab, body.Chest, Quaternion.identity);
+            _charges.Add((visual, ability.ChargePrefab, body, _seconds + ability.WindupSeconds));
+            if (_setup.Catalog.TryGetCharacter(body.Fighter.CharacterId, out CharacterData character))
+                _lights.Follow(visual, character.Element.Color, ChargeLightMeters);
+        }
+
+        private void TickCharges()
+        {
+            for (int index = _charges.Count - 1; index >= 0; index--)
+            {
+                (GameObject visual, GameObject prefab, FighterBody body, float endTime) = _charges[index];
+                if (_seconds >= endTime || !body.Fighter.IsAlive || !_bodies.Contains(body))
+                {
+                    _effects.Return(prefab, visual);
+                    _charges.RemoveAt(index);
+                }
+                else visual.transform.position = body.Chest;
+            }
         }
 
         private void OnHit(HitLanded hit)

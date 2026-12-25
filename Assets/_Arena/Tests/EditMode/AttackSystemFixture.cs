@@ -31,6 +31,7 @@ namespace Arena.Tests
         private GameCatalog _catalog;
 
         protected List<AttackHit> Hits { get; } = new List<AttackHit>();
+        protected List<GroundContact> Contacts { get; } = new List<GroundContact>();
         protected AttackSystem Attacks { get; private set; }
         protected FighterBody Owner { get; private set; }
         protected FighterBody Enemy { get; private set; }
@@ -54,13 +55,14 @@ namespace Arena.Tests
             _catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");
             var assets = AssetDatabase.LoadAssetAtPath<GameplayAssets>("Assets/_Arena/Prefabs/GPL_Assets.asset");
             Hits.Clear();
+            Contacts.Clear();
 
             // Far from everything that an open scene can contain.
             Owner = CreateBody("a", 0, Character(ownerId), new Vector3(1000f, 0f, 0f));
             Enemy = CreateBody("b", 1, Character(enemyId), new Vector3(1000f, 0f, meters));
             var effects = new EffectPool((prefab, parent) => Create("Effect"), null);
             Attacks = new AttackSystem(
-                new[] { Owner, Enemy }, assets, effects, Create("Match").transform, _ => Color.white, Hits.Add, _ => { });
+                new[] { Owner, Enemy }, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, _ => { });
         }
 
         protected static void Look(FighterBody body, Vector3 point) => ((Aim)body.Controller).At(body.Chest, point);
@@ -73,6 +75,36 @@ namespace Arena.Tests
                 Attacks.Tick(Frame);
             }
         }
+
+        /// <summary>A shot of an ability, aimed at a point.</summary>
+        protected void Launch(FighterBody from, AbilityData ability, Vector3 point, int shot = 0)
+        {
+            Look(from, point);
+            Attacks.Launch(from, new AbilityRelease(ability, Fighter.NoComboAttack), Attacks.Aim(from, ability, shot));
+        }
+
+        /// <summary>Solid ground under the two fighters, or a wall.</summary>
+        protected void Build(Vector3 center, Vector3 size)
+        {
+            GameObject item = Create("Block");
+            item.transform.position = center;
+            item.AddComponent<BoxCollider>().size = size;
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Like <see cref="Wait"/>, with a body that moves on its own.</summary>
+        protected void Move(FighterBody body, float seconds)
+        {
+            for (float elapsed = 0f; elapsed < seconds; elapsed += Frame)
+            {
+                body.Tick(Frame);
+                body.Animate(Frame);
+                Physics.SyncTransforms();
+                Attacks.Tick(Frame);
+            }
+        }
+
+        private CharacterData Player(FighterBody body) => Character(body.Fighter.CharacterId);
 
         private FighterBody CreateBody(string id, int team, CharacterData character, Vector3 position)
         {

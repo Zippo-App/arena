@@ -62,6 +62,7 @@ namespace Arena.Gameplay
         private ShoulderCamera _camera;
         private StatusVisuals _statusVisuals;
         private MatchFeel _feel;
+        private SalvoQueue _salvos;
         private int _countdown;
         private bool _menuIsOpen;
         private bool _structureIsAimed;
@@ -111,8 +112,11 @@ namespace Arena.Gameplay
 
         protected abstract IFighter CreateFighter(SpawnedPlayer player, CharacterData character);
         protected abstract FighterController CreateController(FighterBody body, SpawnedPlayer player);
-        protected abstract void OnReleased(FighterBody body, AbilityRelease release);
+        /// <param name="shot">Several calls, with growing numbers, for an ability that shoots several projectiles.</param>
+        protected abstract void OnReleased(FighterBody body, AbilityRelease release, int shot);
         protected abstract void OnHit(AttackHit hit);
+        /// <summary>An enemy is on a crack or on a trail.</summary>
+        protected abstract void OnStepped(GroundContact contact);
         protected abstract void OnMessage(string senderId, PacketReader message);
         protected abstract void TickBody(FighterBody body, float deltaSeconds);
         protected abstract void SendPacket();
@@ -137,6 +141,7 @@ namespace Arena.Gameplay
         protected FighterBody ReplaceLocal(FighterBody current, SpawnedPlayer player)
         {
             Attacks.Clear();
+            _salvos.Clear();
             // Disabled now, because Unity destroys it only at the end of the frame.
             current.Transform.gameObject.SetActive(false);
             Destroy(current.Transform.gameObject);
@@ -169,7 +174,8 @@ namespace Arena.Gameplay
             Setup = setup;
             var effects = new EffectPool(setup.CreateEffect, transform);
             Attacks = new AttackSystem(
-                _bodies, setup.Assets, effects, transform, body => CharacterOf(body).Element.Color, OnHit, view => _feel.OnEffect(view));
+                _bodies, setup.Assets, effects, transform, CharacterOf, OnHit, OnStepped, view => _feel.OnEffect(view));
+            _salvos = new SalvoQueue(OnReleased);
             _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
             _feel = new MatchFeel(_bodies, setup, _camera, effects, transform);
@@ -205,7 +211,12 @@ namespace Arena.Gameplay
         {
             Setup.Catalog.TryGetCharacter(player.Player.CharacterId, out CharacterData character);
             var body = new FighterBody(CreateFighter(player, character), Setup.Catalog.Movement, player.Model);
-            body.Fighter.Released += release => OnReleased(body, WithStructure(body, release));
+            body.Fighter.Released += release =>
+            {
+                release = WithStructure(body, release);
+                OnReleased(body, release, 0);
+                _salvos.Add(body, release);
+            };
             body.Fighter.MoveStarted += ability => ShowGesture(body, ability);
             if (character.StructureThrow != null)
                 body.Fighter.MoveStarted += ability =>
@@ -262,6 +273,7 @@ namespace Arena.Gameplay
 
             // Bodies moved by the network do not go through the CharacterController.
             Physics.SyncTransforms();
+            if (!HasEnded) _salvos.Tick(deltaSeconds);
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
             _feel.Tick(deltaSeconds);

@@ -14,24 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.faglia_tettonica
   displayName: Faglia Tettonica
-  dataVersion: 2
+  dataVersion: 3
   input: 5
-  description: "Una faglia si apre in linea retta fino a 24 metri: solleva chi colpisce e lascia 3 Crepe."
+  description: "Due pareti lunghe 10 metri emergono a 6 metri dal mirino, una per lato. Dopo 1,5 secondi si schiantano una contro l'altra."
   windupSeconds: 0.5
   recoverySeconds: 0.6
   delivery: 3
   damage: 300
-  rangeMeters: 24
-  radiusMeters: 2
+  rangeMeters: 28
+  radiusMeters: 6
   metersPerSecond: 0
-  impactDelaySeconds: 0.8
+  impactDelaySeconds: 1.5
   target:
-    statusStacks: 3
+    statusStacks: 0
     damagePerConsumedStack: 0
     pushMeters: 0
-    liftMeters: 2.5
-  shape: 2
-  lengthMeters: 0
+    liftMeters: 0
+  shape: 4
+  lengthMeters: 10
+  closingWalls:
+    distanceMeters: 6
+    closingSeconds: 0.25
+    heightMeters: 4
+    thicknessMeters: 1
   lingering:
     seconds: 0
     tickSeconds: 0
@@ -42,9 +47,10 @@ MonoBehaviour:
   explosionRadiusMeters: 0
   returns: 0
   dashDirection: 0
-  effectPrefab: {fileID: 100, guid: e3c0356298de5365425ee887785a1fea, type: 3}
+  effectPrefab: {fileID: 100, guid: 1e3c0a4000897b5405ba9597a7f8daa7, type: 3}
   impactPrefab: {fileID: 100, guid: bdce04cba030ba96afe7482827ff6689, type: 3}
   lingeringPrefab: {fileID: 0}
-  preloadPrefabs: []
+  preloadPrefabs:
+  - {fileID: 100, guid: 1e3c0a4000897b5405ba9597a7f8daa7, type: 3}
   icon: {fileID: 21300000, guid: c3f2bb9fda06bb783d82c346ce8672b4, type: 3}
-  preview: {fileID: 32900000, guid: a32460d9757d3035cfeae2823c85bd26, type: 3}
+  preview: {fileID: 0}

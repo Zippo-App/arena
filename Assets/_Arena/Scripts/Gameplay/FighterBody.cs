@@ -13,6 +13,10 @@ namespace Arena.Gameplay
         /// <summary>Keeps the body pressed to the ground on slopes and steps.</summary>
         private const float GroundedSpeed = -2f;
         private const float PushMetersPerSecond = 14f;
+        /// <summary>Enough to hide the whole model.</summary>
+        private const float UndergroundMeters = 2.1f;
+        /// <summary>Part of a dash under the ground spent going down, and then again coming up.</summary>
+        private const float DiggingPart = 0.3f;
         private static readonly Vector3 MuzzleOffset = new Vector3(0.35f, 1.3f, 0.4f);
 
         private readonly CharacterController _collider;
@@ -21,6 +25,11 @@ namespace Arena.Gameplay
         private float _dashSecondsLeft;
         private float _verticalSpeed;
         private float _liftSpeed;
+        private float _undergroundSeconds;
+        private float _undergroundSecondsLeft;
+        private AbilityData _leap;
+        private float _leapSeconds;
+        private Vector3 _diveVelocity;
         private Vector3 _lastPosition;
 
         public FighterBody(IFighter fighter, MovementRuleset movement, GameObject model)
@@ -35,8 +44,8 @@ namespace Arena.Gameplay
             _lastPosition = Transform.position;
 
             var animation = model.GetComponentInChildren<IFighterAnimation>();
-            if (animation != null) fighter.MoveStarted += animation.Play;
             Animation = animation;
+            fighter.MoveStarted += Play;
         }
 
         /// <summary>Raised once per frame with the velocity and the seconds of the frame, on every machine.</summary>
@@ -51,16 +60,67 @@ namespace Arena.Gameplay
         public Vector3 Chest => Transform.position + Vector3.up * (Height * 0.6f);
         public Vector3 Muzzle => Transform.TransformPoint(MuzzleOffset);
         public float BodyRadius => Radius;
+        /// <summary>During a dash under the ground nothing can hit it.</summary>
+        public bool IsUnderground => _undergroundSecondsLeft > 0f;
+
+        public bool CanBeHitBy(FighterBody attacker) =>
+            Fighter.IsAlive && !IsUnderground && Fighter.Team != attacker.Fighter.Team;
+
+        /// <summary>A move begins: the gesture, and what the body does during its windup. Called on every machine.</summary>
+        public void Play(AbilityData ability)
+        {
+            Animation?.Play(ability);
+            if (ability.IsUnderground)
+                _undergroundSeconds = _undergroundSecondsLeft = ability.WindupSeconds + ability.RangeMeters / ability.MetersPerSecond;
+            if (ability.Delivery != AbilityDelivery.Dive) return;
+            _leap = ability;
+            _leapSeconds = 0f;
+            _dashSecondsLeft = 0f;
+        }
+
+        /// <summary>From the top of the leap. It lasts until something is in the way or <see cref="EndDive"/>.</summary>
+        public void Dive(Vector3 direction, float metersPerSecond)
+        {
+            _leap = null;
+            _diveVelocity = direction * metersPerSecond;
+        }
+
+        public void EndDive()
+        {
+            _diveVelocity = Vector3.zero;
+            _verticalSpeed = 0f;
+        }
 
         public void Tick(float deltaSeconds)
         {
             Transform.rotation = Quaternion.Euler(0f, Controller.Yaw, 0f);
+            if (_leap != null)
+            {
+                TickLeap(deltaSeconds);
+                return;
+            }
+            if (_diveVelocity != Vector3.zero)
+            {
+                if (_collider.Move(_diveVelocity * deltaSeconds) != CollisionFlags.None) EndDive();
+                return;
+            }
 
             Vector3 horizontal = _dashSecondsLeft > 0f ? _dashVelocity : Controller.MoveDirection * Fighter.MoveSpeed;
             _dashSecondsLeft -= deltaSeconds;
             _verticalSpeed = NextVerticalSpeed(deltaSeconds);
 
             _collider.Move((horizontal + Vector3.up * _verticalSpeed) * deltaSeconds);
+        }
+
+        /// <summary>Up, then still in the air until the dive. If the dive never comes, it falls.</summary>
+        private void TickLeap(float deltaSeconds)
+        {
+            float risingSeconds = Mathf.Clamp(_leap.LeapSeconds - _leapSeconds, 0f, deltaSeconds);
+            _collider.Move(Vector3.up * (_leap.LeapMeters / _leap.LeapSeconds * risingSeconds));
+            _leapSeconds += deltaSeconds;
+            _verticalSpeed = 0f;
+            // The release is decided elsewhere and can be a frame late.
+            if (_leapSeconds > _leap.WindupSeconds + 0.1f) _leap = null;
         }
 
         private float NextVerticalSpeed(float deltaSeconds)
@@ -91,6 +151,8 @@ namespace Arena.Gameplay
         /// <summary>Thrown by a hit. The direction is horizontal.</summary>
         public void Push(Vector3 direction, float meters, float liftMeters)
         {
+            // Nothing stops a leap or a dive.
+            if (_leap != null || _diveVelocity != Vector3.zero) return;
             if (meters > 0f) MoveFast(direction, meters, PushMetersPerSecond);
             if (liftMeters > 0f) _liftSpeed = SpeedToReach(liftMeters);
         }
@@ -99,13 +161,22 @@ namespace Arena.Gameplay
         public void Animate(float deltaSeconds)
         {
             Vector3 position = Transform.position;
+            _undergroundSecondsLeft = Mathf.Max(0f, _undergroundSecondsLeft - deltaSeconds);
             if (deltaSeconds > 0f)
             {
                 Vector3 velocity = (position - _lastPosition) / deltaSeconds;
-                Animation?.Tick(new FighterPose(velocity, Controller.Pitch, Fighter.IsInBurnout), deltaSeconds);
+                Animation?.Tick(new FighterPose(velocity, Controller.Pitch, Fighter.IsInBurnout, DepthMeters()), deltaSeconds);
                 Moved?.Invoke(velocity, deltaSeconds);
             }
             _lastPosition = position;
+        }
+
+        /// <summary>Quickly down, along the way, and quickly up.</summary>
+        private float DepthMeters()
+        {
+            if (!IsUnderground) return 0f;
+            float left = _undergroundSecondsLeft / _undergroundSeconds;
+            return UndergroundMeters * Mathf.SmoothStep(0f, 1f, Mathf.Min(left, 1f - left) / DiggingPart);
         }
 
         private void MoveFast(Vector3 direction, float meters, float metersPerSecond)
@@ -130,6 +201,7 @@ namespace Arena.Gameplay
         public void Remove()
         {
             _collider.enabled = false;
+            StopMoving();
             if (Animation == null) Transform.gameObject.SetActive(false);
             else Animation.Die(MetersAboveGround());
         }
@@ -139,8 +211,16 @@ namespace Arena.Gameplay
         {
             Transform.gameObject.SetActive(true);
             Teleport(position);
-            _dashSecondsLeft = 0f;
+            StopMoving();
             _lastPosition = position;
+        }
+
+        private void StopMoving()
+        {
+            _dashSecondsLeft = 0f;
+            _undergroundSecondsLeft = 0f;
+            _leap = null;
+            EndDive();
         }
 
         private float MetersAboveGround()

@@ -6,7 +6,7 @@ namespace Arena.Gameplay
     /// <summary>One contact between an ability and a fighter, before the rules are applied.</summary>
     public readonly struct AttackHit
     {
-        public AttackHit(FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick)
+        public AttackHit(FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick, int statusStacks)
         {
             Attacker = attacker;
             Target = target;
@@ -14,6 +14,7 @@ namespace Arena.Gameplay
             Damage = damage;
             Direction = direction;
             IsTick = isTick;
+            StatusStacks = statusStacks;
         }
 
         public FighterBody Attacker { get; }
@@ -22,7 +23,9 @@ namespace Arena.Gameplay
         public float Damage { get; }
         /// <summary>Horizontal, away from the hit.</summary>
         public Vector3 Direction { get; }
-        /// <summary>From something that stays on the ground: it adds one stack and does not move the target.</summary>
+        /// <summary>From something that stays on the ground: it does not move the target.</summary>
         public bool IsTick { get; }
+        /// <summary>Left on the target by this hit.</summary>
+        public int StatusStacks { get; }
     }
 }

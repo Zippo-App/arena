@@ -45,7 +45,7 @@ namespace Arena.Gameplay
     }
 
     /// <summary>
-    /// Flies projectiles, times area strikes and keeps what stays on the ground. It reports every
+    /// Flies projectiles, times area strikes, follows dives and keeps what stays on the ground. It reports every
     /// hit through a callback and tells the attacker whether each combo attack landed or missed.
     /// </summary>
     public sealed class AttackSystem
@@ -68,6 +68,14 @@ namespace Arena.Gameplay
         private const float BubbleHeight = 1f;
         /// <summary>A projectile that comes back gives up after this distance.</summary>
         private const float MaxReturnMeters = 60f;
+        /// <summary>Only flat enough ground keeps a mark: walls do not.</summary>
+        private const float MinFloorNormal = 0.6f;
+        /// <summary>A dive ends this near to the ground.</summary>
+        private const float LandingMeters = 0.4f;
+        /// <summary>Who dives against a wall falls: the strike comes when they land, or after this time.</summary>
+        private const float MaxDiveSeconds = 3f;
+        /// <summary>Width of the flames around who dives.</summary>
+        private const float DiveEffectMeters = 2f;
 
         private sealed class Attack
         {
@@ -89,6 +97,8 @@ namespace Arena.Gameplay
             public float SecondsLeft;
             public float SecondsToTick;
             public Barrier Barrier;
+            /// <summary>For <see cref="AreaShape.ClosingWalls"/>, which replace the single visual.</summary>
+            public ClosingWalls Walls;
 
             /// <summary>What was thrown, for a structure in flight.</summary>
             public Attack Structure;
@@ -108,7 +118,7 @@ namespace Arena.Gameplay
         private readonly GameplayAssets _assets;
         private readonly EffectPool _effects;
         private readonly Transform _parent;
-        private readonly Func<FighterBody, Color> _colorOf;
+        private readonly Func<FighterBody, CharacterData> _characterOf;
         private readonly Action<AttackHit> _onHit;
         private readonly Action<EffectView> _onShown;
         private readonly List<Attack> _projectiles = new List<Attack>();
@@ -117,27 +127,31 @@ namespace Arena.Gameplay
         /// <summary>The structure under the crosshair when the heavy attack of a fighter began.</summary>
         private readonly Dictionary<FighterBody, Attack> _grabbed = new Dictionary<FighterBody, Attack>();
         private readonly List<Impact> _impacts = new List<Impact>();
+        private readonly GroundMarks _marks;
         private readonly RaycastHit[] _castResults = new RaycastHit[32];
 
         public AttackSystem(
             IReadOnlyList<FighterBody> bodies, GameplayAssets assets, EffectPool effects, Transform parent,
-            Func<FighterBody, Color> colorOf, Action<AttackHit> onHit, Action<EffectView> onShown)
+            Func<FighterBody, CharacterData> characterOf, Action<AttackHit> onHit, Action<GroundContact> onStepped, Action<EffectView> onShown)
         {
             _bodies = bodies;
             _assets = assets;
             _effects = effects;
             _parent = parent;
-            _colorOf = colorOf;
+            _characterOf = characterOf;
             _onHit = onHit;
             _onShown = onShown;
+            _marks = new GroundMarks(
+                bodies, effects, body => characterOf(body).StatusEffect, position => OnGround(position, position.y), onStepped);
         }
 
-        /// <summary>A dash that deals damage also strikes the place it starts from.</summary>
+        /// <summary>A dash that deals damage also strikes the place it starts from, and it can leave a trail.</summary>
         public static bool Handles(AbilityData ability) =>
             ability.Delivery == AbilityDelivery.Projectile
             || ability.Delivery == AbilityDelivery.Area
             || ability.Delivery == AbilityDelivery.Structure
-            || (ability.Delivery == AbilityDelivery.Dash && ability.Damage > 0f);
+            || ability.Delivery == AbilityDelivery.Dive
+            || (ability.Delivery == AbilityDelivery.Dash && (ability.Damage > 0f || ability.Trail.Exists));
 
         public bool AimsAtStructure(FighterBody owner) => FindAimed(owner) != null;
 
@@ -148,7 +162,8 @@ namespace Arena.Gameplay
         public bool HasGrabbed(FighterBody owner) =>
             _grabbed.TryGetValue(owner, out Attack structure) && structure != null && _areas.Contains(structure);
 
-        public AttackPlacement Aim(FighterBody owner, AbilityData ability)
+        /// <param name="shot">For abilities that shoot several projectiles: the number of this one, from 0.</param>
+        public AttackPlacement Aim(FighterBody owner, AbilityData ability, int shot = 0)
         {
             if (ability.Delivery == AbilityDelivery.Structure)
             {
@@ -159,8 +174,12 @@ namespace Arena.Gameplay
             if (ability.Delivery == AbilityDelivery.Projectile)
             {
                 Vector3 origin = owner.Muzzle;
-                return new AttackPlacement(origin, (owner.Controller.AimPoint - origin).normalized);
+                Quaternion turn = Quaternion.Euler(0f, ability.Salvo.DegreesOf(shot), 0f);
+                return new AttackPlacement(origin, turn * (owner.Controller.AimPoint - origin).normalized);
             }
+
+            if (ability.Delivery == AbilityDelivery.Dive)
+                return new AttackPlacement(owner.Transform.position, DiveDirection(owner, ability));
 
             Vector3 feet = owner.Transform.position;
             Vector3 toAim = owner.Controller.AimPoint - feet;
@@ -179,9 +198,25 @@ namespace Arena.Gameplay
             return new AttackPlacement(center, direction);
         }
 
+        /// <summary>Always down, so on flat ground it lands within the range.</summary>
+        private static Vector3 DiveDirection(FighterBody owner, AbilityData ability)
+        {
+            // From the feet, which are what lands on the crosshair.
+            Vector3 direction = owner.Controller.AimPoint - owner.Transform.position;
+            var flat = new Vector3(direction.x, 0f, direction.z);
+            if (flat.sqrMagnitude < 0.01f && direction.y >= 0f) flat = direction = owner.Transform.forward;
+            direction.y = Mathf.Min(direction.y, -flat.magnitude * ability.LeapMeters / ability.RangeMeters);
+            return direction.normalized;
+        }
+
         public void Launch(FighterBody owner, AbilityRelease release, AttackPlacement placement)
         {
             AbilityData ability = release.Ability;
+            if (ability.Delivery == AbilityDelivery.Dash)
+            {
+                if (ability.Trail.Exists) _marks.BeginTrail(owner, ability);
+                if (ability.Damage <= 0f) return;
+            }
             if (ability.Delivery == AbilityDelivery.Structure)
             {
                 Throw(owner, release, placement);
@@ -197,6 +232,19 @@ namespace Arena.Gameplay
                 MetersLeft = ability.RangeMeters,
                 SecondsLeft = ability.ImpactDelaySeconds
             };
+            if (ability.Shape == AreaShape.ClosingWalls)
+            {
+                BeginWalls(attack, placement);
+                return;
+            }
+            if (ability.Delivery == AbilityDelivery.Dive)
+            {
+                attack.SecondsLeft = MaxDiveSeconds;
+                attack.Position = owner.Chest;
+                Show(attack, _assets.EffectOf(ability), DiveEffectMeters * Vector3.one, true);
+                _areas.Add(attack);
+                return;
+            }
             bool isProjectile = ability.Delivery == AbilityDelivery.Projectile;
             Show(attack, _assets.EffectOf(ability),
                 isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f), true);
@@ -210,6 +258,7 @@ namespace Arena.Gameplay
             for (int index = _areas.Count - 1; index >= 0; index--) Finish(_areas, index);
             for (int index = _thrown.Count - 1; index >= 0; index--) Finish(_thrown, index);
             _grabbed.Clear();
+            _marks.Clear();
         }
 
         public void Tick(float deltaSeconds)
@@ -224,6 +273,8 @@ namespace Arena.Gameplay
 
             for (int index = _thrown.Count - 1; index >= 0; index--)
                 if (AdvanceStructure(_thrown[index], deltaSeconds)) Finish(_thrown, index);
+
+            _marks.Tick(deltaSeconds);
 
             for (int index = _impacts.Count - 1; index >= 0; index--)
             {
@@ -364,6 +415,7 @@ namespace Arena.Gameplay
             AbilityData structure = attack.Structure.Ability;
             Vector3 size = GroundShape.ScaleOf(structure, structure.Lingering.BlockRadiusMeters, 1f);
             ShowImpact(attack, Mathf.Max(size.x, size.z) * Vector3.one);
+            if (attack.HasHit) LeaveMark(attack, attack.Position);
             return EndProjectile(attack);
         }
 
@@ -404,9 +456,9 @@ namespace Arena.Gameplay
             bool hitSomeone = false;
             foreach (FighterBody body in _bodies)
             {
-                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body) || !shape.Touches(body)) continue;
+                if (!body.CanBeHitBy(attack.Owner) || !shape.Touches(body)) continue;
                 hitSomeone = true;
-                _onHit(new AttackHit(attack.Owner, body, ability, ability.Damage, push.normalized, false));
+                Hit(attack, body, ability.Damage, push.normalized, false, ability.Target.StatusStacks);
             }
             return hitSomeone;
         }
@@ -423,13 +475,15 @@ namespace Arena.Gameplay
                 attack.Direction = toOwner.normalized;
             }
 
+            if (ability.HomingDegreesPerSecond > 0f) TurnToNearest(attack, deltaSeconds);
+
             if (IsDestroyed(attack, attack.Position, ability.RadiusMeters, step))
             {
                 ShowImpact(attack, ability.RadiusMeters * 4f * Vector3.one);
                 return EndProjectile(attack);
             }
 
-            bool isBlocked = TryFindObstacle(attack, step, out FighterBody target, out float distance);
+            bool isBlocked = TryFindObstacle(attack, step, out FighterBody target, out float distance, out bool isFloor);
             if (isBlocked && target != null && ability.Returns)
             {
                 // It goes through, and the rest of the step continues in the next frame.
@@ -460,6 +514,9 @@ namespace Arena.Gameplay
                 HitDirectly(attack, target);
             }
 
+            if (isBlocked && target != null) LeaveMark(attack, target.Transform.position);
+            else if (isBlocked && isFloor) LeaveMark(attack, attack.Position);
+
             if (isBlocked || ability.ExplosionRadiusMeters > 0f)
             {
                 float size = Mathf.Max(ability.ExplosionRadiusMeters, ability.RadiusMeters * 2f) * 2f;
@@ -478,7 +535,39 @@ namespace Arena.Gameplay
         {
             Vector3 direction = attack.Direction;
             direction.y = 0f;
-            _onHit(new AttackHit(attack.Owner, target, attack.Ability, attack.Ability.Damage, direction.normalized, false));
+            Hit(attack, target, attack.Ability.Damage, direction.normalized, false, attack.Ability.Target.StatusStacks);
+        }
+
+        private void Hit(Attack attack, FighterBody target, float damage, Vector3 direction, bool isTick, int statusStacks)
+        {
+            // A status that stays on the ground is not given by the hit itself.
+            StatusEffectData status = _characterOf(attack.Owner).StatusEffect;
+            if (status != null && status.IsOnGround) statusStacks = 0;
+            _onHit(new AttackHit(attack.Owner, target, attack.Ability, damage, direction, isTick, statusStacks));
+        }
+
+        /// <summary>For characters whose status stays on the ground, where the hit lands.</summary>
+        private void LeaveMark(Attack attack, Vector3 position)
+        {
+            int stacks = attack.Ability.Target.StatusStacks;
+            StatusEffectData status = _characterOf(attack.Owner).StatusEffect;
+            if (stacks > 0 && status != null && status.IsOnGround) _marks.Leave(attack.Owner, stacks, OnGround(position, position.y));
+        }
+
+        private void TurnToNearest(Attack attack, float deltaSeconds)
+        {
+            Vector3 toNearest = Vector3.zero;
+            float nearest = float.PositiveInfinity;
+            foreach (FighterBody body in _bodies)
+            {
+                Vector3 offset = body.Chest - attack.Position;
+                if (!body.CanBeHitBy(attack.Owner) || offset.sqrMagnitude >= nearest) continue;
+                nearest = offset.sqrMagnitude;
+                toNearest = offset;
+            }
+            if (toNearest.sqrMagnitude < 0.0001f) return;
+            float turn = attack.Ability.HomingDegreesPerSecond * Mathf.Deg2Rad * deltaSeconds;
+            attack.Direction = Vector3.RotateTowards(attack.Direction, toNearest.normalized, turn, 0f);
         }
 
         private bool Explode(Attack attack)
@@ -486,20 +575,21 @@ namespace Arena.Gameplay
             bool hitSomeone = false;
             foreach (FighterBody body in _bodies)
             {
-                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body)) continue;
+                if (!body.CanBeHitBy(attack.Owner)) continue;
                 Vector3 offset = body.Chest - attack.Position;
                 if (offset.magnitude > attack.Ability.ExplosionRadiusMeters + body.BodyRadius) continue;
 
                 hitSomeone = true;
-                _onHit(new AttackHit(attack.Owner, body, attack.Ability, attack.Ability.Damage, Away(offset, attack.Direction), false));
+                Hit(attack, body, attack.Ability.Damage, Away(offset, attack.Direction), false, attack.Ability.Target.StatusStacks);
             }
             return hitSomeone;
         }
 
-        /// <summary>The target is null when the obstacle is part of the arena or a barrier.</summary>
-        private bool TryFindObstacle(Attack attack, float distance, out FighterBody target, out float nearest)
+        /// <summary>The target is null when the obstacle is part of the arena or a barrier. The floor is only the one of the arena.</summary>
+        private bool TryFindObstacle(Attack attack, float distance, out FighterBody target, out float nearest, out bool isFloor)
         {
             target = null;
+            isFloor = false;
             nearest = float.PositiveInfinity;
             int count = Physics.SphereCastNonAlloc(
                 attack.Position, attack.Ability.RadiusMeters, attack.Direction, _castResults, distance, Physics.AllLayers);
@@ -509,12 +599,13 @@ namespace Arena.Gameplay
                 RaycastHit hit = _castResults[index];
                 FighterBody body = BodyOf(hit.collider);
                 bool passesThrough = body != null
-                    ? !IsEnemy(attack.Owner, body) || attack.AlreadyHit.Contains(body)
+                    ? !body.CanBeHitBy(attack.Owner) || attack.AlreadyHit.Contains(body)
                     : attack.IsReturning || IsOwnBarrier(attack.Owner, hit.collider);
                 if (passesThrough || hit.distance >= nearest) continue;
 
                 nearest = hit.distance;
                 target = body;
+                isFloor = body == null && hit.normal.y >= MinFloorNormal && !IsBarrier(hit.collider);
             }
             return !float.IsPositiveInfinity(nearest);
         }
@@ -524,14 +615,23 @@ namespace Arena.Gameplay
         {
             AbilityData ability = attack.Ability;
             LingeringArea lingering = ability.Lingering;
+            if (attack.Walls != null) return AdvanceWalls(attack, deltaSeconds);
             attack.SecondsLeft -= deltaSeconds;
 
             if (!attack.HasStruck)
             {
+                if (ability.Delivery == AbilityDelivery.Dive)
+                {
+                    if (!attack.Owner.Fighter.IsAlive) return true;
+                    if (!HasLanded(attack)) return false;
+                    attack.SecondsLeft = 0f;
+                    attack.Owner.EndDive();
+                }
                 if (attack.SecondsLeft > 0f) return false;
                 attack.HasStruck = true;
                 bool hitSomeone = Strike(attack, ability.Damage, false);
                 attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, hitSomeone);
+                LeaveMark(attack, attack.Position);
                 ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
                 if (lingering.Seconds <= 0f) return true;
 
@@ -554,6 +654,50 @@ namespace Arena.Gameplay
                 Strike(attack, lingering.FinalDamage, false);
                 ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
             }
+            return true;
+        }
+
+        /// <summary>
+        /// Follows who dives and tells when the dive is over: on an enemy or on the ground. It looks only at
+        /// where the bodies are, because the dive itself runs on the machine of the player.
+        /// </summary>
+        private bool HasLanded(Attack attack)
+        {
+            FighterBody owner = attack.Owner;
+            attack.Visual.transform.position = owner.Chest;
+            Vector3 feet = owner.Transform.position;
+            foreach (FighterBody body in _bodies)
+            {
+                if (!body.CanBeHitBy(owner)) continue;
+                if ((body.Chest - owner.Chest).magnitude > attack.Ability.ContactMeters + body.BodyRadius) continue;
+                attack.Position = OnGround(body.Transform.position, body.Transform.position.y);
+                return true;
+            }
+            attack.Position = OnGround(feet, feet.y);
+            return feet.y - attack.Position.y <= LandingMeters || attack.SecondsLeft <= 0f;
+        }
+
+        private void BeginWalls(Attack attack, AttackPlacement placement)
+        {
+            AbilityData ability = attack.Ability;
+            attack.Walls = new ClosingWalls(attack.Owner, ability, _assets.EffectOf(ability), placement, _bodies, _effects, _parent);
+            _areas.Add(attack);
+            foreach (GameObject visual in attack.Walls.Visuals)
+                // One sound for the two.
+                Announce(attack, visual, EffectMoment.Launch, Vector3.one * ability.ClosingWalls.HeightMeters, visual == attack.Walls.Visuals[0]);
+        }
+
+        private bool AdvanceWalls(Attack attack, float deltaSeconds)
+        {
+            AbilityData ability = attack.Ability;
+            bool haveMet = attack.Walls.Tick(deltaSeconds, (body, direction) =>
+            {
+                attack.HasHit = true;
+                Hit(attack, body, ability.Damage, direction, false, ability.Target.StatusStacks);
+            });
+            if (!haveMet) return false;
+            attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, attack.HasHit);
+            ShowImpact(attack, new Vector3(ability.ClosingWalls.ThicknessMeters * 2f, 1f, ability.LengthMeters));
             return true;
         }
 
@@ -584,11 +728,14 @@ namespace Arena.Gameplay
             bool hitSomeone = false;
             foreach (FighterBody body in _bodies)
             {
-                if (!body.Fighter.IsAlive || !IsEnemy(attack.Owner, body) || !shape.Touches(body)) continue;
+                if (!body.CanBeHitBy(attack.Owner) || !shape.Touches(body)) continue;
 
                 hitSomeone = true;
+                bool isFirst = attack.AlreadyHit.Add(body);
+                int stacks = ability.Target.StatusStacks;
+                if (isTick) stacks = ability.Lingering.LeavesStatusOnce && !isFirst ? 0 : Mathf.Min(1, stacks);
                 Vector3 direction = Away(body.Transform.position - attack.Position, attack.Direction);
-                _onHit(new AttackHit(attack.Owner, body, ability, damage, direction, isTick));
+                Hit(attack, body, damage, direction, isTick, stacks);
             }
             return hitSomeone;
         }
@@ -623,7 +770,7 @@ namespace Arena.Gameplay
 
             // The placeholder is the same for everybody, so it takes the color of the element.
             foreach (Renderer renderer in attack.Visual.GetComponentsInChildren<Renderer>())
-                renderer.material.color = _colorOf(attack.Owner);
+                renderer.material.color = ColorOf(attack.Owner);
         }
 
         private void ShowImpact(Attack attack, Vector3 scale)
@@ -637,7 +784,9 @@ namespace Arena.Gameplay
 
         private void Announce(Attack attack, GameObject visual, EffectMoment moment, Vector3 scale, bool isNew) =>
             _onShown(new EffectView(
-                visual, attack.Owner, attack.Ability, moment, Mathf.Max(scale.x, scale.z), _colorOf(attack.Owner), isNew));
+                visual, attack.Owner, attack.Ability, moment, Mathf.Max(scale.x, scale.z), ColorOf(attack.Owner), isNew));
+
+        private Color ColorOf(FighterBody owner) => _characterOf(owner).Element.Color;
 
         private GameObject Create(Attack attack, GameObject prefab, Vector3 scale)
         {
@@ -650,7 +799,8 @@ namespace Arena.Gameplay
         {
             Attack attack = attacks[index];
             attack.Barrier?.Remove();
-            _effects.Return(attack.Prefab, attack.Visual);
+            attack.Walls?.Remove();
+            if (attack.Visual != null) _effects.Return(attack.Prefab, attack.Visual);
             attacks.RemoveAt(index);
         }
 
@@ -663,9 +813,19 @@ namespace Arena.Gameplay
 
         private bool IsOwnBarrier(FighterBody owner, Collider collider)
         {
+            Attack area = AreaOf(collider);
+            return area != null && !IsEnemy(area.Owner, owner);
+        }
+
+        private bool IsBarrier(Collider collider) => AreaOf(collider) != null;
+
+        /// <summary>The attack that raised this obstacle, or null.</summary>
+        private Attack AreaOf(Collider collider)
+        {
             foreach (Attack area in _areas)
-                if (area.Barrier != null && area.Barrier.Collider == collider) return !IsEnemy(area.Owner, owner);
-            return false;
+                if ((area.Barrier != null && area.Barrier.Collider == collider) || (area.Walls != null && area.Walls.Contains(collider)))
+                    return area;
+            return null;
         }
 
         private static bool IsEnemy(FighterBody owner, FighterBody other) => owner.Fighter.Team != other.Fighter.Team;

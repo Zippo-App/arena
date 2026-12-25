@@ -67,6 +67,9 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 - Un personaggio con `structureThrow` può scagliare i propri pilastri e muri. L'abilità collegata ha comando MD e `delivery` `Structure`.
 - Quando MD comincia, `AttackSystem.Grab` cerca la struttura sotto il mirino. Se c'è, alla fine della preparazione parte `structureThrow` al posto dell'attacco pesante. La Fatica e il posto nella combo sono quelli di MD.
+- Crepe e scie sono in `GroundMarks`: ogni macchina le disegna, ma solo l'host applica l'effetto (`OnStepped`). Uno stato con **Ground Seconds** maggiore di 0 resta a terra e non passa dal colpo.
+- Un'abilità con **Salvo** parte una volta sola e `SalvoQueue` lancia i colpi successivi. Agli ospiti ogni colpo arriva come un messaggio a sé.
+- Con `Dive` il salto comincia con la preparazione, in `FighterBody.Play`. Dove finisce la picchiata lo decide `AttackSystem` guardando solo le posizioni, perché il corpo di un ospite si muove sulla sua macchina.
 - Il lancio parte dalla struttura e va verso il punto guardato in quel momento.
 - Il mirino è una linea da `AimOrigin` ad `AimPoint`. Un ospite invia entrambi, così chi ospita trova la stessa struttura.
 

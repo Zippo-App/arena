@@ -103,6 +103,34 @@ namespace Arena.Tests
             Assert.AreEqual(3, character.SignatureCancels.Count);
         }
 
+        [TestCase("terra", CombatInput.Light, 35)]
+        [TestCase("terra", CombatInput.Heavy, 70)]
+        [TestCase("terra", CombatInput.Signature, 110)]
+        [TestCase("terra", CombatInput.Ultimate, 300)]
+        [TestCase("fuoco", CombatInput.Light, 35)]
+        [TestCase("fuoco", CombatInput.Heavy, 70)]
+        [TestCase("fuoco", CombatInput.Signature, 65)]
+        [TestCase("fuoco", CombatInput.Utility, 50)]
+        [TestCase("fuoco", CombatInput.Ultimate, 100)]
+        public void Damage_MatchesSpec(string id, CombatInput input, float damage)
+        {
+            Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
+            Assert.AreEqual(damage, character.GetAbility(input).Damage);
+        }
+
+        [TestCase("terra", "terra.eruzione", 140)]
+        [TestCase("terra", "terra.catapulta", 140)]
+        [TestCase("terra", "terra.frantuma_rotta", 110)]
+        [TestCase("fuoco", "fuoco.combustione", 120)]
+        [TestCase("fuoco", "fuoco.muro_di_fuoco", 80)]
+        [TestCase("fuoco", "fuoco.vampa_di_ritorno", 70)]
+        public void ComboAbilities_MatchSpec(string id, string ability, float damageOfAllShots)
+        {
+            Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
+            AbilityData data = character.AllAbilities.Single(item => item.Id == ability);
+            Assert.AreEqual(damageOfAllShots, data.Damage * data.Salvo.Count, 0.02f);
+        }
+
         [TestCase("1v1", 2)]
         [TestCase("2v2", 4)]
         [TestCase("3v3", 6)]

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.lancio_struttura
   displayName: Scaglia Struttura
-  dataVersion: 1
+  dataVersion: 2
   input: 2
-  description: "Con il mirino su un proprio pilastro o muro, MD lo scaglia dove si guarda. Si rompe sul primo nemico, lo spinge indietro e lascia 1 Crepa."
+  description: "Con il mirino su un proprio pilastro o muro, MD lo scaglia dove si guarda. Si rompe sul primo nemico e lo spinge indietro."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 4
@@ -26,7 +26,7 @@ MonoBehaviour:
   metersPerSecond: 30
   impactDelaySeconds: 0
   target:
-    statusStacks: 1
+    statusStacks: 0
     damagePerConsumedStack: 0
     pushMeters: 4
     liftMeters: 0

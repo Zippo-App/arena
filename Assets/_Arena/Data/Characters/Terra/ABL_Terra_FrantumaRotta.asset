@@ -14,21 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.frantuma_rotta
   displayName: Frantuma-Rotta
-  dataVersion: 2
+  dataVersion: 3
   input: 3
-  description: "Un colpo che consuma le Crepe del bersaglio: 40 danni in pi\xf9 per ciascuna."
+  description: "Scaglia 3 rocce in rapida successione."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2
-  damage: 110
+  damage: 36.67
   rangeMeters: 28
-  radiusMeters: 0.4
-  metersPerSecond: 50
+  radiusMeters: 0.3
+  metersPerSecond: 55
   impactDelaySeconds: 0
   target:
     statusStacks: 0
-    damagePerConsumedStack: 40
-    pushMeters: 2
+    damagePerConsumedStack: 0
+    pushMeters: 0
     liftMeters: 0
   shape: 0
   lengthMeters: 0
@@ -41,10 +41,18 @@ MonoBehaviour:
     blockRadiusMeters: 0
   explosionRadiusMeters: 0
   returns: 0
+  salvo:
+    count: 3
+    secondsBetween: 0.12
+    spreadDegrees: 0
   dashDirection: 0
-  effectPrefab: {fileID: 100, guid: 91c6598c101dc2605b00fed88acc2b9e, type: 3}
-  impactPrefab: {fileID: 100, guid: 83e22b3f4595e84d436d74b37474b1d3, type: 3}
+  effectPrefab: {fileID: 100, guid: c6a0abbc7efb56c6b68600bca49645af, type: 3}
+  impactPrefab: {fileID: 100, guid: 0206db7689c173fd94f92df597f6e27d, type: 3}
   lingeringPrefab: {fileID: 0}
-  preloadPrefabs: []
+  preloadPrefabs:
+  - {fileID: 100, guid: c6a0abbc7efb56c6b68600bca49645af, type: 3}
+  - {fileID: 100, guid: 0206db7689c173fd94f92df597f6e27d, type: 3}
+  - {fileID: 100, guid: c6a0abbc7efb56c6b68600bca49645af, type: 3}
+  - {fileID: 100, guid: 0206db7689c173fd94f92df597f6e27d, type: 3}
   icon: {fileID: 21300000, guid: f7d9777218d3120cc1933315584db17f, type: 3}
-  preview: {fileID: 32900000, guid: cc71d20d7373cf3680d5b0e6ad8fda08, type: 3}
+  preview: {fileID: 0}

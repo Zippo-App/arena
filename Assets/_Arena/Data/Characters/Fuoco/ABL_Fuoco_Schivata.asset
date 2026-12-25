@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.schivata
   displayName: Schivata
-  dataVersion: 2
+  dataVersion: 3
   input: 0
-  description: "Scatto veloce nella direzione di movimento."
+  description: "Scatto rapido nella direzione di movimento. Lascia per 2 secondi una scia di fuoco: chi la calpesta prende 1 Bruciatura."
   windupSeconds: 0
   recoverySeconds: 0.3
   delivery: 1
   damage: 0
   rangeMeters: 5
   radiusMeters: 0
-  metersPerSecond: 18
+  metersPerSecond: 22
   impactDelaySeconds: 0
   target:
-    statusStacks: 0
+    statusStacks: 1
     damagePerConsumedStack: 0
     pushMeters: 0
     liftMeters: 0
@@ -42,9 +42,21 @@ MonoBehaviour:
   explosionRadiusMeters: 0
   returns: 0
   dashDirection: 0
+  trail:
+    seconds: 2
+    radiusMeters: 0.6
+    prefab: {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
   effectPrefab: {fileID: 0}
   impactPrefab: {fileID: 0}
   lingeringPrefab: {fileID: 0}
-  preloadPrefabs: []
+  preloadPrefabs:
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
+  - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
   icon: {fileID: 21300000, guid: b8af35da3efaaff3ad44a01a8e2cf45c, type: 3}
-  preview: {fileID: 32900000, guid: 14300c3bac227ed5f5f2e24203b18647, type: 3}
+  preview: {fileID: 0}

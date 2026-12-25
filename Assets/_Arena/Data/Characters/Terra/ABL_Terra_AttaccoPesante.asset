@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.attacco_pesante
   displayName: Attacco Pesante
-  dataVersion: 2
+  dataVersion: 3
   input: 2
-  description: "Scaglia un masso che spinge indietro e lascia 1 Crepa. Mirando un proprio pilastro o muro, scaglia quello."
+  description: "Scaglia un masso che spinge indietro e lascia a terra 1 Crepa. Mirando un proprio pilastro o muro, scaglia quello."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 2
@@ -45,6 +45,8 @@ MonoBehaviour:
   effectPrefab: {fileID: 100, guid: 21882be1f535a83d55c1a8e0cd31989e, type: 3}
   impactPrefab: {fileID: 100, guid: 844278f482ee17be86f5910900d759b8, type: 3}
   lingeringPrefab: {fileID: 0}
-  preloadPrefabs: []
+  preloadPrefabs:
+  - {fileID: 100, guid: 7fa9e7145e11991a890f8a493c5d9a3c, type: 3}
+  - {fileID: 100, guid: 7fa9e7145e11991a890f8a493c5d9a3c, type: 3}
   icon: {fileID: 21300000, guid: e548f4e21a9187350cb1428ac929e6a0, type: 3}
   preview: {fileID: 32900000, guid: 05e1169845152a17096d7e8331225875, type: 3}

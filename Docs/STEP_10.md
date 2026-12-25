@@ -1,0 +1,63 @@
+# Step 10: nuove abilità di Terra e Fuoco (in prova)
+
+Ramo `test/nuove-abilita`. La versione su `main` resta quella di prima.
+
+## Cosa cambia
+
+| Abilità | Come funziona ora |
+|---|---|
+| **Crepa** | Resta a terra per 2 secondi dove arriva il colpo. Chi ci sta sopra è più lento del 10% e subisce l'8% di danni in più. Sulle pareti verticali non si crea |
+| Terra, Shift | Si tuffa nel terreno per 5 m. Sotto terra i colpi non lo raggiungono |
+| Terra, lancio della struttura | Non lascia più Crepe |
+| Terra, Q Faglia Tettonica | Due pareti lunghe 10 m a 6 m dal mirino, una per lato. Dopo 1,5 secondi si schiantano |
+| Terra, Eruzione | 1 Crepa invece di 2 |
+| Terra, Frantuma-Rotta | 3 rocce in fila, 110 danni in tutto |
+| **Bruciatura** | Dura 3 secondi invece di 4 |
+| Fuoco, Shift | Più rapida. Lascia per 2 secondi una scia: chi la calpesta prende 1 Bruciatura |
+| Fuoco, F Detonazione | Stesse regole, nuovo effetto da eruzione solare |
+| Fuoco, Q Meteora | Sostituisce Pioggia Solare: salto, 1 secondo di carica, picchiata sul mirino, area di 5 m che brucia per 3 secondi |
+| Fuoco, Combustione | 3 fiamme che per 2 secondi inseguono il nemico più vicino, 40 danni ciascuna |
+| Fuoco, Muro di Fuoco | Due muri a X, ognuno largo 7 m. 1 Bruciatura al primo contatto |
+
+## Valori scelti da noi, facili da cambiare
+
+| Valore | Ora | Dove |
+|---|---|---|
+| Raggio della Crepa | 2 m | `STS_Terra_Crepa`, Ground Radius Meters |
+| Colpi che non raggiungono Terra sotto terra | sì | `ABL_Terra_Schivata`, Is Underground |
+| Altezza e spessore delle pareti | 4 m e 1 m | `ABL_Terra_FagliaTettonica`, Closing Walls |
+| Pausa tra le 3 rocce | 0,12 s | `ABL_Terra_FrantumaRotta`, Salvo |
+| Raggio e durata della scia | 0,6 m e 2 s | `ABL_Fuoco_Schivata`, Trail |
+| Altezza del salto e velocità della picchiata | 6 m e 32 m/s | `ABL_Fuoco_Meteora` |
+| Quanto curvano le fiamme | 220 gradi al secondo | `ABL_Fuoco_Combustione`, Homing Degrees Per Second |
+
+## Cose da sapere
+
+- Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 5 e il gioco rifiuta le versioni diverse.
+- Le abilità cambiate del tutto non hanno il video di anteprima nella scheda del personaggio, perché quello vecchio mostrava altro. I video vanno registrati di nuovo quando le regole sono definitive.
+
+## Dove si trova
+
+| Cosa | Dove |
+|---|---|
+| Crepe e scie | `GroundMarks`, `GroundContact` |
+| Pareti della Faglia | `ClosingWalls` |
+| Colpi in serie | `SalvoQueue` |
+| Tuffo e picchiata | `FighterBody`, `AttackSystem` |
+| Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_Forme_v004.blend` |
+| Suoni e icone | `Tools/Audio/suoni.py`, `Tools/UI/icone.py` |
+
+## Verifiche già fatte fuori da Unity
+
+- Il codice cambiato compila.
+- 204 test superati su una versione ridotta delle funzioni di Unity, esclusi quelli dell'aggiornamento, che non è cambiato.
+- Partita simulata tra host e ospite: ogni abilità usata da entrambi i lati, con gli stessi danni e senza scarti di posizione.
+- Effetti guardati uno per uno in un'anteprima che copia lo shader del gioco.
+
+## Definition of Done
+
+- [ ] Nessun errore rosso in Console
+- [ ] **Arena > Valida dati**: 0 errori
+- [ ] **Test Runner > EditMode > Run All**: 218 test superati
+- [ ] Ogni abilità provata nell'area di addestramento
+- [ ] Una partita online tra due computer con questa versione

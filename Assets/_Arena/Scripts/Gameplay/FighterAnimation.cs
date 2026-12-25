@@ -125,6 +125,7 @@ namespace Arena.Gameplay
         private float _sinceLastHit = float.PositiveInfinity;
         private float _frozenSeconds;
         private Vector3 _recoil;
+        private float _depthMeters;
 
         /// <summary>A dodge goes where the body moves; a backward dash keeps facing the enemy.</summary>
         private bool IsDodging => _isActing && _kind == ActionKind.Gesture && IsDash && _ability.DashDirection == DashDirection.Movement;
@@ -172,6 +173,8 @@ namespace Arena.Gameplay
             // In a roll the chest follows the body.
             _spineWeight = Mathf.MoveTowards(_spineWeight, IsDodging ? 0f : 1f, deltaSeconds / ActionBlendSeconds);
             _model.localRotation = Quaternion.AngleAxis(_lean.magnitude, _lean) * Quaternion.Euler(0f, _legTurn, 0f);
+            _depthMeters = pose.DepthMeters;
+            PlaceModel();
         }
 
         public void Play(AbilityData ability)
@@ -197,7 +200,7 @@ namespace Arena.Gameplay
             _lastHitDirection = transform.InverseTransformDirection(direction);
             _sinceLastHit = 0f;
             _recoil = _lastHitDirection * feel.RecoilMeters;
-            _model.localPosition = _recoil;
+            PlaceModel();
             _spine.Flinch(direction, FlinchDegrees + feel.RecoilMeters * FlinchDegreesPerRecoilMeter);
             if (feel.Reaction != HitReaction.None) Begin(ActionKind.Reaction, ReactionTo(feel), feel.Reaction == HitReaction.Heavy ? 1f : 0.75f);
 
@@ -252,8 +255,10 @@ namespace Arena.Gameplay
             }
             if (_recoil == Vector3.zero) return;
             _recoil = _recoil.sqrMagnitude > 0.0001f ? Vector3.Lerp(_recoil, Vector3.zero, RecoilReturn * deltaSeconds) : Vector3.zero;
-            _model.localPosition = _recoil;
+            PlaceModel();
         }
+
+        private void PlaceModel() => _model.localPosition = _recoil + Vector3.down * _depthMeters;
 
         private void Unfreeze()
         {

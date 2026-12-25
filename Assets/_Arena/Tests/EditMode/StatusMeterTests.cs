@@ -33,19 +33,27 @@ namespace Arena.Tests
         [Test]
         public void ConsumingRemovesTheEffect()
         {
-            _meter.Add(_crack, 2, "a");
-            Assert.AreEqual(2, _meter.Consume(_crack));
-            Assert.AreEqual(0, _meter.Consume(_crack));
+            _meter.Add(_burn, 2, "a");
+            Assert.AreEqual(2, _meter.Consume(_burn));
+            Assert.AreEqual(0, _meter.Consume(_burn));
             Assert.IsEmpty(_meter.Stacks);
             Assert.AreEqual(1f, _meter.DamageTakenMultiplier);
         }
 
         [Test]
-        public void CrackSlowsAndIncreasesDamagePerStack()
+        public void CrackSlowsAndIncreasesDamage()
         {
-            _meter.Add(_crack, 2, "a");
-            Assert.AreEqual(1f + 2f * _crack.ExtraDamagePercent / 100f, _meter.DamageTakenMultiplier, 0.001f);
-            Assert.AreEqual(1f - 2f * _crack.SlowPercent / 100f, _meter.MoveSpeedMultiplier, 0.001f);
+            _meter.Add(_crack, 1, "a");
+            Assert.AreEqual(1.08f, _meter.DamageTakenMultiplier, 0.001f);
+            Assert.AreEqual(0.9f, _meter.MoveSpeedMultiplier, 0.001f);
+        }
+
+        [Test]
+        public void CrackEndsSoonAfterSteppingAway()
+        {
+            _meter.Add(_crack, 1, "a");
+            for (int frame = 0; frame < 20; frame++) _meter.Tick(0.02f);
+            Assert.IsEmpty(_meter.Stacks);
         }
 
         [Test]

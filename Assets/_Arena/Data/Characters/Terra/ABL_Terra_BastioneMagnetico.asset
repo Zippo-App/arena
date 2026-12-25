@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.bastione_magnetico
   displayName: Bastione Magnetico
-  dataVersion: 2
+  dataVersion: 3
   input: 4
-  description: "Alza un muro davanti a s\xe9 per 4 secondi. Ferma i colpi nemici e lascia passare quelli della propria squadra. Con MD si pu\xF2 scagliare."
+  description: "Alza davanti a s\xE9 un muro largo 5 metri, che resta come riparo per 4 secondi. Con MD si pu\xF2 scagliare."
   windupSeconds: 0.1
   recoverySeconds: 0.3
   delivery: 3

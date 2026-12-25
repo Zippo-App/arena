@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Arena.Gameplay
 {
-    /// <summary>Shows on each fighter the status effects it carries.</summary>
+    /// <summary>Shows on each fighter the status effects it carries. Marks on the ground are drawn by <see cref="GroundMarks"/>.</summary>
     public sealed class StatusVisuals
     {
         private readonly IReadOnlyList<FighterBody> _bodies;
@@ -18,7 +18,7 @@ namespace Arena.Gameplay
         public StatusVisuals(IReadOnlyList<FighterBody> bodies, IReadOnlyList<StatusEffectData> statuses, EffectPool effects)
         {
             _bodies = bodies;
-            _statuses = statuses.Where(status => status.VfxPrefab != null).ToList();
+            _statuses = statuses.Where(status => status.VfxPrefab != null && !status.IsOnGround).ToList();
             _effects = effects;
         }
 

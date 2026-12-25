@@ -38,3 +38,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 7](Docs/STEP_07.md): luci, suoni, impatto, nuova interfaccia e lancio delle strutture
 - [Step 8](Docs/STEP_08.md): animazioni, arena e Detonazione
 - [Step 9](Docs/STEP_09.md): aggiornamento all'avvio e come pubblicarne uno
+- [Step 10](Docs/STEP_10.md): nuove abilità di Terra e Fuoco, in prova

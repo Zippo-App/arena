@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.detonazione
   displayName: Detonazione
-  dataVersion: 3
+  dataVersion: 4
   input: 4
-  description: "Un'esplosione intorno a s\xE9 ferisce, brucia e respinge chi \xE8 vicino. Per mezzo secondo distrugge i proiettili nemici nel raggio."
+  description: "Un'eruzione solare intorno a s\xE9 ferisce, brucia e respinge chi \xE8 vicino. Per mezzo secondo distrugge i proiettili nemici nel raggio."
   windupSeconds: 0.08
   recoverySeconds: 0.35
   delivery: 3
@@ -44,7 +44,7 @@ MonoBehaviour:
   returns: 0
   dashDirection: 0
   effectPrefab: {fileID: 100, guid: d690e7cde2dd4083183ac6ed8b9c1fbb, type: 3}
-  impactPrefab: {fileID: 100, guid: 43f6ad87a98bcc1f9e5444fdbc7cd9f7, type: 3}
+  impactPrefab: {fileID: 100, guid: f1feeda9ad0f0388999a32db3940d418, type: 3}
   lingeringPrefab: {fileID: 100, guid: 445942dad85615772971bfa66d077a16, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 0f9fb40e4e1068da046e7f64345b2662, type: 3}

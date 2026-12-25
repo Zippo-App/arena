@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: fuoco.bruciatura
   displayName: Bruciatura
-  dataVersion: 2
+  dataVersion: 3
   description: "Ogni Bruciatura infligge danni nel tempo."
-  durationSeconds: 4
+  durationSeconds: 3
   maxStacks: 3
   damagePerSecond: 8
   extraDamagePercent: 0

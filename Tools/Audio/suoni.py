@@ -223,9 +223,9 @@ def effects():
     yield from several('Salto', 2, lambda: mix((0, .7, thump(150, 70, .1, .03, .3)), (0, .9, whoosh(.22, 500, 1500, .4))), peak=.5)
     yield from several('Atterraggio', 2, lambda: mix((0, 1, thump(120, 42, .2, .03, .5)), (0, .9, band(noise(.2), 300, 2400) * fall(int(.2 * RATE), .13)),
                                                      (.03, .3, grains(.12, 10, 1200, 4500, .015))), peak=.65)
-    for owner, lo, hi in (('Terra', 260, 900), ('Fuoco', 500, 2100)):
-        yield from several(f'{owner}_Schivata', 2, lambda lo=lo, hi=hi, owner=owner: mix(
-            (0, 1, whoosh(.34, hi, lo, .22)), (0, .4 if owner == 'Terra' else .8, flame(.34, .2) if owner == 'Fuoco' else rumble(.3, .2))), peak=.6)
+    yield from several('Fuoco_Schivata', 2, lambda: mix((0, 1, whoosh(.34, 2400, 500, .18)), (0, 1.0, flame(.5, .15)), (.02, .5, fire_burst(.6, .3))), peak=.6)
+    # Si tuffa, scava e riemerge.
+    yield from several('Terra_Schivata', 2, lambda: mix((0, .9, stone_hit(.9, .2)), (.05, .9, rumble(.42, .5)), (.08, .5, grains(.32, 26, 500, 2600, .03)), (.38, .8, stone_hit(1.1, .3))), peak=.65)
 
     yield from several('Terra_Lancio', 3, lambda: mix((0, .8, whoosh(.2, 420, 1300, .25)), (0, .8, stone_hit(.7, .12))), peak=.55)
     yield from several('Terra_LancioPesante', 2, lambda: mix((0, 1, whoosh(.36, 260, 900, .3)), (0, 1, stone_hit(1.3, .3))), peak=.7)
@@ -235,13 +235,13 @@ def effects():
     yield from several('Terra_Spuntoni', 2, lambda: room(mix((0, 1, rock_blast(.9, .9)), (0, .8, whoosh(.3, 200, 1400, .6)),
                                                              (.05, .7, stone_hit(1.1, .4)), (.11, .5, stone_hit(.8, .3))), 1, .18), peak=.92)
     yield 'Terra_Segnale', lambda: rumble(.55, .85), dict(peak=.6)
-    yield 'Terra_SegnaleFaglia', lambda: mix((0, 1, rumble(1.0, .9)), (0, .5, tone(1.0, 38, 74, curve=.5) * swell(RATE, .9))), dict(peak=.8)
-    yield 'Terra_Faglia', lambda: room(mix(*[(i * .055, 1 - i * .07, rock_blast(1.2, 1.3) if i % 3 == 0 else stone_hit(1.7, .6)) for i in range(8)],
-                                           (0, 1.2, thump(80, 26, 1.4, .2, 0))), 1.8, .24, 1800), dict(peak=1)
+    yield 'Terra_Pareti', lambda: room(mix((0, 1, rock_blast(1.3, 1.0)), (.05, .9, rumble(1.45, .92)), (.3, .5, tone(1.2, 36, 88, curve=.6) * swell(int(1.2 * RATE), .95))), 1, .16), dict(peak=.85)
+    yield 'Terra_Schianto', lambda: room(mix((0, 1.4, thump(95, 24, 1.5, .16, .8)), (0, 1.2, rock_blast(1.8, 1.6)), (.015, 1, stone_hit(2.2, .8)), (.09, .6, stone_hit(1.4, .6)),
+                                             (.25, .5, grains(1.2, 70, 400, 2600, .07, 1.5))), 1.8, .24, 1800), dict(peak=1)
+    yield from several('Terra_Roccia', 3, lambda: mix((0, .9, whoosh(.24, 380, 1700, .2)), (0, 1, stone_hit(1.0, .2)), (0, .6, thump(150, 60, .12, .02))), peak=.65)
+    yield from several('Terra_ImpattoRoccia', 3, lambda: room(mix((0, 1, stone_hit(1.25, .42)), (.03, .5, grains(.3, 22, 800, 3800, .03, 1.5))), .6, .14), peak=.78)
     yield 'Terra_Bastione', lambda: room(mix((0, .8, rumble(.25, .7)), (.1, 1, stone_hit(1.8, .6)), (.12, .30, bell(164, 1.3, 1.6)), (.12, .22, bell(247, 1.0, 1.6)),
                                              (.17, .6, stone_hit(1.2, .4))), .9, .18), dict(peak=.85)
-    yield 'Terra_LancioCristallo', lambda: mix((0, .8, whoosh(.25, 700, 2600, .25)), (0, .35, bell(1240, .45)), (.01, .25, bell(1865, .35))), dict(peak=.6)
-    yield 'Terra_ImpattoCristallo', lambda: room(mix((0, 1, stone_hit(1.2, .4)), *[(rng.uniform(0, .12), .2, bell(rng.uniform(1100, 3400), .5)) for _ in range(9)]), .8, .2), dict(peak=.85)
 
     yield from several('Fuoco_Lancio', 3, lambda: mix((0, 1, whoosh(.24, 2400, 600, .15)), (0, .8, fire_burst(.6, .2))), peak=.55)
     yield from several('Fuoco_LancioPesante', 2, lambda: mix((0, .8, whoosh(.4, 1500, 320, .2)), (0, 1, fire_burst(1.1, .45))), peak=.7)
@@ -249,11 +249,14 @@ def effects():
     yield from several('Fuoco_ImpattoPesante', 2, lambda: room(fire_burst(1.3, .6), .6, .14), peak=.8)
     yield from several('Fuoco_Esplosione', 2, lambda: room(mix((0, 1.2, thump(105, 30, .8, .08, .6)), (0, 1, fire_burst(1.7, 1.1)), (.05, .5, flame(1.1, .1))), 1.2, .2, 2600), peak=.95)
     yield 'Fuoco_Segnale', lambda: mix((0, 1, whoosh(.5, 300, 2600, .9)), (0, .6, flame(.5, .85))), dict(peak=.55)
-    yield 'Fuoco_SegnaleUltimate', lambda: mix((0, 1, whoosh(1.0, 160, 3000, .93)), (0, .7, flame(1.0, .9)), (0, .35, pad(110, 1.0, .7))), dict(peak=.8)
     yield 'Fuoco_Muro', lambda: room(mix((0, .5, whoosh(.42, 300, 2200, .9)), (.4, 1.1, fire_burst(1.4, .9)), (.42, .9, flame(2.6, .08))), .7, .12), dict(peak=.85)
-    yield 'Fuoco_Pioggia', lambda: room(mix((0, 1.3, thump(90, 28, 1.1, .1, .6)), (0, 1.1, fire_burst(1.9, 1.3)), (.05, .9, flame(3.4, .06)),
-                                            *[(.35 + i * .42 + rng.uniform(-.05, .05), .55, fire_burst(1, .5)) for i in range(6)]), 1.4, .2, 2600), dict(peak=1)
     yield from several('Fuoco_Vampa', 2, lambda: mix((0, 1, whoosh(.6, 900, 2600, .4) * (1 + .5 * np.sin(2 * np.pi * 13 * t(.6)))), (0, .8, fire_burst(.9, .4))), peak=.7)
+    yield from several('Fuoco_Fiamma', 3, lambda: mix((0, 1, whoosh(.5, 700, 2300, .25) * (1 + .4 * np.sin(2 * np.pi * 9 * t(.5)))), (0, .7, fire_burst(.75, .3)), (.05, .5, flame(.6, .2))), peak=.6)
+    yield from several('Fuoco_ImpattoFiamma', 3, lambda: room(mix((0, 1, fire_burst(1.0, .45)), (0, .4, thump(130, 50, .2, .03))), .5, .12), peak=.74)
+    yield 'Fuoco_Carica', lambda: mix((0, .9, fire_burst(1.2, .5)), (.1, 1.1, whoosh(1.25, 180, 3400, .94)), (.1, .9, flame(1.25, .95)), (.1, .45, pad(98, 1.2, .8)), (.1, .3, pad(147, 1.2, 1.0))), dict(peak=.85)
+    yield 'Fuoco_Picchiata', lambda: mix((0, 1.1, whoosh(.75, 3400, 380, .3)), (0, 1, fire_burst(1.5, .75)), (0, .6, flame(.8, .2))), dict(peak=.85)
+    yield 'Fuoco_Meteora', lambda: room(mix((0, 1.5, thump(88, 24, 1.5, .15, .8)), (0, 1.2, fire_burst(2.1, 1.5)), (.02, .8, rock_blast(1.3, 1.2)), (.1, .9, flame(2.9, .06))), 1.6, .24, 2200), dict(peak=1)
+    yield from several('Fuoco_OndaSolare', 2, lambda: room(mix((0, 1.2, thump(100, 30, .8, .09, .5)), (0, 1.1, whoosh(.75, 3200, 240, .12)), (0, 1, fire_burst(1.6, .9)), (.04, .35, pad(110, .8, .01))), 1, .18, 3000), peak=.92)
     yield 'Fuoco_Propulsione', lambda: mix((0, 1.1, fire_burst(1.5, .7)), (0, .8, whoosh(.55, 2600, 260, .1))), dict(peak=.85)
 
     # Conferme: note della stessa scala della musica, in re minore.
