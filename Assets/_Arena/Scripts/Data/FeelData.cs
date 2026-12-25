@@ -6,6 +6,14 @@ using UnityEngine;
 
 namespace Arena.Data
 {
+    public enum HitReaction
+    {
+        /// <summary>Only a small movement of the chest.</summary>
+        None = 0,
+        Light = 1,
+        Heavy = 2
+    }
+
     /// <summary>What everybody sees and feels when a hit of at least this damage lands.</summary>
     [Serializable]
     public sealed class HitFeel
@@ -21,12 +29,16 @@ namespace Arena.Data
         [Tooltip("Quanto il modello si sposta per il contraccolpo, in metri.")]
         [SerializeField, Range(0, 0.5f)] private float recoilMeters;
 
+        [Tooltip("Gesto di chi subisce. Non interrompe mai le sue azioni.")]
+        [SerializeField] private HitReaction reaction;
+
         public float MinDamage => minDamage;
         public float ShakeTaken => shakeTaken;
         public float ShakeDealt => shakeDealt;
         public float FreezeSeconds => freezeSeconds;
         public float FlashSeconds => flashSeconds;
         public float RecoilMeters => recoilMeters;
+        public HitReaction Reaction => reaction;
     }
 
     /// <summary>

@@ -171,6 +171,28 @@ def check_scene(category):
     return problems
 
 
+def export_fbx(target, category):
+    """With the settings that ArtImportRules.cs expects."""
+    bpy.ops.export_scene.fbx(
+        filepath=str(target),
+        object_types={"ARMATURE", "MESH"} if category != "ANM" else {"ARMATURE"},
+        axis_forward="-Z",
+        axis_up="Y",
+        apply_scale_options="FBX_SCALE_ALL",
+        # Blender documents this option as unsafe for armatures and animation.
+        bake_space_transform=not CONFIG["categories"][category]["armature"],
+        use_mesh_modifiers=True,
+        # The hard edges of the style are part of the model.
+        mesh_smooth_type="FACE",
+        add_leaf_bones=False,
+        bake_anim=category == "ANM",
+        bake_anim_use_nla_strips=False,
+        # One take for each file, named after the scene.
+        bake_anim_use_all_actions=False,
+        path_mode="STRIP",
+    )
+
+
 def export_unity():
     if not bpy.data.filepath:
         raise PipelineError("Apri prima un file .blend salvato")
@@ -188,22 +210,7 @@ def export_unity():
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name['asset']}.fbx"
 
-    bpy.ops.export_scene.fbx(
-        filepath=str(target),
-        object_types={"ARMATURE", "MESH"} if category != "ANM" else {"ARMATURE"},
-        axis_forward="-Z",
-        axis_up="Y",
-        apply_scale_options="FBX_SCALE_ALL",
-        # Blender documents this option as unsafe for armatures and animation.
-        bake_space_transform=not rules["armature"],
-        use_mesh_modifiers=True,
-        # The hard edges of the style are part of the model.
-        mesh_smooth_type="FACE",
-        add_leaf_bones=False,
-        bake_anim=category == "ANM",
-        bake_anim_use_nla_strips=False,
-        path_mode="STRIP",
-    )
+    export_fbx(target, category)
     print(f"[Arena] Esportato {target.relative_to(REPO)}")
 
 

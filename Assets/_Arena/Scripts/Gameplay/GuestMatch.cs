@@ -109,8 +109,13 @@ namespace Arena.Gameplay
             {
                 Vector3 position = message.Vector();
                 float yaw = message.Float();
+                float pitch = message.Float();
                 ((GuestFighter)body.Fighter).Apply(MatchMessages.ReadState(message, Setup.Catalog));
-                if (body.Controller is NetworkController network) network.Receive(time, position, yaw);
+                if (body.Controller is NetworkController network)
+                {
+                    network.Receive(time, position, yaw);
+                    network.ReceiveAim(position, position + Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward);
+                }
             }
         }
 

@@ -102,7 +102,7 @@ namespace Arena.Gameplay
             if (deltaSeconds > 0f)
             {
                 Vector3 velocity = (position - _lastPosition) / deltaSeconds;
-                Animation?.Tick(velocity, deltaSeconds);
+                Animation?.Tick(new FighterPose(velocity, Controller.Pitch, Fighter.IsInBurnout), deltaSeconds);
                 Moved?.Invoke(velocity, deltaSeconds);
             }
             _lastPosition = position;

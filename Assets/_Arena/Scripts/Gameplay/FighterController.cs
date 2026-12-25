@@ -14,6 +14,16 @@ namespace Arena.Gameplay
         public Vector3 AimOrigin { get; protected set; }
         public Vector3 AimPoint { get; protected set; }
 
+        /// <summary>How much the look goes up, in degrees.</summary>
+        public float Pitch
+        {
+            get
+            {
+                Vector3 look = AimPoint - AimOrigin;
+                return Mathf.Atan2(look.y, new Vector2(look.x, look.z).magnitude) * Mathf.Rad2Deg;
+            }
+        }
+
         public abstract void Tick(float deltaSeconds);
 
         /// <summary>Called instead of Tick while the fighter must stand still.</summary>

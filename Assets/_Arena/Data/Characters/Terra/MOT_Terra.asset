@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ad8dab145c0ac9bb0561923429cc589, type: 3}
+  m_Name: MOT_Terra
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.MotionData
+  id: motion.terra
+  displayName: Movimenti di Terra
+  dataVersion: 1
+  idle: {fileID: -623603649343465320, guid: 649079abc305961007c872ebef9b9742, type: 3}
+  tired: {fileID: -623603649343465320, guid: 26a85a45062c7823358adca393c19507, type: 3}
+  runs:
+  - {fileID: -623603649343465320, guid: 060dcd56118cb7c3a434915c021f122f, type: 3}
+  - {fileID: -623603649343465320, guid: 56505697027220de19cddbb612ec0517, type: 3}
+  - {fileID: -623603649343465320, guid: 867384ee2e0c07c601e9e5e92bcc8fa7, type: 3}
+  - {fileID: -623603649343465320, guid: 78e4ea5d05fcf0d87b8bde4d8475b8e1, type: 3}
+  - {fileID: -623603649343465320, guid: e39e6561cb1bc01b63707ed24899f91b, type: 3}
+  - {fileID: -623603649343465320, guid: 6cb2922a0190cb22c06c768d1252545a, type: 3}
+  - {fileID: -623603649343465320, guid: 4f103f5b7c05f987010aba476fb7ab1d, type: 3}
+  - {fileID: -623603649343465320, guid: f546070a128dda6cc933dd0493edb27c, type: 3}
+  runMetersPerSecond: 6
+  cycleSeconds: 0.56
+  leanDegrees: 6
+  airForward: {fileID: -623603649343465320, guid: 0edbfa91243ba04487b24856a4942a0b, type: 3}
+  airBack: {fileID: -623603649343465320, guid: 6b95e0be8f874275f33fdd3acdbe4533, type: 3}
+  land: {fileID: -623603649343465320, guid: 6890dcd028097d34acbe998ac73df0b0, type: 3}
+  hitFront: {fileID: -623603649343465320, guid: 2450c5ff3fd9bbabf0b9ded91692ea64, type: 3}
+  hitHeavy: {fileID: -623603649343465320, guid: 5afbd08139f3f90061429b3521ce5404, type: 3}
+  hitLeft: {fileID: -623603649343465320, guid: 9ed66a98a409089e3c04bfec62b52713, type: 3}
+  hitRight: {fileID: -623603649343465320, guid: 0705cf660d23a620572e80c0dcd21ca5, type: 3}
+  hitBack: {fileID: -623603649343465320, guid: cda1a0688d2889e7d5681a8033aa0d59, type: 3}
+  deathThrown: {fileID: -623603649343465320, guid: 4c86241f1d0bd298b65aca9db4117da9, type: 3}
+  deathBack: {fileID: -623603649343465320, guid: 09858481694829ed5949155cdbabd758, type: 3}
+  deathForward: {fileID: -623603649343465320, guid: 67cb777b8c4f8682ada45b16f2285273, type: 3}
+  victory: {fileID: -623603649343465320, guid: d029451b08f500955e8ef4278bbcfc04, type: 3}
+  gestures:
+  - ability: {fileID: 11400000, guid: 41861ab0123f01ba55f2e6c6d1125955, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: fd776d18cfc5491056f39726f134edfe, type: 3}
+    - {fileID: -623603649343465320, guid: 18e418e2d20c1d1a23b07fcafe625a19, type: 3}
+    - {fileID: -623603649343465320, guid: 47c96a0e01f54fa97e615f2aba8c3457, type: 3}
+  - ability: {fileID: 11400000, guid: cab90db502f712cec0e9746104970abe, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: b2319a9bd193739ac9fee1976ad2a08a, type: 3}
+  - ability: {fileID: 11400000, guid: 91a85e22d6ded873db65afab950076ab, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: bf83ddd4dec21a1d1134f5d4716f4d78, type: 3}
+  - ability: {fileID: 11400000, guid: 8e638472ea1b9203610fd0bd90d1fd03, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: 9a6f91464a2f3ca1cf3dcca0a946faba, type: 3}
+  - ability: {fileID: 11400000, guid: b999df672cd60886674a14a42c71a737, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: 4dba15f944f43d8a5a989a0ff6bf90ba, type: 3}
+  - ability: {fileID: 11400000, guid: 8dc30e8498453aaf3b168b0c0db000ec, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: 4da88d85898db2267a641fd1de7217f6, type: 3}
+  - ability: {fileID: 11400000, guid: 14482b4616ef84b7b1e02a6e9705bae8, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: 1cd7dd03b5803c3070b1f01ea0af27b9, type: 3}
+  - ability: {fileID: 11400000, guid: 4be72b7997fbcaf56c5d8e104f95f5fc, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: a1300e528d929136d7003723cfb33db4, type: 3}
+  - ability: {fileID: 11400000, guid: b9c78b7e9cd5524c47c9b070f6e7d0e5, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: ba8ce3771fabe73c0ea5aa3e1869cd59, type: 3}
+  - ability: {fileID: 11400000, guid: 04eb21d258d62c2ea166566d8e558132, type: 2}
+    clips:
+    - {fileID: -623603649343465320, guid: 8016723892d671f018de122f44c6c215, type: 3}

@@ -44,6 +44,17 @@
       "prompt": "",
       "file": "ArtSource/Meshy/CHR_Scheletro_v001.glb",
       "notes": "Scheletro del corpo comune. Le animazioni vengono dalla libreria Meshy, numeri delle azioni: Idle 89, Jump 466, Dodge 156, Death 189, Terra 192 96 127 138, Fuoco 129 130 125 468 126"
+    },
+    {
+      "asset": "ANM_Libreria",
+      "version": 1,
+      "task_id": "01a2a8e6-8d5f-73fc-9b11-0eac9d28c0dc",
+      "date": "2026-12-25",
+      "kind": "animation",
+      "model": "libreria Meshy",
+      "prompt": "",
+      "file": "ArtSource/Meshy/ANM_Libreria_v001.npz",
+      "notes": "Solo i movimenti delle ossa. Azione e task: BackLeft_run 01a2aac9-3a1c-77ff-8abd-94db60960fc1, BackRight_Run 01a2aac9-3be2-77b4-85ff-af8db7063231, Back_Jump 01a2a8fa-a693-729d-9224-aef5c396994e, Block1 01a2a8fa-87a5-7594-bbcd-3ff49393263b, Charged_Ground_Slam 01a2a8fa-8620-7530-bf09-88a026918189, Charged_Spell_Cast 01a2a8fa-a533-7697-a8fc-5a17b7b6e377, Charged_Spell_Cast_1 01a2a8fa-a82f-7173-af44-708fcfabfcf1, Chest_Pound_Taunt 01a2aac9-7579-72a1-b22a-de65993574ee, Crouch_Charge_and_Throw 01a2aac9-742b-769c-a9a0-aee400c9aa23, Face_Punch_Reaction 01a2aac9-4cbe-7620-86a7-0f6eaec3f301, ForwardLeft_Run_Fight 01a2aac9-3d6c-701a-af64-9c3dd595d048, ForwardRight_Run_Fight 01a2aac9-3f02-73c1-9891-6299fd270c67, Hit_Reaction 01a2aac9-5001-759b-9aa7-839d3f0ada99, Hit_Reaction_1 01a2aac9-529a-7231-9052-401c96ee5634, Hit_Reaction_to_Waist 01a2aac9-4b3c-7007-a60c-3d7caaaae557, Kung_Fu_Punch 01a2a8fa-8474-71d8-9d51-89e28d76c74a, Left_Jab_from_Guard 01a2aac9-63c2-7058-a886-060231be6d67, Punch_Forward_with_Both_Fists 01a2aac9-6a22-76f1-bd76-40244f0f4bc0, Regular_Jump 01a2a8fa-7e35-7175-a092-719758f25440, Right_Jab_from_Guard 01a2a8fa-830a-71e3-b173-f9bd76423493, Right_Upper_Hook_from_Guard 01a2aac9-6889-74a7-b6d7-1a1fe4ad6d6e, Right_Uppercut_from_Guard 01a2aac9-66eb-73c9-9466-981a300ee48b, Roll_Dodge 01a2aac9-5f14-73fb-9cd7-c67610a0d8c0, RunFast 01a2aac9-424a-70cf-a784-d127c7dde028, Run_02 01a2aac9-408f-7685-9fcd-bd737749f41f, Shot_and_Blown_Back 01a2aac9-55c0-7739-946d-b177f41436ae, Shot_and_Fall_Forward 01a2aac9-571f-73fb-961b-0d63a190a38f, Victory_Fist_Pump 01a2aac9-76ea-77a7-8cf6-ba05f3ea53b2, dying_backwards 01a2a8fa-8164-7410-9402-cf91af677144, mage_soell_cast 01a2a8fa-a10a-7511-b1ed-b8760fb1be05, mage_soell_cast_1 01a2a8fa-a367-7133-9315-2781926dcd76, mage_soell_cast_2 01a2aac9-6bad-754f-82fc-bb9bac087387, mage_soell_cast_3 01a2aac9-6d18-7116-83d6-01f46774cf57, mage_soell_cast_4 01a2aac9-6e95-7207-a94d-1d35e4ae3ed5, mage_soell_cast_5 01a2aac9-7008-74db-8e8c-041840ae66e2, mage_soell_cast_7 01a2aac9-72b7-7073-b1c6-4d43e05d47fc"
     }
   ]
 }

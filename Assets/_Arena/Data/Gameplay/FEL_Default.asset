@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.FeelData
   id: feel.default
   displayName: Impatto
-  dataVersion: 1
+  dataVersion: 2
   hits:
   - minDamage: 0
     shakeTaken: 0.12
@@ -22,30 +22,35 @@ MonoBehaviour:
     freezeSeconds: 0
     flashSeconds: 0.06
     recoilMeters: 0.02
+    reaction: 0
   - minDamage: 30
     shakeTaken: 0.3
     shakeDealt: 0.12
     freezeSeconds: 0.03
     flashSeconds: 0.1
     recoilMeters: 0.08
+    reaction: 1
   - minDamage: 65
     shakeTaken: 0.45
     shakeDealt: 0.24
     freezeSeconds: 0.06
     flashSeconds: 0.13
     recoilMeters: 0.16
+    reaction: 1
   - minDamage: 105
     shakeTaken: 0.62
     shakeDealt: 0.36
     freezeSeconds: 0.09
     flashSeconds: 0.16
     recoilMeters: 0.24
+    reaction: 2
   - minDamage: 200
     shakeTaken: 0.9
     shakeDealt: 0.55
     freezeSeconds: 0.12
     flashSeconds: 0.2
     recoilMeters: 0.34
+    reaction: 2
   shakeDecay: 1.5
   shakeMeters: 0.16
   shakeDegrees: 2.2
@@ -60,7 +65,7 @@ MonoBehaviour:
   lightRange: {x: 4, y: 11}
   impactLightBoost: 3
   impactLightSeconds: 0.45
-  strideMeters: 2.1
+  strideMeters: 1.56
   hardLandingSpeed: 5
   endTimeScale: 0.3
   endSlowSeconds: 1.4

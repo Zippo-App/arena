@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CameraData
   id: camera.shoulder
   displayName: Camera alle spalle
-  dataVersion: 1
-  pivotHeight: 1.6
+  dataVersion: 2
+  pivotHeight: 1.9
   shoulderOffset: 0.7
   distance: 3.2
   minPitch: -50

@@ -18,6 +18,9 @@ namespace Arena.EditorTools
         private static readonly Regex NamePattern =
             new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX|SFX|MUS)_[A-Z][A-Za-z0-9]*(_[A-Z0-9][A-Za-z0-9]*)*$");
 
+        /// <summary>Standing still and running, in every direction.</summary>
+        private static readonly Regex LoopPattern = new Regex("_(Idle|Tired|Run[A-Z]{1,2})$");
+
         private bool IsFirstImport => assetImporter.importSettingsMissing;
 
         private void OnPreprocessAsset()
@@ -68,7 +71,7 @@ namespace Arena.EditorTools
             foreach (ModelImporterClipAnimation clip in clips)
             {
                 clip.name = fileName;
-                clip.loopTime = fileName.EndsWith("_Idle") || fileName.EndsWith("_Run");
+                clip.loopTime = LoopPattern.IsMatch(fileName);
             }
             importer.clipAnimations = clips;
         }

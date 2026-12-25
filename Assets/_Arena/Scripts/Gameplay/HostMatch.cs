@@ -199,7 +199,7 @@ namespace Arena.Gameplay
             PacketWriter state = MatchMessages.Begin(MatchMessage.State).Float(Clock);
             foreach (FighterBody body in Bodies)
             {
-                state.Vector(body.Transform.position).Float(body.Controller.Yaw);
+                state.Vector(body.Transform.position).Float(body.Controller.Yaw).Float(body.Controller.Pitch);
                 MatchMessages.WriteState(state, body.Fighter, Setup.Catalog);
             }
             Setup.Channel.SendToGuests(state.ToArray(), false);

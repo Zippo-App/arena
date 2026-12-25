@@ -32,6 +32,9 @@
 *.[uU][sS][dD][zZ] filter=lfs diff=lfs merge=lfs -text
 *.[sS][tT][lL] filter=lfs diff=lfs merge=lfs -text
 
+# Git LFS: Movimenti di partenza delle animazioni
+*.[nN][pP][zZ] filter=lfs diff=lfs merge=lfs -text
+
 # Git LFS: Texture e immagini
 *.[pP][nN][gG] filter=lfs diff=lfs merge=lfs -text
 *.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text

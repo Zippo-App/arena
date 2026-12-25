@@ -23,15 +23,19 @@ namespace Arena.Gameplay
 
         private void Awake() => _flash = new HitFlash(GetComponentsInChildren<Renderer>());
 
-        public void Tick(Vector3 velocity, float deltaSeconds)
+        public void Tick(FighterPose pose, float deltaSeconds)
         {
             _isDown = false;
-            Vector3 local = transform.InverseTransformDirection(velocity);
+            Vector3 local = transform.InverseTransformDirection(pose.Velocity);
             var lean = new Vector3(local.z, 0f, -local.x) * leanDegrees;
             _lean = Vector3.Lerp(_lean, Vector3.ClampMagnitude(lean, 25f), 8f * deltaSeconds);
         }
 
         public void Play(AbilityData ability)
+        {
+        }
+
+        public void Celebrate()
         {
         }
 

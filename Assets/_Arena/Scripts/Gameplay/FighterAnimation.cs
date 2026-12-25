@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena.Data;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -7,104 +8,146 @@ using UnityEngine.Playables;
 
 namespace Arena.Gameplay
 {
-    /// <summary>The clip played for an ability.</summary>
-    [Serializable]
-    public sealed class FighterGesture
-    {
-        [SerializeField] private AbilityData ability;
-        [SerializeField] private AnimationClip clip;
-
-        public AbilityData Ability => ability;
-        public AnimationClip Clip => clip;
-    }
-
     /// <summary>
-    /// Shows a character model and moves it. The legs follow the movement while the chest keeps aiming.
-    /// Gestures take the whole body when standing still and only the upper part when running.
+    /// Shows a character model and moves it with the clips of its <see cref="MotionData"/>. The legs follow the
+    /// movement, the chest keeps aiming. Actions, such as gestures and reactions to hits, take the whole body when
+    /// standing still and only the upper part when running.
     /// </summary>
     public sealed class FighterAnimation : MonoBehaviour, IFighterAnimation
     {
-        private const float BlendSeconds = 0.1f;
-        private const float GestureBlendSeconds = 0.06f;
-        private const float TurnDegreesPerSecond = 720f;
-        /// <summary>The legs never turn more than this from the aim, to keep the waist natural.</summary>
-        private const float MaxLegTurn = 65f;
-        private const float RunningMetersPerSecond = 0.6f;
+        /// <summary>From the least to the most important: a weaker action does not interrupt a stronger one.</summary>
+        private enum ActionKind { Landing, Reaction, Gesture, Victory, Death }
+
+        private const string HipsBone = "mixamorig:Hips";
+        private const string HeadBone = "mixamorig:Head";
+        /// <summary>Written by Tools/Blender/animazioni.py, see <see cref="SpinePose"/>.</summary>
+        private const string MarkerBone = "mixamorig:HeadTop_End";
+
+        private const float ActionBlendSeconds = 0.07f;
+        private const float ActionReturnSeconds = 0.22f;
+        /// <summary>After the recovery the end of a gesture is still shown, if nothing else happens.</summary>
+        private const float GestureTailSeconds = 0.45f;
+        private const float GestureTailRunningSeconds = 0.12f;
+        /// <summary>An ability used again within this time shows its next clip.</summary>
+        private const float SequenceSeconds = 1.3f;
+        /// <summary>A clip without a windup, such as a dodge, never plays faster than this.</summary>
+        private const float MaxClipSpeed = 1.4f;
+
+        private const float AirBlendSeconds = 0.09f;
         private const float AirborneMetersPerSecond = 1.6f;
         /// <summary>Longer than the top of a jump, where the vertical speed is close to zero.</summary>
         private const float AirborneMemorySeconds = 0.18f;
+        /// <summary>Vertical speed that shows the first and the last frame of a jump.</summary>
+        private const float JumpMetersPerSecond = 6.5f;
+        private const float LandingMetersPerSecond = 3.5f;
+
+        /// <summary>Standing still, the feet stay where they are until the aim turns more than this.</summary>
+        private const float MaxStandingTwist = 50f;
+        /// <summary>More would break the waist: the chest waits for the legs.</summary>
+        private const float MaxTwist = 60f;
+        private const float StandingTurnDegreesPerSecond = 260f;
+        private const float RunningTurnDegreesPerSecond = 540f;
+        private const float DodgeTurnDegreesPerSecond = 2200f;
+        /// <summary>Small steps on the spot while the feet turn.</summary>
+        private const float TurnStepsMetersPerSecond = 1.3f;
+
+        /// <summary>Acceleration that shows the whole lean.</summary>
+        private const float LeanAcceleration = 45f;
+        private const float LeanSharpness = 9f;
+        private const float PitchSharpness = 14f;
+        private const float FlinchDegrees = 5f;
+        private const float FlinchDegreesPerRecoilMeter = 70f;
+
         private const float FallMetersPerSecond = 9f;
         /// <summary>How fast the model comes back after a recoil.</summary>
         private const float RecoilReturn = 14f;
-
-        private const int Idle = 0;
-        private const int Run = 1;
-        private const int Jump = 2;
-        private const int Death = 3;
+        /// <summary>A hit older than this does not decide how the fighter falls.</summary>
+        private const float DeathHitSeconds = 0.4f;
 
         private const int BaseLayer = 0;
         private const int WholeBodyLayer = 1;
         private const int UpperBodyLayer = 2;
 
-        [Header("Modello")]
+        private const int Idle = 0;
+        private const int Tired = 1;
+        private const int AirForward = 2;
+        private const int AirBack = 3;
+        private const int FirstRun = 4;
+
         [Tooltip("File CHR_ importato.")]
         [SerializeField] private GameObject model;
         [Tooltip("Uno per ogni slot del modello, nello stesso ordine.")]
         [SerializeField] private Material[] materials = Array.Empty<Material>();
         [Tooltip("Ossa del busto, dal bacino al petto.")]
         [SerializeField] private string[] spineBones = Array.Empty<string>();
+        [SerializeField] private MotionData motion;
 
-        [Header("Movimento")]
-        [SerializeField] private AnimationClip idle;
-        [SerializeField] private AnimationClip run;
-        [SerializeField] private AnimationClip jump;
-        [SerializeField] private AnimationClip death;
-        [Tooltip("Velocità a cui la corsa non scivola.")]
-        [SerializeField, Min(0.1f)] private float runMetersPerSecond = 6f;
-
-        [Header("Abilità, con il colpo al 40% della clip")]
-        [SerializeField] private List<FighterGesture> gestures = new List<FighterGesture>();
-
-        private readonly float[] _baseWeights = { 1f, 0f, 0f, 0f };
         private Transform _model;
-        private Transform[] _spine;
+        private Transform[] _spineBones;
+        private SpinePose _spine;
+        private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
         private AnimationMixerPlayable _base;
         private AnimationMixerPlayable _wholeBody;
         private AnimationMixerPlayable _upperBody;
-        private float[] _gestureWeights;
+        private readonly List<AnimationClip> _actionClips = new List<AnimationClip>();
 
-        private int _gesture = -1;
+        private bool _isActing;
+        private ActionKind _kind;
+        private int _action;
         private AbilityData _ability;
-        private float _gestureSeconds;
-        private float _gestureWeight;
-        private float _runWeight;
+        private float _actionSeconds;
+        private float _actionStrength;
+        private float _actionWeight;
+        private float[] _actionWeights;
+        private AbilityData _lastAbility;
+        private float _sinceLastAbility;
+        private int _sequence;
+
+        private float _tiredWeight;
         private float _airborneSeconds;
+        private float _airWeight;
+        private float _airBackWeight;
+        private float _fallSpeed;
+        private float _yaw;
         private float _legTurn;
-        private float _spineTurn;
-        private float _fallMeters;
+        private bool _isTurning;
+        private Vector3 _lastVelocity;
+        private Vector3 _lean;
+        private float _spineWeight = 1f;
+
         private bool _isDead;
+        private float _fallMeters;
         private HitFlash _flash;
+        private HitFeel _lastHit;
+        private Vector3 _lastHitDirection;
+        private float _sinceLastHit = float.PositiveInfinity;
         private float _frozenSeconds;
         private Vector3 _recoil;
 
-        private bool IsDashing => _ability != null && _ability.Delivery == AbilityDelivery.Dash;
+        /// <summary>A dodge goes where the body moves; a backward dash keeps facing the enemy.</summary>
+        private bool IsDodging => _isActing && _kind == ActionKind.Gesture && IsDash && _ability.DashDirection == DashDirection.Movement;
+        private bool IsDash => _ability != null && _ability.Delivery == AbilityDelivery.Dash;
 
         private void Awake()
         {
             GameObject instance = Instantiate(model, transform);
             instance.name = model.name;
             _model = instance.transform;
-            foreach (Renderer part in instance.GetComponentsInChildren<Renderer>())
+            Renderer[] parts = instance.GetComponentsInChildren<Renderer>();
+            foreach (Renderer part in parts)
             {
                 part.sharedMaterials = materials;
                 // The bounds of the standing pose would hide the model during wide gestures.
                 if (part is SkinnedMeshRenderer skin) skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
             }
 
-            _flash = new HitFlash(instance.GetComponentsInChildren<Renderer>());
-            _spine = Array.ConvertAll(spineBones, bone => Find(_model, bone));
+            _flash = new HitFlash(parts);
+            _spineBones = Array.ConvertAll(spineBones, Find);
+            _spine = new SpinePose(transform, Find(HipsBone), Find(MarkerBone), Find(HeadBone), _spineBones);
+            _locomotion = new LocomotionBlend(motion.RunMetersPerSecond, motion.CycleSeconds);
+            _yaw = transform.eulerAngles.y;
             BuildGraph(instance);
         }
 
@@ -113,76 +156,91 @@ namespace Arena.Gameplay
             if (_graph.IsValid()) _graph.Destroy();
         }
 
-        public void Tick(Vector3 velocity, float deltaSeconds)
+        public void Tick(FighterPose pose, float deltaSeconds)
         {
-            var horizontal = new Vector3(velocity.x, 0f, velocity.z);
-            float speed = horizontal.magnitude;
-            bool isRunning = speed > RunningMetersPerSecond;
-            // At the top of a jump the vertical speed is zero for a moment.
-            _airborneSeconds = Mathf.Abs(velocity.y) > AirborneMetersPerSecond ? AirborneMemorySeconds : _airborneSeconds - deltaSeconds;
+            if (_isDead) Rise();
 
-            TickGesture(deltaSeconds);
-            int state = _airborneSeconds > 0f ? Jump : isRunning ? Run : Idle;
-            BlendBase(state, deltaSeconds);
+            Vector3 local = transform.InverseTransformDirection(pose.Velocity);
+            var ground = new Vector2(local.x, local.z);
+            TickTurn(ground, deltaSeconds);
+            TickAir(local, deltaSeconds);
+            TickLocomotion(ground, pose, deltaSeconds);
+            TickAction(deltaSeconds);
+            TickLean(pose.Velocity, deltaSeconds);
 
-            float angle = isRunning ? Vector3.SignedAngle(transform.forward, horizontal, Vector3.up) : 0f;
-            bool isBackwards = Mathf.Abs(angle) > 100f;
-            _base.GetInput(Run).SetSpeed((isBackwards ? -1f : 1f) * Mathf.Clamp(speed / runMetersPerSecond, 0.5f, 1.6f));
-            TurnLegs(angle, isBackwards, deltaSeconds);
-
-            _runWeight = Mathf.MoveTowards(_runWeight, state == Idle ? 0f : 1f, deltaSeconds / BlendSeconds);
-            _layers.SetInputWeight(WholeBodyLayer, _gestureWeight * (IsDashing ? 1f : 1f - _runWeight));
-            _layers.SetInputWeight(UpperBodyLayer, _gestureWeight);
+            _spine.Pitch = Mathf.Lerp(pose.Pitch, _spine.Pitch, Mathf.Exp(-PitchSharpness * deltaSeconds));
+            // In a roll the chest follows the body.
+            _spineWeight = Mathf.MoveTowards(_spineWeight, IsDodging ? 0f : 1f, deltaSeconds / ActionBlendSeconds);
+            _model.localRotation = Quaternion.AngleAxis(_lean.magnitude, _lean) * Quaternion.Euler(0f, _legTurn, 0f);
         }
 
         public void Play(AbilityData ability)
         {
-            int index = gestures.FindIndex(gesture => gesture.Ability == ability);
-            if (index < 0 || _isDead) return;
-            _gesture = index;
+            AbilityGesture gesture = motion.GestureOf(ability);
+            if (gesture == null) return;
+            bool continues = ability == _lastAbility && _sinceLastAbility < SequenceSeconds;
+            _sequence = continues ? (_sequence + 1) % gesture.Clips.Count : 0;
+            _lastAbility = ability;
+            _sinceLastAbility = 0f;
+
+            if (!Begin(ActionKind.Gesture, gesture.Clips[_sequence], 1f)) return;
             _ability = ability;
-            _gestureSeconds = 0f;
+            // The feet go under the gesture.
+            _isTurning = true;
         }
 
         public void React(Vector3 direction, HitFeel feel, float flashStrength)
         {
             _flash.Begin(flashStrength, feel.FlashSeconds);
             if (_isDead) return;
-            _recoil = transform.InverseTransformDirection(direction) * feel.RecoilMeters;
+            _lastHit = feel;
+            _lastHitDirection = transform.InverseTransformDirection(direction);
+            _sinceLastHit = 0f;
+            _recoil = _lastHitDirection * feel.RecoilMeters;
             _model.localPosition = _recoil;
+            _spine.Flinch(direction, FlinchDegrees + feel.RecoilMeters * FlinchDegreesPerRecoilMeter);
+            if (feel.Reaction != HitReaction.None) Begin(ActionKind.Reaction, ReactionTo(feel), feel.Reaction == HitReaction.Heavy ? 1f : 0.75f);
+
             if (feel.FreezeSeconds <= _frozenSeconds) return;
             _frozenSeconds = feel.FreezeSeconds;
             _layers.SetSpeed(0d);
         }
+
+        public void Celebrate() => Begin(ActionKind.Victory, motion.Victory, 1f);
 
         public void Die(float metersAboveGround)
         {
             Unfreeze();
             _recoil = Vector3.zero;
             _isDead = true;
-            _gesture = -1;
             _fallMeters = metersAboveGround;
-            _base.GetInput(Death).SetTime(0d);
-            _base.GetInput(Death).SetSpeed(1d);
+            Begin(ActionKind.Death, DeathClip(), 1f);
         }
 
         private void Update()
         {
             float deltaSeconds = Time.deltaTime;
             _flash.Tick(deltaSeconds);
+            _spine.Tick(deltaSeconds);
+            _sinceLastAbility += deltaSeconds;
+            _sinceLastHit += deltaSeconds;
             if (!_isDead)
             {
                 Recover(deltaSeconds);
                 return;
             }
-            BlendBase(Death, deltaSeconds);
-            _gestureWeight = Mathf.MoveTowards(_gestureWeight, 0f, deltaSeconds / BlendSeconds);
-            _layers.SetInputWeight(WholeBodyLayer, 0f);
-            _layers.SetInputWeight(UpperBodyLayer, _gestureWeight);
-            TurnLegs(0f, false, deltaSeconds);
+
+            TickAction(deltaSeconds);
+            _spineWeight = Mathf.MoveTowards(_spineWeight, 0f, deltaSeconds / ActionReturnSeconds);
+            _legTurn = Mathf.MoveTowards(_legTurn, 0f, RunningTurnDegreesPerSecond * deltaSeconds);
+            _lean = Vector3.MoveTowards(_lean, Vector3.zero, 60f * deltaSeconds);
+            _model.localRotation = Quaternion.AngleAxis(_lean.magnitude, _lean) * Quaternion.Euler(0f, _legTurn, 0f);
             _model.localPosition = Vector3.MoveTowards(
                 _model.localPosition, Vector3.down * _fallMeters, FallMetersPerSecond * deltaSeconds);
         }
+
+        /// <summary>After the clips.</summary>
+        private void LateUpdate() => _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
 
         private void Recover(float deltaSeconds)
         {
@@ -203,64 +261,155 @@ namespace Arena.Gameplay
             _layers.SetSpeed(1d);
         }
 
-        /// <summary>After the clips: turns the chest back towards the aim.</summary>
-        private void LateUpdate()
+        private void Rise()
         {
-            if (Mathf.Abs(_spineTurn) < 0.1f) return;
-            Quaternion turn = Quaternion.AngleAxis(-_spineTurn / _spine.Length, Vector3.up);
-            foreach (Transform bone in _spine) bone.rotation = turn * bone.rotation;
+            _isDead = false;
+            _isActing = false;
+            _actionWeight = 0f;
+            _model.localPosition = Vector3.zero;
+            _yaw = transform.eulerAngles.y;
+            _lastVelocity = Vector3.zero;
         }
 
-        private void TickGesture(float deltaSeconds)
+        /// <summary>Standing still the feet keep their place, then catch up with small steps. Running they go with the aim.</summary>
+        private void TickTurn(Vector2 ground, float deltaSeconds)
         {
-            bool isPlaying = _gesture >= 0;
-            _gestureWeight = Mathf.MoveTowards(_gestureWeight, isPlaying ? 1f : 0f, deltaSeconds / (isPlaying ? GestureBlendSeconds : BlendSeconds));
-            if (!isPlaying)
+            float yaw = transform.eulerAngles.y;
+            _legTurn = Mathf.DeltaAngle(0f, _legTurn - Mathf.DeltaAngle(_yaw, yaw));
+            _yaw = yaw;
+
+            if (IsDodging && ground.sqrMagnitude > 1f)
             {
-                if (_gestureWeight <= 0f) _ability = null;
+                float direction = Mathf.Atan2(ground.x, ground.y) * Mathf.Rad2Deg;
+                _legTurn = Mathf.DeltaAngle(0f, Mathf.MoveTowardsAngle(_legTurn, direction, DodgeTurnDegreesPerSecond * deltaSeconds));
                 return;
             }
 
-            _gestureSeconds += deltaSeconds;
-            double clipSeconds = GestureTiming.ClipSeconds(
-                _gestureSeconds, _ability.WindupSeconds, _ability.RecoverySeconds, gestures[_gesture].Clip.length);
-            // A frozen gesture jumps forward at the end, so the hit of the ability keeps its moment.
+            bool isRunning = _locomotion.RunWeight > 0.4f && !_isTurning;
+            if (Mathf.Abs(_legTurn) > MaxStandingTwist) _isTurning = true;
+            if (!isRunning && !_isTurning) return;
+            float speed = isRunning || IsActingOnTheSpot ? RunningTurnDegreesPerSecond : StandingTurnDegreesPerSecond;
+            // Never left behind by a fast turn of the aim.
+            speed = Mathf.Max(speed, (Mathf.Abs(_legTurn) - MaxStandingTwist) * 20f);
+            _legTurn = Mathf.MoveTowards(_legTurn, 0f, speed * deltaSeconds);
+            if (Mathf.Abs(_legTurn) < 1f) _isTurning = false;
+        }
+
+        private bool IsActingOnTheSpot => _isActing && _kind == ActionKind.Gesture;
+
+        private void TickAir(Vector3 velocity, float deltaSeconds)
+        {
+            bool wasAirborne = _airborneSeconds > 0f;
+            // At the top of a jump the vertical speed is zero for a moment.
+            _airborneSeconds = Mathf.Abs(velocity.y) > AirborneMetersPerSecond ? AirborneMemorySeconds : _airborneSeconds - deltaSeconds;
+            // On the ground again: no need to wait for the memory of the jump.
+            if (_fallSpeed > AirborneMetersPerSecond && velocity.y > -0.5f && velocity.y < AirborneMetersPerSecond) _airborneSeconds = 0f;
+            bool isAirborne = _airborneSeconds > 0f;
+
+            if (wasAirborne && !isAirborne && _fallSpeed > LandingMetersPerSecond)
+                Begin(ActionKind.Landing, motion.Land, Mathf.InverseLerp(LandingMetersPerSecond * 0.5f, JumpMetersPerSecond, _fallSpeed));
+            _fallSpeed = isAirborne ? Mathf.Max(0f, -velocity.y) : 0f;
+
+            _airWeight = Mathf.MoveTowards(_airWeight, isAirborne ? 1f : 0f, deltaSeconds / AirBlendSeconds);
+            if (!isAirborne) return;
+            _airBackWeight = Mathf.MoveTowards(_airBackWeight, velocity.z < -1f ? 1f : 0f, deltaSeconds / AirBlendSeconds);
+            float moment = Mathf.InverseLerp(JumpMetersPerSecond, -JumpMetersPerSecond, velocity.y);
+            SetMoment(AirForward, motion.AirForward, moment);
+            SetMoment(AirBack, motion.AirBack, moment);
+        }
+
+        private void TickLocomotion(Vector2 ground, FighterPose pose, float deltaSeconds)
+        {
+            bool stepsOnTheSpot = _isTurning && ground.sqrMagnitude < 0.25f && !IsActingOnTheSpot;
+            _locomotion.Tick(stepsOnTheSpot ? new Vector2(0f, TurnStepsMetersPerSecond) : ground, _frozenSeconds > 0f ? 0f : deltaSeconds);
+            _tiredWeight = Mathf.MoveTowards(_tiredWeight, pose.IsTired ? 1f : 0f, deltaSeconds / 0.3f);
+
+            float standing = (1f - _airWeight) * (1f - _locomotion.RunWeight);
+            _base.SetInputWeight(Idle, standing * (1f - _tiredWeight));
+            _base.SetInputWeight(Tired, standing * _tiredWeight);
+            _base.SetInputWeight(AirForward, _airWeight * (1f - _airBackWeight));
+            _base.SetInputWeight(AirBack, _airWeight * _airBackWeight);
+            for (int index = 0; index < MotionData.Directions; index++)
+            {
+                _base.SetInputWeight(FirstRun + index, (1f - _airWeight) * _locomotion.RunWeight * _locomotion.Weights[index]);
+                SetMoment(FirstRun + index, motion.Runs[index], _locomotion.Phase);
+            }
+        }
+
+        private void SetMoment(int input, AnimationClip clip, float moment) => _base.GetInput(input).SetTime(clip.length * moment);
+
+        /// <summary>The body bends towards where it accelerates, and into the curves.</summary>
+        private void TickLean(Vector3 velocity, float deltaSeconds)
+        {
+            var ground = new Vector3(velocity.x, 0f, velocity.z);
+            Vector3 smooth = Vector3.Lerp(ground, _lastVelocity, Mathf.Exp(-LeanSharpness * deltaSeconds));
+            Vector3 acceleration = transform.InverseTransformDirection((smooth - _lastVelocity) / deltaSeconds);
+            _lastVelocity = smooth;
+            Vector3 towards = Vector3.ClampMagnitude(acceleration / LeanAcceleration, 1f);
+            Vector3 lean = IsDodging || _airWeight > 0f ? Vector3.zero : Vector3.Cross(Vector3.up, towards) * motion.LeanDegrees;
+            _lean = Vector3.Lerp(lean, _lean, Mathf.Exp(-LeanSharpness * deltaSeconds));
+        }
+
+        /// <summary>Returns false when something more important is going on.</summary>
+        private bool Begin(ActionKind kind, AnimationClip clip, float strength)
+        {
+            if (_isActing && _kind > kind) return false;
+            _isActing = true;
+            _kind = kind;
+            _action = _actionClips.IndexOf(clip);
+            _ability = null;
+            _actionSeconds = 0f;
+            _actionStrength = strength;
+            return true;
+        }
+
+        private void TickAction(float deltaSeconds)
+        {
+            _actionWeight = _isActing
+                ? Mathf.MoveTowards(_actionWeight, _actionStrength, deltaSeconds / ActionBlendSeconds)
+                : Mathf.MoveTowards(_actionWeight, 0f, deltaSeconds / ActionReturnSeconds);
+            if (_isActing) MoveAction(deltaSeconds);
+
+            float legs = _kind == ActionKind.Death || IsDash ? 1f : (1f - _locomotion.RunWeight) * (1f - _airWeight);
+            // Eased, so the body does not start and stop at once.
+            float weight = Mathf.SmoothStep(0f, 1f, _actionWeight);
+            _layers.SetInputWeight(WholeBodyLayer, weight * legs);
+            _layers.SetInputWeight(UpperBodyLayer, weight);
+        }
+
+        private void MoveAction(float deltaSeconds)
+        {
+            _actionSeconds += deltaSeconds;
+            float length = _actionClips[_action].length;
+            float moment = _actionSeconds;
+            float end = length - ActionReturnSeconds;
+            if (_ability != null)
+            {
+                float recovery = _ability.RecoverySeconds;
+                if (_ability.WindupSeconds <= 0f) recovery = Mathf.Max(recovery, length / MaxClipSpeed);
+                moment = GestureTiming.ClipSeconds(_actionSeconds, _ability.WindupSeconds, recovery, length);
+                bool isStanding = _locomotion.RunWeight < 0.1f;
+                end = IsDash ? recovery - ActionBlendSeconds
+                    : _ability.WindupSeconds + recovery + (isStanding ? GestureTailSeconds : GestureTailRunningSeconds);
+            }
+
+            // A frozen action jumps forward at the end, so the hit of the ability keeps its moment.
             if (_frozenSeconds <= 0f)
             {
-                _wholeBody.GetInput(_gesture).SetTime(clipSeconds);
-                _upperBody.GetInput(_gesture).SetTime(clipSeconds);
+                _wholeBody.GetInput(_action).SetTime(Mathf.Min(moment, length));
+                _upperBody.GetInput(_action).SetTime(Mathf.Min(moment, length));
             }
 
             // With the layers hidden there is nothing to blend from.
-            float step = _gestureWeight <= deltaSeconds / GestureBlendSeconds ? 1f : deltaSeconds / GestureBlendSeconds;
-            Blend(_gestureWeights, _gesture, step);
-            Apply(_wholeBody, _gestureWeights);
-            Apply(_upperBody, _gestureWeights);
+            float step = _actionWeight <= deltaSeconds / ActionBlendSeconds ? 1f : deltaSeconds / ActionBlendSeconds;
+            Blend(_actionWeights, _action, step);
+            for (int index = 0; index < _actionWeights.Length; index++)
+            {
+                _wholeBody.SetInputWeight(index, _actionWeights[index]);
+                _upperBody.SetInputWeight(index, _actionWeights[index]);
+            }
 
-            if (_gestureSeconds >= _ability.WindupSeconds + _ability.RecoverySeconds) _gesture = -1;
-        }
-
-        private void TurnLegs(float angle, bool isBackwards, float deltaSeconds)
-        {
-            float legs = isBackwards ? Mathf.DeltaAngle(180f, angle) : angle;
-            // A dodge goes where the body moves; a backward dash keeps facing the enemy.
-            bool turnsWholeBody = IsDashing && _ability.DashDirection == DashDirection.Movement;
-            float target = turnsWholeBody ? angle
-                : IsDashing ? 0f
-                : Mathf.Clamp(legs, -MaxLegTurn, MaxLegTurn);
-
-            _legTurn = turnsWholeBody
-                ? Mathf.MoveTowardsAngle(_legTurn, target, TurnDegreesPerSecond * 3f * deltaSeconds)
-                : Mathf.MoveTowards(Mathf.DeltaAngle(0f, _legTurn), target, TurnDegreesPerSecond * deltaSeconds);
-            _spineTurn = turnsWholeBody || _isDead ? 0f : Mathf.Clamp(_legTurn, -MaxLegTurn, MaxLegTurn);
-            _model.localRotation = Quaternion.Euler(0f, _legTurn, 0f);
-        }
-
-        private void BlendBase(int state, float deltaSeconds)
-        {
-            if (state == Jump && _baseWeights[Jump] <= 0f) _base.GetInput(Jump).SetTime(0d);
-            Blend(_baseWeights, state, deltaSeconds / BlendSeconds);
-            Apply(_base, _baseWeights);
+            if (_kind != ActionKind.Death && _actionSeconds >= end) _isActing = false;
         }
 
         /// <summary>The weights always add up to 1.</summary>
@@ -275,9 +424,19 @@ namespace Arena.Gameplay
             for (int index = 0; index < weights.Length && total > 0f; index++) weights[index] /= total;
         }
 
-        private static void Apply(AnimationMixerPlayable mixer, float[] weights)
+        private AnimationClip ReactionTo(HitFeel feel)
         {
-            for (int index = 0; index < weights.Length; index++) mixer.SetInputWeight(index, weights[index]);
+            Vector3 push = _lastHitDirection;
+            if (Mathf.Abs(push.x) > Mathf.Abs(push.z)) return push.x > 0f ? motion.HitLeft : motion.HitRight;
+            if (push.z > 0f) return motion.HitBack;
+            return feel.Reaction == HitReaction.Heavy ? motion.HitHeavy : motion.HitFront;
+        }
+
+        private AnimationClip DeathClip()
+        {
+            if (_sinceLastHit > DeathHitSeconds) return motion.DeathBack;
+            if (_lastHitDirection.z > 0.5f) return motion.DeathForward;
+            return _lastHit.Reaction == HitReaction.Heavy ? motion.DeathThrown : motion.DeathBack;
         }
 
         private void BuildGraph(GameObject instance)
@@ -290,18 +449,25 @@ namespace Arena.Gameplay
             _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             _layers = AnimationLayerMixerPlayable.Create(_graph, 3);
 
-            _base = Mixer(BaseLayer, new[] { idle, run, jump, death });
-            _base.GetInput(Death).SetSpeed(0d);
-            AnimationClip[] clips = gestures.ConvertAll(gesture => gesture.Clip).ToArray();
-            _wholeBody = Mixer(WholeBodyLayer, clips);
-            _upperBody = Mixer(UpperBodyLayer, clips);
-            for (int index = 0; index < clips.Length; index++)
+            var baseClips = new List<AnimationClip> { motion.Idle, motion.Tired, motion.AirForward, motion.AirBack };
+            baseClips.AddRange(motion.Runs);
+            _base = Mixer(BaseLayer, baseClips);
+            // Only the standing clips go on by themselves.
+            for (int index = AirForward; index < baseClips.Count; index++) _base.GetInput(index).SetSpeed(0d);
+
+            _actionClips.AddRange(new[]
             {
-                // The time of a gesture comes from its ability.
+                motion.Land, motion.HitFront, motion.HitHeavy, motion.HitLeft, motion.HitRight, motion.HitBack,
+                motion.DeathThrown, motion.DeathBack, motion.DeathForward, motion.Victory
+            }.Concat(motion.Gestures.SelectMany(gesture => gesture.Clips)).Distinct());
+            _wholeBody = Mixer(WholeBodyLayer, _actionClips);
+            _upperBody = Mixer(UpperBodyLayer, _actionClips);
+            for (int index = 0; index < _actionClips.Count; index++)
+            {
                 _wholeBody.GetInput(index).SetSpeed(0d);
                 _upperBody.GetInput(index).SetSpeed(0d);
             }
-            _gestureWeights = new float[clips.Length];
+            _actionWeights = new float[_actionClips.Count];
 
             _base.SetInputWeight(Idle, 1f);
             _layers.SetInputWeight(BaseLayer, 1f);
@@ -311,10 +477,10 @@ namespace Arena.Gameplay
             _graph.Play();
         }
 
-        private AnimationMixerPlayable Mixer(int layer, AnimationClip[] clips)
+        private AnimationMixerPlayable Mixer(int layer, IReadOnlyList<AnimationClip> clips)
         {
-            AnimationMixerPlayable mixer = AnimationMixerPlayable.Create(_graph, clips.Length);
-            for (int index = 0; index < clips.Length; index++)
+            AnimationMixerPlayable mixer = AnimationMixerPlayable.Create(_graph, clips.Count);
+            for (int index = 0; index < clips.Count; index++)
                 _graph.Connect(AnimationClipPlayable.Create(_graph, clips[index]), 0, mixer, index);
             _graph.Connect(mixer, 0, _layers, layer);
             return mixer;
@@ -327,7 +493,7 @@ namespace Arena.Gameplay
             for (int index = 0; index < bones.Length; index++)
             {
                 mask.SetTransformPath(index, PathOf(bones[index]));
-                mask.SetTransformActive(index, bones[index].IsChildOf(_spine[0]));
+                mask.SetTransformActive(index, bones[index].IsChildOf(_spineBones[0]));
             }
             return mask;
         }
@@ -340,11 +506,11 @@ namespace Arena.Gameplay
             return path;
         }
 
-        private static Transform Find(Transform root, string boneName)
+        private Transform Find(string boneName)
         {
-            foreach (Transform bone in root.GetComponentsInChildren<Transform>())
+            foreach (Transform bone in _model.GetComponentsInChildren<Transform>())
                 if (bone.name == boneName) return bone;
-            throw new MissingReferenceException($"Osso '{boneName}' non trovato in {root.name}");
+            throw new MissingReferenceException($"Osso '{boneName}' non trovato in {_model.name}");
         }
     }
 }

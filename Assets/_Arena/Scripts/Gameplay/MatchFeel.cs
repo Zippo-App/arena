@@ -77,6 +77,8 @@ namespace Arena.Gameplay
         public void OnEnded()
         {
             _camera.BeginOutro();
+            foreach (FighterBody body in _bodies)
+                if (body.Fighter.IsAlive) body.Animation?.Celebrate();
             if (_feel.EndSlowSeconds <= 0f) return;
             _slowSecondsLeft = _feel.EndSlowSeconds;
             Time.timeScale = _feel.EndTimeScale;
