@@ -15,7 +15,7 @@ INK = '#120f16'
 
 STONE, SHADE, AMBER = '#c9c3b8', '#8d8a8c', '#f2a93b'
 FIRE, DEEP, HOT = '#f4552a', '#b52a1c', '#ffd35a'
-WIND, GUST, MIST = '#f6f1dc', '#c2ad7a', '#a4527f'  # ivory, dust and plum: blue belongs to water
+WIND, GUST, MIST = '#f7f5ec', '#aaa69b', '#b87a2c'  # white, grey and ochre: blue, yellow, violet and green belong to other elements
 
 
 def flame(x, y, w, h, color, lean=0.0):

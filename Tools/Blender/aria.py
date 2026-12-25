@@ -4,7 +4,8 @@
     blender -b ArtSource/Blender/CHR_Aria_v001.blend -P Tools/Blender/arena_pipeline.py -- export
 
 Only the body, its skeleton and its weights come from that file. The hat, the mask, the scarf, the turbine and the
-fins are made here. Ivory, charcoal and plum: no blue, which belongs to water.
+fins are made here. White, grey and ochre. Reserved for other elements: blue (water), yellow
+(lightning), violet (shadow), green (poison).
 Needs numpy and Pillow in the Python of Blender.
 """
 import io
@@ -26,12 +27,13 @@ BASE = REPO / "ArtSource/Meshy/CHR_Base_v001.glb"
 TEXTURES = REPO / "Assets/_Arena/Art/Characters/Aria"
 OUT = Path(sys.argv[-1]).resolve()
 
-IVORY, CHARCOAL, SLATE = (.83, .80, .71), (.205, .195, .225), (.33, .32, .37)
-PLUM, PLUM_DARK, STRAW = (.46, .235, .375), (.31, .165, .27), (.72, .66, .47)
-GLOW = (.95, 1.0, .80)
+# The sun of the arena is warm and strong: the ochre is duller here than it looks in the game.
+WHITE, CHARCOAL, SLATE = (.86, .858, .85), (.20, .20, .20), (.36, .355, .345)
+OCHRE, OCHRE_DARK, STRAW = (.565, .435, .235), (.38, .295, .17), (.66, .64, .58)
+GLOW = (1.0, .97, .88)
 SIZE, CELLS = 2048, 4
 # Places in the texture of the parts.
-VANE, VANE_PLUM, PLAIN, DARK, CLOTH, LIGHT, UNDER, MASK = range(8)
+VANE, VANE_OCHRE, PLAIN, DARK, CLOTH, LIGHT, UNDER, MASK = range(8)
 
 TURN = 2 * math.pi
 q = random.Random(7)
@@ -149,7 +151,7 @@ for i in range(VANES):
             lift = .034 * (1 - s) * (.25 + .75 * t)
             row.append(hat @ Vector((math.cos(a) * radius, math.sin(a) * radius, slope(radius) + lift + .012 * t * math.sin(s * math.pi))))
         grid.append(row[::-1])
-    parts.sheet(grid, .0075, VANE_PLUM if i == 2 else VANE, HEAD, UNDER)
+    parts.sheet(grid, .0075, VANE_OCHRE if i == 2 else VANE, HEAD, UNDER)
     # A dark rib under each one.
     a = a0 + .06
     side = Vector((-math.sin(a), math.cos(a), 0)) * .006
@@ -285,7 +287,7 @@ for k in range(3):
             radius = .096 + .020 * t + .010 * (2 - k)
             row.append(Vector((.165 + .055 * k + .088 * t + .012 * abs(c - 2) * -t, .040 + math.sin(a) * radius * 1.05, 1.468 + math.cos(a) * radius + .018 * (1 - t) - .012 * k)))
         grid.append(row)
-    parts.sheet([row[::-1] for row in grid], .007, (VANE, VANE_PLUM, VANE)[k], arm, UNDER)
+    parts.sheet([row[::-1] for row in grid], .007, (VANE, VANE_OCHRE, VANE)[k], arm, UNDER)
 
 # A strip of cloth on the side of the other leg.
 grid = []
@@ -366,27 +368,27 @@ def vane(color, band, seed):
 
 
 def mask():
-    p = worn(tuple(min(1, c * 1.05) for c in IVORY), C, 40, 12)
+    p = worn(tuple(min(1, c * 1.05) for c in WHITE), C, 40, 12)
     p[(np.abs(across - .5) < .006) & (down > .62)] *= .5
     for s in (-1, 1):
         p[(np.abs((across - .5) * s - .24 + (down - .3) * .22) < .006) & (down < .5)] *= .5
     # One stroke of paint over an eye, down to the chin.
-    p[(np.abs(across - .69 + (down - .5) * .07) < .030) & (down < .97)] = np.array(PLUM)
+    p[(np.abs(across - .69 + (down - .5) * .07) < .030) & (down < .97)] = np.array(OCHRE)
     return p
 
 
 def cloth():
     p = np.empty((C, C, 3), np.float32)
-    p[:] = PLUM
+    p[:] = OCHRE
     folds = noise(C, 7, 60)[:, :1] * 0 + np.sin(across * 15 + np.sin(down * 5) * 1.3)
-    p[folds > .62] = np.array(PLUM_DARK)
-    p[(down > .84) & (down < .875)] = np.array(IVORY)
-    p[(down > .895) & (down < .908)] = np.array(IVORY)
+    p[folds > .62] = np.array(OCHRE_DARK)
+    p[(down > .84) & (down < .875)] = np.array(WHITE)
+    p[(down > .895) & (down < .908)] = np.array(WHITE)
     p[(across < .03) | (across > .97) | (down > .985)] *= .6
     return p
 
 
-cells = {VANE: vane(IVORY, PLUM, 11), VANE_PLUM: vane(PLUM, IVORY, 23), PLAIN: worn(IVORY, C, 31), DARK: worn(CHARCOAL, C, 37), CLOTH: cloth(),
+cells = {VANE: vane(WHITE, OCHRE, 11), VANE_OCHRE: vane(OCHRE, WHITE, 23), PLAIN: worn(WHITE, C, 31), DARK: worn(CHARCOAL, C, 37), CLOTH: cloth(),
          LIGHT: np.full((C, C, 3), GLOW, np.float32), UNDER: worn(SLATE, C, 53), MASK: mask()}
 for cell, picture in cells.items():
     y, x = cell // CELLS * C, cell % CELLS * C
@@ -443,20 +445,20 @@ def paint_body():
 
     color = np.empty_like(base)
     color[:] = CHARCOAL
-    dusk = (.36, .345, .39)
+    grey = (.445, .45, .455)
     for where, paint in (
-            ((side < .26) & (z > 1.40) & (z < 1.56), IVORY),                       # chest
-            ((side < .26) & (z > 1.10) & (z <= 1.40), dusk),                       # belly
-            ((side < .09) & (z <= 1.10) & (z > .90), PLUM),
-            ((side >= .09) & (z <= 1.08) & (z > .70), dusk),                       # thighs
-            ((z <= .70) & (z > .50), IVORY),                                        # knees
-            ((z <= .50) & (z > .40), IVORY),
-            ((z <= .40) & (z > .19), dusk),
-            (z <= .19, PLUM_DARK),
-            ((side > .15) & (side < .43) & (z > 1.40), IVORY),                     # shoulders
-            ((side >= .43), dusk)):
+            ((side < .26) & (z > 1.40) & (z < 1.56), WHITE),                       # chest
+            ((side < .26) & (z > 1.10) & (z <= 1.40), grey),                       # belly
+            ((side < .09) & (z <= 1.10) & (z > .90), OCHRE),
+            ((side >= .09) & (z <= 1.08) & (z > .70), grey),                       # thighs
+            ((z <= .70) & (z > .50), WHITE),                                        # knees
+            ((z <= .50) & (z > .40), WHITE),
+            ((z <= .40) & (z > .19), grey),
+            (z <= .19, OCHRE_DARK),
+            ((side > .15) & (side < .43) & (z > 1.40), WHITE),                     # shoulders
+            ((side >= .43), grey)):
         color[where] = paint
-    cloth_tone = base * np.array((.86, .82, .98), np.float32)
+    cloth_tone = tone[..., None] * np.array((.90, .90, .92), np.float32)
     result = cloth_tone * (1 - plate) + color * shade * plate
 
     # Few thin lines of light, curved like the current: around the chest and along the legs.

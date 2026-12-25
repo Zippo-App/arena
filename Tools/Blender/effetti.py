@@ -28,9 +28,9 @@ ARMOR = (.62, .34, .17)                                    # the orange plates o
 AMBER, INK = (1.0, .60, .16), (.07, .05, .08)
 FIRE, HOT, EMBER = (1.0, .36, .08), (1.0, .74, .36), (.80, .16, .06)
 DUST, SOOT = (.52, .50, .46), (.31, .28, .30)
-# Air has no colour of its own: ivory threads, and the dust and the leaves that it carries. Blue belongs to water.
-WIND, GUST, SAND = (.97, .96, .88), (.80, .82, .70), (.74, .69, .57)
-LEAVES = ((.47, .49, .25), (.62, .53, .24), (.46, .235, .375))
+# Air has no colour of its own: white threads, and the dust and the dry leaves that it carries. Blue, yellow, violet and green belong to other elements.
+WIND, GUST, SAND = (.97, .96, .92), (.80, .78, .72), (.72, .67, .57)
+LEAVES = ((.70, .46, .18), (.50, .35, .17), (.52, .49, .44))
 SOLID, SMOKE, BURN, AIR = 0.0, .5, 1.0, 2.0
 AIR_SHAPES = {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'}
 

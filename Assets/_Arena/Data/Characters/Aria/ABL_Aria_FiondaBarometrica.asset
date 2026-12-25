@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fionda Barometrica
   dataVersion: 1
   input: 3
-  description: "Un colpo d'aria compressa che lancia in alto il nemico colpito."
+  description: "Un colpo d'aria compressa che solleva in alto il nemico colpito."
   windupSeconds: 0.25
   recoverySeconds: 0.45
   delivery: 2
@@ -26,7 +26,7 @@ MonoBehaviour:
   metersPerSecond: 45
   impactDelaySeconds: 0
   target:
-    statusStacks: 0
+    statusStacks: 1
     damagePerConsumedStack: 0
     pushMeters: 0
     liftMeters: 5

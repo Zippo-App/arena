@@ -14,12 +14,12 @@ Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto 
 | F | Deviatore | | Per 1,5 s i proiettili di MS e MD nemici tornano a chi li ha lanciati, e gli fanno danno |
 | Q | Tornado | 40 ogni 0,5 s | Raggio 4 m, 4 secondi, insegue il nemico più vicino: 8 colpi, 320 danni se resta dentro |
 | MS-MS-MS, E | Doppio Taglio | 35 × 3 | Ogni fendente rimbalza fino a 2 volte su un altro nemico entro 6 m |
-| MD-MD-MS, E | Fionda Barometrica | 110 | Lancia in alto di 5 m |
+| MD-MD-MS, E | Fionda Barometrica | 110 | Solleva di 5 m |
 | MD-MS-MS, E | Occhio del Ciclone | 70 + 95 | Vortice di 3 m, alto 1 m. Attira chi colpisce e dopo 2 secondi esplode e solleva |
 
 ## Come abbiamo letto il kit
 
-- **Sollevano** Turbolenza, Tornado e l'esplosione dell'Occhio del Ciclone. La Fionda Barometrica "lancia in alto": non lascia In Aria. Un nemico che salta da solo non è In Aria, quindi Turbolenza lo solleva e non lo schianta.
+- **Sollevano** Turbolenza, Tornado, Fionda Barometrica e l'esplosione dell'Occhio del Ciclone. Un nemico che salta da solo non è In Aria, quindi Turbolenza lo solleva e non lo schianta.
 - **Danni del Tornado**: Faglia Tettonica fa 300, Meteora 340 se si resta nel fuoco. Con 8 colpi da 40 il Tornado arriva a 320, ma solo a chi non ne esce.
 - **Proiettili semplici** sono quelli di MS e MD. Le abilità speciali e le strutture scagliate da Terra attraversano la bolla.
 - L'Occhio del Ciclone attira solo chi era dentro quando è comparso. L'esplosione colpisce chiunque sia nel raggio.
@@ -47,12 +47,14 @@ Quando arriverà il personaggio dell'acqua, i due non si devono confondere:
 
 | | Aria | Riservato all'acqua |
 |---|---|---|
-| Colori | Avorio, sabbia, antracite, prugna | Azzurro, blu, turchese |
+| Colori | Bianco, grigio, ocra | Azzurro, blu, turchese |
 | Forma | Fili sottili che corrono, si strappano e lasciano buchi | Masse piene e continue |
 | Cosa trascina | Polvere, foglie | Gocce, schiuma |
 | Superficie | Opaca | Lucida, con riflessi |
 
-I fili sono un materiale nuovo di `ArenaEffect.shader`. Il test `Wind_IsNeverBlue` controlla che il colore di Aria resti fuori dal blu.
+I fili sono un materiale nuovo di `ArenaEffect.shader`. I test `Wind_IsNeverBlue` e `Wind_IsAlmostGrey` controllano che il colore di Aria resti quasi grigio e fuori dal blu.
+
+Anche giallo, viola e verde sono riservati a elementi futuri: la tabella dei colori è in [STILE.md](STILE.md).
 
 ## Cosa è provvisorio
 
@@ -80,7 +82,7 @@ I fili sono un materiale nuovo di `ArenaEffect.shader`. Il test `Wind_IsNeverBlu
 ## Verifiche già fatte fuori da Unity
 
 - Il codice di gioco compila su una versione ridotta delle funzioni di Unity. `EffectParticles` è cambiato (nuova opzione `followsMotion`) ma non è compreso, come l'interfaccia e l'editor: va controllato alla prima apertura in Unity.
-- Tutti i test superati, compresi quello dei video del Roster e il nuovo `Wind_IsNeverBlue`.
+- Tutti i test superati, compresi quello dei video del Roster e i nuovi sul colore del vento.
 - Partita simulata tra host e ospite: ogni abilità di Aria usata da entrambi i lati contro Terra e Fuoco, con gli stessi danni e senza scarti di posizione.
 - Le nove abilità guardate in movimento in un visualizzatore esterno, con l'arena, il modello, i prefab e una copia dello shader del gioco. I video del Roster vengono da lì. In Unity non sono ancora state viste.
 

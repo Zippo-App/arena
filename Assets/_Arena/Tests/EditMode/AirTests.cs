@@ -37,6 +37,16 @@ namespace Arena.Tests
             Assert.Greater(color.g, color.b);
         }
 
+        [Test]
+        public void Wind_IsAlmostGrey()
+        {
+            // Yellow is for lightning, violet for shadow, green for poison.
+            Color color = Character("aria").Element.Color;
+
+            Assert.Less(color.r - color.b, 0.15f);
+            Assert.Less(Mathf.Abs(color.r - color.g), 0.05f);
+        }
+
         [TestCase(0f, false)]
         [TestCase(0.3f, false)]
         [TestCase(1f, true)]
@@ -84,14 +94,14 @@ namespace Arena.Tests
         [TestCase("turbolenza", true)]
         [TestCase("tornado", true)]
         [TestCase("occhio_del_ciclone", true)]
-        [TestCase("fionda_barometrica", false)]
+        [TestCase("fionda_barometrica", true)]
         [TestCase("attacco_pesante", false)]
         [TestCase("doppio_taglio", false)]
         public void InAir_IsLeftOnlyByWhatLifts(string id, bool expected)
         {
             PlaceOnGround(8f);
 
-            Launch(Owner, Ability(id), expected ? new Vector3(1000f, 0f, 8f) : Enemy.Chest);
+            Launch(Owner, Ability(id), expected && Ability(id).Delivery != AbilityDelivery.Projectile ? new Vector3(1000f, 0f, 8f) : Enemy.Chest);
             Wait(5f);
 
             Assert.IsNotEmpty(Hits);
@@ -332,7 +342,7 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void Sling_ThrowsHigh()
+        public void Sling_LiftsHigh()
         {
             PlaceOnGround(10f);
 
