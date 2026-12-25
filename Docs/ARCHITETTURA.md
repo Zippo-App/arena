@@ -77,6 +77,12 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 - Un'abilità con **Salvo** parte una volta sola e `SalvoQueue` lancia i colpi successivi. Agli ospiti ogni colpo arriva come un messaggio a sé.
 - Con `Dive` il salto comincia con la preparazione, in `FighterBody.Play`. Dove finisce la picchiata lo decide `AttackSystem` guardando solo le posizioni, perché il corpo di un ospite si muove sulla sua macchina.
 
+### In aria
+
+- Uno stato con **Marks Airborne** va a chiunque sia in volo finché in partita è vivo un personaggio che lo ha. `MatchRunner.TickAir` lo controlla a ogni frame su ogni macchina, perché ognuno cade sulla propria. Lo stato lo assegna solo l'host.
+- Ogni colpo dice cosa fa al corpo con `HitMotion`: spinta, schianto o attrazione. Se il bersaglio è un ospite, l'host gli manda `Push`, `Slam` o `Pull` e allarga il suo `MovementBudget`.
+- Un proiettile riflesso cambia proprietario. Per chi l'ha lanciato la combo conta un colpo mancato.
+
 ### Eventi solo per lo spettacolo
 
 Gli eventi di `ShowEvents.cs` dicono dove appare un effetto, un impatto o un passo. Li ascoltano `Arena.Visuals`, `Arena.Audio` e l'interfaccia. Non cambiano le regole e non passano dalla rete.

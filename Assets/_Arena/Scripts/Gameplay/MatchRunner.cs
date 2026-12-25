@@ -127,6 +127,11 @@ namespace Arena.Gameplay
         {
         }
 
+        /// <summary>At every frame, for who is in the air while a fighter with a status for it is in the match.</summary>
+        protected virtual void OnAirborne(FighterBody body, StatusEffectData status, FighterBody source)
+        {
+        }
+
         /// <summary>Called once, when all the bodies are ready.</summary>
         protected abstract void OnBegin();
 
@@ -279,6 +284,7 @@ namespace Arena.Gameplay
 
             // Bodies moved by the network do not go through the CharacterController.
             Physics.SyncTransforms();
+            TickAir();
             if (!HasEnded) _salvos.Tick(deltaSeconds);
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
@@ -290,6 +296,27 @@ namespace Arena.Gameplay
             if (_secondsSincePacket < SecondsBetweenPackets) return;
             _secondsSincePacket %= SecondsBetweenPackets;
             SendPacket();
+        }
+
+        /// <summary>
+        /// The rule of who masters the air: everybody in flight has its status, and its enemies fall more slowly.
+        /// Each machine works it out, because a fighter falls on the machine of its player.
+        /// </summary>
+        private void TickAir()
+        {
+            foreach (FighterBody body in _bodies) body.FallMultiplier = 1f;
+            foreach (FighterBody source in _bodies)
+            {
+                StatusEffectData status = CharacterOf(source).StatusEffect;
+                if (!source.Fighter.IsAlive || status == null || !status.MarksAirborne) continue;
+                foreach (FighterBody body in _bodies)
+                {
+                    if (!body.Fighter.IsAlive || !body.IsAirborne) continue;
+                    OnAirborne(body, status, source);
+                    // Two of them do not slow the fall twice.
+                    if (body.Fighter.Team != source.Fighter.Team) body.FallMultiplier = 1f - status.FallSlowPercent / 100f;
+                }
+            }
         }
 
         private void OnEnded()

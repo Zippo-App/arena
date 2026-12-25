@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Aria_Tornado
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: aria.tornado
+  displayName: Tornado
+  dataVersion: 1
+  input: 5
+  description: "Un tornado largo 8 m insegue per 2 secondi il nemico pi\xF9 vicino: 55 danni ogni mezzo secondo, e solleva chi \xE8 dentro."
+  windupSeconds: 0.45
+  recoverySeconds: 0.5
+  delivery: 3
+  damage: 0
+  rangeMeters: 20
+  radiusMeters: 4
+  metersPerSecond: 0
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 1.5
+    airborneDamage: 0
+  shape: 0
+  lengthMeters: 0
+  coneDegrees: 0
+  heightMeters: 8
+  lingering:
+    seconds: 2.1
+    tickSeconds: 0.5
+    tickDamage: 55
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 5
+    ticksMoveTargets: 1
+    pullMetersPerSecond: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  dashDirection: 0
+  isUnderground: 0
+  isAerial: 0
+  effectPrefab: {fileID: 100, guid: 446b4318e4905708bace36eaa83ac631, type: 3}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: 709e819be26c7b7b801fc1f56a617509, type: 3}
+  preview: {fileID: 0}

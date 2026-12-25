@@ -24,6 +24,12 @@ namespace Arena.Data
         [Tooltip("Percentuale di velocità di movimento persa.")]
         [SerializeField, Range(0, 100)] private float slowPercent;
 
+        [Header("In volo")]
+        [Tooltip("Lo ha chiunque sia sollevato o in volo, finché in partita c'è un personaggio con questo stato.")]
+        [SerializeField] private bool marksAirborne;
+        [Tooltip("Percentuale di velocità di discesa persa dai nemici di quel personaggio.")]
+        [SerializeField, Range(0, 90)] private float fallSlowPercent;
+
         [Header("Aspetto")]
         [SerializeField] private Sprite icon;
         [Tooltip("Sul personaggio, oppure a terra e largo 1 metro se il segno resta a terra.")]
@@ -39,6 +45,8 @@ namespace Arena.Data
         public float DamagePerSecond => damagePerSecond;
         public float ExtraDamagePercent => extraDamagePercent;
         public float SlowPercent => slowPercent;
+        public bool MarksAirborne => marksAirborne;
+        public float FallSlowPercent => fallSlowPercent;
         public Sprite Icon => icon;
         public GameObject VfxPrefab => vfxPrefab;
 
@@ -47,6 +55,7 @@ namespace Arena.Data
             base.Validate(report);
             report.Require(slowPercent * maxStacks < 100f, name, "con tutti gli accumuli il bersaglio resterebbe fermo");
             report.Require(!IsOnGround || groundRadiusMeters > 0f, name, "groundRadiusMeters deve essere maggiore di 0");
+            report.Require(!marksAirborne || !IsOnGround, name, "uno stato di chi vola non può restare a terra");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
             report.Expect(vfxPrefab != null, name, "effetto visivo mancante");
         }

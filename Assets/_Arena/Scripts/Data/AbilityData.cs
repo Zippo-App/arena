@@ -33,7 +33,9 @@ namespace Arena.Data
         /// <summary>Two walls that cross in the middle, each as wide as lengthMeters.</summary>
         Cross = 3,
         /// <summary>Two walls that rise at the sides of the aimed point and close on it, as long as lengthMeters.</summary>
-        ClosingWalls = 4
+        ClosingWalls = 4,
+        /// <summary>From the user towards the crosshair, as long as the range and wider and wider. Obstacles cover from it.</summary>
+        Cone = 5
     }
 
     public enum DashDirection
@@ -55,11 +57,14 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float pushMeters;
         [Tooltip("Altezza a cui il bersaglio viene sollevato.")]
         [SerializeField, Min(0)] private float liftMeters;
+        [Tooltip("Danno a chi è in volo, al posto di quello normale. Invece di essere sollevato viene schiantato a terra. Con 0 non fa differenza.")]
+        [SerializeField, Min(0)] private float airborneDamage;
 
         public int StatusStacks => statusStacks;
         public float DamagePerConsumedStack => damagePerConsumedStack;
         public float PushMeters => pushMeters;
         public float LiftMeters => liftMeters;
+        public float AirborneDamage => airborneDamage;
         public bool Moves => pushMeters > 0f || liftMeters > 0f;
     }
 
@@ -82,6 +87,14 @@ namespace Arena.Data
         [SerializeField] private bool destroysProjectiles;
         [Tooltip("Lascia l'effetto di stato solo al primo contatto con ogni nemico, non a ogni colpo.")]
         [SerializeField] private bool leavesStatusOnce;
+        [Tooltip("Finché dura rimanda indietro i proiettili di MS e MD nemici che entrano nel raggio. Tornano verso chi li ha lanciati.")]
+        [SerializeField] private bool reflectsProjectiles;
+        [Tooltip("Insegue il nemico più vicino a questa velocità. Con 0 resta ferma.")]
+        [SerializeField, Min(0)] private float pursuitMetersPerSecond;
+        [Tooltip("Anche i colpi ripetuti spingono e sollevano.")]
+        [SerializeField] private bool ticksMoveTargets;
+        [Tooltip("Chi è preso dal primo colpo viene attirato al centro a questa velocità finché l'area dura. Spinta e sollevamento arrivano solo con l'esplosione finale.")]
+        [SerializeField, Min(0)] private float pullMetersPerSecond;
 
         public float Seconds => seconds;
         public float TickSeconds => tickSeconds;
@@ -92,6 +105,10 @@ namespace Arena.Data
         public bool Blocks => blockHeightMeters > 0f;
         public bool DestroysProjectiles => destroysProjectiles;
         public bool LeavesStatusOnce => leavesStatusOnce;
+        public bool ReflectsProjectiles => reflectsProjectiles;
+        public float PursuitMetersPerSecond => pursuitMetersPerSecond;
+        public bool TicksMoveTargets => ticksMoveTargets;
+        public float PullMetersPerSecond => pullMetersPerSecond;
     }
 
     /// <summary>One command that shoots several projectiles, one after the other.</summary>
@@ -172,6 +189,10 @@ namespace Arena.Data
         [SerializeField] private AreaShape shape;
         [Tooltip("Solo muri: larghezza di ognuno.")]
         [SerializeField, Min(0)] private float lengthMeters;
+        [Tooltip("Solo cono: apertura in gradi. Il raggio è la metà della larghezza alla partenza.")]
+        [SerializeField, Range(0, 120)] private float coneDegrees;
+        [Tooltip("Differenza di altezza entro cui colpisce. Con 0 vale quella comune, 3 metri. L'esplosione finale usa sempre almeno quella comune.")]
+        [SerializeField, Min(0)] private float heightMeters;
         [SerializeField] private ClosingWallsShape closingWalls = new ClosingWallsShape();
         [SerializeField] private LingeringArea lingering = new LingeringArea();
 
@@ -182,12 +203,18 @@ namespace Arena.Data
         [SerializeField] private bool returns;
         [Tooltip("Insegue il nemico più vicino girando al massimo di questi gradi al secondo. Con 0 va dritto.")]
         [SerializeField, Min(0)] private float homingDegreesPerSecond;
+        [Tooltip("Dopo ogni nemico colpito rimbalza su un altro vicino, al massimo queste volte.")]
+        [SerializeField, Min(0)] private int bounces;
+        [Tooltip("Distanza massima tra un nemico e il successivo.")]
+        [SerializeField, Min(0)] private float bounceMeters;
         [SerializeField] private Salvo salvo = new Salvo();
 
         [Header("Scatto")]
         [SerializeField] private DashDirection dashDirection;
         [Tooltip("Passa sotto terra: durante lo scatto i colpi non lo raggiungono.")]
         [SerializeField] private bool isUnderground;
+        [Tooltip("Resta alla stessa altezza durante lo scatto. Se comincia in volo, alla fine salta di nuovo con una capriola.")]
+        [SerializeField] private bool isAerial;
         [SerializeField] private DashTrail trail = new DashTrail();
 
         [Header("Picchiata")]
@@ -227,14 +254,19 @@ namespace Arena.Data
         public TargetEffect Target => target;
         public AreaShape Shape => shape;
         public float LengthMeters => lengthMeters;
+        public float ConeDegrees => coneDegrees;
+        public float HeightMeters => heightMeters;
         public LingeringArea Lingering => lingering;
         public float ExplosionRadiusMeters => explosionRadiusMeters;
         public bool Returns => returns;
         public float HomingDegreesPerSecond => homingDegreesPerSecond;
+        public int Bounces => bounces;
+        public float BounceMeters => bounceMeters;
         public Salvo Salvo => salvo;
         public ClosingWallsShape ClosingWalls => closingWalls;
         public DashDirection DashDirection => dashDirection;
         public bool IsUnderground => isUnderground;
+        public bool IsAerial => isAerial;
         public DashTrail Trail => trail;
         public float LeapMeters => leapMeters;
         public float LeapSeconds => leapSeconds;
@@ -276,6 +308,11 @@ namespace Arena.Data
             report.Require(!lingering.DestroysProjectiles || lingering.Seconds > 0, name, "per distruggere i proiettili l'area deve durare");
             report.Require(shape != AreaShape.ClosingWalls || (closingWalls.DistanceMeters > 0 && closingWalls.ClosingSeconds > 0), name,
                 "le pareti devono avere distanza e durata della chiusura");
+            report.Require(shape != AreaShape.Cone || coneDegrees > 0, name, "coneDegrees deve essere maggiore di 0");
+            report.Require(bounces == 0 || bounceMeters > 0, name, "bounceMeters deve essere maggiore di 0");
+            report.Require((!lingering.ReflectsProjectiles && lingering.PursuitMetersPerSecond <= 0 && lingering.PullMetersPerSecond <= 0)
+                || lingering.Seconds > 0, name, "per riflettere, inseguire o attirare l'area deve durare");
+            report.Require(!lingering.Blocks || lingering.PursuitMetersPerSecond <= 0, name, "un ostacolo solido non può inseguire");
             report.Require(salvo.Count == 1 || delivery == AbilityDelivery.Projectile, name, "solo i proiettili possono partire in serie");
             report.Require(delivery != AbilityDelivery.Dive || (leapMeters > 0 && leapSeconds > 0 && windupSeconds >= leapSeconds), name,
                 "il salto deve finire entro la preparazione");

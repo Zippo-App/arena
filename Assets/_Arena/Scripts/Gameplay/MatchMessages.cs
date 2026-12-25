@@ -24,7 +24,11 @@ namespace Arena.Gameplay
         /// <summary>Somebody begins the gesture of an ability.</summary>
         Move = 14,
         /// <summary>A hit throws the guest who receives this.</summary>
-        Push = 15
+        Push = 15,
+        /// <summary>A hit throws down the guest who receives this.</summary>
+        Slam = 16,
+        /// <summary>An area draws the guest who receives this to its center.</summary>
+        Pull = 17
     }
 
     /// <summary>How match messages are written and read. Fighters are identified by their place in the match.</summary>

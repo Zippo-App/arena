@@ -181,6 +181,21 @@ def pad(hz, seconds, attack=.05):
     return low(voices, hz * 5) * fall(n, seconds, attack) * .4
 
 
+# ---------------------------------------------------------------- aria
+
+def gust(size, seconds, peak=.12):
+    """Colpo d'aria: schiocco leggero, soffio largo, niente scoppiettio."""
+    n = int(seconds * RATE)
+    return drive(mix((0, .8, thump(210 / size, 70 / size, .16 * size, .03, .15)), (0, 1.0, whoosh(seconds, 2600 / size, 420 / size, peak)),
+                     (0, .5, band(noise(seconds), 2500, 9000) * fall(n, seconds * .35, .002))), 1.3)
+
+
+def spinning(seconds, turns, start, end, peak=.3):
+    """Vento che gira: il soffio passa e ripassa."""
+    x = t(seconds)
+    return whoosh(seconds, start, end, peak) * (1 + .6 * np.sin(2 * np.pi * turns * x)) + .5 * sweep(noise(seconds), start * 2, end * 2, 3) * swell(len(x), peak) * (1 + .8 * np.sin(2 * np.pi * turns * x + 1.5))
+
+
 # ---------------------------------------------------------------- uscita
 
 def save(name, x, peak=.8, tail=.02):
@@ -258,6 +273,18 @@ def effects():
     yield 'Fuoco_Meteora', lambda: room(mix((0, 1.5, thump(88, 24, 1.5, .15, .8)), (0, 1.2, fire_burst(2.1, 1.5)), (.02, .8, rock_blast(1.3, 1.2)), (.1, .9, flame(2.9, .06))), 1.6, .24, 2200), dict(peak=1)
     yield from several('Fuoco_OndaSolare', 2, lambda: room(mix((0, 1.2, thump(100, 30, .8, .09, .5)), (0, 1.1, whoosh(.75, 3200, 240, .12)), (0, 1, fire_burst(1.6, .9)), (.04, .35, pad(110, .8, .01))), 1, .18, 3000), peak=.92)
     yield 'Fuoco_Propulsione', lambda: mix((0, 1.1, fire_burst(1.5, .7)), (0, .8, whoosh(.55, 2600, 260, .1))), dict(peak=.85)
+
+    yield from several('Aria_Schivata', 2, lambda: mix((0, 1, whoosh(.36, 900, 3600, .3)), (.05, .5, gust(.6, .3))), peak=.55)
+    yield from several('Aria_Lancio', 3, lambda: mix((0, 1, gust(.8, .24)), (0, .4, thump(260, 90, .07, .02, .4))), peak=.55)
+    yield from several('Aria_LancioPesante', 2, lambda: room(mix((0, 1, gust(1.5, .55, .1)), (.03, .7, whoosh(.5, 1800, 260, .2))), .5, .1), peak=.75)
+    yield from several('Aria_Taglio', 3, lambda: mix((0, 1, whoosh(.3, 1400, 5200, .3)), (.02, .25, bell(1760 * rng.uniform(.98, 1.02), .18, .6)), (0, .4, gust(.6, .2))), peak=.55)
+    yield from several('Aria_Impatto', 3, lambda: room(mix((0, 1, gust(.9, .3, .05)), (0, .6, thump(170, 60, .12, .02, .5))), .4, .1), peak=.65)
+    yield from several('Aria_ImpattoPesante', 2, lambda: room(mix((0, 1, gust(1.6, .6, .05)), (0, .9, thump(130, 45, .3, .04, .6))), .7, .15), peak=.82)
+    yield 'Aria_Segnale', lambda: spinning(.5, 7, 260, 1500, .9), dict(peak=.45)
+    yield from several('Aria_Corrente', 2, lambda: room(mix((0, 1, gust(1.7, .5, .08)), (0, 1.1, whoosh(.9, 260, 2800, .45)), (.05, .5, spinning(.8, 6, 500, 2400, .4))), .8, .16), peak=.85)
+    yield 'Aria_Bolla', lambda: room(mix((0, 1, whoosh(.4, 500, 2600, .5)), (.05, .35, bell(880, .9, .5)), (.05, .25, bell(1319, .8, .5)), (.1, .4, spinning(1.4, 4, 700, 900, .3))), .7, .18), dict(peak=.6)
+    yield 'Aria_Tornado', lambda: room(mix((0, 1.1, spinning(2.3, 5, 320, 620, .4)), (0, .8, low(noise(2.3), 160, 3) * swell(int(2.3 * RATE), .35) * 5), (0, .7, gust(1.8, .6))), 1, .16), dict(peak=.9)
+    yield 'Aria_Vortice', lambda: mix((0, 1, spinning(2.05, 4, 1500, 300, .75)), (.3, .5, pad(98, 1.7, 1.2)), (0, .5, gust(1.2, .4))), dict(peak=.7)
 
     # Conferme: note della stessa scala della musica, in re minore.
     yield from several('Colpo', 3, lambda: mix((0, 1, thump(420, 180, .05, .01, 1.2)), (0, .35, bell(1175 * rng.uniform(.99, 1.01), .09))), peak=.5)

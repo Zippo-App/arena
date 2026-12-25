@@ -38,10 +38,12 @@ namespace Arena.Combat
         {
             Entry entry = _entries.Find(candidate => candidate.Data == status);
             if (entry == null) _entries.Add(entry = new Entry { Data = status, SecondsToDamage = SecondsBetweenDamage });
-            entry.Stacks = Math.Min(status.MaxStacks, entry.Stacks + stacks);
+            int before = entry.Stacks;
+            entry.Stacks = Math.Min(status.MaxStacks, before + stacks);
             entry.SecondsLeft = status.DurationSeconds;
             entry.SourceId = sourceId;
-            RefreshStacks();
+            // Some effects are renewed at every frame.
+            if (entry.Stacks != before) RefreshStacks();
         }
 
         /// <summary>Removes the effect and returns how many stacks there were.</summary>

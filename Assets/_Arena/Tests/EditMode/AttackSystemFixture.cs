@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Arena.Tests
 {
-    /// <summary>Two enemies in an empty place, with the real data and the real attacks.</summary>
+    /// <summary>Two enemies, or more, in an empty place, with the real data and the real attacks.</summary>
     public abstract class AttackSystemFixture
     {
         private const float Frame = 0.02f;
@@ -28,6 +28,7 @@ namespace Arena.Tests
         }
 
         private readonly List<GameObject> _created = new List<GameObject>();
+        private readonly List<FighterBody> _bodies = new List<FighterBody>();
         private GameCatalog _catalog;
 
         protected List<AttackHit> Hits { get; } = new List<AttackHit>();
@@ -43,6 +44,7 @@ namespace Arena.Tests
             Attacks.Clear();
             foreach (GameObject item in _created) Object.DestroyImmediate(item);
             _created.Clear();
+            _bodies.Clear();
         }
 
         protected CharacterData Character(string id)
@@ -64,8 +66,12 @@ namespace Arena.Tests
             Enemy = CreateBody("b", 1, Character(enemyId), new Vector3(1000f, 0f, meters));
             var effects = new EffectPool((prefab, parent) => Create("Effect"), null);
             Attacks = new AttackSystem(
-                new[] { Owner, Enemy }, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, Shown.Add);
+                _bodies, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, Shown.Add);
         }
+
+        /// <summary>Somebody else in the match, after <see cref="Place"/>.</summary>
+        protected FighterBody Add(string characterId, int team, Vector3 position) =>
+            CreateBody("c" + _bodies.Count, team, Character(characterId), position);
 
         protected static void Look(FighterBody body, Vector3 point) => ((Aim)body.Controller).At(body.Chest, point);
 
@@ -114,7 +120,9 @@ namespace Arena.Tests
             var fighter = new Fighter(player, false, character, _catalog.Fatigue, _catalog.Combos, _catalog.Ultimate, new EventBus());
             GameObject model = Create(id);
             model.transform.position = position;
-            return new FighterBody(fighter, _catalog.Movement, model) { Controller = new Aim() };
+            var body = new FighterBody(fighter, _catalog.Movement, model) { Controller = new Aim() };
+            _bodies.Add(body);
+            return body;
         }
 
         private GameObject Create(string name)

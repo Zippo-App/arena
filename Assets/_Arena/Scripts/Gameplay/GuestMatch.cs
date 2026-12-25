@@ -98,6 +98,12 @@ namespace Arena.Gameplay
                 case MatchMessage.Push:
                     LocalBody.Push(message.Vector(), message.Float(), message.Float());
                     break;
+                case MatchMessage.Slam:
+                    LocalBody.Slam();
+                    break;
+                case MatchMessage.Pull:
+                    LocalBody.Pull(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
+                    break;
                 case MatchMessage.Correction:
                     LocalBody.Teleport(message.Vector());
                     break;

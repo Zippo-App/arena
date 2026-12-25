@@ -3,10 +3,24 @@ using UnityEngine;
 
 namespace Arena.Gameplay
 {
+    /// <summary>What a hit does to the body of the target.</summary>
+    public enum HitMotion
+    {
+        None,
+        /// <summary>Pushed and lifted, as told by <see cref="TargetEffect"/>.</summary>
+        Push,
+        /// <summary>It was in the air: thrown down.</summary>
+        Slam,
+        /// <summary>Drawn to the center of the area as long as it lasts.</summary>
+        Pull
+    }
+
     /// <summary>One contact between an ability and a fighter, before the rules are applied.</summary>
     public readonly struct AttackHit
     {
-        public AttackHit(FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick, int statusStacks)
+        public AttackHit(
+            FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick,
+            StatusEffectData status, int statusStacks, HitMotion motion, Vector3 center)
         {
             Attacker = attacker;
             Target = target;
@@ -14,7 +28,10 @@ namespace Arena.Gameplay
             Damage = damage;
             Direction = direction;
             IsTick = isTick;
+            Status = status;
             StatusStacks = statusStacks;
+            Motion = motion;
+            Center = center;
         }
 
         public FighterBody Attacker { get; }
@@ -23,9 +40,14 @@ namespace Arena.Gameplay
         public float Damage { get; }
         /// <summary>Horizontal, away from the hit.</summary>
         public Vector3 Direction { get; }
-        /// <summary>From something that stays on the ground: it does not move the target.</summary>
+        /// <summary>From something that stays on the ground.</summary>
         public bool IsTick { get; }
+        /// <summary>Of who made the attack, also when somebody else sent it back. It can be null.</summary>
+        public StatusEffectData Status { get; }
         /// <summary>Left on the target by this hit.</summary>
         public int StatusStacks { get; }
+        public HitMotion Motion { get; }
+        /// <summary>Of the attack, at the moment of the hit.</summary>
+        public Vector3 Center { get; }
     }
 }

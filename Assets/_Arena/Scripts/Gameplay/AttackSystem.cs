@@ -76,10 +76,14 @@ namespace Arena.Gameplay
         private const float MaxDiveSeconds = 3f;
         /// <summary>Width of the flames around who dives.</summary>
         private const float DiveEffectMeters = 2f;
+        /// <summary>An area that pursues stops this far from a wall.</summary>
+        private const float PursuitClearance = 0.6f;
 
         private sealed class Attack
         {
             public FighterBody Owner;
+            /// <summary>Whose status it leaves. It stays the same when the attack is sent back.</summary>
+            public StatusEffectData Status;
             public AbilityRelease Release;
             public Vector3 Position;
             public Vector3 Direction;
@@ -90,12 +94,15 @@ namespace Arena.Gameplay
             public float MetersLeft;
             public bool IsReturning;
             public bool HasHit;
+            public int BouncesLeft;
             public readonly HashSet<FighterBody> AlreadyHit = new HashSet<FighterBody>();
 
             // Area.
             public bool HasStruck;
             public float SecondsLeft;
             public float SecondsToTick;
+            /// <summary>The last strike, when the area is over.</summary>
+            public bool IsEnding;
             public Barrier Barrier;
             /// <summary>For <see cref="AreaShape.ClosingWalls"/>, which replace the single visual.</summary>
             public ClosingWalls Walls;
@@ -104,7 +111,8 @@ namespace Arena.Gameplay
             public Attack Structure;
 
             public AbilityData Ability => Release.Ability;
-            public bool IsBubble => HasStruck && Ability.Lingering.DestroysProjectiles;
+            public bool Destroys => HasStruck && Ability.Lingering.DestroysProjectiles;
+            public bool Reflects => HasStruck && Ability.Lingering.ReflectsProjectiles;
         }
 
         private sealed class Impact
@@ -142,7 +150,7 @@ namespace Arena.Gameplay
             _onHit = onHit;
             _onShown = onShown;
             _marks = new GroundMarks(
-                bodies, effects, body => characterOf(body).StatusEffect, position => OnGround(position, position.y), onStepped);
+                bodies, effects, StatusOf, position => OnGround(position, position.y), onStepped);
         }
 
         /// <summary>A dash that deals damage also strikes the place it starts from, and it can leave a trail.</summary>
@@ -187,15 +195,17 @@ namespace Arena.Gameplay
             toAim.y = 0f;
             Vector3 direction = toAim.sqrMagnitude > 0.01f ? toAim.normalized : owner.Transform.forward;
 
-            Vector3 offset = ability.Delivery == AbilityDelivery.Dash ? Vector3.zero
+            Vector3 offset = ability.Delivery == AbilityDelivery.Dash || ability.Shape == AreaShape.Cone ? Vector3.zero
                 : ability.Shape == AreaShape.Line ? direction * (ability.RangeMeters / 2f)
                 : Vector3.ClampMagnitude(toAim, ability.RangeMeters);
             // Within range it lands on the floor that was aimed at, which can be higher than the owner.
-            bool reachesAim = ability.Delivery == AbilityDelivery.Area && toAim.sqrMagnitude <= ability.RangeMeters * ability.RangeMeters;
+            bool reachesAim = ability.Delivery == AbilityDelivery.Area && ability.Shape != AreaShape.Cone && toAim.sqrMagnitude <= ability.RangeMeters * ability.RangeMeters;
             Vector3 target = feet + offset;
             if (reachesAim) target.y = Mathf.Max(feet.y, owner.Controller.AimPoint.y + AimLift - GroundSearchHeight);
             // A line starts at the feet of the owner, so its middle must not follow the height of what it crosses.
-            Vector3 center = ability.Shape == AreaShape.Line ? OnGround(feet, feet.y) + offset : OnGround(target, feet.y);
+            // Who throws a cone can be in the air: it starts from them, not from the ground.
+            Vector3 center = ability.Shape == AreaShape.Cone ? feet
+                : ability.Shape == AreaShape.Line ? OnGround(feet, feet.y) + offset : OnGround(target, feet.y);
             return new AttackPlacement(center, direction);
         }
 
@@ -227,6 +237,8 @@ namespace Arena.Gameplay
             var attack = new Attack
             {
                 Owner = owner,
+                Status = StatusOf(owner),
+                BouncesLeft = ability.Bounces,
                 Release = release,
                 Position = placement.Position,
                 Direction = placement.Direction,
@@ -298,15 +310,77 @@ namespace Arena.Gameplay
             }
         }
 
-        /// <summary>True when the next step of a projectile touches the bubble of an enemy.</summary>
-        private bool IsDestroyed(Attack attack, Vector3 center, float radius, float step)
+        /// <summary>True when the next step of a projectile touches a bubble that destroys it.</summary>
+        private bool IsDestroyed(Attack attack, Vector3 center, float radius, float step) =>
+            FindBubble(attack, center, radius, step, area => area.Destroys) != null;
+
+        /// <summary>The bubble of an enemy, of the given kind, on the next step of a projectile. Or null.</summary>
+        private Attack FindBubble(Attack attack, Vector3 center, float radius, float step, Func<Attack, bool> isKind)
         {
             foreach (Attack area in _areas)
             {
-                if (!area.IsBubble || !IsEnemy(area.Owner, attack.Owner)) continue;
+                if (!isKind(area) || !IsEnemy(area.Owner, attack.Owner)) continue;
                 Vector3 toBubble = area.Position + Vector3.up * BubbleHeight - center;
                 float along = Mathf.Clamp(Vector3.Dot(toBubble, attack.Direction), 0f, step);
-                if ((toBubble - attack.Direction * along).magnitude <= area.Ability.RadiusMeters + radius) return true;
+                if ((toBubble - attack.Direction * along).magnitude <= area.Ability.RadiusMeters + radius) return area;
+            }
+            return null;
+        }
+
+        /// <summary>Only the shots of the basic commands: special abilities and structures go through.</summary>
+        private static bool CanBeReflected(AbilityData ability) =>
+            ability.Delivery == AbilityDelivery.Projectile && ComboTracker.Follows(ability.Input);
+
+        /// <summary>From now on it belongs to who sent it back. For who shot it, it is a miss.</summary>
+        private void Reflect(Attack attack, FighterBody reflector)
+        {
+            attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, false);
+            attack.Owner = reflector;
+            attack.Release = new AbilityRelease(attack.Ability, Fighter.NoComboAttack);
+            attack.Direction = -attack.Direction;
+            attack.MetersLeft = attack.Ability.RangeMeters;
+            attack.HasHit = false;
+            attack.AlreadyHit.Clear();
+            Announce(attack, attack.Visual, EffectMoment.Launch, attack.Ability.RadiusMeters * 2f * Vector3.one, true);
+        }
+
+        /// <summary>Turns towards the nearest enemy around the one just hit. False when there is nobody, or no bounce is left.</summary>
+        private bool TryBounce(Attack attack, FighterBody from)
+        {
+            if (attack.BouncesLeft <= 0) return false;
+            FighterBody next = null;
+            float nearest = attack.Ability.BounceMeters;
+            foreach (FighterBody body in _bodies)
+            {
+                float distance = Vector3.Distance(body.Chest, from.Chest);
+                if (body == from || !body.CanBeHitBy(attack.Owner) || distance > nearest || IsCovered(attack.Owner, from.Chest, body)) continue;
+                nearest = distance;
+                next = body;
+            }
+            if (next == null) return false;
+
+            attack.BouncesLeft--;
+            attack.AlreadyHit.Clear();
+            attack.AlreadyHit.Add(from);
+            attack.Direction = (next.Chest - attack.Position).normalized;
+            attack.MetersLeft = attack.Ability.BounceMeters * 1.5f;
+            return true;
+        }
+
+        /// <summary>True when the arena or an enemy structure is between a point and a fighter.</summary>
+        private bool IsCovered(FighterBody owner, Vector3 from, FighterBody target)
+        {
+            Vector3 toTarget = target.Chest - from;
+            return IsBlocked(owner, from, toTarget.normalized, toTarget.magnitude);
+        }
+
+        private bool IsBlocked(FighterBody owner, Vector3 from, Vector3 direction, float meters)
+        {
+            int count = Physics.RaycastNonAlloc(from, direction, _castResults, meters, Physics.AllLayers);
+            for (int index = 0; index < count; index++)
+            {
+                Collider obstacle = _castResults[index].collider;
+                if (BodyOf(obstacle) == null && !IsOwnBarrier(owner, obstacle)) return true;
             }
             return false;
         }
@@ -361,6 +435,7 @@ namespace Arena.Gameplay
             var thrown = new Attack
             {
                 Owner = owner,
+                Status = StatusOf(owner),
                 Release = release,
                 Structure = structure,
                 Position = structure.Position,
@@ -478,6 +553,14 @@ namespace Arena.Gameplay
 
             if (ability.HomingDegreesPerSecond > 0f) TurnToNearest(attack, deltaSeconds);
 
+            Attack mirror = CanBeReflected(ability)
+                ? FindBubble(attack, attack.Position, ability.RadiusMeters, step, area => area.Reflects) : null;
+            if (mirror != null)
+            {
+                Reflect(attack, mirror.Owner);
+                return false;
+            }
+
             if (IsDestroyed(attack, attack.Position, ability.RadiusMeters, step))
             {
                 ShowImpact(attack, ability.RadiusMeters * 4f * Vector3.one);
@@ -523,6 +606,7 @@ namespace Arena.Gameplay
                 float size = Mathf.Max(ability.ExplosionRadiusMeters, ability.RadiusMeters * 2f) * 2f;
                 ShowImpact(attack, size * Vector3.one);
             }
+            if (isBlocked && target != null && TryBounce(attack, target)) return false;
             return EndProjectile(attack);
         }
 
@@ -542,17 +626,31 @@ namespace Arena.Gameplay
         private void Hit(Attack attack, FighterBody target, float damage, Vector3 direction, bool isTick, int statusStacks)
         {
             // A status that stays on the ground is not given by the hit itself.
-            StatusEffectData status = _characterOf(attack.Owner).StatusEffect;
-            if (status != null && status.IsOnGround) statusStacks = 0;
-            _onHit(new AttackHit(attack.Owner, target, attack.Ability, damage, direction, isTick, statusStacks));
+            if (attack.Status != null && attack.Status.IsOnGround) statusStacks = 0;
+            HitMotion motion = MotionOf(attack, target, isTick);
+            if (motion == HitMotion.Slam) damage = attack.Ability.Target.AirborneDamage;
+            _onHit(new AttackHit(
+                attack.Owner, target, attack.Ability, damage, direction, isTick, attack.Status, statusStacks, motion, attack.Position));
         }
+
+        private static HitMotion MotionOf(Attack attack, FighterBody target, bool isTick)
+        {
+            TargetEffect effect = attack.Ability.Target;
+            LingeringArea lingering = attack.Ability.Lingering;
+            if (isTick) return lingering.TicksMoveTargets && effect.Moves ? HitMotion.Push : HitMotion.None;
+            if (lingering.PullMetersPerSecond > 0f && !attack.IsEnding) return HitMotion.Pull;
+            if (effect.AirborneDamage > 0f && target.IsAirborne) return HitMotion.Slam;
+            return effect.Moves ? HitMotion.Push : HitMotion.None;
+        }
+
+        private StatusEffectData StatusOf(FighterBody owner) => _characterOf(owner).StatusEffect;
 
         /// <summary>For characters whose status stays on the ground, where the hit lands.</summary>
         private void LeaveMark(Attack attack, Vector3 position)
         {
             int stacks = attack.Ability.Target.StatusStacks;
-            StatusEffectData status = _characterOf(attack.Owner).StatusEffect;
-            if (stacks > 0 && status != null && status.IsOnGround) _marks.Leave(attack.Owner, stacks, OnGround(position, position.y));
+            StatusEffectData status = attack.Status;
+            if (stacks > 0 && status != null && status.IsOnGround) _marks.Leave(attack.Owner, status, stacks, OnGround(position, position.y));
         }
 
         private void TurnToNearest(Attack attack, float deltaSeconds)
@@ -633,7 +731,8 @@ namespace Arena.Gameplay
                 }
                 if (attack.SecondsLeft > 0f) return false;
                 attack.HasStruck = true;
-                bool hitSomeone = Strike(attack, ability.Damage, false);
+                // Without damage it only lasts, like a bubble.
+                bool hitSomeone = ability.Damage > 0f && Strike(attack, ability.Damage, false);
                 attack.Owner.Fighter.ResolveAttack(attack.Release.ComboAttackId, hitSomeone);
                 LeaveMark(attack, attack.Position);
                 ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
@@ -645,6 +744,7 @@ namespace Arena.Gameplay
                 return false;
             }
 
+            if (lingering.PursuitMetersPerSecond > 0f) Pursue(attack, deltaSeconds);
             attack.SecondsToTick -= deltaSeconds;
             if (lingering.TickSeconds > 0f && attack.SecondsToTick <= 0f)
             {
@@ -655,10 +755,32 @@ namespace Arena.Gameplay
 
             if (lingering.FinalDamage > 0f)
             {
+                attack.IsEnding = true;
                 Strike(attack, lingering.FinalDamage, false);
                 ShowImpact(attack, GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f));
             }
             return true;
+        }
+
+        /// <summary>Along the ground towards the nearest enemy, until something is in the way.</summary>
+        private void Pursue(Attack attack, float deltaSeconds)
+        {
+            Vector3 toNearest = Vector3.zero;
+            float nearest = float.PositiveInfinity;
+            foreach (FighterBody body in _bodies)
+            {
+                Vector3 offset = body.Transform.position - attack.Position;
+                if (!body.CanBeHitBy(attack.Owner) || offset.sqrMagnitude >= nearest) continue;
+                nearest = offset.sqrMagnitude;
+                toNearest = offset;
+            }
+            toNearest.y = 0f;
+            float step = Mathf.Min(attack.Ability.Lingering.PursuitMetersPerSecond * deltaSeconds, toNearest.magnitude);
+            if (step < 0.0001f) return;
+            Vector3 direction = toNearest.normalized;
+            if (IsBlocked(attack.Owner, attack.Position + Vector3.up * BubbleHeight, direction, step + PursuitClearance)) return;
+            attack.Position = OnGround(attack.Position + direction * step, attack.Position.y);
+            attack.Visual.transform.position = attack.Position;
         }
 
         /// <summary>
@@ -730,11 +852,14 @@ namespace Arena.Gameplay
         private bool Strike(Attack attack, float damage, bool isTick)
         {
             AbilityData ability = attack.Ability;
-            var shape = new GroundShape(ability, attack.Position, attack.Direction, ability.RadiusMeters);
+            // What explodes at the end is not as low as what was on the ground.
+            float height = attack.IsEnding ? Mathf.Max(ability.HeightMeters, GroundShape.CommonHeightMeters) : 0f;
+            var shape = new GroundShape(ability, attack.Position, attack.Direction, ability.RadiusMeters, height);
             bool hitSomeone = false;
             foreach (FighterBody body in _bodies)
             {
                 if (!body.CanBeHitBy(attack.Owner) || !shape.Touches(body)) continue;
+                if (ability.Shape == AreaShape.Cone && IsCovered(attack.Owner, attack.Owner.Chest, body)) continue;
 
                 hitSomeone = true;
                 bool isFirst = attack.AlreadyHit.Add(body);

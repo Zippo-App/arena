@@ -12,6 +12,7 @@ namespace Arena.Tests
     {
         [TestCase("terra", "Terra")]
         [TestCase("fuoco", "Fuoco")]
+        [TestCase("aria", "Aria")]
         public void EveryAbility_HasItsGesture(string characterId, string folder)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");

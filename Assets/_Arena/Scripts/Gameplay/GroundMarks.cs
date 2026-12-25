@@ -63,10 +63,9 @@ namespace Arena.Gameplay
             _onStepped = onStepped;
         }
 
-        /// <summary>The status of the owner stays in this place. The position is already on the ground.</summary>
-        public void Leave(FighterBody owner, int stacks, Vector3 position)
+        /// <summary>The status stays in this place and acts on the enemies of the owner. The position is already on the ground.</summary>
+        public void Leave(FighterBody owner, StatusEffectData status, int stacks, Vector3 position)
         {
-            StatusEffectData status = _statusOf(owner);
             Add(new Mark
             {
                 Owner = owner,
