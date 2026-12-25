@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Aria_AttaccoPesante
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: aria.attacco_pesante
+  displayName: Attacco Pesante
+  dataVersion: 1
+  input: 2
+  description: "Fendente d'aria a cono, lungo 12 m, che spinge indietro di 1 m. Gli ostacoli coprono."
+  windupSeconds: 0.25
+  recoverySeconds: 0.45
+  delivery: 3
+  damage: 60
+  rangeMeters: 12
+  radiusMeters: 0.6
+  metersPerSecond: 0
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 1
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 5
+  lengthMeters: 0
+  coneDegrees: 40
+  heightMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
+  effectPrefab: {fileID: 100, guid: 4b5d7beacbd5f76df7792ff2495a15cd, type: 3}
+  impactPrefab: {fileID: 100, guid: 80e4826d678abcea369e379cc5dc5eca, type: 3}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: 7b2ae0fc9a97294584e61a90205cfa9d, type: 3}
+  preview: {fileID: 32900000, guid: f83e712ffce46bd23a6e63859ba29d3b, type: 3}

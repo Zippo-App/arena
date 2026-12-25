@@ -24,6 +24,15 @@ namespace Arena.Data
         [Tooltip("Percentuale di velocità di movimento persa.")]
         [SerializeField, Range(0, 100)] private float slowPercent;
 
+        [Tooltip("Finché dura non ci si muove e non si agisce. Interrompe il gesto in corso.")]
+        [SerializeField] private bool stuns;
+
+        [Header("In volo")]
+        [Tooltip("Dura finché non si tocca terra. Lo riceve chi viene sollevato da un'abilità che lo lascia, e il personaggio stesso quando è in volo.")]
+        [SerializeField] private bool marksAirborne;
+        [Tooltip("Percentuale di velocità di discesa persa da chi viene sollevato. Non vale per il personaggio stesso.")]
+        [SerializeField, Range(0, 90)] private float fallSlowPercent;
+
         [Header("Aspetto")]
         [SerializeField] private Sprite icon;
         [Tooltip("Sul personaggio, oppure a terra e largo 1 metro se il segno resta a terra.")]
@@ -39,6 +48,9 @@ namespace Arena.Data
         public float DamagePerSecond => damagePerSecond;
         public float ExtraDamagePercent => extraDamagePercent;
         public float SlowPercent => slowPercent;
+        public bool Stuns => stuns;
+        public bool MarksAirborne => marksAirborne;
+        public float FallSlowPercent => fallSlowPercent;
         public Sprite Icon => icon;
         public GameObject VfxPrefab => vfxPrefab;
 
@@ -47,8 +59,9 @@ namespace Arena.Data
             base.Validate(report);
             report.Require(slowPercent * maxStacks < 100f, name, "con tutti gli accumuli il bersaglio resterebbe fermo");
             report.Require(!IsOnGround || groundRadiusMeters > 0f, name, "groundRadiusMeters deve essere maggiore di 0");
+            report.Require(!marksAirborne || !IsOnGround, name, "uno stato di chi vola non può restare a terra");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
-            report.Expect(vfxPrefab != null, name, "effetto visivo mancante");
+            report.Expect(vfxPrefab != null || stuns, name, "effetto visivo mancante");
         }
     }
 }

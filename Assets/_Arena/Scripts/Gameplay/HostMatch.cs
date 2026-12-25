@@ -19,6 +19,21 @@ namespace Arena.Gameplay
         private const float SecondsBetweenCorrections = 0.2f;
         /// <summary>The countdown of a guest can end a little earlier than here.</summary>
         private const float EarlyCommandSeconds = 0.4f;
+        /// <summary>From higher a guest who is thrown down goes on with the usual allowance.</summary>
+        private const float SlamAllowanceMeters = 10f;
+        /// <summary>Hits that repeat keep the target up instead of throwing it higher and higher.</summary>
+        private const float MinRepeatedLiftMeters = 0.4f;
+
+        /// <summary>A lifted fighter can still touch the ground, and a guest hears about it later.</summary>
+        private const float TakeOffSeconds = 0.4f;
+
+        /// <summary>A fighter lifted by an ability, until it lands.</summary>
+        private sealed class Lifted
+        {
+            public StatusEffectData Status;
+            public string SourceId;
+            public float SecondsToTakeOff;
+        }
 
         /// <summary>What the host remembers about a player on another machine.</summary>
         private sealed class Guest
@@ -32,6 +47,7 @@ namespace Arena.Gameplay
         }
 
         private readonly Dictionary<string, Guest> _guests = new Dictionary<string, Guest>();
+        private readonly Dictionary<FighterBody, Lifted> _lifted = new Dictionary<FighterBody, Lifted>();
 
         public override void KeepOnly(ICollection<string> playerIds)
         {
@@ -51,7 +67,7 @@ namespace Arena.Gameplay
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player)
         {
             if (player.Control == PlayerControl.Simulated)
-                return new BotController(body, Bodies, CharacterOf(body).GetAbility(CombatInput.Utility), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters);
+                return new BotController(body, Bodies, CharacterOf(body), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters);
 
             var controller = new NetworkController(GuestDelaySeconds, body.Transform);
             _guests.Add(body.Fighter.PlayerId, new Guest
@@ -105,6 +121,7 @@ namespace Arena.Gameplay
         protected override void OnFrameEnd()
         {
             if (HasEnded) return;
+            foreach (FighterBody body in Bodies) TickAir(body, Time.deltaTime);
             List<int> teams = Bodies.Where(body => body.Fighter.IsAlive).Select(body => body.Fighter.Team).Distinct().ToList();
             if (teams.Count <= 1) Setup.Events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
         }
@@ -133,7 +150,8 @@ namespace Arena.Gameplay
 
             if (ability.Delivery != AbilityDelivery.Dash) return;
             // A guest has already started the dash on its own machine.
-            if (_guests.TryGetValue(body.Fighter.PlayerId, out Guest guest)) guest.Budget.Grant(ability.RangeMeters);
+            if (_guests.TryGetValue(body.Fighter.PlayerId, out Guest guest))
+                guest.Budget.Grant(ability.RangeMeters + ability.AirJumpMeters * 2f);
             else body.Dash(ability);
         }
 
@@ -143,16 +161,73 @@ namespace Arena.Gameplay
 
             Fighter target = FighterOf(hit.Target);
             TargetEffect effect = hit.Ability.Target;
-            StatusEffectData status = CharacterOf(hit.Attacker).StatusEffect;
 
             float damage = hit.Damage;
             if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
-                damage += effect.DamagePerConsumedStack * target.ConsumeStatus(status);
+                damage += effect.DamagePerConsumedStack * target.ConsumeStatus(hit.Status);
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage);
-            if (!target.IsAlive) return;
+            if (!target.IsAlive || HasEnded) return;
+            if (!hit.IsTick && hit.Ability.Attached.Exists) Attach(hit);
 
-            if (hit.StatusStacks > 0) target.AddStatus(status, hit.StatusStacks, hit.Attacker.Fighter.PlayerId);
-            if (!hit.IsTick && effect.Moves) Push(hit.Target, hit.Direction, effect);
+            if (hit.StatusStacks > 0) target.AddStatus(hit.Status, hit.StatusStacks, hit.Attacker.Fighter.PlayerId);
+            bool goesInAir = hit.StatusStacks > 0 && hit.Status.MarksAirborne;
+            if (goesInAir)
+                _lifted[hit.Target] = new Lifted { Status = hit.Status, SourceId = hit.Attacker.Fighter.PlayerId, SecondsToTakeOff = TakeOffSeconds };
+            switch (hit.Motion)
+            {
+                case HitMotion.Push:
+                    float lift = effect.LiftMeters;
+                    if (hit.IsTick && lift > 0f) lift = Mathf.Max(MinRepeatedLiftMeters, lift - hit.Target.MetersAboveGround());
+                    Push(hit.Target, hit.Direction, effect.PushMeters, lift, goesInAir ? 1f - hit.Status.FallSlowPercent / 100f : 1f);
+                    break;
+                case HitMotion.Slam:
+                    Slam(hit.Target);
+                    break;
+                case HitMotion.Pull:
+                    Pull(hit.Target, hit.Center, hit.Ability);
+                    break;
+                case HitMotion.Carry:
+                    Push(hit.Target, hit.Direction, hit.CarryMeters, 0f, 1f, hit.Ability.MetersPerSecond);
+                    break;
+            }
+        }
+
+        /// <summary>Only the host knows for sure who was hit, so guests wait for its word.</summary>
+        private void Attach(AttackHit hit)
+        {
+            StatusEffectData stun = CharacterOf(hit.Attacker).StunEffect;
+            if (hit.Ability.Attached.Stuns) FighterOf(hit.Target).AddStatus(stun, 1, hit.Attacker.Fighter.PlayerId);
+            Attacks.Attach(hit.Attacker, hit.Ability, hit.Target);
+            Setup.Channel.SendToGuests(
+                MatchMessages.Begin(MatchMessage.Attach)
+                    .Byte(IndexOf(hit.Attacker)).Byte(IndexOf(hit.Attacker, hit.Ability)).Byte(IndexOf(hit.Target)).ToArray(), true);
+        }
+
+        /// <summary>
+        /// The status of who flies lasts until the ground. It is for the master of the air and for their enemies,
+        /// also after an ordinary jump. Only who was lifted by an ability comes down more slowly.
+        /// It goes to everybody with the other values, so guests see it too.
+        /// </summary>
+        private void TickAir(FighterBody body, float deltaSeconds)
+        {
+            bool isAirborne = body.Fighter.IsAlive && body.IsAirborne;
+            if (_lifted.TryGetValue(body, out Lifted lifted))
+            {
+                lifted.SecondsToTakeOff -= deltaSeconds;
+                if (body.Fighter.IsAlive && (isAirborne || lifted.SecondsToTakeOff > 0f)) FighterOf(body).AddStatus(lifted.Status, 1, lifted.SourceId);
+                else _lifted.Remove(body);
+            }
+
+            if (!isAirborne || _lifted.ContainsKey(body)) return;
+            FighterBody master = MarksAirborne(body) ? body
+                : Bodies.FirstOrDefault(other => other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other));
+            if (master != null) FighterOf(body).AddStatus(CharacterOf(master).StatusEffect, 1, master.Fighter.PlayerId);
+        }
+
+        private bool MarksAirborne(FighterBody body)
+        {
+            StatusEffectData status = CharacterOf(body).StatusEffect;
+            return status != null && status.MarksAirborne;
         }
 
         protected override void OnStepped(GroundContact contact)
@@ -168,23 +243,54 @@ namespace Arena.Gameplay
             float taken = FighterOf(target).TakeDamage(damage);
             FighterBody attacker = Bodies.First(body => body.Fighter.PlayerId == attackerId);
             FighterOf(attacker).OnDamageDealt(taken);
+            FighterOf(attacker).Heal(taken * Attacks.HealPercentOf(attacker) / 100f);
             Setup.Events.Publish(new HitLanded(attackerId, target.Fighter.PlayerId, taken));
             if (!target.Fighter.IsAlive) Eliminate(target, attackerId);
         }
 
-        private void Push(FighterBody target, Vector3 direction, TargetEffect effect)
+        private void Push(FighterBody target, Vector3 direction, float pushMeters, float liftMeters, float fallMultiplier, float metersPerSecond = FighterBody.PushMetersPerSecond)
         {
             if (!_guests.TryGetValue(target.Fighter.PlayerId, out Guest guest))
             {
-                target.Push(direction, effect.PushMeters, effect.LiftMeters);
+                target.Push(direction, pushMeters, liftMeters, fallMultiplier, metersPerSecond);
                 return;
             }
             // Up and down again.
-            guest.Budget.Grant(effect.PushMeters + effect.LiftMeters * 2f);
+            guest.Budget.Grant(pushMeters + liftMeters * 2f);
             Setup.Channel.SendToGuest(
                 target.Fighter.PlayerId,
                 MatchMessages.Begin(MatchMessage.Push)
-                    .Vector(direction).Float(effect.PushMeters).Float(effect.LiftMeters).ToArray(), true);
+                    .Vector(direction).Float(pushMeters).Float(liftMeters).Float(fallMultiplier).Float(metersPerSecond).ToArray(), true);
+        }
+
+        private void Slam(FighterBody target)
+        {
+            // On the ground the status ends at once.
+            if (_lifted.TryGetValue(target, out Lifted lifted)) lifted.SecondsToTakeOff = 0f;
+            if (!_guests.TryGetValue(target.Fighter.PlayerId, out Guest guest))
+            {
+                target.Slam();
+                return;
+            }
+            guest.Budget.Grant(Mathf.Min(target.MetersAboveGround(), SlamAllowanceMeters));
+            Setup.Channel.SendToGuest(target.Fighter.PlayerId, MatchMessages.Begin(MatchMessage.Slam).ToArray(), true);
+        }
+
+        private void Pull(FighterBody target, Vector3 center, AbilityData ability)
+        {
+            float metersPerSecond = ability.Lingering.PullMetersPerSecond;
+            float height = ability.HeightMeters > 0f ? ability.HeightMeters : GroundShape.CommonHeightMeters;
+            float seconds = ability.Lingering.Seconds;
+            if (!_guests.TryGetValue(target.Fighter.PlayerId, out Guest guest))
+            {
+                target.Pull(center, metersPerSecond, ability.RadiusMeters, height, seconds);
+                return;
+            }
+            guest.Budget.Grant(metersPerSecond * seconds);
+            Setup.Channel.SendToGuest(
+                target.Fighter.PlayerId,
+                MatchMessages.Begin(MatchMessage.Pull)
+                    .Vector(center).Float(metersPerSecond).Float(ability.RadiusMeters).Float(height).Float(seconds).ToArray(), true);
         }
 
         protected override void OnMessage(string senderId, PacketReader message)

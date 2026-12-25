@@ -58,6 +58,10 @@ namespace Arena.Gameplay
         private const float FlinchDegrees = 5f;
         private const float FlinchDegreesPerRecoilMeter = 70f;
 
+        private const float FlipSeconds = 0.45f;
+        /// <summary>The body turns around its middle.</summary>
+        private const float FlipPivotMeters = 0.95f;
+
         private const float FallMetersPerSecond = 9f;
         /// <summary>How fast the model comes back after a recoil.</summary>
         private const float RecoilReturn = 14f;
@@ -126,6 +130,8 @@ namespace Arena.Gameplay
         private float _frozenSeconds;
         private Vector3 _recoil;
         private float _depthMeters;
+        private Vector3 _flipAxis;
+        private float _flipSecondsLeft;
 
         /// <summary>A dodge goes where the body moves; a backward dash keeps facing the enemy.</summary>
         private bool IsDodging => _isActing && _kind == ActionKind.Gesture && IsDash && _ability.DashDirection == DashDirection.Movement;
@@ -171,8 +177,9 @@ namespace Arena.Gameplay
 
             _spine.Pitch = Mathf.Lerp(pose.Pitch, _spine.Pitch, Mathf.Exp(-PitchSharpness * deltaSeconds));
             // In a roll the chest follows the body.
-            _spineWeight = Mathf.MoveTowards(_spineWeight, IsDodging ? 0f : 1f, deltaSeconds / ActionBlendSeconds);
-            _model.localRotation = Quaternion.AngleAxis(_lean.magnitude, _lean) * Quaternion.Euler(0f, _legTurn, 0f);
+            _flipSecondsLeft = Mathf.Max(0f, _flipSecondsLeft - deltaSeconds);
+            _spineWeight = Mathf.MoveTowards(_spineWeight, IsDodging || _flipSecondsLeft > 0f ? 0f : 1f, deltaSeconds / ActionBlendSeconds);
+            _model.localRotation = FlipRotation() * Quaternion.AngleAxis(_lean.magnitude, _lean) * Quaternion.Euler(0f, _legTurn, 0f);
             _depthMeters = pose.DepthMeters;
             PlaceModel();
         }
@@ -209,12 +216,27 @@ namespace Arena.Gameplay
             _layers.SetSpeed(0d);
         }
 
+        public void Flip(Vector3 velocity)
+        {
+            if (_isDead) return;
+            Vector3 local = transform.InverseTransformDirection(velocity);
+            local.y = 0f;
+            _flipAxis = Vector3.Cross(Vector3.up, local.sqrMagnitude > 0.01f ? local.normalized : Vector3.forward);
+            _flipSecondsLeft = FlipSeconds;
+        }
+
+        private Quaternion FlipRotation() =>
+            _flipSecondsLeft > 0f
+                ? Quaternion.AngleAxis(360f * Mathf.SmoothStep(0f, 1f, 1f - _flipSecondsLeft / FlipSeconds), _flipAxis)
+                : Quaternion.identity;
+
         public void Celebrate() => Begin(ActionKind.Victory, motion.Victory, 1f);
 
         public void Die(float metersAboveGround)
         {
             Unfreeze();
             _recoil = Vector3.zero;
+            _flipSecondsLeft = 0f;
             _isDead = true;
             _fallMeters = metersAboveGround;
             Begin(ActionKind.Death, DeathClip(), 1f);
@@ -258,7 +280,11 @@ namespace Arena.Gameplay
             PlaceModel();
         }
 
-        private void PlaceModel() => _model.localPosition = _recoil + Vector3.down * _depthMeters;
+        private void PlaceModel()
+        {
+            Vector3 pivot = Vector3.up * FlipPivotMeters;
+            _model.localPosition = _recoil + Vector3.down * _depthMeters + pivot - FlipRotation() * pivot;
+        }
 
         private void Unfreeze()
         {

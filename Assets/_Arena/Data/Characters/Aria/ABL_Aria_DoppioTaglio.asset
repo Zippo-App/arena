@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Aria_DoppioTaglio
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: aria.doppio_taglio
+  displayName: Doppio Taglio
+  dataVersion: 1
+  input: 3
+  description: "Tre fendenti da 35 danni che rimbalzano tra nemici vicini, fino a 2 volte ciascuno."
+  windupSeconds: 0.15
+  recoverySeconds: 0.4
+  delivery: 2
+  damage: 35
+  rangeMeters: 20
+  radiusMeters: 0.5
+  metersPerSecond: 40
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 0
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 0
+  lengthMeters: 0
+  coneDegrees: 0
+  heightMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 2
+  bounceMeters: 6
+  salvo:
+    count: 3
+    secondsBetween: 0.12
+    spreadDegrees: 0
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
+  effectPrefab: {fileID: 100, guid: 4a8351f66f4c5ed0578097a03e8ff55a, type: 3}
+  impactPrefab: {fileID: 100, guid: 5517869401f44478d3b1a7e621d61ef1, type: 3}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs:
+  - {fileID: 100, guid: 4a8351f66f4c5ed0578097a03e8ff55a, type: 3}
+  - {fileID: 100, guid: 5517869401f44478d3b1a7e621d61ef1, type: 3}
+  - {fileID: 100, guid: 4a8351f66f4c5ed0578097a03e8ff55a, type: 3}
+  - {fileID: 100, guid: 5517869401f44478d3b1a7e621d61ef1, type: 3}
+  icon: {fileID: 21300000, guid: 6ab27109362ed28bfc564c4454d8aa58, type: 3}
+  preview: {fileID: 32900000, guid: 880d415cbcf2bb8645b5df0a4585dc43, type: 3}

@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Acqua_Tsunami
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: acqua.tsunami
+  displayName: Tsunami
+  dataVersion: 1
+  input: 5
+  description: "Un'onda larga 10 m avanza lungo la linea di mira: danneggia, trascina in avanti i nemici e applica 1 Bagnato. Muri e pilastri la fermano."
+  windupSeconds: 0.5
+  recoverySeconds: 0.5
+  delivery: 6
+  damage: 250
+  rangeMeters: 24
+  radiusMeters: 1.5
+  metersPerSecond: 14
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 8
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 1
+  lengthMeters: 10
+  coneDegrees: 0
+  heightMeters: 3
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+    healPercent: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  attached:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    stuns: 0
+    linksToUser: 0
+    prefab: {fileID: 0}
+    endPrefab: {fileID: 0}
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 100, guid: d922688f0725bc5db4f45989627725f1, type: 3}
+  effectPrefab: {fileID: 100, guid: 6c60faa344dc92fd241b5e35302d03d6, type: 3}
+  impactPrefab: {fileID: 0}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: 2507457aa4441d361c7c21ea4786cff8, type: 3}
+  preview: {fileID: 32900000, guid: 6418335fbd4cdacfbbaabe0e325d8310, type: 3}

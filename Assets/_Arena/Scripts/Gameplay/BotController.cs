@@ -25,6 +25,8 @@ namespace Arena.Gameplay
         private readonly BotData _data;
         private readonly IReadOnlyList<ComboDefinition> _combos;
         private readonly AbilityData _utility;
+        /// <summary>Zero when the heavy attack goes as far as the arena.</summary>
+        private readonly float _heavyReach;
         private readonly Vector2 _engagementRange;
         private IReadOnlyList<CombatInput> _sequence;
         private int _nextInput;
@@ -34,15 +36,19 @@ namespace Arena.Gameplay
         private Vector3 _aimError;
 
         public BotController(
-            FighterBody body, IReadOnlyList<FighterBody> bodies, AbilityData utility, BotData data,
+            FighterBody body, IReadOnlyList<FighterBody> bodies, CharacterData character, BotData data,
             IReadOnlyList<ComboDefinition> combos, Vector2 engagementRange)
         {
             _body = body;
             _bodies = bodies;
             _data = data;
             _combos = combos;
-            _utility = utility;
-            _engagementRange = engagementRange;
+            _utility = character.GetAbility(CombatInput.Utility);
+            AbilityData heavy = character.GetAbility(CombatInput.Heavy);
+            _heavyReach = heavy.Shape == AreaShape.Cone ? heavy.RangeMeters : 0f;
+            // Who has a short heavy attack fights nearer.
+            _engagementRange = _heavyReach > 0f
+                ? new Vector2(Mathf.Min(engagementRange.x, _heavyReach * 0.5f), Mathf.Min(engagementRange.y, _heavyReach)) : engagementRange;
             Yaw = body.Transform.eulerAngles.y;
             _pauseSecondsLeft = RandomIn(data.PauseSeconds);
         }
@@ -125,7 +131,7 @@ namespace Arena.Gameplay
                         return;
                     }
                 }
-                ChooseSequence();
+                ChooseSequence(distance);
             }
             if (!fighter.TryUse(_sequence[_nextInput])) _nextInput = _sequence.Count;
             else _nextInput++;
@@ -135,14 +141,15 @@ namespace Arena.Gameplay
             _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
         }
 
-        /// <summary>What stays around the bot is wasted on a distant target.</summary>
+        /// <summary>What stays around the bot is wasted on a distant target, unless it heals.</summary>
         private static bool Reaches(AbilityData ability, float distance) =>
-            !ability.IsAroundUser || distance <= ability.RadiusMeters;
+            !ability.IsAroundUser || ability.Lingering.HealPercent > 0f || distance <= ability.RadiusMeters;
 
-        private void ChooseSequence()
+        private void ChooseSequence(float distance)
         {
+            bool heavyReaches = _heavyReach <= 0f || distance <= _heavyReach;
             List<ComboDefinition> usable = _combos
-                .Where(combo => !IsCautious || combo.Inputs.All(input => input == CombatInput.Light))
+                .Where(combo => (!IsCautious && heavyReaches) || combo.Inputs.All(input => input == CombatInput.Light))
                 .ToList();
             _sequence = usable.Count > 0 ? usable[Random.Range(0, usable.Count)].Inputs : new[] { CombatInput.Light };
             _nextInput = 0;

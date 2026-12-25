@@ -61,6 +61,7 @@ namespace Arena.App
             character.AllAbilities
                 .SelectMany(ability => ability.AllPrefabs.Append(_gameplayAssets.EffectOf(ability)))
                 .Append(character.StatusEffect == null ? null : character.StatusEffect.VfxPrefab)
+                .Append(character.StunEffect == null ? null : character.StunEffect.VfxPrefab)
                 .Where(prefab => prefab != null)
                 .Prepend(_gameplayAssets.ModelOf(character));
     }

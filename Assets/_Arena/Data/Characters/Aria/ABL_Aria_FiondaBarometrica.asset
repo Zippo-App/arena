@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Aria_FiondaBarometrica
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: aria.fionda_barometrica
+  displayName: Fionda Barometrica
+  dataVersion: 1
+  input: 3
+  description: "Un colpo d'aria compressa che solleva in alto il nemico colpito."
+  windupSeconds: 0.25
+  recoverySeconds: 0.45
+  delivery: 2
+  damage: 110
+  rangeMeters: 24
+  radiusMeters: 0.35
+  metersPerSecond: 45
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 5
+    airborneDamage: 0
+  shape: 0
+  lengthMeters: 0
+  coneDegrees: 0
+  heightMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 100, guid: 1a2d19013a339aaa10ca40d5bb0675e0, type: 3}
+  effectPrefab: {fileID: 100, guid: fb6037e2d450c864c08950334b9a61b9, type: 3}
+  impactPrefab: {fileID: 100, guid: 4c0a721265127cbcfcbaee548322a657, type: 3}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: a27a59ca0d0b9588e9ceadcf4d82a290, type: 3}
+  preview: {fileID: 32900000, guid: f66a08e5e3a61fa0f30c9a7e9116e1c1, type: 3}

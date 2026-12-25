@@ -32,16 +32,20 @@ namespace Arena.Combat
         public float MoveSpeedMultiplier =>
             _entries.Aggregate(1f, (speed, entry) => speed * SpeedMultiplier(entry.Data, entry.Stacks));
 
-        public static float SpeedMultiplier(StatusEffectData status, int stacks) => 1f - status.SlowPercent * stacks / 100f;
+        public bool IsStunned => _entries.Any(entry => entry.Data.Stuns);
+
+        public static float SpeedMultiplier(StatusEffectData status, int stacks) => status.Stuns ? 0f : 1f - status.SlowPercent * stacks / 100f;
 
         public void Add(StatusEffectData status, int stacks, string sourceId)
         {
             Entry entry = _entries.Find(candidate => candidate.Data == status);
             if (entry == null) _entries.Add(entry = new Entry { Data = status, SecondsToDamage = SecondsBetweenDamage });
-            entry.Stacks = Math.Min(status.MaxStacks, entry.Stacks + stacks);
+            int before = entry.Stacks;
+            entry.Stacks = Math.Min(status.MaxStacks, before + stacks);
             entry.SecondsLeft = status.DurationSeconds;
             entry.SourceId = sourceId;
-            RefreshStacks();
+            // Some effects are renewed at every frame.
+            if (entry.Stacks != before) RefreshStacks();
         }
 
         /// <summary>Removes the effect and returns how many stacks there were.</summary>

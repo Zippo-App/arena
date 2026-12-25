@@ -60,6 +60,15 @@ namespace Arena.Combat
             return false;
         }
 
+        /// <summary>The fighter is free again. True when a move was cut before its release.</summary>
+        public bool Interrupt()
+        {
+            bool wasWindup = _phase == Phase.Windup;
+            _phase = Phase.Idle;
+            _buffered = null;
+            return wasWindup;
+        }
+
         public void Tick(float deltaSeconds)
         {
             TickPhase(deltaSeconds);

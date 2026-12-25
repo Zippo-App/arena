@@ -27,6 +27,8 @@ namespace Arena.Gameplay
             public Vector3 Position;
             public float RadiusMeters;
             public float SecondsLeft;
+            /// <summary>Null for a mark that has no front.</summary>
+            public Quaternion? Rotation;
             public GameObject Prefab;
             public GameObject Visual;
             /// <summary>Shared by the marks of a trail, which acts once. Null for a mark that acts as long as somebody is on it.</summary>
@@ -63,10 +65,9 @@ namespace Arena.Gameplay
             _onStepped = onStepped;
         }
 
-        /// <summary>The status of the owner stays in this place. The position is already on the ground.</summary>
-        public void Leave(FighterBody owner, int stacks, Vector3 position)
+        /// <summary>The status stays in this place and acts on the enemies of the owner. The position is already on the ground.</summary>
+        public void Leave(FighterBody owner, StatusEffectData status, int stacks, Vector3 position)
         {
-            StatusEffectData status = _statusOf(owner);
             Add(new Mark
             {
                 Owner = owner,
@@ -91,7 +92,8 @@ namespace Arena.Gameplay
                 SecondsLeft = ability.RangeMeters / ability.MetersPerSecond + TrailExtraSeconds
             };
             _trails.Add(trail);
-            Drop(trail, trail.LastPosition);
+            // Where the dash goes is known only after the first step.
+            if (!ability.Trail.FollowsDash) Drop(trail, trail.LastPosition, Vector3.zero);
         }
 
         public void Tick(float deltaSeconds)
@@ -129,12 +131,12 @@ namespace Arena.Gameplay
                 trail.LastPosition.y = trail.Owner.Transform.position.y;
                 trail.MetersLeft -= spacing;
                 toOwner -= step;
-                Drop(trail, trail.LastPosition);
+                Drop(trail, trail.LastPosition, step);
             }
             return trail.SecondsLeft <= 0f || trail.MetersLeft < spacing || !trail.Owner.Fighter.IsAlive;
         }
 
-        private void Drop(Trail trail, Vector3 position)
+        private void Drop(Trail trail, Vector3 position, Vector3 step)
         {
             DashTrail data = trail.Ability.Trail;
             Add(new Mark
@@ -142,7 +144,8 @@ namespace Arena.Gameplay
                 Owner = trail.Owner,
                 Status = _statusOf(trail.Owner),
                 Stacks = trail.Ability.Target.StatusStacks,
-                Position = _onGround(position),
+                Position = data.FollowsDash ? position : _onGround(position),
+                Rotation = data.FollowsDash ? Quaternion.LookRotation(step) : (Quaternion?)null,
                 RadiusMeters = data.RadiusMeters,
                 SecondsLeft = data.Seconds,
                 Prefab = data.Prefab,
@@ -156,7 +159,7 @@ namespace Arena.Gameplay
             if (mark.Prefab == null) return;
             _layer = (_layer + 1) % Layers;
             // Turned at random, so marks in a row do not look like copies.
-            Quaternion turn = Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f);
+            Quaternion turn = mark.Rotation ?? Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f);
             mark.Visual = _effects.Take(mark.Prefab, mark.Position + Vector3.up * (_layer * LayerHeight), turn);
             mark.Visual.transform.localScale = new Vector3(mark.RadiusMeters * 2f, 1f, mark.RadiusMeters * 2f);
         }

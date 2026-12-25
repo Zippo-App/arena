@@ -98,6 +98,8 @@ namespace Arena.Tests
 
         [TestCase("terra", 1150)]
         [TestCase("fuoco", 950)]
+        [TestCase("aria", 900)]
+        [TestCase("acqua", 900)]
         public void Characters_MatchSpec(string id, float health)
         {
             Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
@@ -114,6 +116,13 @@ namespace Arena.Tests
         [TestCase("fuoco", CombatInput.Signature, 65)]
         [TestCase("fuoco", CombatInput.Utility, 50)]
         [TestCase("fuoco", CombatInput.Ultimate, 100)]
+        [TestCase("aria", CombatInput.Light, 28)]
+        [TestCase("aria", CombatInput.Heavy, 60)]
+        [TestCase("aria", CombatInput.Signature, 80)]
+        [TestCase("acqua", CombatInput.Light, 30)]
+        [TestCase("acqua", CombatInput.Heavy, 65)]
+        [TestCase("acqua", CombatInput.Signature, 70)]
+        [TestCase("acqua", CombatInput.Ultimate, 250)]
         public void Damage_MatchesSpec(string id, CombatInput input, float damage)
         {
             Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
@@ -126,6 +135,10 @@ namespace Arena.Tests
         [TestCase("fuoco", "fuoco.combustione", 120)]
         [TestCase("fuoco", "fuoco.muro_di_fuoco", 80)]
         [TestCase("fuoco", "fuoco.vampa_di_ritorno", 70)]
+        [TestCase("aria", "aria.doppio_taglio", 105)]
+        [TestCase("aria", "aria.fionda_barometrica", 110)]
+        [TestCase("aria", "aria.occhio_del_ciclone", 70)]
+        [TestCase("acqua", "acqua.risacca", 110)]
         public void ComboAbilities_MatchSpec(string id, string ability, float damageOfAllShots)
         {
             Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));

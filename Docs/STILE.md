@@ -50,7 +50,22 @@ Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e co
 - Contorno a inchiostro anche su fuoco e fumo
 - Movimenti secchi: niente rimbalzi, niente elastico. Alla fine si sgretolano, non rimpiccioliscono e basta.
 - Un elemento nuovo parte da un materiale riconoscibile, non da un colore.
+- Il vento è fatto di fili bianchi che corrono e si strappano, con polvere e foglie secche. La tabella che lo distingue dall'acqua è nello [Step 11](STEP_11.md).
+- L'acqua è una massa chiusa e lucida: rete di luce che scorre, riflessi netti del sole, schiuma bianca, gocce e contorno a inchiostro. Non ha mai buchi, tranne la pelle di una bolla.
+- In `ArenaEffect.shader` il materiale si sceglie con `if`, mai con `?`: in HLSL `?` esegue tutti i rami, e i buchi di un materiale si aprono anche negli altri. L'acqua diventava nera, perché restava solo il contorno.
 - Shader `Arena/Effect`
+
+Ogni elemento ha il suo colore, su personaggio, effetti, icone e ritratto. Nessun altro può usarlo come colore principale:
+
+| Elemento | Colore |
+|---|---|
+| Terra | Arancio terroso e marrone |
+| Fuoco | Rosso e arancio acceso |
+| Aria | Bianco e grigio, con dettagli ocra |
+| Acqua | Azzurro e blu |
+| Fulmine (futuro) | Giallo |
+| Ombra (futuro) | Viola |
+| Veleno (futuro) | Verde |
 
 ## Luce e cielo
 

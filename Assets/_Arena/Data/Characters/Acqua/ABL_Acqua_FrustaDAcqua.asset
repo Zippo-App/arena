@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e48841971d95952f553654c26a1e21, type: 3}
+  m_Name: ABL_Acqua_FrustaDAcqua
+  m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
+  id: acqua.frusta_d_acqua
+  displayName: Frusta d'Acqua
+  dataVersion: 1
+  input: 2
+  description: "Un colpo di frusta largo, fino a 9,5 m, che danneggia tutti quelli davanti e applica 1 Bagnato. Gli ostacoli coprono."
+  windupSeconds: 0.25
+  recoverySeconds: 0.45
+  delivery: 3
+  damage: 65
+  rangeMeters: 9.5
+  radiusMeters: 0.6
+  metersPerSecond: 0
+  impactDelaySeconds: 0
+  target:
+    statusStacks: 1
+    damagePerConsumedStack: 0
+    pushMeters: 0
+    liftMeters: 0
+    airborneDamage: 0
+  shape: 5
+  lengthMeters: 0
+  coneDegrees: 45
+  heightMeters: 0
+  lingering:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    blockHeightMeters: 0
+    blockRadiusMeters: 0
+    destroysProjectiles: 0
+    leavesStatusOnce: 0
+    reflectsProjectiles: 0
+    pursuitMetersPerSecond: 0
+    ticksMoveTargets: 0
+    pullMetersPerSecond: 0
+    healPercent: 0
+  explosionRadiusMeters: 0
+  returns: 0
+  homingDegreesPerSecond: 0
+  bounces: 0
+  bounceMeters: 0
+  salvo:
+    count: 1
+    secondsBetween: 0
+    spreadDegrees: 0
+  attached:
+    seconds: 0
+    tickSeconds: 0
+    tickDamage: 0
+    finalDamage: 0
+    stuns: 0
+    linksToUser: 0
+    prefab: {fileID: 0}
+    endPrefab: {fileID: 0}
+  dashDirection: 0
+  isUnderground: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
+  effectPrefab: {fileID: 100, guid: 97596edaf848201f44c84dd4da13ee19, type: 3}
+  impactPrefab: {fileID: 100, guid: b3b126b5d25f8d268c22f3b15bdcb0ef, type: 3}
+  lingeringPrefab: {fileID: 0}
+  preloadPrefabs: []
+  icon: {fileID: 21300000, guid: 89776083a83427bc884585d74354cc98, type: 3}
+  preview: {fileID: 32900000, guid: 78b048b6a712427176584ac11f3f7589, type: 3}

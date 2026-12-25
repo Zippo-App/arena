@@ -34,6 +34,9 @@ namespace Arena.Gameplay
         /// <summary>Reacts to a hit that comes from the given horizontal direction. Only what is seen: the body does not move.</summary>
         void React(Vector3 direction, HitFeel feel, float flashStrength);
 
+        /// <summary>A somersault in the air, towards where the body moves.</summary>
+        void Flip(Vector3 velocity);
+
         /// <summary>The match is won.</summary>
         void Celebrate();
 

@@ -35,6 +35,10 @@ namespace Arena.Gameplay
         {
         }
 
+        public void Flip(Vector3 velocity)
+        {
+        }
+
         public void Celebrate()
         {
         }
