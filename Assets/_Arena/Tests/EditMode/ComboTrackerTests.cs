@@ -12,6 +12,7 @@ namespace Arena.Tests
     {
         private ComboTracker _tracker;
         private int _started;
+        private int _continued;
         private List<ComboDefinition> _completed;
         private List<bool> _missed;
 
@@ -20,10 +21,12 @@ namespace Arena.Tests
         {
             _tracker = new ComboTracker(AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset").Combos);
             _started = 0;
+            _continued = 0;
             _completed = new List<ComboDefinition>();
             _missed = new List<bool>();
             _tracker.Started += () => _started++;
-            _tracker.Completed += _completed.Add;
+            _tracker.Completed += (combo, isFirst) => _completed.Add(combo);
+            _tracker.Continued += () => _continued++;
             _tracker.Missed += _missed.Add;
         }
 
@@ -40,6 +43,34 @@ namespace Arena.Tests
             CollectionAssert.AreEqual(inputs.Select(Input), _completed.Single().Inputs);
             Assert.AreEqual(cancellable, _completed.Single().SignatureCancellable);
             Assert.IsEmpty(_missed);
+        }
+
+        [TestCase("LLL", 0)]
+        [TestCase("LLLL", 1)]
+        [TestCase("LLLLHL", 3)]
+        [TestCase("LLLLLLL", 4)]
+        public void HitsAfterACombo_ContinueIt_WhateverTheyAre(string inputs, int expected)
+        {
+            foreach (char input in inputs) Attack(input, true);
+            Assert.AreEqual(expected, _continued);
+        }
+
+        [Test]
+        public void MissAfterACombo_EndsTheStreak()
+        {
+            foreach (char input in "LLL") Attack(input, true);
+            Attack('L', false);
+            Attack('L', true);
+            Assert.AreEqual(0, _continued);
+        }
+
+        [Test]
+        public void PauseAfterACombo_EndsTheStreak()
+        {
+            foreach (char input in "LLL") Attack(input, true);
+            _tracker.Tick(2f);
+            Attack('L', true);
+            Assert.AreEqual(0, _continued);
         }
 
         [Test]

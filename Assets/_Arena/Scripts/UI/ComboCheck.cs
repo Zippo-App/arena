@@ -37,6 +37,8 @@ namespace Arena.UI
         /// <summary>Null until the combo is valid.</summary>
         public string ComboId { get; internal set; }
         public float FatiguePenalty { get; internal set; }
+        /// <summary>By the last hit.</summary>
+        public float FatigueRecovered { get; internal set; }
     }
 
     /// <summary>
@@ -77,6 +79,11 @@ namespace Arena.UI
             if (_attempts.Count > _capacity) _attempts.RemoveAt(_capacity);
         }
 
+        public void OnContinued(ComboContinued continued)
+        {
+            if (IsFollowed(continued.PlayerId) && Running != null) Running.FatigueRecovered = continued.FatigueRecovered;
+        }
+
         public void OnCompleted(ComboCompleted completed)
         {
             if (!IsFollowed(completed.PlayerId) || Running == null) return;
@@ -84,6 +91,7 @@ namespace Arena.UI
             ComboAttempt attempt = Running;
             attempt.Outcome = ComboOutcome.Valid;
             attempt.ComboId = combo.Id;
+            if (completed.FatigueRecovered > 0f) attempt.FatigueRecovered = completed.FatigueRecovered;
             attempt.Hits = combo.Inputs;
             attempt.Cancel = combo.SignatureCancellable ? CancelOutcome.Available : CancelOutcome.None;
         }

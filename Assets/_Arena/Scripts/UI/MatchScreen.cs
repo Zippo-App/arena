@@ -281,7 +281,13 @@ namespace Arena.UI
         {
             if (completed.PlayerId != _local.PlayerId) return;
             _combosCompleted++;
-            ShowMessage($"Combo valida: Fatica -{_catalog.Fatigue.ComboCompletionRecovery:0}");
+            if (completed.FatigueRecovered > 0f) ShowMessage($"Combo valida: Fatica -{completed.FatigueRecovered:0}");
+        }
+
+        public void OnComboContinued(ComboContinued continued)
+        {
+            if (continued.PlayerId != _local.PlayerId || continued.FatigueRecovered <= 0f) return;
+            ShowMessage($"Colpo consecutivo: Fatica -{continued.FatigueRecovered:0}");
         }
 
         public void OnComboMissed(ComboMissed missed)

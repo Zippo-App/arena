@@ -25,6 +25,7 @@ Si cambiano in `Data/Gameplay/CTL_Default`. Altezza e gravità del salto sono in
 | Regola | Valore |
 |---|---|
 | Combo | Parte se il primo colpo va a segno, valida con 3 su 3, recupera 15 Fatica |
+| Colpi dopo la combo | Ogni MS o MD a segno recupera 5 Fatica, anche quando completa un'altra combo. Un colpo a vuoto o più di 1,5 s tra due attacchi interrompono la serie: serve una nuova combo da 15 |
 | Chiusura con E | Solo dopo una combo valida che finisce con MS, entro 1 s, anche se nel frattempo riparte un MS o MD |
 | Salto | Nessun costo in Fatica, permesso anche in Burnout |
 | Finale MD a vuoto | 8 + 16 Fatica |

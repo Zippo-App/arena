@@ -22,17 +22,32 @@ namespace Arena.Core
         public string PlayerId { get; }
     }
 
-    /// <summary>All the hits landed.</summary>
+    /// <summary>A hit after a valid combo, without a pause. If it completes another combo, that event follows.</summary>
+    public readonly struct ComboContinued : IGameEvent
+    {
+        public ComboContinued(string playerId, float fatigueRecovered)
+        {
+            PlayerId = playerId;
+            FatigueRecovered = fatigueRecovered;
+        }
+
+        public string PlayerId { get; }
+        public float FatigueRecovered { get; }
+    }
+
+    /// <summary>All the hits landed. The recovery is zero when <see cref="ComboContinued"/> has already told it.</summary>
     public readonly struct ComboCompleted : IGameEvent
     {
-        public ComboCompleted(string playerId, string comboId)
+        public ComboCompleted(string playerId, string comboId, float fatigueRecovered)
         {
             PlayerId = playerId;
             ComboId = comboId;
+            FatigueRecovered = fatigueRecovered;
         }
 
         public string PlayerId { get; }
         public string ComboId { get; }
+        public float FatigueRecovered { get; }
     }
 
     /// <summary>The combo broke. The penalty is above zero only for a heavy finisher.</summary>

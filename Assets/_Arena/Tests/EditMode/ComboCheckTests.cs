@@ -34,9 +34,21 @@ namespace Arena.Tests
             _check = new ComboCheck(catalog.Combos, 3);
             _check.Follow(_fighter);
             events.Subscribe<ComboStarted>(_check.OnStarted);
+            events.Subscribe<ComboContinued>(_check.OnContinued);
             events.Subscribe<ComboCompleted>(_check.OnCompleted);
             events.Subscribe<ComboMissed>(_check.OnMissed);
             events.Subscribe<SignatureCancelUsed>(_check.OnCancelled);
+        }
+
+        [Test]
+        public void HitAfterACombo_ShowsItsOwnRecovery()
+        {
+            for (int hit = 0; hit < 3; hit++) Attack(CombatInput.Light, true);
+            Assert.AreEqual(15f, _check.Latest.FatigueRecovered);
+
+            Attack(CombatInput.Light, true);
+            Assert.AreEqual(ComboOutcome.Running, _check.Latest.Outcome);
+            Assert.AreEqual(5f, _check.Latest.FatigueRecovered);
         }
 
         [Test]
