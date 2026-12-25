@@ -33,6 +33,8 @@ namespace Arena.Gameplay
         [SerializeField, Min(0)] private float radius = 0.2f;
         [Tooltip("Restano indietro quando l'effetto si muove.")]
         [SerializeField] private bool leavesTrail;
+        [Tooltip("Puntano dove volano, come i fili di vento. Altrimenti sono girati a caso.")]
+        [SerializeField] private bool followsMotion;
 
         private ParticleSystem _particles;
 
@@ -50,7 +52,7 @@ namespace Arena.Gameplay
             main.startSpeed = new ParticleSystem.MinMaxCurve(metersPerSecond * 0.5f, metersPerSecond);
             main.startSize = new ParticleSystem.MinMaxCurve(sizeMeters.x, sizeMeters.y);
             main.startRotation3D = true;
-            var anyAngle = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            var anyAngle = new ParticleSystem.MinMaxCurve(0f, followsMotion ? 0f : Mathf.PI * 2f);
             main.startRotationX = anyAngle;
             main.startRotationY = anyAngle;
             main.startRotationZ = anyAngle;
@@ -77,7 +79,7 @@ namespace Arena.Gameplay
             view.renderMode = ParticleSystemRenderMode.Mesh;
             view.mesh = mesh;
             view.sharedMaterial = material;
-            view.alignment = ParticleSystemRenderSpace.Local;
+            view.alignment = followsMotion ? ParticleSystemRenderSpace.Velocity : ParticleSystemRenderSpace.Local;
         }
 
         private void OnEnable()

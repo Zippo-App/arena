@@ -1,5 +1,6 @@
 // Abilities. The shapes come from Tools/Blender/effetti.py, which explains colors and UVs.
 // Stone is lit and worn like the armor of the characters. Smoke and fire are torn by moving noise, with ink on the border.
+// Wind is made of threads that run along a band, with holes between them.
 Shader "Arena/Effect"
 {
     Properties
@@ -37,7 +38,7 @@ Shader "Arena/Effect"
         float4 positionOS : POSITION;
         float3 normalOS : NORMAL;
         half4 color : COLOR;
-        // Height from root to tip, and material: 0 solid, 0.5 smoke, 1 fire.
+        // Height from root to tip, and material: 0 solid, 0.5 smoke, 1 fire, from 2 wind.
         float2 uv : TEXCOORD0;
     };
 
@@ -139,6 +140,23 @@ Shader "Arena/Effect"
                 return lerp(smoke, fire, isFire);
             }
 
+            /// Threads of air. They run from the tail to the head, break and come back: nothing is closed or shiny, unlike water.
+            half3 Wind(Varyings input, half3 color, half3 light)
+            {
+                float along = input.uvAndFog.x;
+                float border = 1.0 - abs(input.color.a * 2.0 - 1.0);
+                float seed = round(input.uvAndFog.y * 64.0);
+                float run = along * (input.uvAndFog.y - 2.0) - _Time.y * 5.5;
+                float threads = ArenaNoise(float3(run * 0.9, input.color.a * 5.5, seed)) * 0.55
+                    + ArenaNoise(float3(run * 1.9, input.color.a * 19.0, seed + 9.0)) * 0.45;
+                float ends = smoothstep(0.0, 0.40, along) * (1.0 - smoothstep(0.80, 1.0, along));
+                float body = threads - 1.02 + 0.34 * smoothstep(0.0, 0.55, border) + 0.34 * ends - _Dissolve * 0.9;
+                clip(body);
+                // A soft ink, because hard lines would weigh it down.
+                half3 tone = color * lerp(light, half3(1, 1, 1), 0.55);
+                return body < 0.035 ? lerp(_OutlineColor.rgb, tone, 0.30) : body < 0.12 ? tone * 0.72 : body < 0.27 ? tone : lerp(tone, half3(1, 1, 1), 0.6) * 1.15;
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
@@ -147,7 +165,8 @@ Shader "Arena/Effect"
                 half3 ambient = ArenaAmbient(_ShadowTint.rgb, ArenaBounceTint(_ShadowTint.rgb), normal.y, 0);
                 half3 light = lerp(ambient, half3(1, 1, 1), lit) * sun.color + ArenaLamps(input.positionWS, normal) * 1.6h;
                 half3 color = SRGBToLinear(input.color.rgb) * _BaseColor.rgb;
-                half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, light) : Torn(input, color, light);
+                half3 result = input.uvAndFog.y < 0.25 ? Solid(input, color, light)
+                    : input.uvAndFog.y < 1.5 ? Torn(input, color, light) : Wind(input, color, light);
                 // Soft on the faces, stronger where the shape turns away.
                 half turned = 1.0h - abs(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
                 result = lerp(result, _HighlightColor.rgb, _Highlight * (0.06h + 0.20h * step(0.62h, turned)));
@@ -189,7 +208,7 @@ Shader "Arena/Effect"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                // Smoke and fire draw their own ink.
+                // Smoke, fire and wind draw their own ink.
                 clip(0.25 - input.metersOSAndKind.w);
                 ClipSolid(input.metersOSAndKind.xyz, _Dissolve);
                 return half4(MixFog(lerp(_OutlineColor.rgb, _HighlightColor.rgb, _Highlight), input.fog), 1);

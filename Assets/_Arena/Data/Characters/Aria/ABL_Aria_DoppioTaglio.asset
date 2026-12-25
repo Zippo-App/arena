@@ -59,7 +59,14 @@ MonoBehaviour:
     spreadDegrees: 0
   dashDirection: 0
   isUnderground: 0
-  isAerial: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
   effectPrefab: {fileID: 100, guid: 4a8351f66f4c5ed0578097a03e8ff55a, type: 3}
   impactPrefab: {fileID: 100, guid: 5517869401f44478d3b1a7e621d61ef1, type: 3}
   lingeringPrefab: {fileID: 0}
@@ -69,4 +76,4 @@ MonoBehaviour:
   - {fileID: 100, guid: 4a8351f66f4c5ed0578097a03e8ff55a, type: 3}
   - {fileID: 100, guid: 5517869401f44478d3b1a7e621d61ef1, type: 3}
   icon: {fileID: 21300000, guid: 6ab27109362ed28bfc564c4454d8aa58, type: 3}
-  preview: {fileID: 0}
+  preview: {fileID: 32900000, guid: 880d415cbcf2bb8645b5df0a4585dc43, type: 3}

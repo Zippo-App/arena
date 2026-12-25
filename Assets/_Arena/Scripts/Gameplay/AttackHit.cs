@@ -9,7 +9,7 @@ namespace Arena.Gameplay
         None,
         /// <summary>Pushed and lifted, as told by <see cref="TargetEffect"/>.</summary>
         Push,
-        /// <summary>It was in the air: thrown down.</summary>
+        /// <summary>It was already lifted: thrown down.</summary>
         Slam,
         /// <summary>Drawn to the center of the area as long as it lasts.</summary>
         Pull

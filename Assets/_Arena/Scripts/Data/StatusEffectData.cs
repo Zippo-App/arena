@@ -25,9 +25,9 @@ namespace Arena.Data
         [SerializeField, Range(0, 100)] private float slowPercent;
 
         [Header("In volo")]
-        [Tooltip("Lo ha chiunque sia sollevato o in volo, finché in partita c'è un personaggio con questo stato.")]
+        [Tooltip("Dura finché non si tocca terra. Lo riceve chi viene sollevato da un'abilità che lo lascia, e il personaggio stesso quando è in volo.")]
         [SerializeField] private bool marksAirborne;
-        [Tooltip("Percentuale di velocità di discesa persa dai nemici di quel personaggio.")]
+        [Tooltip("Percentuale di velocità di discesa persa da chi viene sollevato. Non vale per il personaggio stesso.")]
         [SerializeField, Range(0, 90)] private float fallSlowPercent;
 
         [Header("Aspetto")]

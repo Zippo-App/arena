@@ -37,10 +37,12 @@ namespace Arena.Gameplay
         private Vector3 _diveVelocity;
         /// <summary>A dash that stays at the same height.</summary>
         private bool _isGliding;
-        /// <summary>Decided when an aerial dash begins: at the end it jumps again.</summary>
-        private bool _jumpsAfterDash;
+        /// <summary>Decided when a dash begins in the air: at the end it jumps to this height.</summary>
+        private float _jumpAfterDashMeters;
         private float _secondsToFlip = float.PositiveInfinity;
         private bool _isSlammed;
+        /// <summary>How fast it falls until the ground: 1 is normal.</summary>
+        private float _fallMultiplier = 1f;
         private Vector3 _pullCenter;
         private float _pullMetersPerSecond;
         private float _pullRadius;
@@ -92,9 +94,6 @@ namespace Arena.Gameplay
             !IsUnderground && !Physics.Raycast(
                 Transform.position + Vector3.up * GroundSearchHeight, Vector3.down, GroundSearchHeight + AirborneMeters, Physics.AllLayers);
 
-        /// <summary>How fast it falls: 1 is normal.</summary>
-        public float FallMultiplier { get; set; } = 1f;
-
         public bool CanBeHitBy(FighterBody attacker) =>
             Fighter.IsAlive && !IsUnderground && Fighter.Team != attacker.Fighter.Team;
 
@@ -102,8 +101,9 @@ namespace Arena.Gameplay
         public void Play(AbilityData ability)
         {
             Animation?.Play(ability);
-            _jumpsAfterDash = ability.IsAerial && IsAirborne;
-            _secondsToFlip = _jumpsAfterDash ? ability.WindupSeconds + ability.RangeMeters / ability.MetersPerSecond : float.PositiveInfinity;
+            bool dashesInAir = ability.HasAirDash && IsAirborne;
+            _jumpAfterDashMeters = dashesInAir ? ability.AirJumpMeters : 0f;
+            _secondsToFlip = dashesInAir ? ability.WindupSeconds + ability.DashMeters(true) / ability.MetersPerSecond : float.PositiveInfinity;
             if (ability.IsUnderground)
                 _undergroundSeconds = _undergroundSecondsLeft = ability.WindupSeconds + ability.RangeMeters / ability.MetersPerSecond;
             if (ability.Delivery != AbilityDelivery.Dive) return;
@@ -146,15 +146,15 @@ namespace Arena.Gameplay
             if (_isGliding && isDashing) _verticalSpeed = 0f;
             if (_isGliding && _dashSecondsLeft <= 0f) EndGlide();
 
-            float vertical = _verticalSpeed < 0f && !_isSlammed ? _verticalSpeed * FallMultiplier : _verticalSpeed;
+            float vertical = _verticalSpeed < 0f && !_isSlammed ? _verticalSpeed * _fallMultiplier : _verticalSpeed;
             _collider.Move((horizontal + PullVelocity(deltaSeconds) + Vector3.up * vertical) * deltaSeconds);
         }
 
         private void EndGlide()
         {
             _isGliding = false;
-            if (_jumpsAfterDash) _liftSpeed = SpeedToReach(_movement.JumpHeightMeters);
-            _jumpsAfterDash = false;
+            if (_jumpAfterDashMeters > 0f) _liftSpeed = SpeedToReach(_jumpAfterDashMeters);
+            _jumpAfterDashMeters = 0f;
         }
 
         /// <summary>Added to the steps of the player, who can resist but not ignore it.</summary>
@@ -189,7 +189,11 @@ namespace Arena.Gameplay
                 _liftSpeed = 0f;
                 return speed;
             }
-            if (_collider.isGrounded) _isSlammed = false;
+            if (_collider.isGrounded)
+            {
+                _isSlammed = false;
+                _fallMultiplier = 1f;
+            }
             if (_isSlammed) return -SlamMetersPerSecond;
             if (_collider.isGrounded)
                 return Controller.WantsToJump ? SpeedToReach(_movement.JumpHeightMeters) : GroundedSpeed;
@@ -205,14 +209,14 @@ namespace Arena.Gameplay
             Vector3 direction = ability.DashDirection == DashDirection.Backward ? Transform.forward * -1f
                 : Controller.MoveDirection.sqrMagnitude > 0.01f ? Controller.MoveDirection.normalized
                 : Transform.forward;
-            bool jumps = _jumpsAfterDash;
-            MoveFast(direction, ability.RangeMeters, ability.MetersPerSecond);
-            _isGliding = ability.IsAerial;
-            _jumpsAfterDash = jumps;
+            float jumpMeters = _jumpAfterDashMeters;
+            MoveFast(direction, ability.DashMeters(jumpMeters > 0f), ability.MetersPerSecond);
+            _isGliding = jumpMeters > 0f;
+            _jumpAfterDashMeters = jumpMeters;
         }
 
-        /// <summary>Thrown by a hit. The direction is horizontal.</summary>
-        public void Push(Vector3 direction, float meters, float liftMeters)
+        /// <summary>Thrown by a hit. The direction is horizontal. With a fall multiplier it comes down more slowly, once.</summary>
+        public void Push(Vector3 direction, float meters, float liftMeters, float fallMultiplier = 1f)
         {
             // Nothing stops a leap or a dive.
             if (_leap != null || _diveVelocity != Vector3.zero) return;
@@ -221,6 +225,8 @@ namespace Arena.Gameplay
             StopGliding();
             _isSlammed = false;
             _liftSpeed = SpeedToReach(liftMeters);
+            // Another throw while it is still up does not take the slow fall away.
+            _fallMultiplier = Mathf.Min(_fallMultiplier, fallMultiplier);
         }
 
         /// <summary>Straight down, until the ground.</summary>
@@ -247,7 +253,7 @@ namespace Arena.Gameplay
         private void StopGliding()
         {
             _isGliding = false;
-            _jumpsAfterDash = false;
+            _jumpAfterDashMeters = 0f;
             _secondsToFlip = float.PositiveInfinity;
         }
 
@@ -288,7 +294,7 @@ namespace Arena.Gameplay
             _dashVelocity = direction * metersPerSecond;
             _dashSecondsLeft = meters / metersPerSecond;
             _isGliding = false;
-            _jumpsAfterDash = false;
+            _jumpAfterDashMeters = 0f;
         }
 
         /// <summary>For a body moved by another machine. Physics.SyncTransforms has to follow.</summary>
@@ -327,6 +333,7 @@ namespace Arena.Gameplay
             _undergroundSecondsLeft = 0f;
             _pullSecondsLeft = 0f;
             _isSlammed = false;
+            _fallMultiplier = 1f;
             StopGliding();
             _leap = null;
             EndDive();

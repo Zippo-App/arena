@@ -96,7 +96,7 @@ namespace Arena.Gameplay
                     OnRemoteMove(message);
                     break;
                 case MatchMessage.Push:
-                    LocalBody.Push(message.Vector(), message.Float(), message.Float());
+                    LocalBody.Push(message.Vector(), message.Float(), message.Float(), message.Float());
                     break;
                 case MatchMessage.Slam:
                     LocalBody.Slam();

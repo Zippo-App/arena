@@ -111,13 +111,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delaySeconds: 0
   growSeconds: 0.12
-  startScale: {x: 0, y: 0, z: 0}
+  startScale: {x: 0.3, y: 1, z: 0.3}
   overshoot: 0
   holdSeconds: 0
   shrinkSeconds: 0.25
   endScale: {x: 1, y: 1, z: 1}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: -160, z: 0}
+  degreesPerSecond: {x: 0, y: -200, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &107
@@ -167,11 +167,12 @@ MonoBehaviour:
   mesh: {fileID: 5412939517856212452, guid: 469f25756a1b99d1459c4f4704d33620, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 1
-  count: 14
+  count: 12
   lifeSeconds: 0.5
-  sizeMeters: {x: 0.04, y: 0.16}
+  sizeMeters: {x: 0.2, y: 0.5}
   metersPerSecond: 2
   gravity: -0.05
   coneDegrees: 8
-  radius: 0.4
+  radius: 0.45
   leavesTrail: 0
+  followsMotion: 1

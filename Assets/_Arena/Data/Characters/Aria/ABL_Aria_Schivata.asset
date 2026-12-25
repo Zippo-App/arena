@@ -16,14 +16,14 @@ MonoBehaviour:
   displayName: Schivata
   dataVersion: 1
   input: 0
-  description: "Scatto aereo di 6 m nella direzione di movimento. Se sei gi\xE0 In Aria, alla fine salti di nuovo con una capriola."
+  description: "Da terra uno scatto repentino di 6 m nella direzione di movimento. In volo lo scatto \xE8 di 4 m e finisce con un salto potenziato con capriola."
   windupSeconds: 0
-  recoverySeconds: 0.3
+  recoverySeconds: 0.25
   delivery: 1
   damage: 0
   rangeMeters: 6
   radiusMeters: 0
-  metersPerSecond: 22
+  metersPerSecond: 32
   impactDelaySeconds: 0
   target:
     statusStacks: 0
@@ -59,10 +59,25 @@ MonoBehaviour:
     spreadDegrees: 0
   dashDirection: 0
   isUnderground: 0
-  isAerial: 1
+  trail:
+    seconds: 0.5
+    radiusMeters: 0.8
+    prefab: {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+    followsDash: 1
+  airRangeMeters: 4
+  airJumpMeters: 2.4
+  chargePrefab: {fileID: 0}
   effectPrefab: {fileID: 0}
   impactPrefab: {fileID: 0}
   lingeringPrefab: {fileID: 0}
-  preloadPrefabs: []
+  preloadPrefabs:
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
+  - {fileID: 100, guid: a2a309cfac9f1dc5160ced6788bf06bf, type: 3}
   icon: {fileID: 21300000, guid: d0b5d194280a7e12d5d40fb8ecf8840f, type: 3}
-  preview: {fileID: 0}
+  preview: {fileID: 32900000, guid: 4eb40493096cefe522c8cc3b6c6862cb, type: 3}

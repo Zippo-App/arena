@@ -15,7 +15,7 @@ INK = '#120f16'
 
 STONE, SHADE, AMBER = '#c9c3b8', '#8d8a8c', '#f2a93b'
 FIRE, DEEP, HOT = '#f4552a', '#b52a1c', '#ffd35a'
-WIND, GUST, MIST = '#a8eef7', '#3d9fbb', '#eaf6f7'
+WIND, GUST, MIST = '#f6f1dc', '#c2ad7a', '#a4527f'  # ivory, dust and plum: blue belongs to water
 
 
 def flame(x, y, w, h, color, lean=0.0):
@@ -89,7 +89,8 @@ ICONS = {
                       line([(74, 112), (96, 112)], GUST, 7), line([(108, 112), (116, 112)], GUST, 7)],
     'Aria_Turbolenza': [('M18 112 C50 122 92 118 108 104', GUST, 8), ('M22 92 C46 104 92 98 100 82', WIND, 8), ('M36 72 C54 82 86 78 90 66', WIND, 8),
                         poly([(64, 4), (94, 38), (76, 38), (76, 62), (52, 62), (52, 38), (34, 38)], MIST)],
-    'Aria_Deviatore': [('M34 64 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z', WIND), ('M48 52 C54 40 68 36 78 40', MIST, 7), line([(8, 28), (34, 44)], GUST, 8), line([(34, 84), (8, 100)], GUST, 8), poly([(4, 104), (10, 84), (24, 104)], GUST)],
+    'Aria_Deviatore': [('M52 26 C82 16 108 36 110 64', WIND, 10), ('M108 84 C98 110 66 120 44 104', WIND, 10), ('M34 92 C28 78 28 62 34 50', GUST, 8), ('M60 46 C78 42 90 52 90 68', GUST, 7),
+                       line([(8, 20), (46, 66), (14, 98)], MIST, 9), poly([(2, 112), (6, 84), (28, 104)], MIST)],
     'Aria_Tornado': [('M12 22 C40 6 90 6 116 22 C92 40 36 40 12 22 Z', MIST), ('M24 46 C46 58 86 56 104 42', WIND, 10), ('M36 68 C54 78 82 76 94 64', GUST, 10), ('M48 88 C60 96 76 94 84 84', WIND, 10), ('M58 106 C64 110 70 110 74 104', GUST, 9)],
     'Aria_DoppioTaglio': [('M10 44 C34 10 80 6 116 22 C82 22 46 34 10 44 Z', GUST), ('M10 80 C34 46 80 42 116 58 C82 58 46 70 10 80 Z', WIND), ('M10 116 C34 82 80 78 116 94 C82 94 46 106 10 116 Z', MIST)],
     'Aria_FiondaBarometrica': [('M12 108 C60 118 96 92 92 46', WIND, 10), poly([(92, 4), (118, 46), (66, 46)], MIST), ('M12 84 C38 88 58 76 62 54', GUST, 8), ('M100 116 C108 108 112 98 112 88', GUST, 7)],

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arena.Combat;
 using Arena.Core;
 using Arena.Data;
@@ -628,6 +629,8 @@ namespace Arena.Gameplay
             // A status that stays on the ground is not given by the hit itself.
             if (attack.Status != null && attack.Status.IsOnGround) statusStacks = 0;
             HitMotion motion = MotionOf(attack, target, isTick);
+            // Only what lifts leaves the status of who flies: not the pull before the explosion, not the slam.
+            if (attack.Status != null && attack.Status.MarksAirborne && motion != HitMotion.Push) statusStacks = 0;
             if (motion == HitMotion.Slam) damage = attack.Ability.Target.AirborneDamage;
             _onHit(new AttackHit(
                 attack.Owner, target, attack.Ability, damage, direction, isTick, attack.Status, statusStacks, motion, attack.Position));
@@ -639,9 +642,13 @@ namespace Arena.Gameplay
             LingeringArea lingering = attack.Ability.Lingering;
             if (isTick) return lingering.TicksMoveTargets && effect.Moves ? HitMotion.Push : HitMotion.None;
             if (lingering.PullMetersPerSecond > 0f && !attack.IsEnding) return HitMotion.Pull;
-            if (effect.AirborneDamage > 0f && target.IsAirborne) return HitMotion.Slam;
+            if (effect.AirborneDamage > 0f && IsInAir(target, attack.Status)) return HitMotion.Slam;
             return effect.Moves ? HitMotion.Push : HitMotion.None;
         }
+
+        /// <summary>It has the status of who flies. One that has just landed can still have it for a moment.</summary>
+        private static bool IsInAir(FighterBody target, StatusEffectData status) =>
+            status != null && status.MarksAirborne && target.IsAirborne && target.Fighter.Statuses.Any(active => active.StatusId == status.Id);
 
         private StatusEffectData StatusOf(FighterBody owner) => _characterOf(owner).StatusEffect;
 

@@ -1,24 +1,26 @@
 # Step 11: Aria
 
-Terzo personaggio, 900 HP. Le meccaniche sono complete. L'aspetto è **provvisorio**, in attesa della nuova direzione artistica.
+Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto di pale di ventilatore, ed effetti di vento.
 
 ## Abilità
 
 | Tasto | Abilità | Danno | Come funziona |
 |---|---|---|---|
-| | **Corrente** | | Chi è sollevato o in volo è In Aria, Aria compresa. Vale anche per un salto normale. I nemici In Aria scendono più lenti del 20% |
-| Shift | Schivata | | Scatto di 6 m che resta alla stessa altezza. Se parte In Aria, alla fine c'è un secondo salto con capriola |
+| | **Corrente** | | Le abilità che **sollevano** lasciano il nemico In Aria, fino a terra: scende più lento del 40%. Aria lo è anche con un salto normale, ma scende a velocità piena |
+| Shift | Schivata | | Da terra scatto di 6 m. In volo scatto di 4 m che resta alla stessa altezza e finisce con un salto potenziato (2,4 m) con capriola |
 | MS | Attacco Base | 28 | Colpo d'aria veloce, 24 m |
 | MD | Attacco Pesante | 60 | Cono lungo 12 m, spinge di 1 m. Muri e pilastri coprono |
 | E | Turbolenza | 80 o 115 | Solleva. Chi è già In Aria viene schiantato a terra e subisce 115 |
 | F | Deviatore | | Per 1,5 s i proiettili di MS e MD nemici tornano a chi li ha lanciati, e gli fanno danno |
-| Q | Tornado | 55 ogni 0,5 s | Raggio 4 m, 2 secondi, insegue il nemico più vicino: 4 colpi, 220 danni se resta dentro |
+| Q | Tornado | 40 ogni 0,5 s | Raggio 4 m, 4 secondi, insegue il nemico più vicino: 8 colpi, 320 danni se resta dentro |
 | MS-MS-MS, E | Doppio Taglio | 35 × 3 | Ogni fendente rimbalza fino a 2 volte su un altro nemico entro 6 m |
 | MD-MD-MS, E | Fionda Barometrica | 110 | Lancia in alto di 5 m |
 | MD-MS-MS, E | Occhio del Ciclone | 70 + 95 | Vortice di 3 m, alto 1 m. Attira chi colpisce e dopo 2 secondi esplode e solleva |
 
 ## Come abbiamo letto il kit
 
+- **Sollevano** Turbolenza, Tornado e l'esplosione dell'Occhio del Ciclone. La Fionda Barometrica "lancia in alto": non lascia In Aria. Un nemico che salta da solo non è In Aria, quindi Turbolenza lo solleva e non lo schianta.
+- **Danni del Tornado**: Faglia Tettonica fa 300, Meteora 340 se si resta nel fuoco. Con 8 colpi da 40 il Tornado arriva a 320, ma solo a chi non ne esce.
 - **Proiettili semplici** sono quelli di MS e MD. Le abilità speciali e le strutture scagliate da Terra attraversano la bolla.
 - L'Occhio del Ciclone attira solo chi era dentro quando è comparso. L'esplosione colpisce chiunque sia nel raggio.
 - Nell'1v1 Doppio Taglio non ha su chi rimbalzare: ogni fendente colpisce una volta.
@@ -37,43 +39,55 @@ Terzo personaggio, 900 HP. Le meccaniche sono complete. L'aspetto è **provvisor
 | Altezza della Fionda | 5 m | `ABL_Aria_FiondaBarometrica` |
 | Forza con cui il vortice attira | 5 m/s | `ABL_Aria_OcchioDelCiclone` |
 
-La durata del Tornado nell'asset è 2,1 s, perché il quarto colpo arriva a 2 secondi esatti.
+La durata del Tornado nell'asset è 4,1 s, perché l'ottavo colpo arriva a 4 secondi esatti.
+
+## Vento, non acqua
+
+Quando arriverà il personaggio dell'acqua, i due non si devono confondere:
+
+| | Aria | Riservato all'acqua |
+|---|---|---|
+| Colori | Avorio, sabbia, antracite, prugna | Azzurro, blu, turchese |
+| Forma | Fili sottili che corrono, si strappano e lasciano buchi | Masse piene e continue |
+| Cosa trascina | Polvere, foglie | Gocce, schiuma |
+| Superficie | Opaca | Lucida, con riflessi |
+
+I fili sono un materiale nuovo di `ArenaEffect.shader`. Il test `Wind_IsNeverBlue` controlla che il colore di Aria resti fuori dal blu.
 
 ## Cosa è provvisorio
 
-- Il corpo è quello di Fuoco con altri colori. Anche il ritratto è quello di Fuoco ricolorato.
-- Le animazioni sono prese da Terra e Fuoco.
-- **Mancano i 9 video del Roster.** Al loro posto compare il messaggio di video mancante, e il test `EveryMoveOfTheRoster_HasItsOwnVideo` fallisce finché non ci sono. Conviene farli con l'aspetto definitivo.
-
-Effetti, icone e suoni sono nuovi e fatti per Aria.
+- Le animazioni sono ancora prese da Terra e Fuoco.
 
 ## Cose da sapere
 
-- Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 6.
+- Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 7.
 - `VFX_Aria.mat` è la polvere nell'aria dell'arena, non c'entra con il personaggio.
 
 ## Dove si trova
 
 | Cosa | Dove |
 |---|---|
-| Chi è In Aria e discesa lenta | `MatchRunner.TickAir`, `FighterBody.IsAirborne`, campi **In volo** di `STS_Aria_InAria` |
+| Chi è In Aria e discesa lenta | `HostMatch.TickAir`, campi **In volo** di `STS_Aria_InAria` |
 | Bolla, inseguimento, rimbalzi | `AttackSystem` |
 | Cono e altezza delle aree | `GroundShape` |
 | Schianto, attrazione, doppio salto | `FighterBody` |
-| Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_FormeAria_v001.blend` |
+| Aspetto | `Tools/Blender/aria.py`, `CHR_Aria_v001.blend` |
+| Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_FormeAria_v002.blend` |
+| Scia dello scatto | `GroundMarks`, campo **Follows Dash** della scia |
+| Fili che seguono il moto | `EffectParticles`, campo **Follows Motion** |
 | Suoni e icone | `Tools/Audio/suoni.py`, `Tools/UI/icone.py` |
 
 ## Verifiche già fatte fuori da Unity
 
-- Il codice di gioco compila su una versione ridotta delle funzioni di Unity. `EffectParticles`, l'interfaccia e l'editor non sono compresi e non sono cambiati.
-- 247 test superati su 248. Quello che fallisce è quello dei video.
+- Il codice di gioco compila su una versione ridotta delle funzioni di Unity. `EffectParticles` è cambiato (nuova opzione `followsMotion`) ma non è compreso, come l'interfaccia e l'editor: va controllato alla prima apertura in Unity.
+- Tutti i test superati, compresi quello dei video del Roster e il nuovo `Wind_IsNeverBlue`.
 - Partita simulata tra host e ospite: ogni abilità di Aria usata da entrambi i lati contro Terra e Fuoco, con gli stessi danni e senza scarti di posizione.
-- Forme degli effetti guardate in Blender. Nel gioco, in movimento e con lo shader vero, non sono ancora state viste.
+- Le nove abilità guardate in movimento in un visualizzatore esterno, con l'arena, il modello, i prefab e una copia dello shader del gioco. I video del Roster vengono da lì. In Unity non sono ancora state viste.
 
 ## Definition of Done
 
 - [ ] Nessun errore rosso in Console
-- [ ] **Arena > Valida dati**: 0 errori, avvisi solo per i video di Aria
-- [ ] **Test Runner > EditMode > Run All**: fallisce solo `EveryMoveOfTheRoster_HasItsOwnVideo`
+- [ ] **Arena > Valida dati**: 0 errori
+- [ ] **Test Runner > EditMode > Run All**: tutto verde
 - [ ] Ogni abilità di Aria provata nell'area di addestramento
 - [ ] Una partita online tra due computer con questa versione

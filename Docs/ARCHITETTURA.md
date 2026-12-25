@@ -79,7 +79,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 ### In aria
 
-- Uno stato con **Marks Airborne** va a chiunque sia in volo finché in partita è vivo un personaggio che lo ha. `MatchRunner.TickAir` lo controlla a ogni frame su ogni macchina, perché ognuno cade sulla propria. Lo stato lo assegna solo l'host.
+- Uno stato con **Marks Airborne** resta su chi è stato sollevato finché non tocca terra. Lo tiene solo l'host, in `HostMatch.TickAir`, che lo dà anche al suo proprietario quando è in volo. La discesa lenta viaggia con il messaggio `Push`, perché ognuno cade sulla propria macchina.
 - Ogni colpo dice cosa fa al corpo con `HitMotion`: spinta, schianto o attrazione. Se il bersaglio è un ospite, l'host gli manda `Push`, `Slam` o `Pull` e allarga il suo `MovementBudget`.
 - Un proiettile riflesso cambia proprietario. Per chi l'ha lanciato la combo conta un colpo mancato.
 

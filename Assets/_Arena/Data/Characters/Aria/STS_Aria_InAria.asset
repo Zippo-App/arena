@@ -15,7 +15,7 @@ MonoBehaviour:
   id: aria.in_aria
   displayName: Corrente
   dataVersion: 1
-  description: "Chi \xE8 sollevato o in volo \xE8 In Aria. I nemici In Aria scendono pi\xF9 lenti del 20%."
+  description: "Le abilit\xE0 che sollevano lasciano il nemico In Aria: scende pi\xF9 lento del 40%. Aria lo \xE8 anche con un salto normale, ma scende a velocit\xE0 piena."
   durationSeconds: 0.15
   maxStacks: 1
   groundSeconds: 0
@@ -24,6 +24,6 @@ MonoBehaviour:
   extraDamagePercent: 0
   slowPercent: 0
   marksAirborne: 1
-  fallSlowPercent: 20
+  fallSlowPercent: 40
   icon: {fileID: 0}
   vfxPrefab: {fileID: 100, guid: e2bbc01b0484eb99ff4370c782f19db4, type: 3}

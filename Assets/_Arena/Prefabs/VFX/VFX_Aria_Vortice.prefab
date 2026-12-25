@@ -255,11 +255,12 @@ MonoBehaviour:
   mesh: {fileID: 5412939517856212452, guid: 469f25756a1b99d1459c4f4704d33620, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 1
-  count: 18
-  lifeSeconds: 0.6
-  sizeMeters: {x: 0.05, y: 0.2}
-  metersPerSecond: 1.2
+  count: 16
+  lifeSeconds: 0.5
+  sizeMeters: {x: 0.25, y: 0.6}
+  metersPerSecond: 1.6
   gravity: -0.05
   coneDegrees: 10
-  radius: 0.45
+  radius: 0.4
   leavesTrail: 0
+  followsMotion: 1

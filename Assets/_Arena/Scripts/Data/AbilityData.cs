@@ -57,7 +57,7 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float pushMeters;
         [Tooltip("Altezza a cui il bersaglio viene sollevato.")]
         [SerializeField, Min(0)] private float liftMeters;
-        [Tooltip("Danno a chi è in volo, al posto di quello normale. Invece di essere sollevato viene schiantato a terra. Con 0 non fa differenza.")]
+        [Tooltip("Danno a chi è già In Aria, al posto di quello normale. Invece di essere sollevato viene schiantato a terra. Con 0 non fa differenza.")]
         [SerializeField, Min(0)] private float airborneDamage;
 
         public int StatusStacks => statusStacks;
@@ -136,10 +136,13 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float radiusMeters = 0.6f;
         [Tooltip("Largo 1 metro: ripetuto lungo il percorso.")]
         [SerializeField] private GameObject prefab;
+        [Tooltip("Resta all'altezza di chi scatta e guarda dove va. Altrimenti sta a terra, girato a caso.")]
+        [SerializeField] private bool followsDash;
 
         public float Seconds => seconds;
         public float RadiusMeters => radiusMeters;
         public GameObject Prefab => prefab;
+        public bool FollowsDash => followsDash;
         public bool Exists => seconds > 0f;
     }
 
@@ -213,8 +216,10 @@ namespace Arena.Data
         [SerializeField] private DashDirection dashDirection;
         [Tooltip("Passa sotto terra: durante lo scatto i colpi non lo raggiungono.")]
         [SerializeField] private bool isUnderground;
-        [Tooltip("Resta alla stessa altezza durante lo scatto. Se comincia in volo, alla fine salta di nuovo con una capriola.")]
-        [SerializeField] private bool isAerial;
+        [Tooltip("Metri dello scatto che comincia in volo. Resta alla stessa altezza e alla fine salta di nuovo con una capriola. Con 0 in volo è uguale a terra.")]
+        [SerializeField, Min(0)] private float airRangeMeters;
+        [Tooltip("Altezza del salto alla fine dello scatto in volo.")]
+        [SerializeField, Min(0)] private float airJumpMeters;
         [SerializeField] private DashTrail trail = new DashTrail();
 
         [Header("Picchiata")]
@@ -266,7 +271,10 @@ namespace Arena.Data
         public ClosingWallsShape ClosingWalls => closingWalls;
         public DashDirection DashDirection => dashDirection;
         public bool IsUnderground => isUnderground;
-        public bool IsAerial => isAerial;
+        public float AirJumpMeters => airJumpMeters;
+        /// <summary>A dash that starts in the air is another one, and ends with a jump.</summary>
+        public bool HasAirDash => airRangeMeters > 0f;
+        public float DashMeters(bool startsInAir) => startsInAir && HasAirDash ? airRangeMeters : rangeMeters;
         public DashTrail Trail => trail;
         public float LeapMeters => leapMeters;
         public float LeapSeconds => leapSeconds;

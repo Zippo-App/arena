@@ -26,7 +26,7 @@ MonoBehaviour:
   metersPerSecond: 0
   impactDelaySeconds: 0.35
   target:
-    statusStacks: 0
+    statusStacks: 1
     damagePerConsumedStack: 0
     pushMeters: 0
     liftMeters: 2.5
@@ -59,10 +59,17 @@ MonoBehaviour:
     spreadDegrees: 0
   dashDirection: 0
   isUnderground: 0
-  isAerial: 0
+  trail:
+    seconds: 0
+    radiusMeters: 0.6
+    prefab: {fileID: 0}
+    followsDash: 0
+  airRangeMeters: 0
+  airJumpMeters: 0
+  chargePrefab: {fileID: 0}
   effectPrefab: {fileID: 100, guid: 4b5d7beacbd5f76df7792ff2495a15cd, type: 3}
   impactPrefab: {fileID: 100, guid: 3a1ae222d20c0e7385579e4f2a02a99e, type: 3}
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 3b2de6a7914fbdea0c6a36c238b1a836, type: 3}
-  preview: {fileID: 0}
+  preview: {fileID: 32900000, guid: fd9ccb7b8a06e30a2aa2d325b5ac4eb6, type: 3}

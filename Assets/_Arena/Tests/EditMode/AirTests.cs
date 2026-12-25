@@ -1,4 +1,5 @@
 using System.Linq;
+using Arena.Combat;
 using Arena.Core;
 using Arena.Data;
 using Arena.Gameplay;
@@ -26,6 +27,16 @@ namespace Arena.Tests
             Physics.SyncTransforms();
         }
 
+        /// <summary>Blue is kept for water, so the two are never confused.</summary>
+        [Test]
+        public void Wind_IsNeverBlue()
+        {
+            Color color = Character("aria").Element.Color;
+
+            Assert.Greater(color.r, color.b);
+            Assert.Greater(color.g, color.b);
+        }
+
         [TestCase(0f, false)]
         [TestCase(0.3f, false)]
         [TestCase(1f, true)]
@@ -43,12 +54,62 @@ namespace Arena.Tests
             PlaceOnGround(10f);
             Raise(Enemy, 20f);
             Raise(Owner, 20f);
-            Enemy.FallMultiplier = 1f - Character("aria").StatusEffect.FallSlowPercent / 100f;
+            // Both are thrown up in the same way.
+            Enemy.Push(Vector3.forward, 0f, 0.001f, 1f - Character("aria").StatusEffect.FallSlowPercent / 100f);
+            Owner.Push(Vector3.forward, 0f, 0.001f);
 
+            Move(Enemy, 0.8f);
+            Move(Owner, 0.8f);
+
+            Assert.AreEqual(0.6f, (20f - Enemy.Transform.position.y) / (20f - Owner.Transform.position.y), 0.02f);
+        }
+
+        [Test]
+        public void SlowFall_EndsOnTheGround()
+        {
+            PlaceOnGround(10f);
+            Enemy.Push(Vector3.forward, 0f, 1f, 0.6f);
+            Move(Enemy, 2f);
+
+            Raise(Enemy, 20f);
+            Raise(Owner, 20f);
+            Enemy.Push(Vector3.forward, 0f, 0.001f);
+            Owner.Push(Vector3.forward, 0f, 0.001f);
             Move(Enemy, 0.6f);
             Move(Owner, 0.6f);
 
-            Assert.AreEqual(0.8f, (20f - Enemy.Transform.position.y) / (20f - Owner.Transform.position.y), 0.01f);
+            Assert.AreEqual(Owner.Transform.position.y, Enemy.Transform.position.y, 0.01f);
+        }
+
+        [TestCase("turbolenza", true)]
+        [TestCase("tornado", true)]
+        [TestCase("occhio_del_ciclone", true)]
+        [TestCase("fionda_barometrica", false)]
+        [TestCase("attacco_pesante", false)]
+        [TestCase("doppio_taglio", false)]
+        public void InAir_IsLeftOnlyByWhatLifts(string id, bool expected)
+        {
+            PlaceOnGround(8f);
+
+            Launch(Owner, Ability(id), expected ? new Vector3(1000f, 0f, 8f) : Enemy.Chest);
+            Wait(5f);
+
+            Assert.IsNotEmpty(Hits);
+            Assert.AreEqual(expected, Hits.Last().StatusStacks > 0);
+            Assert.IsTrue(Hits.All(hit => hit.StatusStacks == 0 || hit.Motion == HitMotion.Push), "attirare non solleva");
+        }
+
+        [Test]
+        public void Turbulence_OnAnOrdinaryJump_Lifts()
+        {
+            PlaceOnGround(10f);
+            Raise(Enemy, 1.2f);
+
+            Launch(Owner, Ability("turbolenza"), new Vector3(1000f, 0f, 10f));
+            Wait(1f);
+
+            Assert.AreEqual(80f, Hits.Single().Damage);
+            Assert.AreEqual(HitMotion.Push, Hits.Single().Motion);
         }
 
         [Test]
@@ -64,10 +125,11 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void Turbulence_SlamsWhoIsInTheAir()
+        public void Turbulence_SlamsWhoWasLifted()
         {
             PlaceOnGround(10f);
             Raise(Enemy, 2f);
+            ((Fighter)Enemy.Fighter).AddStatus(Character("aria").StatusEffect, 1, "a");
 
             Launch(Owner, Ability("turbolenza"), new Vector3(1000f, 0f, 10f));
             Wait(1f);
@@ -134,7 +196,7 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void Tornado_FollowsTheEnemyAndHitsFourTimes()
+        public void Tornado_FollowsTheEnemy()
         {
             PlaceOnGround(16f);
             AbilityData tornado = Ability("tornado");
@@ -144,21 +206,21 @@ namespace Arena.Tests
             GameObject visual = Shown.First().Visual;
             Wait(2f);
             Assert.Greater(visual.transform.position.z, 15f);
-            Wait(1f);
+            Wait(3f);
 
-            CollectionAssert.AreEqual(new[] { 55f, 55f, 55f }, Hits.Select(hit => hit.Damage), "il primo giro arriva troppo tardi");
+            CollectionAssert.AreEqual(Enumerable.Repeat(40f, 7), Hits.Select(hit => hit.Damage), "il primo giro arriva troppo tardi");
             Assert.IsTrue(Hits.All(hit => hit.Motion == HitMotion.Push));
         }
 
         [Test]
-        public void Tornado_OnTheEnemy_HitsEveryHalfSecond()
+        public void Tornado_OnTheEnemy_HitsEveryHalfSecondForFourSeconds()
         {
             PlaceOnGround(10f);
 
             Launch(Owner, Ability("tornado"), new Vector3(1000f, 0f, 10f));
-            Wait(4f);
+            Wait(6f);
 
-            CollectionAssert.AreEqual(new[] { 55f, 55f, 55f, 55f }, Hits.Select(hit => hit.Damage));
+            CollectionAssert.AreEqual(Enumerable.Repeat(40f, 8), Hits.Select(hit => hit.Damage));
         }
 
         [Test]
@@ -288,9 +350,9 @@ namespace Arena.Tests
             Assert.AreEqual(5f, top, 0.4f);
         }
 
-        [TestCase(0f, false)]
-        [TestCase(3f, true)]
-        public void Dodge_JumpsAgainOnlyInTheAir(float height, bool jumps)
+        [TestCase(0f, 6f, 0f)]
+        [TestCase(5f, 4f, 2.4f)]
+        public void Dodge_InTheAirIsShorterAndEndsWithAHighJump(float height, float meters, float jumpMeters)
         {
             PlaceOnGround(30f);
             AbilityData dodge = Ability("schivata");
@@ -298,12 +360,17 @@ namespace Arena.Tests
 
             Owner.Play(dodge);
             Owner.Dash(dodge);
-            Move(Owner, dodge.RangeMeters / dodge.MetersPerSecond + 0.02f);
-            Assert.AreEqual(6f, Owner.Transform.position.z, 0.6f);
-            float after = Owner.Transform.position.y;
-            Move(Owner, 0.2f);
+            Move(Owner, dodge.DashMeters(height > 0f) / dodge.MetersPerSecond + 0.02f);
+            Assert.AreEqual(meters, Owner.Transform.position.z, 0.7f);
+            Assert.AreEqual(height, Owner.Transform.position.y, 0.6f, "lo scatto resta alla stessa altezza");
+            float top = 0f;
+            for (int i = 0; i < 30; i++)
+            {
+                Move(Owner, 0.02f);
+                top = Mathf.Max(top, Owner.Transform.position.y);
+            }
 
-            Assert.AreEqual(jumps, Owner.Transform.position.y > after + 0.3f);
+            Assert.AreEqual(height + jumpMeters, top, 0.4f);
         }
     }
 }

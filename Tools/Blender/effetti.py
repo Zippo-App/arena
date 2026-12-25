@@ -2,14 +2,16 @@
 
 Meshes are 1 m wide and stand on the ground (z up, -y forward). The shader Arena/Effect reads:
   color      flat color; alpha 1 is light, 0 is lit by the sun
-  uv.y       what it is made of: 0 solid, 0.5 smoke, 1 fire
+  uv.y       what it is made of: 0 solid, 0.5 smoke, 1 fire, from 2 wind
   uv.x       solid: how much light comes out of the cracks; smoke and fire: 0 at the root, 1 at the tip
 For fire, alpha says where it burns to: 0 upwards, 1 backwards (projectiles).
+Wind is a band of threads that run along it. uv.x goes from its tail to its head, alpha from one border to the other,
+and uv.y - 2 is how many metres of threads there are. The part after the comma, in 64ths, makes each band different.
 
   blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
   blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 
-The shapes of Aria have their own file: same commands with VFX_FormeAria_v001.blend.
+The shapes of Aria have their own file: same commands with VFX_FormeAria_v002.blend.
 """
 import math
 import os
@@ -26,14 +28,16 @@ ARMOR = (.62, .34, .17)                                    # the orange plates o
 AMBER, INK = (1.0, .60, .16), (.07, .05, .08)
 FIRE, HOT, EMBER = (1.0, .36, .08), (1.0, .74, .36), (.80, .16, .06)
 DUST, SOOT = (.52, .50, .46), (.31, .28, .30)
-WIND, GUST, MIST = (.62, .93, .97), (.25, .66, .78), (.74, .84, .88)
-SOLID, SMOKE, BURN = 0.0, .5, 1.0
-AIR_SHAPES = {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'Wisp', 'Puff'}
+# Air has no colour of its own: ivory threads, and the dust and the leaves that it carries. Blue belongs to water.
+WIND, GUST, SAND = (.97, .96, .88), (.80, .82, .70), (.74, .69, .57)
+LEAVES = ((.47, .49, .25), (.62, .53, .24), (.46, .235, .375))
+SOLID, SMOKE, BURN, AIR = 0.0, .5, 1.0, 2.0
+AIR_SHAPES = {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'}
 
 
 class Shape:
     def __init__(self):
-        self.points, self.faces, self.colors, self.heights, self.kinds = [], [], [], [], []
+        self.points, self.faces, self.colors, self.heights, self.kinds, self.across = [], [], [], [], [], {}
 
     def add(self, points, faces, color, glow=0, kind=SOLID, height=0.0):
         """Height is one number, or one for each point."""
@@ -55,7 +59,8 @@ class Shape:
         uv = mesh.uv_layers.new(name='UVMap')
         for polygon, color, kind in zip(mesh.polygons, self.colors, self.kinds):
             for loop in polygon.loop_indices:
-                colors.data[loop].color_srgb = color
+                point = mesh.loops[loop].vertex_index
+                colors.data[loop].color_srgb = (*color[:3], self.across.get(point, color[3]))
                 uv.data[loop].uv = (self.heights[mesh.loops[loop].vertex_index], kind)
             polygon.use_smooth = kind != SOLID             # smoke and fire have no edges
         print(name, sum(len(p.vertices) - 2 for p in mesh.polygons), 'triangles')
@@ -467,131 +472,238 @@ m.build('Swirl')
 
 # ---------------------------------------------------------------- Aria
 
-def ribbon(shape, place, width, color, steps=14, glow=1, thin=.35, tall=1.0, ends=.5):
-    """A band of wind along a curve: place(t) for t from 0 to 1. Closed, so it looks the same from both sides."""
-    sides, points = 4, []
+def band(shape, q, place, width, color, metres, facing, steps=14, cup=.12, ends=.45):
+    """Wind along a curve: place(t), from the tail at 0 to the head at 1. Facing(t) is what the band shows its side to."""
+    kind = AIR + max(1, round(metres)) + q.randrange(1, 63) / 64
+    first, points, heights = len(shape.points), [], []
     for k in range(steps + 1):
         t = k / steps
         d = (Vector(place(min(1, t + .02))) - Vector(place(max(0, t - .02)))).normalized()
-        s = d.cross(Vector((0, 0, 1)))
-        s = s.normalized() if s.length > .05 else d.orthogonal().normalized()
-        u = d.cross(s).normalized()
-        w = width * max(.02, math.sin(math.pi * t) ** ends)
-        for j in range(sides):
-            b = j * TURN / sides
-            v = s * math.cos(b) * w * thin + u * math.sin(b) * w
-            points.append(Vector(place(t)) + Vector((v.x, v.y, v.z * tall)))
-    faces = [[k * sides + j, k * sides + (j + 1) % sides, (k + 1) * sides + (j + 1) % sides, (k + 1) * sides + j] for k in range(steps) for j in range(sides)]
-    shape.add(points, faces + [list(range(sides))[::-1], [steps * sides + j for j in range(sides)]], color, glow)
+        n = Vector(facing(t)).normalized()
+        s = d.cross(n).normalized()
+        w = width * max(.05, math.sin(math.pi * (.08 + .88 * t)) ** ends) / 2
+        for side in (-1, 0, 1):
+            points.append(Vector(place(t)) + s * side * w + n * (cup * w if side == 0 else 0))
+            heights.append(t)
+            shape.across[first + len(points) - 1] = (side + 1) / 2
+    shape.add(points, [[k * 3 + j, k * 3 + j + 1, (k + 1) * 3 + j + 1, (k + 1) * 3 + j] for k in range(steps) for j in range(2)], color, 0, kind, heights)
 
 
 def turning(a0, turns, radius, height):
-    """A curve that turns around the vertical. Radius and height are functions of t."""
-    return lambda t: (math.cos(a0 + turns * TURN * t) * radius(t), math.sin(a0 + turns * TURN * t) * radius(t), height(t))
+    """A curve that turns around the vertical, and what it faces. Radius and height are functions of t."""
+    place = lambda t: Vector((math.cos(a0 + turns * TURN * t) * radius(t), math.sin(a0 + turns * TURN * t) * radius(t), height(t)))
+    return place, lambda t: Vector((math.cos(a0 + turns * TURN * t), math.sin(a0 + turns * TURN * t), .15))
 
 
-m = Shape()                                                # punch of air: a cap in front, and wind that turns behind it
-for r0, y0, color in ((.40, -.30, WIND), (.27, -.44, GUST)):
-    for i in range(3):
-        a = i * TURN / 3 + (0 if color is WIND else 1)
-        ribbon(m, lambda t: (math.cos(a + 2.0 * t) * r0 * (1 - .45 * t), y0 + 1.15 * t * t, math.sin(a + 2.0 * t) * r0 * (1 - .45 * t)), .075, color, 10, 1, .5)
-ball(m, (0, -.22, 0), (.25, .30, .25), MIST, SMOKE, 2, None, 1)
+def screw(a0, turns, radius, y):
+    """The same around the direction of a projectile, that flies towards -y."""
+    place = lambda t: Vector((math.cos(a0 + turns * TURN * t) * radius(t), y(t), math.sin(a0 + turns * TURN * t) * radius(t)))
+    return place, lambda t: Vector((math.cos(a0 + turns * TURN * t), 0, math.sin(a0 + turns * TURN * t)))
+
+
+def leaf(shape, q, at, size):
+    """Bent along the middle, so it takes light on one half."""
+    turn = Matrix.Rotation(q.uniform(0, TURN), 3, 'X') @ Matrix.Rotation(q.uniform(0, TURN), 3, 'Z')
+    points = [(0, -.5, .06), (.20, -.10, .10), (.14, .22, .05), (0, .5, 0), (-.14, .22, .05), (-.20, -.10, .10), (0, 0, -.03)]
+    shape.add([Vector(at) + turn @ Vector(p) * size for p in points], [[i, (i + 1) % 6, 6] for i in range(6)], q.choice(LEAVES))
+
+
+def dust(shape, q, count, radius, size, height, lift=.10):
+    """Dust that the wind takes from the ground."""
+    for i in range(count):
+        a, r = (i + q.uniform(-.3, .3)) * TURN / count, radius * q.uniform(.85, 1.1)
+        ball(shape, (math.cos(a) * r, math.sin(a) * r, lift), (size, size, height * q.uniform(.7, 1.3)), SAND, SMOKE, 2, .5)
+
+
+m, q = Shape(), random.Random(81)                           # punch of air: pressed in front, open and torn behind
+for i in range(6):                                          # the cap, that closes in a point
+    a = i * TURN / 6
+    out = Vector((math.cos(a), 0, math.sin(a)))
+    band(m, q, lambda t: out * .44 * math.cos(t * math.pi / 2) ** .8 + Vector((0, .55 - 1.15 * math.sin(t * math.pi / 2), 0)), .42, WIND if i % 2 else GUST, 1, lambda t: out + Vector((0, -t, 0)), 9)
+for i in range(4):                                          # threads that turn around it and stay behind
+    place, facing = screw(i * TURN / 4 + .4, -.85, lambda t: .20 + .36 * math.sin(t * math.pi), lambda t: 2.1 - 2.4 * t)
+    band(m, q, place, .20, (WIND, GUST)[i % 2], 3, facing, 14)
+ball(m, (0, -.25, 0), (.20, .26, .20), WIND, SMOKE, 2, None, 1)
 m.build('AirBolt')
 
-m = Shape()                                                # sharp crescent, that flies forward
-def crescent(shape, wide, deep, at, width, color, glow=1, z=0.0, steps=18):
-    a = math.radians(74)
-    ribbon(shape, lambda t: (math.sin(-a + 2 * a * t) * wide, at - math.cos(-a + 2 * a * t) * deep, z), width, color, steps, glow, .35, 1, .7)
-crescent(m, .52, .44, .20, .10, WIND)
-crescent(m, .46, .30, .22, .06, GUST)
-crescent(m, .36, .16, .28, .035, WIND)
+m, q = Shape(), random.Random(82)                           # sharp crescent, that flies forward and tears behind
+def crescent(wide, deep, at, width, color, z=0.0, lean=0.0):
+    a = math.radians(78)
+    band(m, q, lambda t: (math.sin(-a + 2 * a * t) * wide, at - math.cos(-a + 2 * a * t) * deep, z), width, color, 2, lambda t: (0, lean, 1), 18, .2, .8)
+for k, (wide, deep, at, width) in enumerate(((.54, .48, .18, .22), (.50, .36, .28, .20), (.43, .26, .40, .16), (.33, .17, .52, .12))):
+    crescent(wide, deep, at, width, (WIND, GUST)[k % 2], .02 * k, .5 * (-1) ** k)
+crescent(.55, .47, .15, .26, WIND, 0, 3.0)
+for i in range(20):                                         # the edge that cuts: a thin solid line
+    a0, a1 = (math.radians(-74 + 148 * (i + k) / 20) for k in (0, 1))
+    w0, w1 = (.020 * math.cos(a) + .001 for a in (a0, a1))
+    p = [(math.sin(a) * r, .18 - math.cos(a) * (r - .06), z) for a, w in ((a0, w0), (a1, w1)) for r, z in ((.56, 0), (.56 - w * 2, w * .6), (.56 - w * 2, -w * .6))]
+    m.add(p, [[0, 3, 4, 1], [0, 2, 5, 3], [1, 4, 5, 2]], WIND, 1)
+for i in range(6):
+    x = -.40 + i * .16
+    band(m, q, lambda t: (x * (1 - .25 * t), .95 - .75 * t - .25 * math.cos(x * 3), .05 * (-1) ** i), .07, GUST, 1, lambda t: (0, 0, 1), 6)
 m.build('AirBlade')
 
-m, q = Shape(), random.Random(61)                           # slash in a cone: from the origin, 1 m long and 1 m wide at the end
-half = math.radians(28)
-for r, w, color, z in ((.34, .20, GUST, .9), (.58, .26, WIND, 1.1), (.80, .30, GUST, 1.0), (.97, .34, WIND, 1.15)):
-    # The width grows with the distance, like the ground it hits.
-    ribbon(m, lambda t: ((2 * t - 1) * .5 * r, -r * (1 - .16 * (2 * t - 1) ** 2), z + .22 * (2 * t - 1)), w, color, 16, 1, .10, 1, .6)
-for i in range(16):
-    x, y0 = q.uniform(-.46, .46), q.uniform(.15, .55)
-    y1, z = y0 + q.uniform(.18, .40), q.uniform(.25, 1.9)
-    sliver(m, (x * y0, -y0, z), (x * y1, -y1, z), .012, (WIND, GUST, MIST)[i % 3])
+m, q = Shape(), random.Random(83)                           # slash in a cone: from the origin, 1 m long and 1 m wide at the end
+for k, (r, w, z, tilt) in enumerate(((.30, .55, .95, .10), (.48, .75, 1.25, -.22), (.66, .85, .85, .30), (.84, 1.05, 1.20, -.12), (.98, 1.15, .90, .20))):
+    # The width grows with the distance, like the ground it hits. Each front passes the other way.
+    s = (-1) ** k
+    band(m, q, lambda t: (s * (2 * t - 1) * .52 * r, -r * (1 - .20 * (2 * t - 1) ** 2), z + tilt * (2 * t - 1)), w, (WIND, GUST)[k % 2], 3 + k, lambda t: (0, -1, 0), 16, .0, .7)
+for i in range(14):                                         # the push, that runs from the hand to the end
+    x, z0 = -.47 + .94 * (i + q.uniform(0, .9)) / 14, q.uniform(.25, 1.7)
+    y0, y1 = q.uniform(.05, .35), q.uniform(.75, 1.05)
+    band(m, q, lambda t: (x * (y0 + (y1 - y0) * t), -(y0 + (y1 - y0) * t), 1.1 + (z0 - 1.1) * (y0 + (y1 - y0) * t)), .11, (WIND, GUST, SAND)[i % 3], 5, lambda t: (0, 0, 1) if i % 2 else (1, 0, 0), 8)
+for i in range(7):                                          # dust on the ground, along the cone
+    y, x = q.uniform(.35, .95), q.uniform(-.4, .4)
+    ball(m, (x * y, -y, .10), (.032, .026, .20), SAND, SMOKE, 2, .5)
+for i in range(8):
+    y = q.uniform(.35, .95)
+    first = len(m.points)
+    leaf(m, q, (0, 0, 0), .16)
+    # The game makes the cone long and wide: here the leaves are pressed, so there they are right.
+    for n in range(first, len(m.points)):
+        v = m.points[n]
+        m.points[n] = (v[0] * .12 + q.uniform(-.0001, .0001) + (i / 7 - .5) * .9 * y, v[1] * .09 - y, v[2] + .4 + (i * .37) % 1.3)
 m.build('AirCone')
 
-m = Shape()                                                # signal on the ground: arcs that turn inwards
+m, q = Shape(), random.Random(84)                           # signal on the ground: a border and arms that turn, with ink below to read on pale stone
 for i in range(3):
     a = i * TURN / 3
-    arc(m, .482, .496, a, a + 1.6, WIND)
-    for k in range(9):                                      # a spiral, in short pieces
-        t0, t1 = k / 9, (k + 1) / 9
-        p = [(math.cos(a + t * 2.2) * (.44 - .34 * t + d), math.sin(a + t * 2.2) * (.44 - .34 * t + d)) for t, d in ((t0, -.010 * (1 - t0)), (t0, .012 * (1 - t0) + .001), (t1, .012 * (1 - t1) + .001), (t1, -.010 * (1 - t1)))]
-        flat(m, p, GUST, .015)
+    arc(m, .468, .5, a - .03, a + 1.63, INK, .010, None, 0)
+    arc(m, .476, .493, a, a + 1.6, WIND, .020)
+    for width, color, z, glow in ((.024, INK, .012, 0), (.012, WIND, .022, 1)):
+        for k in range(10):                                 # an arm, in short pieces
+            t0, t1 = k / 10, (k + 1) / 10
+            p = [(math.cos(a + t * 2.4) * (.44 - .32 * t + d), math.sin(a + t * 2.4) * (.44 - .32 * t + d)) for t, d in ((t0, -width * (1 - t0)), (t0, width * (1 - t0) + .001), (t1, width * (1 - t1) + .001), (t1, -width * (1 - t1)))]
+            flat(m, p, color, z, glow)
+for i in range(6):                                          # and a breath of air that already turns over it
+    place, facing = turning(i * TURN / 6, .30, lambda t: .47 - .12 * t, lambda t: .05 + .22 * t)
+    band(m, q, place, .16, (WIND, GUST)[i % 2], 2, facing, 8)
 m.build('AirRing')
 
-m, q = Shape(), random.Random(67)                           # current that rises, metres in height
-for i in range(6):
-    a, h = i * TURN / 6, q.uniform(2.4, 3.6)
-    ribbon(m, turning(a, q.uniform(.55, .8), lambda t: .44 - .20 * t, lambda t: h * t), .045, (WIND, GUST)[i % 2], 16, 1, .16, 4)
-for i in range(5):
-    a = i * TURN / 5 + .4
-    ball(m, (math.cos(a) * .34, math.sin(a) * .34, .14), (.10, .10, .24), MIST, SMOKE, 2, .5)
-for i in range(12):
-    a, r, z = q.uniform(0, TURN), q.uniform(.1, .42), q.uniform(.2, 2.6)
-    sliver(m, (math.cos(a) * r, math.sin(a) * r, z), (math.cos(a) * r, math.sin(a) * r, z + q.uniform(.5, 1.1)), .008, (WIND, MIST)[i % 2])
+m, q = Shape(), random.Random(85)                           # current that rises, metres in height
+for i in range(7):                                          # the wall
+    h = q.uniform(2.7, 3.9)
+    place, facing = turning(i * TURN / 7, q.uniform(.45, .7), lambda t: .46 - .16 * t + .10 * t * t, lambda t: h * t ** .9)
+    band(m, q, place, .42, (WIND, GUST)[i % 2], 5, facing, 16)
+for i in range(5):                                          # the jet in the middle
+    h = q.uniform(3.2, 4.3)
+    place, facing = turning(i * TURN / 5 + .3, .55, lambda t: .17 - .08 * t, lambda t: h * t)
+    band(m, q, place, .26, WIND, 6, facing, 12)
+dust(m, q, 11, .43, .075, .30)
+for i in range(11):
+    a, r = q.uniform(0, TURN), q.uniform(.15, .45)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.4, 3.2)), .13)
 m.build('Updraft')
 
-m, q = Shape(), random.Random(71)                           # tornado: a funnel, open enough to see who is inside
-funnel = lambda t: .13 + .37 * t ** 1.5
-for i in range(9):
-    z0 = i / 9
-    a, span = q.uniform(0, TURN), q.uniform(.22, .30)
-    ribbon(m, turning(a, q.uniform(.6, .85), lambda t: funnel(min(1, z0 + span * t)), lambda t: 6.2 * (z0 + span * t) + .15), .036, (WIND, GUST, MIST)[i % 3], 18, 1 if i % 3 < 2 else 0, .22, 7)
-for i in range(7):                                         # dust at the foot
-    a = i * TURN / 7
-    ball(m, (math.cos(a) * .20, math.sin(a) * .20, .20), (.075, .075, .34), MIST, SMOKE, 2, .5)
-for i in range(6):                                         # the wall of the cloud, torn by the shader
-    z = .7 + i * .95
-    r, a = funnel(z / 6.2), i * 2.4
-    ball(m, (math.cos(a) * r * .75, math.sin(a) * r * .75, z), (.06 + .05 * i / 5, .06 + .05 * i / 5, .42), MIST, SMOKE, 2, .35)
+m, q = Shape(), random.Random(86)                           # tornado: a funnel 7 m high, open enough to see who is inside
+def funnel(t):
+    return .085 + .10 * t + .32 * t ** 1.9
+for i in range(16):
+    z0 = (i // 2) / 8 * .86
+    span, sway = q.uniform(.12, .20), q.uniform(0, TURN)
+    place, facing = turning(i * 2.4, q.uniform(.55, .85), lambda t: funnel(z0 + span * t) * (1 + .05 * math.sin(sway + 5 * t)), lambda t: 7 * (z0 + span * t) + .10)
+    band(m, q, place, .42 + .55 * z0, (WIND, GUST, WIND, SAND)[i % 4], 5 + 8 * z0, facing, 18, .06)
+for i in range(6):                                          # its heart, darker and faster
+    z0 = i / 6 * .8
+    place, facing = turning(i * 1.9, 1.1, lambda t: funnel(z0 + .24 * t) * .52, lambda t: 7 * (z0 + .24 * t) + .1)
+    band(m, q, place, .34, SAND, 6, facing, 16)
+for i in range(5):                                          # the wind that it calls, low on the ground
+    place, facing = turning(i * TURN / 5, .42, lambda t: .50 - .30 * t, lambda t: .12 + .30 * t * t)
+    band(m, q, place, .30, (GUST, WIND)[i % 2], 5, facing, 12)
+dust(m, q, 9, .17, .052, .42, .22)
+dust(m, q, 11, .36, .036, .20, .10)
+for i in range(22):
+    t = q.uniform(.03, .95)
+    a, r = q.uniform(0, TURN), funnel(t) * q.uniform(.9, 1.15)
+    first = len(m.points)
+    leaf(m, q, (0, 0, 0), q.uniform(.28, .46))
+    for n in range(first, len(m.points)):                   # the game makes it 8 m wide
+        v = m.points[n]
+        m.points[n] = (v[0] / 8 + math.cos(a) * r, v[1] / 8 + math.sin(a) * r, v[2] + 7 * t)
 m.build('Tornado')
 
-m = Shape()                                                # bubble 1 m wide and 2.6 m high: only bands, so its user sees through
-for i in range(5):
-    tilt, a = .5 + .22 * i, i * TURN / 5
-    turn = Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(tilt, 3, 'X')
-    def around(t, turn=turn, i=i):
-        v = turn @ Vector((math.cos(TURN * .62 * t + i), math.sin(TURN * .62 * t + i), 0))
-        return (v.x * .5, v.y * .5, 1 + v.z * 1.4)
-    ribbon(m, around, .020, (WIND, GUST)[i % 2], 22, 1, .5, 3)
-arc(m, .470, .5, 0, TURN, WIND)
+m, q = Shape(), random.Random(87)                           # bubble 1 m wide and 2.6 m high: currents that turn around, with holes to see through
+for i in range(9):
+    turn = Matrix.Rotation(i * TURN / 9 * 2, 3, 'Z') @ Matrix.Rotation(.35 + 1.05 * (i % 3) / 2, 3, 'X')
+    def around(t, turn=turn, i=i, k=1.0):
+        v = turn @ Vector((math.cos(TURN * .55 * t + i), math.sin(TURN * .55 * t + i), 0)) * k
+        return Vector((v.x * .5, v.y * .5, 1 + v.z * 1.4))
+    band(m, q, around, .20 if i % 3 else .30, (WIND, GUST)[i % 2], 4, lambda t: around(t) - Vector((0, 0, 1)), 18)
+for i in range(4):
+    place, facing = turning(i * TURN / 4, .30, lambda t: .50 - .03 * t, lambda t: .04 + .20 * t)
+    band(m, q, place, .22, GUST, 2, facing, 10)
+for i in range(6):
+    v = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, .7))).normalized()
+    leaf(m, q, (v.x * .5, v.y * .5, 1 + v.z * 1.4), .06)
 m.build('AirBubble')
 
-m, q = Shape(), random.Random(73)                           # low whirlpool of air, 1 m high, that draws to the middle
-for i in range(5):
-    a = i * TURN / 5
-    ribbon(m, turning(a, .62, lambda t: .48 - .40 * t, lambda t: .10 + .80 * t ** 2), .022, (WIND, GUST)[i % 2], 16, 1, .5, 3)
-for i in range(6):
-    a = i * TURN / 6 + .3
-    ball(m, (math.cos(a) * .42, math.sin(a) * .42, .10), (.06, .06, .20), MIST, SMOKE, 2, .5)
-arc(m, .478, .492, 0, TURN, GUST)
+m, q = Shape(), random.Random(88)                           # low whirlpool, 1 m high, that draws to an empty middle: the eye
+for i in range(9):
+    high = q.uniform(.45, .95)
+    place, facing = turning(i * TURN / 9, q.uniform(.5, .7), lambda t: .50 - .36 * t, lambda t: .06 + high * t ** 1.6)
+    band(m, q, place, .24, (WIND, GUST, WIND, SAND)[i % 4], 5, facing, 16)
+for i in range(6):                                          # flat on the ground
+    place = turning(i * TURN / 6 + .3, .55, lambda t: .49 - .33 * t, lambda t: .05)[0]
+    band(m, q, place, .10, (GUST, WIND)[i % 2], 4, lambda t: (0, 0, 1), 14)
+arc(m, .122, .150, 0, TURN, INK, .012, None, 0)
+arc(m, .130, .142, 0, TURN, WIND, .030)
+dust(m, q, 11, .44, .036, .16, .08)
+for i in range(8):
+    a, r = q.uniform(0, TURN), q.uniform(.2, .48)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.15, .8)), .045)
 m.build('Whirl')
 
-m, q = Shape(), random.Random(79)                           # blast: a crown of air that opens, and a column in the middle
-for i in range(8):
-    a, h = i * TURN / 8, q.uniform(1.0, 1.7)
-    ribbon(m, turning(a, .16, lambda t: .16 + .34 * t, lambda t: h * math.sin(t * 2.2)), .030, (WIND, GUST)[i % 2], 10, 1, .35, 5)
-for i in range(7):
-    a = i * TURN / 7 + q.uniform(-.2, .2)
-    ball(m, (math.cos(a) * .36, math.sin(a) * .36, q.uniform(.3, .6)), (.10, .10, .40), MIST, SMOKE, 2, .4)
-arc(m, .44, .49, 0, TURN, WIND)
+m, q = Shape(), random.Random(89)                           # blast: the whirlpool opens at once, metres in height
+for i in range(12):
+    a, h, far = i * TURN / 12, q.uniform(1.4, 2.5), q.uniform(.40, .52)
+    place, facing = turning(a, .12, lambda t: .10 + (far - .10) * t, lambda t: .1 + h * math.sin(t * 1.9))
+    band(m, q, place, .34, (WIND, GUST)[i % 2], 4, facing, 10)
+for i in range(4):                                          # column in the middle
+    place, facing = turning(i * TURN / 4, .4, lambda t: .10 + .05 * t, lambda t: 3.4 * t)
+    band(m, q, place, .40, WIND, 5, facing, 12)
+for i in range(6):                                          # wave on the ground
+    place, facing = turning(i * TURN / 6, .22, lambda t: .50, lambda t: .16)
+    band(m, q, place, .34, GUST, 3, facing, 10)
+dust(m, q, 11, .40, .065, .34, .2)
+for i in range(9):
+    a, r = q.uniform(0, TURN), q.uniform(.25, .5)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.6, 2.4)), .08)
 m.build('AirBlast')
 
-burst('BurstAir', (WIND, GUST, MIST), 21, 1, 5, MIST, SMOKE)
+m, q = Shape(), random.Random(90)                           # where a hit lands: threads that open in every direction, no splinters
+for i in range(13):
+    d = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, 1))).normalized()
+    side, far = d.orthogonal().normalized(), q.uniform(.45, .68)
+    band(m, q, lambda t: d * (.08 + (far - .08) * t) + side * .16 * math.sin(t * 2.2), .13, (WIND, GUST)[i % 2], 1, lambda t: side, 7)
+for i in range(3):                                          # and a ring that opens
+    a = i * TURN / 3
+    band(m, q, lambda t: (math.cos(a + t * 2.3) * .44, 0, math.sin(a + t * 2.3) * .44), .16, WIND, 2, lambda t: (math.cos(a + t * 2.3), .8, math.sin(a + t * 2.3)), 10)
+ball(m, (0, 0, 0), (.26, .26, .26), SAND, SMOKE)
+m.build('BurstAir')
 
-m = Shape()                                                # around the feet of who is in the air
-for i in range(2):
-    ribbon(m, turning(i * TURN / 2, .62, lambda t: .30 + .16 * t, lambda t: -.05 + .30 * t), .030, (WIND, GUST)[i], 14, 1, .5, 1.4)
+m, q = Shape(), random.Random(91)                           # around who is in the air
+for i in range(4):
+    place, facing = turning(i * TURN / 4, .55, lambda t: .28 + .18 * t, lambda t: -.10 + .55 * t)
+    band(m, q, place, .15, (WIND, GUST)[i % 2], 2, facing, 12)
+for i in range(3):
+    leaf(m, q, (math.cos(i * 2.1) * .42, math.sin(i * 2.1) * .42, .1 + .15 * i), .07)
 m.build('AirAnklet')
+
+m, q = Shape(), random.Random(92)                           # air drawn to who prepares a move, 1 m around the chest
+for i in range(8):
+    turn = Matrix.Rotation(i * TURN / 8, 3, 'Z') @ Matrix.Rotation(q.uniform(-.7, .7), 3, 'X')
+    def drawn(t, turn=turn):
+        r = .62 - .40 * t
+        return turn @ Vector((math.cos(2.4 * t) * r, math.sin(2.4 * t) * r, 0))
+    band(m, q, drawn, .13, (WIND, GUST)[i % 2], 2, lambda t: turn @ Vector((0, 0, 1)) + drawn(t), 10)
+m.build('AirGather')
+
+m, q = Shape(), random.Random(93)                           # what a dash leaves: air that still runs that way, metres in height
+for i in range(7):
+    x, z = -.42 + .84 * ((i * .382) % 1), .25 + i * .24
+    bend = q.uniform(-.10, .10)
+    band(m, q, lambda t: (x + bend * math.sin(t * 3), 1.05 - 2.1 * t, z + .08 * math.sin(t * 4 + i)), .20, (WIND, GUST)[i % 2], 2, lambda t: (x, 0, .25), 8)
+m.build('AirDash')
 
 # ---------------------------------------------------------------- small pieces, thrown in many
 
@@ -605,9 +717,14 @@ m = Shape()
 sliver(m, (0, 0, -.5), (0, 0, .5), .10, AMBER)
 m.build('Spark')
 m = Shape()
-sliver(m, (0, 0, -.5), (0, 0, .5), .07, WIND)
+q = random.Random(5)                                        # a thread that flies forward: two bands, to be seen from every side
+for facing in ((0, 0, 1), (1, 0, 0)):
+    band(m, q, lambda t: (.07 * math.sin(t * 4), .5 - t, .05 * math.sin(t * 5)), .16, WIND, 1, lambda t: facing, 6)
 m.build('Wisp')
-for name, color in (('Smoke', SOOT), ('Dust', DUST), ('Puff', MIST)):
+m = Shape()
+leaf(m, random.Random(8), (0, 0, 0), 1)
+m.build('Leaf')
+for name, color in (('Smoke', SOOT), ('Dust', DUST), ('Puff', SAND)):
     m = Shape()
     ball(m, (0, 0, 0), (.5, .5, .5), color, SMOKE, 2)
     m.build(name)
