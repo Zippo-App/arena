@@ -59,7 +59,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 1. Un `FighterController` decide: `PlayerController` legge tastiera e mouse, `BotController` simula un avversario. `NetworkController` riporta i comandi di un giocatore remoto.
 2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
-3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area` o `Structure`.
+3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area`, `Structure` o `Dive`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
 5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
 
@@ -67,11 +67,14 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 
 - Un personaggio con `structureThrow` può scagliare i propri pilastri e muri. L'abilità collegata ha comando MD e `delivery` `Structure`.
 - Quando MD comincia, `AttackSystem.Grab` cerca la struttura sotto il mirino. Se c'è, alla fine della preparazione parte `structureThrow` al posto dell'attacco pesante. La Fatica e il posto nella combo sono quelli di MD.
+- Il lancio parte dalla struttura e va verso il punto guardato in quel momento.
+- Il mirino è una linea da `AimOrigin` ad `AimPoint`. Un ospite invia entrambi, così chi ospita trova la stessa struttura.
+
+### Segni a terra, serie e picchiate
+
 - Crepe e scie sono in `GroundMarks`: ogni macchina le disegna, ma solo l'host applica l'effetto (`OnStepped`). Uno stato con **Ground Seconds** maggiore di 0 resta a terra e non passa dal colpo.
 - Un'abilità con **Salvo** parte una volta sola e `SalvoQueue` lancia i colpi successivi. Agli ospiti ogni colpo arriva come un messaggio a sé.
 - Con `Dive` il salto comincia con la preparazione, in `FighterBody.Play`. Dove finisce la picchiata lo decide `AttackSystem` guardando solo le posizioni, perché il corpo di un ospite si muove sulla sua macchina.
-- Il lancio parte dalla struttura e va verso il punto guardato in quel momento.
-- Il mirino è una linea da `AimOrigin` ad `AimPoint`. Un ospite invia entrambi, così chi ospita trova la stessa struttura.
 
 ### Eventi solo per lo spettacolo
 
