@@ -75,6 +75,15 @@ Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e co
 - Carattere Chakra Petch, licenza OFL. Il testo sul campo di gioco ha il contorno a inchiostro.
 - Colori e piastre stanno in `UI/Arena.uss` e `UI/Textures`. Le piastre si rigenerano con `Tools/UI/piastre.py`.
 
+## Livello minimo di qualità
+
+La versione 0.8.0 è il riferimento: un contenuto nuovo non può essere più povero.
+
+- **Personaggi:** corsa in 8 direzioni con il busto sul mirino, un gesto diverso per ogni abilità e per ogni colpo delle combo, reazioni ed eliminazioni nella direzione del colpo
+- **Arene:** dettagli da vicino e da lontano, luce al sole sul terreno, qualcosa che si muove in ogni inquadratura
+- **Abilità:** effetto, suono, impatto e icona propri
+- **Prima della consegna:** immagini o video di prova guardati uno per uno, test superati, dati validi
+
 ## Prima di aggiungere una grafica
 
 1. Mettila accanto a un personaggio: sembrano dello stesso gioco?

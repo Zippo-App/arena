@@ -1,6 +1,6 @@
 # Step 7: luci, suoni, impatto e lancio delle strutture
 
-Versione 0.7.0, sul ramo `claude/project-thread-4liiq1`. Non è pubblicata: nessun tag e nessuna release.
+Versione 0.7.0, su `main`. Nessun tag e nessuna release.
 
 ## Contenuto
 

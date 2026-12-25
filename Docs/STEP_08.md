@@ -1,6 +1,6 @@
 # Step 8: animazioni, arena e Detonazione
 
-Versione 0.8.0, sul ramo `claude/project-thread-4liiq1`. Non è pubblicata: nessun tag e nessuna release.
+Versione 0.8.0, su `main`. Nessun tag e nessuna release.
 
 ## Contenuto
 
