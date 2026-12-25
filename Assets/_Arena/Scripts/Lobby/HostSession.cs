@@ -92,6 +92,7 @@ namespace Arena.Lobby
             _link = opened.Link;
             _link.PeerDisconnected += OnGuestLost;
             _link.Received += OnReceived;
+            _link.Lost += OnLinkLost;
             _room.Open(opened.Code);
             Publish();
         }
@@ -101,6 +102,15 @@ namespace Arena.Lobby
             _room.StayOffline();
             Publish();
             Rejected?.Invoke(reason);
+        }
+
+        /// <summary>The room goes on without the guests: showing a code that nobody can use would be worse.</summary>
+        private void OnLinkLost()
+        {
+            foreach (int peer in _guests.Keys.ToList()) OnGuestLost(peer);
+            _link.Close();
+            _link = null;
+            OnOpeningFailed(LobbyResult.CodeExpired);
         }
 
         private void OnGuestLost(int peer)

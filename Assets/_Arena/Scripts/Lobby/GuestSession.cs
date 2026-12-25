@@ -7,6 +7,8 @@ namespace Arena.Lobby
     internal sealed class GuestSession : IRoomSession
     {
         private const float MinProgressStep = 0.05f;
+        /// <summary>More than the connector and the link need to give up by themselves, whatever goes wrong.</summary>
+        private const float MaxSecondsToEnter = 45f;
 
         private readonly int _contentVersion;
         private readonly PendingConnection<INetworkLink> _joining;
@@ -15,6 +17,7 @@ namespace Arena.Lobby
         private bool _hasEntered;
         private bool _isClosed;
         private float _sentProgress;
+        private float _secondsEntering;
 
         public GuestSession(string code, IRoomConnector connector, int contentVersion)
         {
@@ -50,6 +53,11 @@ namespace Arena.Lobby
         {
             _joining.Poll(OnLinked, reason => Ended?.Invoke(reason));
             _link?.Tick();
+            if (_hasEntered || _isClosed) return;
+
+            _secondsEntering += deltaSeconds;
+            if (_secondsEntering >= MaxSecondsToEnter)
+                Ended?.Invoke(_link == null ? LobbyResult.ConnectionFailed : LobbyResult.HostUnreachable);
         }
 
         public void SendMatchMessage(byte[] message, bool reliable)
@@ -73,7 +81,8 @@ namespace Arena.Lobby
                 _host = peer;
                 Send(RoomProtocol.Begin(RoomMessage.Hello).Int(RoomProtocol.Version).Int(_contentVersion));
             };
-            link.PeerDisconnected += _ => Ended?.Invoke(_hasEntered ? LobbyResult.RoomClosed : LobbyResult.ConnectionFailed);
+            link.PeerDisconnected += _ => Ended?.Invoke(_hasEntered ? LobbyResult.RoomClosed : LobbyResult.HostUnreachable);
+            link.Lost += () => Ended?.Invoke(_hasEntered ? LobbyResult.RoomClosed : LobbyResult.ConnectionFailed);
             link.Received += (_, data) => OnReceived(data);
         }
 

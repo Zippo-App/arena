@@ -30,6 +30,9 @@ namespace Arena.Tests
         public int OpenLinks { get; private set; }
         public int BytesSent { get; private set; }
 
+        /// <summary>As if the online service had dropped the machine of the host.</summary>
+        public void DropHost() => _host.Drop();
+
         public void Advance(float seconds) => _time += seconds;
 
         public async Task<HostedRoom> HostAsync(int maxGuests, CancellationToken cancellation)
@@ -84,6 +87,7 @@ namespace Arena.Tests
             public event Action<int> PeerConnected;
             public event Action<int> PeerDisconnected;
             public event Action<int, byte[]> Received;
+            public event Action Lost;
 
             public bool IsClosed { get; private set; }
 
@@ -123,6 +127,8 @@ namespace Arena.Tests
                     arrival.Deliver();
                 }
             }
+
+            public void Drop() => Schedule(true, () => Lost?.Invoke());
 
             public void Close()
             {

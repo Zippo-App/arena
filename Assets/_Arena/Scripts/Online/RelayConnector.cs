@@ -16,8 +16,8 @@ namespace Arena.Online
     /// </summary>
     public sealed class RelayConnector : IRoomConnector
     {
-        /// <summary>Encrypted UDP.</summary>
-        private const string Protocol = "dtls";
+        /// <summary>Without a limit, services that do not answer would leave the player waiting for minutes.</summary>
+        private const int ServicesTimeoutMilliseconds = 20000;
 
         private Task _signIn;
 
@@ -25,12 +25,11 @@ namespace Arena.Online
         {
             try
             {
-                await SignInOnce();
-                Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxGuests);
-                string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                (Allocation allocation, string code) = await InTime(OpenAllocation(maxGuests));
 
                 cancellation.ThrowIfCancellationRequested();
-                return new HostedRoom(RoomCode.Normalize(code), RelayLink.Host(allocation.ToRelayServerData(Protocol)));
+                return new HostedRoom(
+                    RoomCode.Normalize(code), RelayLink.Host(protocol => allocation.ToRelayServerData(protocol)));
             }
             catch (Exception error) when (!(error is OperationCanceledException))
             {
@@ -42,16 +41,35 @@ namespace Arena.Online
         {
             try
             {
-                await SignInOnce();
-                JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(code);
+                JoinAllocation allocation = await InTime(EnterAllocation(code));
 
                 cancellation.ThrowIfCancellationRequested();
-                return RelayLink.Join(allocation.ToRelayServerData(Protocol));
+                return RelayLink.Join(protocol => allocation.ToRelayServerData(protocol));
             }
             catch (Exception error) when (!(error is OperationCanceledException))
             {
                 throw Explain(error);
             }
+        }
+
+        private async Task<(Allocation, string)> OpenAllocation(int maxGuests)
+        {
+            await SignInOnce();
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxGuests);
+            return (allocation, await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId));
+        }
+
+        private async Task<JoinAllocation> EnterAllocation(string code)
+        {
+            await SignInOnce();
+            return await RelayService.Instance.JoinAllocationAsync(code);
+        }
+
+        private static async Task<T> InTime<T>(Task<T> request)
+        {
+            if (await Task.WhenAny(request, Task.Delay(ServicesTimeoutMilliseconds)) != request)
+                throw new TimeoutException("i servizi online non hanno risposto in tempo");
+            return await request;
         }
 
         /// <summary>Shared by requests that overlap, and tried again after a failure.</summary>

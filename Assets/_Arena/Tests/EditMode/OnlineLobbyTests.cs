@@ -193,6 +193,56 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void ServicesThatNeverAnswer_DoNotKeepTheGuestWaiting()
+        {
+            _network.Answers = false;
+            Machine guest = Join();
+            Assert.IsEmpty(guest.Rejections);
+            Run(60f);
+
+            CollectionAssert.AreEqual(new[] { LobbyResult.ConnectionFailed }, guest.Rejections);
+            Assert.AreEqual(0, _network.OpenLinks);
+        }
+
+        [Test]
+        public void HostThatNeverAnswers_DoesNotKeepTheGuestWaiting()
+        {
+            _network.HostAsync(1, default).Wait();
+            Machine guest = Join();
+            Assert.IsEmpty(guest.Rejections);
+            Run(60f);
+
+            CollectionAssert.AreEqual(new[] { LobbyResult.HostUnreachable }, guest.Rejections);
+            Assert.AreEqual(1, _network.OpenLinks, "resta aperto solo il collegamento di chi ospita");
+        }
+
+        [Test]
+        public void GuestInTheRoom_CanStayForLong()
+        {
+            HostRoom("mode.1v1");
+            Machine guest = Join();
+            Run(60f);
+
+            Assert.IsNotNull(guest.Room);
+            Assert.IsEmpty(guest.Rejections);
+        }
+
+        [Test]
+        public void HostDroppedByTheService_StopsShowingTheCode()
+        {
+            HostRoom("mode.1v1");
+            Machine guest = Join();
+            _network.DropHost();
+            Run(1f);
+
+            Assert.AreEqual(RoomAccess.Offline, _host.Room.Access);
+            Assert.AreEqual(1, _host.Room.Players.Count);
+            CollectionAssert.AreEqual(new[] { LobbyResult.CodeExpired }, _host.Rejections);
+            CollectionAssert.AreEqual(new[] { LobbyResult.RoomClosed }, guest.Rejections);
+            Assert.AreEqual(0, _network.OpenLinks);
+        }
+
+        [Test]
         public void MalformedMessage_DisconnectsOnlyItsSender()
         {
             HostRoom("mode.ffa");

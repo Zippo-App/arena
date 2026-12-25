@@ -7,12 +7,24 @@ using Unity.Networking.Transport;
 using Unity.Networking.Transport.Error;
 using Unity.Networking.Transport.Relay;
 using Unity.Networking.Transport.Utilities;
+using UnityEngine;
 
 namespace Arena.Online
 {
-    /// <summary>A connection through Unity Relay, based on the Unity Transport package.</summary>
+    /// <summary>
+    /// A connection through Unity Relay, based on the Unity Transport package. It starts with the fastest
+    /// protocol and changes to the next one when the relay does not answer. The two sides of a room can
+    /// use different protocols.
+    /// </summary>
     internal sealed class RelayLink : INetworkLink
     {
+        /// <summary>Encrypted UDP, then the secure connection of web pages, which firewalls rarely block.</summary>
+        private static readonly string[] Protocols = { "dtls", "wss" };
+        /// <summary>How long the relay may take to answer before the next protocol is tried.</summary>
+        private const float RelaySeconds = 6f;
+        /// <summary>A pause of the game is not time in which the relay could answer.</summary>
+        private const float MaxCountedFrame = 0.1f;
+        /// <summary>One each second.</summary>
         private const int ConnectAttempts = 15;
         /// <summary>Longer than the pauses that loading an arena can cause.</summary>
         private const int DisconnectTimeoutMilliseconds = 20000;
@@ -25,42 +37,33 @@ namespace Arena.Online
         }
 
         private readonly Dictionary<int, Peer> _peers = new Dictionary<int, Peer>();
-        private readonly NetworkPipeline _reliable;
+        private readonly Func<string, RelayServerData> _serverFor;
         private readonly bool _isHost;
+        private NetworkPipeline _reliable;
         private NetworkDriver _driver;
+        private int _nextProtocol;
+        private float _secondsWaiting;
+        private bool _hasReachedRelay;
         private int _nextPeer;
         private bool _isClosed;
 
-        private RelayLink(RelayServerData server, bool isHost)
+        private RelayLink(Func<string, RelayServerData> serverFor, bool isHost)
         {
+            _serverFor = serverFor;
             _isHost = isHost;
-            var settings = new NetworkSettings();
-            settings.WithRelayParameters(ref server);
-            settings.WithNetworkConfigParameters(
-                maxConnectAttempts: ConnectAttempts, disconnectTimeoutMS: DisconnectTimeoutMilliseconds);
-            _driver = NetworkDriver.Create(settings);
-            _reliable = _driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
+            if (!OpenNextProtocol()) throw new InvalidOperationException("nessun protocollo di rete disponibile");
         }
 
         public event Action<int> PeerConnected;
         public event Action<int> PeerDisconnected;
         public event Action<int, byte[]> Received;
+        public event Action Lost;
 
-        public static RelayLink Host(RelayServerData server)
-        {
-            var link = new RelayLink(server, true);
-            if (link._driver.Bind(NetworkEndpoint.AnyIpv4) == 0 && link._driver.Listen() == 0) return link;
+        /// <param name="serverFor">Gives the address of the relay for a protocol.</param>
+        public static RelayLink Host(Func<string, RelayServerData> serverFor) => new RelayLink(serverFor, true);
 
-            link.Close();
-            throw new InvalidOperationException("porta di rete non disponibile");
-        }
-
-        public static RelayLink Join(RelayServerData server)
-        {
-            var link = new RelayLink(server, false);
-            link.Add(link._driver.Connect(server.Endpoint));
-            return link;
-        }
+        /// <param name="serverFor">Gives the address of the relay for a protocol.</param>
+        public static RelayLink Join(Func<string, RelayServerData> serverFor) => new RelayLink(serverFor, false);
 
         public void Send(int peer, byte[] data, bool reliable)
         {
@@ -98,17 +101,92 @@ namespace Arena.Online
             }
 
             if (!_isClosed) SendWaiting();
+            if (!_isClosed) WatchRelay();
         }
 
         public void Close()
         {
             if (_isClosed) return;
             _isClosed = true;
+            ReleaseDriver();
+        }
+
+        private bool OpenNextProtocol()
+        {
+            while (_nextProtocol < Protocols.Length)
+            {
+                ReleaseDriver();
+                string protocol = Protocols[_nextProtocol++];
+                try
+                {
+                    Open(_serverFor(protocol));
+                    return true;
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning($"[Arena] Protocollo {protocol} non disponibile: {error.Message}");
+                }
+            }
+            ReleaseDriver();
+            return false;
+        }
+
+        private void Open(RelayServerData server)
+        {
+            _secondsWaiting = 0f;
+            var settings = new NetworkSettings();
+            settings.WithRelayParameters(ref server);
+            settings.WithNetworkConfigParameters(
+                maxConnectAttempts: ConnectAttempts, disconnectTimeoutMS: DisconnectTimeoutMilliseconds);
+            _driver = server.IsWebSocket != 0
+                ? NetworkDriver.Create(new WebSocketNetworkInterface(), settings)
+                : NetworkDriver.Create(settings);
+            _reliable = _driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
+
+            if (_isHost)
+            {
+                if (_driver.Bind(NetworkEndpoint.AnyIpv4) != 0 || _driver.Listen() != 0)
+                    throw new InvalidOperationException("porta di rete non disponibile");
+                return;
+            }
+
+            NetworkConnection connection = _driver.Connect(server.Endpoint);
+            if (connection == default) throw new InvalidOperationException("collegamento non avviato");
+            Add(connection);
+        }
+
+        private void ReleaseDriver()
+        {
+            if (!_driver.IsCreated) return;
             foreach (Peer peer in _peers.Values) _driver.Disconnect(peer.Connection);
             // Sends the goodbye, so the others do not have to wait for the timeout.
             _driver.ScheduleUpdate().Complete();
             _driver.Dispose();
+            _driver = default;
             _peers.Clear();
+        }
+
+        /// <summary>The transport reports nothing when the relay is missing: it has to be asked.</summary>
+        private void WatchRelay()
+        {
+            RelayConnectionStatus status = _driver.GetRelayConnectionStatus();
+            if (status == RelayConnectionStatus.Established)
+            {
+                if (!_hasReachedRelay) Debug.Log($"[Arena] Relay raggiunto con {Protocols[_nextProtocol - 1]}.");
+                _hasReachedRelay = true;
+                return;
+            }
+
+            _secondsWaiting += Mathf.Min(Time.unscaledDeltaTime, MaxCountedFrame);
+            bool isGone = status == RelayConnectionStatus.AllocationInvalid;
+            if (!isGone && (_hasReachedRelay || _secondsWaiting < RelaySeconds)) return;
+
+            Debug.LogWarning($"[Arena] Il relay non risponde con {Protocols[_nextProtocol - 1]}.");
+            // An allocation that worked and expired is lost for every protocol.
+            if (!_hasReachedRelay && OpenNextProtocol()) return;
+            _isClosed = true;
+            ReleaseDriver();
+            Lost?.Invoke();
         }
 
         private int Add(NetworkConnection connection)

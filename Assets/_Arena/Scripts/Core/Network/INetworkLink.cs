@@ -14,6 +14,8 @@ namespace Arena.Core
         event Action<int> PeerConnected;
         event Action<int> PeerDisconnected;
         event Action<int, byte[]> Received;
+        /// <summary>The online service does not answer this machine, or gave up on it: the link is useless.</summary>
+        event Action Lost;
 
         /// <summary>Reliable messages arrive once and in order. The others are faster but may be lost.</summary>
         void Send(int peer, byte[] data, bool reliable);
