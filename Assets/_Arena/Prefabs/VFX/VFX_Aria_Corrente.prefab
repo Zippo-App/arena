@@ -113,14 +113,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.12
-  startScale: {x: 0.6, y: 0.05, z: 0.6}
-  overshoot: 0.08
+  growSeconds: 0.14
+  startScale: {x: 0.7, y: 0.05, z: 0.7}
+  overshoot: 0.06
   holdSeconds: 0.3
   shrinkSeconds: 0.38
-  endScale: {x: 0.75, y: 1.35, z: 0.75}
+  endScale: {x: 0.9, y: 1.3, z: 0.9}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: 420, z: 0}
+  degreesPerSecond: {x: 0, y: 300, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &107
@@ -205,9 +205,9 @@ MonoBehaviour:
   overshoot: 0
   holdSeconds: 0.1
   shrinkSeconds: 0.25
-  endScale: {x: 1.25, y: 1, z: 1.25}
+  endScale: {x: 1.15, y: 1, z: 1.15}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: -240, z: 0}
+  degreesPerSecond: {x: 0, y: 300, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &112
@@ -257,13 +257,13 @@ MonoBehaviour:
   mesh: {fileID: 5412939517856212452, guid: 469f25756a1b99d1459c4f4704d33620, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 0
-  count: 26
-  lifeSeconds: 0.7
+  count: 24
+  lifeSeconds: 0.6
   sizeMeters: {x: 0.4, y: 1.1}
-  metersPerSecond: 9
+  metersPerSecond: 11
   gravity: -0.1
-  coneDegrees: 8
-  radius: 0.45
+  coneDegrees: 3
+  radius: 0.2
   leavesTrail: 0
   followsMotion: 1
 --- !u!1 &115
@@ -313,13 +313,13 @@ MonoBehaviour:
   mesh: {fileID: 240824333094594727, guid: 469f25756a1b99d1459c4f4704d33620, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 0
-  count: 14
-  lifeSeconds: 1.2
+  count: 12
+  lifeSeconds: 0.9
   sizeMeters: {x: 0.1, y: 0.22}
-  metersPerSecond: 6
-  gravity: 0.3
-  coneDegrees: 14
-  radius: 0.35
+  metersPerSecond: 8
+  gravity: 0
+  coneDegrees: 5
+  radius: 0.2
   leavesTrail: 0
   followsMotion: 0
 --- !u!1 &118
@@ -369,12 +369,12 @@ MonoBehaviour:
   mesh: {fileID: 8905474090528685960, guid: 469f25756a1b99d1459c4f4704d33620, type: 3}
   material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
   emission: 0
-  count: 7
-  lifeSeconds: 0.6
-  sizeMeters: {x: 0.15, y: 0.36}
-  metersPerSecond: 1.5
-  gravity: -0.05
-  coneDegrees: 50
-  radius: 0.35
+  count: 6
+  lifeSeconds: 0.5
+  sizeMeters: {x: 0.15, y: 0.32}
+  metersPerSecond: 2
+  gravity: -0.1
+  coneDegrees: 10
+  radius: 0.25
   leavesTrail: 0
   followsMotion: 0

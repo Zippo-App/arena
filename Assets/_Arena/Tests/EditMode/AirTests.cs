@@ -148,6 +148,19 @@ namespace Arena.Tests
             Assert.AreEqual(HitMotion.Slam, Hits.Single().Motion);
         }
 
+        [TestCase(0f, "VFX_Aria_Corrente")]
+        [TestCase(1.2f, "VFX_Aria_CorrenteGiu")]
+        public void Turbulence_ShowsOneCurrent_InTheDirectionOfTheTarget(float height, string expected)
+        {
+            PlaceOnGround(10f);
+            if (height > 0f) Raise(Enemy, height);
+
+            Launch(Owner, Ability("turbolenza"), new Vector3(1000f, 0f, 10f));
+            Wait(1f);
+
+            Assert.AreEqual(expected, Shown.Single(view => view.Moment == EffectMoment.Impact).Visual.name);
+        }
+
         [Test]
         public void Slam_BringsToTheGroundAtOnce()
         {

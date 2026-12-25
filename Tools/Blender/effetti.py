@@ -12,7 +12,7 @@ Water is a closed shape. uv.x is where there is foam, alpha where it flows to: 0
   blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
   blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 
-The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v002.blend and VFX_FormeAcqua_v001.blend.
+The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v003.blend and VFX_FormeAcqua_v001.blend.
 """
 import math
 import os
@@ -35,7 +35,7 @@ LEAVES = ((.70, .46, .18), (.50, .35, .17), (.52, .49, .44))
 # Water is blue and turquoise, never grey, so it cannot be taken for air.
 WATER, AQUA, DEEP = (.10, .52, .92), (.14, .74, .94), (.05, .30, .74)
 SOLID, SMOKE, BURN, LIQUID, SKIN, AIR = 0.0, .5, 1.0, 1.7, 1.9, 2.0
-OWN_FILES = {'FormeAria': {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'},
+OWN_FILES = {'FormeAria': {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Downdraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'},
              'FormeAcqua': {'WaterBolt', 'WaterBurst', 'WaterCrown', 'WaterWhip', 'WaterRing', 'WaterColumn', 'WaterWhirl', 'WaterWave', 'WaterSurge', 'WaterRope', 'WaterBubble', 'WaterGather', 'WaterTrail', 'WaterDrips', 'Drop', 'Foam'}}
 
 
@@ -589,20 +589,29 @@ for i in range(6):                                          # and a breath of ai
     band(m, q, place, .16, (WIND, GUST)[i % 2], 2, facing, 8)
 m.build('AirRing')
 
-m, q = Shape(), random.Random(85)                           # current that rises, metres in height
-for i in range(7):                                          # the wall
-    h = q.uniform(2.7, 3.9)
-    place, facing = turning(i * TURN / 7, q.uniform(.45, .7), lambda t: .46 - .16 * t + .10 * t * t, lambda t: h * t ** .9)
-    band(m, q, place, .42, (WIND, GUST)[i % 2], 5, facing, 16)
-for i in range(5):                                          # the jet in the middle
-    h = q.uniform(3.2, 4.3)
-    place, facing = turning(i * TURN / 5 + .3, .55, lambda t: .17 - .08 * t, lambda t: h * t)
-    band(m, q, place, .26, WIND, 6, facing, 12)
-dust(m, q, 11, .43, .075, .30)
-for i in range(11):
-    a, r = q.uniform(0, TURN), q.uniform(.15, .45)
-    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.4, 3.2)), .13)
+m, q = Shape(), random.Random(85)                           # current that rises, metres in height: one spout, narrow below and open above
+for i in range(9):
+    h = q.uniform(3.6, 4.6)
+    place, facing = turning(i * TURN / 9, q.uniform(.30, .42), lambda t: .17 + .06 * t + .20 * t ** 3, lambda t: h * t)
+    band(m, q, place, .40, (WIND, GUST, WIND)[i % 3], 6, facing, 18)
+dust(m, q, 9, .24, .07, .26)
+for i in range(9):
+    a, r = q.uniform(0, TURN), q.uniform(.12, .3)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.6, 3.6)), .13)
 m.build('Updraft')
+
+m, q = Shape(), random.Random(87)                           # current that falls, from 0 down to the ground 4.6 m below: straight, then it breaks and spreads
+for i in range(7):
+    top = -q.uniform(0, .9)
+    def fall(t, a=i * TURN / 7, top=top):
+        k = max(0, (t - .72) / .28)                         # the last part runs along the ground
+        r = .11 + .08 * t + .40 * k ** 1.3
+        return Vector((math.cos(a + .25 * t) * r, math.sin(a + .25 * t) * r, top + (-4.5 - top) * min(1, t / .80) ** 1.15 + .10 * k * k))
+    band(m, q, fall, .34, (WIND, GUST)[i % 2], 7, lambda t, a=i * TURN / 7: Vector((math.cos(a), math.sin(a), max(0, (t - .72) * 5))), 20)
+for i in range(8):
+    a, r = q.uniform(0, TURN), q.uniform(.12, .24)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, -q.uniform(1, 4)), .13)
+m.build('Downdraft')
 
 m, q = Shape(), random.Random(86)                           # tornado: a funnel 7 m high, open enough to see who is inside
 def funnel(t):

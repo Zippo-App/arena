@@ -100,6 +100,8 @@ namespace Arena.Gameplay
 
             // Area.
             public bool HasStruck;
+            /// <summary>It has slammed somebody who was in the air.</summary>
+            public bool HasSlammed;
             public float SecondsLeft;
             public float SecondsToTick;
             /// <summary>The last strike, when the area is over.</summary>
@@ -701,7 +703,11 @@ namespace Arena.Gameplay
             HitMotion motion = MotionOf(attack, target, isTick);
             // Only what lifts leaves the status of who flies: not the pull before the explosion, not the slam.
             if (attack.Status != null && attack.Status.MarksAirborne && motion != HitMotion.Push) statusStacks = 0;
-            if (motion == HitMotion.Slam) damage = attack.Ability.Target.AirborneDamage;
+            if (motion == HitMotion.Slam)
+            {
+                damage = attack.Ability.Target.AirborneDamage;
+                attack.HasSlammed = true;
+            }
             _onHit(new AttackHit(
                 attack.Owner, target, attack.Ability, damage, direction, isTick, attack.Status, statusStacks, motion, attack.Position));
         }
@@ -982,7 +988,7 @@ namespace Arena.Gameplay
 
         private void ShowImpact(Attack attack, Vector3 scale)
         {
-            GameObject prefab = attack.Ability.ImpactPrefab;
+            GameObject prefab = attack.HasSlammed ? attack.Ability.SlamPrefab : attack.Ability.ImpactPrefab;
             if (prefab == null) return;
             var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds };
             _impacts.Add(impact);
