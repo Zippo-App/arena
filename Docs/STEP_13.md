@@ -1,6 +1,6 @@
-# Step 13: versione di prova 0.9.3
+# Step 13: versione 0.9.3
 
-Sul branch `test/pre-0.9.3`. Non è ancora una release.
+Versione 0.9.3, su `main`. La release si pubblica come descritto nello [Step 9](STEP_09.md), dopo la prova qui sotto.
 
 ## Contenuto
 
@@ -28,15 +28,17 @@ Tre difetti trovati nel codice. Quale abbia fermato un singolo giocatore si può
 
 I dettagli sono nelle righe con `[Arena]` di `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Arena 2.0\Player.log`.
 
-## Come provarla
+## Prova prima di pubblicare
 
-1. Passa al branch `test/pre-0.9.3` e lancia **Arena > Crea build Windows**.
+Una release arriva subito a tutti i giocatori, e l'ingresso online non è verificabile fuori da Unity.
+
+1. Scarica `main` e lancia **Arena > Crea build Windows**.
 2. Manda lo stesso zip agli altri giocatori. La 0.9.2 non può entrare nelle stanze della 0.9.3.
 3. Uno ospita, l'altro entra con il codice.
 
 Per provare WSS blocca il traffico UDP in uscita di `Arena2.0.exe` nel firewall di Windows: l'ingresso deve riuscire dopo qualche secondo in più.
 
-La release finale dovrà avere un numero più alto della prova, oppure chi ha provato la 0.9.3 dovrà riscaricarla a mano: il gioco si aggiorna solo a un numero maggiore.
+Se la prova va bene, si pubblica proprio quello zip. Se serve una correzione, chi ha provato la prima 0.9.3 deve riscaricarla a mano: il gioco si aggiorna solo a un numero maggiore.
 
 ## Definition of Done
 
