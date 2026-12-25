@@ -19,13 +19,17 @@ namespace Arena.Core
         OnlineUnavailable = 12,
         /// <summary>The player has to cancel Ready first.</summary>
         AlreadyReady = 13,
-        /// <summary>No internet, or the other machine does not answer.</summary>
+        /// <summary>This machine cannot reach the online services: no internet, or something blocks the game.</summary>
         ConnectionFailed = 14,
         /// <summary>The host left, or the connection to it was lost.</summary>
         RoomClosed = 15,
         /// <summary>The two players have different versions of the game.</summary>
         VersionMismatch = 16,
-        MatchInProgress = 17
+        MatchInProgress = 17,
+        /// <summary>The online services answer, but the machine of the host does not.</summary>
+        HostUnreachable = 18,
+        /// <summary>The room of the local player lost its connection: its code does not work any more.</summary>
+        CodeExpired = 19
     }
 
     /// <summary>

@@ -18,7 +18,9 @@ namespace Arena.UI
                 case LobbyResult.InvalidCode: return $"Il codice ha almeno {RoomCode.MinLength} caratteri, solo lettere e numeri.";
                 case LobbyResult.RoomNotFound: return "Nessuna lobby con questo codice.";
                 case LobbyResult.OnlineUnavailable: return "I servizi online non rispondono a questo progetto.";
-                case LobbyResult.ConnectionFailed: return "Connessione non riuscita. Controlla internet e riprova.";
+                case LobbyResult.ConnectionFailed: return "Connessione non riuscita. Controlla internet, VPN e antivirus, poi riprova.";
+                case LobbyResult.HostUnreachable: return "Chi ospita non risponde. Fagli aprire un'altra stanza e usa il nuovo codice.";
+                case LobbyResult.CodeExpired: return "Il codice non funziona più. Per far entrare altri, esci e apri un'altra stanza.";
                 case LobbyResult.RoomClosed: return "La lobby è stata chiusa.";
                 case LobbyResult.VersionMismatch: return "Avete due versioni diverse del gioco.";
                 case LobbyResult.MatchInProgress: return "In questa lobby il match è già iniziato.";

@@ -28,12 +28,15 @@ Costi di Relay secondo Unity a dicembre 2026: gratis fino a 50 giocatori conness
 | Un ospite esce durante il match | Viene eliminato e il match continua. Se non restano avversari si torna in lobby |
 | Lobby piena di simulati | Una persona che entra prende il posto di un simulato |
 | Match in corso | Non si può entrare |
+| La rete blocca il traffico UDP | Dopo 6 secondi il gioco passa da solo alla connessione sicura delle pagine web (WSS), anche se l'altro giocatore usa UDP |
+| Chi entra non riceve risposta | L'attesa finisce entro 45 secondi, con un messaggio che dice da che parte sta il problema |
+| Il codice smette di funzionare | Chi ospita legge "non in linea" al posto del codice, con un messaggio |
 | Versioni diverse del gioco | L'ingresso viene rifiutato con un messaggio |
 | Tornare in lobby dal match | Lo decide chi ospita |
 
 ## Limiti attuali
 
-- Se chi ospita perde la connessione a lungo o mette il PC in sospensione, il codice smette di funzionare: bisogna uscire e aprire un'altra stanza.
+- Se chi ospita perde la connessione a lungo o mette il PC in sospensione, il codice smette di funzionare: il gioco lo segnala, ma bisogna uscire e aprire un'altra stanza.
 - Chi ospita gioca senza ritardo e ha quindi un piccolo vantaggio. Per match competitivi servirebbero server dedicati.
 - Chi ospita decide l'esito dei colpi, quindi una copia modificata del gioco su quel PC potrebbe barare.
 
