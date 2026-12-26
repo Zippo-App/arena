@@ -29,6 +29,8 @@ namespace Arena.Core
         float MaxFatigue { get; }
         bool IsInBurnout { get; }
         float UltimatePercent { get; }
+        /// <summary>Time left in which another Dodge costs more: 1 just after a Dodge, 0 when the cost is the usual one.</summary>
+        float DodgeSurchargeLeft { get; }
         /// <summary>Hits landed so far in the current combo.</summary>
         IReadOnlyList<CombatInput> ComboHits { get; }
         /// <summary>The valid combo that E can close right now, or null.</summary>

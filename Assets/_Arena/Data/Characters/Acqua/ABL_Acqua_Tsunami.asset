@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.tsunami
   displayName: Tsunami
-  dataVersion: 1
+  dataVersion: 2
   input: 5
-  description: "Un'onda larga 10 m avanza lungo la linea di mira: danneggia, trascina in avanti i nemici e applica 1 Bagnato. Muri e pilastri la fermano."
+  description: "250 danni. Un'onda larga 10 m e alta 3 m avanza per 24 m, trascina in avanti i nemici fino a 8 m e applica 1 Bagnato per 6 s. Muri e pilastri la fermano."
   windupSeconds: 0.5
   recoverySeconds: 0.5
   delivery: 6

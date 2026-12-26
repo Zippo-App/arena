@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Arena.Core;
 using Arena.Data;
+using Arena.UI;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -177,11 +180,54 @@ namespace Arena.Tests
         {
             var videos = new HashSet<string>();
             foreach (CharacterData character in _catalog.Characters)
+            {
+                FileAssert.Exists(character.StatusEffect.PreviewPath, character.StatusEffect.name);
+                Assert.IsTrue(videos.Add(character.StatusEffect.PreviewPath), character.StatusEffect.name + ": video già usato");
                 foreach (AbilityData ability in character.Abilities.Concat(character.SignatureCancels.Select(variant => variant.Ability)))
                 {
                     FileAssert.Exists(ability.PreviewPath, ability.name);
                     Assert.IsTrue(videos.Add(ability.PreviewPath), ability.name + ": video già usato");
                 }
+            }
+        }
+
+        [Test]
+        public void EveryDescription_TellsDamageAndRange()
+        {
+            var italian = CultureInfo.GetCultureInfo("it-IT");
+            foreach (AbilityData ability in _catalog.Characters.SelectMany(character => character.AllAbilities))
+            {
+                var numbers = new Dictionary<string, float>
+                {
+                    ["danni"] = ability.Damage,
+                    ["danni ogni"] = ability.Lingering.TickDamage + ability.Attached.TickDamage,
+                    ["danni finali"] = ability.Lingering.FinalDamage + ability.Attached.FinalDamage,
+                    ["danni in aria"] = ability.Target.AirborneDamage,
+                    ["danni per accumulo"] = ability.Target.DamagePerConsumedStack,
+                    ["gittata"] = ability.RangeMeters
+                };
+                foreach (KeyValuePair<string, float> number in numbers.Where(number => number.Value > 0f))
+                    StringAssert.IsMatch(
+                        $@"(^|\D){Regex.Escape(number.Value.ToString("0.#", italian))}(\D|$)", ability.Description, $"{ability.Id}: {number.Key}");
+            }
+        }
+
+        [Test]
+        public void MoveDetails_SayTheCost()
+        {
+            Assert.AreEqual("Zero Fatica", MoveDetails.CostOf(CombatInput.Light, _catalog.Fatigue));
+            Assert.AreEqual("Zero Fatica", MoveDetails.CostOf(CombatInput.Ultimate, _catalog.Fatigue));
+            Assert.AreEqual("Fatica +30", MoveDetails.CostOf(CombatInput.Dodge, _catalog.Fatigue));
+            Assert.AreEqual("Fatica +12", MoveDetails.CancelCost(_catalog.Fatigue));
+        }
+
+        [Test]
+        public void Training_HasOneDummyThatShootsEverySecond()
+        {
+            TrainingDummy shooter = _catalog.Training.Dummies.Single(dummy => dummy.SecondsBetweenShots > 0f);
+            AbilityData light = shooter.Character.GetAbility(CombatInput.Light);
+            Assert.AreEqual(1f, shooter.SecondsBetweenShots);
+            Assert.Less(light.WindupSeconds + light.RecoverySeconds, shooter.SecondsBetweenShots);
         }
 
         [Test]

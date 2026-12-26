@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.frusta_d_acqua
   displayName: Frusta d'Acqua
-  dataVersion: 1
+  dataVersion: 2
   input: 2
-  description: "Un colpo di frusta largo, fino a 9,5 m, che danneggia tutti quelli davanti e applica 1 Bagnato. Gli ostacoli coprono."
+  description: "65 danni. Un colpo di frusta a cono, lungo 9,5 m e aperto di 45\xB0, che colpisce tutti quelli davanti e applica 1 Bagnato per 6 s. Gli ostacoli coprono."
   windupSeconds: 0.25
   recoverySeconds: 0.45
   delivery: 3

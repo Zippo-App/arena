@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.occhio_del_ciclone
   displayName: Occhio del Ciclone
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Un vortice basso attira al centro i nemici che colpisce. Dopo 2 secondi esplode: 95 danni, e solleva chi \xE8 nel raggio."
+  description: "70 danni. Dopo 0,25 s nasce dove miri, fino a 24 m, un vortice basso di 3 m di raggio che attira al centro i nemici colpiti. Dopo 2 s esplode: altri 95 danni, e solleva di 2,5 m."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 3

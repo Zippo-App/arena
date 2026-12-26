@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.attacco_base
   displayName: Attacco Base
-  dataVersion: 1
+  dataVersion: 2
   input: 1
-  description: "Un pugno all'aria da cui parte un colpo rapido. Tre a segno di fila aprono la chiusura con E."
+  description: "28 danni. Un pugno all'aria da cui parte un colpo rapido, fino a 24 m. Tre a segno di fila aprono la chiusura con E."
   windupSeconds: 0.12
   recoverySeconds: 0.28
   delivery: 2

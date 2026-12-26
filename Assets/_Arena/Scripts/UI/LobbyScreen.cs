@@ -65,8 +65,10 @@ namespace Arena.UI
             _readyButton.clicked += () => lobby.SetReady(!lobby.Current.LocalPlayer.IsReady);
             Get<Button>("leave-button").clicked += lobby.Leave;
 
+            AddCharacterButton(RandomCharacter.Id, Portrait.CreateUnknown("character-portrait"), "Casuale", "? HP");
             foreach (CharacterData character in catalog.Characters)
-                _characterButtons.Add(character.Id, CreateCharacterButton(character));
+                AddCharacterButton(
+                    character.Id, Portrait.CreateCloseUp(character, "character-portrait"), character.DisplayName, $"{character.MaxHealth:0} HP");
         }
 
         public void Refresh(LobbySnapshot snapshot)
@@ -165,19 +167,19 @@ namespace Arena.UI
             else _lobby.LockCharacter(_highlightedCharacterId);
         }
 
-        private Button CreateCharacterButton(CharacterData character)
+        private void AddCharacterButton(string id, VisualElement portrait, string characterName, string health)
         {
             var button = new Button(() =>
             {
-                _highlightedCharacterId = character.Id;
+                _highlightedCharacterId = id;
                 RefreshCharacters(_lobby.Current.LocalPlayer);
             });
             button.AddToClassList("character-card");
-            button.Add(Portrait.CreateCloseUp(character, "character-portrait"));
-            CreateLabel("character-name", button, character.DisplayName);
-            CreateLabel("character-health", button, $"{character.MaxHealth:0} HP");
+            button.Add(portrait);
+            CreateLabel("character-name", button, characterName);
+            CreateLabel("character-health", button, health);
             _characters.Add(button);
-            return button;
+            _characterButtons.Add(id, button);
         }
 
         private void RefreshCharacters(LobbyPlayerView local)
@@ -205,10 +207,12 @@ namespace Arena.UI
         private static string Hint(LobbySnapshot snapshot)
         {
             LobbyPlayerView local = snapshot.LocalPlayer;
+            if (local.CharacterId == RandomCharacter.Id && !local.IsReady)
+                return "Il personaggio viene estratto quando la partita si carica. Fino ad allora non lo conosce nessuno.";
             if (!local.HasLockedCharacter) return "Gli altri non vedono la tua scelta. Puoi cambiarla finché non sei pronto.";
 
             if (snapshot.Access == RoomAccess.Offline && snapshot.Players.Count < snapshot.MinPlayers)
-                return "Lobby non in linea: puoi giocare contro avversari simulati.";
+                return "Lobby non in linea: puoi giocare contro i BOT.";
 
             int missing = snapshot.MinPlayers - snapshot.Players.Count;
             if (missing == 1) return "Manca 1 giocatore per iniziare.";

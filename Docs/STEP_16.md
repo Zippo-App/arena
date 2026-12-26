@@ -1,4 +1,4 @@
-# Step 16 - Amici, launcher e statistiche del PC
+# Step 16 - Amici, launcher, statistiche del PC e ritocchi ai menu
 
 Versione 0.9.5.
 
@@ -59,9 +59,22 @@ Una release arriva subito a tutti i giocatori: va provata prima.
 - **Fotogrammi al secondo** ora vale anche quando la sincronizzazione con il monitor viene ignorata, come nell'Editor o con certe impostazioni della scheda video: dopo un secondo il limite lo tiene il gioco.
 - Alla fine di ogni partita la voce scrive un riepilogo in `Player.log`, nella riga che inizia con `[Arena] Statistiche della partita`. Serve a scegliere che cosa ottimizzare.
 
+## Ritocchi a menu, Roster e addestramento
+
+- **Amici:** al centro della parte destra, come Gioca. Si chiude anche cliccando fuori.
+- **Lobby:** la mappa si chiama Città Abbandonata, il tasto **Aggiungi BOT**. **Casuale** è il primo personaggio: `LobbyRoom` lo estrae quando comincia il caricamento, quindi prima non lo conosce nessuno.
+- **Impostazioni:** l'elenco scorre senza mostrare la barra.
+- **Roster:** in testa `tasto | nome | costo`, sotto la descrizione con danni, distanze e tempi. **Effetto** mostra lo stato del personaggio con il suo video. **Prova in Addestramento** porta nell'area con quel personaggio.
+- **Addestramento:** una sola finestra al centro e un manichino che spara. Le voci sono nello [Step 6](STEP_06.md).
+- **Shift:** il riempimento grigio si svuota nei 5 secondi in cui la Schivata costa il doppio.
+- **In Aria** ora funziona anche nell'area di addestramento. Prima gli stati di chi è in volo valevano solo nelle partite.
+- **Video:** nuovi i 9 di Acqua e i 4 degli effetti.
+
+Le descrizioni stanno negli asset e riportano i numeri a mano: cambiando un valore va cambiato anche il testo. Il test `EveryDescription_TellsDamageAndRange` segnala danni e gittate rimasti indietro.
+
 ## Verifiche già fatte fuori da Unity
 
-- 167 test su 180 superati su una versione ridotta delle funzioni di Unity. I 13 rimasti richiedono parti di Unity che lì mancano.
+- 212 test su 225 superati su una versione ridotta delle funzioni di Unity. I 13 rimasti richiedono parti di Unity che lì mancano.
 - Launcher provato su Linux con Mono: aggiornamento, linea caduta, file rovinato, spegnimento a metà, passaggio dalla 0.9.4.
 - Letti e controllati 12 file dalla vera release 0.9.4 su GitHub.
 
@@ -73,6 +86,7 @@ Non provati: apertura in Unity, launcher su Windows vero, amici con il servizio 
 - [ ] **Arena > Valida dati**: 0 errori
 - [ ] **Test Runner > EditMode > Run All**: tutti superati
 - [ ] I video del Roster si vedono, nell'Editor e nella build
+- [ ] Amici, lobby, Roster, menu di addestramento e riempimento di Shift come descritti sopra
 - [ ] Le statistiche compaiono su ogni schermata e spariscono spegnendo la voce
 - [ ] **Arena > Crea build Windows** crea lo zip con `Arena2.0.exe` e la cartella `Gioco`
 - [ ] Aprendo `Arena2.0.exe` parte il gioco

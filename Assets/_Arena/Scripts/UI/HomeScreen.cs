@@ -17,6 +17,7 @@ namespace Arena.UI
         private readonly TextField _codeField;
         private readonly Label _joinMessage;
         private readonly ILobbyService _lobby;
+        private readonly ITrainingService _training;
 
         public HomeScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
@@ -24,6 +25,7 @@ namespace Arena.UI
             : base(layout, parent)
         {
             _lobby = lobby;
+            _training = training;
             _playButton = Get<Button>("play-button");
             _joinPanel = Get<VisualElement>("join-panel");
             _codeField = Get<TextField>("code-field");
@@ -33,7 +35,7 @@ namespace Arena.UI
             Get<Label>("version").text = "Versione " + Application.version;
 
             _playButton.clicked += () => OpenModes(!_modeWindow.visible);
-            Get<Button>("training-button").clicked += () => EnterTraining(training);
+            Get<Button>("training-button").clicked += () => EnterTraining();
             Get<Button>("roster-button").clicked += openRoster;
             Get<Button>("friends-button").clicked += openFriends;
             Get<Button>("settings-button").clicked += openSettings;
@@ -78,6 +80,15 @@ namespace Arena.UI
             (isJoining ? _joinMessage : _notice).text = LobbyMessages.Describe(reason);
         }
 
+        /// <param name="characterId">Null for the usual character.</param>
+        public void EnterTraining(string characterId = null)
+        {
+            ShowNotice("Ingresso nell'area di addestramento...");
+            // Until the area is ready nothing else can start.
+            Root.SetEnabled(false);
+            _training.Enter(characterId);
+        }
+
         private void OpenModes(bool open)
         {
             _modeWindow.visible = open;
@@ -109,14 +120,6 @@ namespace Arena.UI
             var target = press.target as VisualElement;
             // Gioca already opens and closes the window by itself.
             if (_modeWindow.visible && !IsInside(target, _modeWindow) && !IsInside(target, _playButton)) OpenModes(false);
-        }
-
-        private void EnterTraining(ITrainingService training)
-        {
-            ShowNotice("Ingresso nell'area di addestramento...");
-            // Until the area is ready nothing else can start.
-            Root.SetEnabled(false);
-            training.Enter();
         }
 
         private static bool IsInside(VisualElement element, VisualElement container) =>

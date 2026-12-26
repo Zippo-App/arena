@@ -98,7 +98,8 @@ Gli eventi di `ShowEvents.cs` dicono dove appare un effetto, un impatto o un pas
 ### Addestramento
 
 - `TrainingSession` apre l'area senza passare dalla lobby e avvia `TrainingMatch`, che eredita da `HostMatch`: colpi, danni e combo sono quelli di una partita.
-- Cambia solo ciò che serve: i manichini usano `DummyController`, si rialzano e nessuno vince.
+- Cambia solo ciò che serve: i manichini usano `DummyController`, si rialzano e nessuno vince. Il giocatore non può essere eliminato.
+- `TrainingAid` elenca le regole che il menu può sospendere. `TrainingMatch` le ricorda e le applica di nuovo quando cambia il personaggio.
 - Il menu conosce solo `ITrainingControls`, che riceve con `MatchStarted`. Nelle partite normali è nullo e i controlli di prova non compaiono, quindi online non si possono usare.
 - `ComboCheck` ascolta gli eventi del combattente e non ripete le regole.
 

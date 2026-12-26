@@ -26,6 +26,7 @@ namespace Arena.UI
         private readonly IDisposable[] _subscriptions;
         private UiScreen _visible;
         private UiScreen _openedSettings;
+        private UiScreen _openedRoster;
 
         public UiRoot(
             UiAssets assets, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
@@ -51,12 +52,12 @@ namespace Arena.UI
             VisualElement root = document.rootVisualElement;
             _root = root;
             root.styleSheets.Add(assets.Styles);
-            _home = new HomeScreen(assets.Home, root, catalog, lobby, training, OpenRoster, OpenFriends, OpenSettings, quitGame);
-            _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster);
+            _home = new HomeScreen(assets.Home, root, catalog, lobby, training, () => OpenRoster(), OpenFriends, OpenSettings, quitGame);
+            _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster, TryInTraining);
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
             _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby, OpenFriends);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings, OpenRoster);
             // The last ones are drawn over the others.
             _friends = new FriendsPanel(assets.Friends, root, friends, lobby);
             _overlay = new OverlayScreen(assets.Overlay, root, AnswerInvite);
@@ -145,16 +146,25 @@ namespace Arena.UI
         private void ShowStatistics() =>
             _overlay.ShowStatistics(_settings.GetOption(SettingIds.Statistics) == SettingOptions.StatisticsOn);
 
-        private void OpenRoster()
+        /// <summary>From the Home, or from the menu of the training area.</summary>
+        private void OpenRoster(string characterId = null)
         {
-            _roster.Open();
+            _openedRoster = _visible;
+            _roster.Open(characterId);
             Show(_roster);
         }
 
         private void CloseRoster()
         {
             _roster.Close();
-            Show(_home);
+            Show(_openedRoster);
+        }
+
+        private void TryInTraining(string characterId)
+        {
+            CloseRoster();
+            if (_visible == _match) _match.TryCharacter(characterId);
+            else _home.EnterTraining(characterId);
         }
 
         private void OpenSettings()

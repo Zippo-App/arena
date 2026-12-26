@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.detonazione
   displayName: Detonazione
-  dataVersion: 4
+  dataVersion: 5
   input: 4
-  description: "Un'eruzione solare intorno a s\xE9 ferisce, brucia e respinge chi \xE8 vicino. Per mezzo secondo distrugge i proiettili nemici nel raggio."
+  description: "50 danni. Un'eruzione intorno a te, in un raggio di 3,5 m, lascia 1 Bruciatura e respinge di 3 m. Per 0,5 s distrugge i proiettili nemici che entrano nel raggio."
   windupSeconds: 0.08
   recoverySeconds: 0.35
   delivery: 3

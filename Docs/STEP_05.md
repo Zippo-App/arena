@@ -6,7 +6,7 @@
 - **Animazioni:** attesa, corsa, salto, schivata, sconfitta e gesti di attacco. I gesti si adattano da soli ai tempi scritti nei dati.
 - **Abilità:** tutte e 18, con tre varianti di E a testa e gli stati Crepa e Bruciatura
 - **Effetti:** proiettili, impatti, aree e stati nello stile del gioco
-- **Arena Elementale:** piazza circolare di 48 m in una città fantascientifica in rovina, invasa dalla natura. È neutra e i due lati sono uguali.
+- **Città Abbandonata** (fino alla 0.9.4 Arena Elementale): piazza circolare di 48 m in una città fantascientifica in rovina, invasa dalla natura. È neutra e i due lati sono uguali.
 - **Interfaccia:** menu, lobby, HUD, Roster e Impostazioni con lo stile dei personaggi
 - **Roster:** ritratti e video. `POR_<Nome>` è la figura intera, `POR_<Nome>_Volto` il primo piano per i riquadri piccoli: stessa scala per tutti, una posa diversa per ognuno nella figura intera. Dallo [Step 10](STEP_10.md) sono 18: uno per abilità e uno per ogni combo chiusa con E
 

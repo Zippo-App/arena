@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.schivata
   displayName: Schivata
-  dataVersion: 1
+  dataVersion: 2
   input: 0
-  description: "Da terra uno scatto repentino di 6 m nella direzione di movimento. In volo lo scatto \xE8 di 4 m e finisce con un salto potenziato con capriola."
+  description: "Nessun danno. Da terra scatto di 6 m nella direzione di movimento. In volo lo scatto \xE8 di 4 m e finisce con un salto di 2,4 m con capriola."
   windupSeconds: 0
   recoverySeconds: 0.25
   delivery: 1

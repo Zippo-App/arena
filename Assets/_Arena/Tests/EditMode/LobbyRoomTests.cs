@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Arena.Core;
 using Arena.Lobby;
@@ -10,7 +11,7 @@ namespace Arena.Tests
         private static LobbyRoom CreateRoom(int teams, int playersPerTeam, int minPlayers, int joined)
         {
             var rules = new LobbyRules("mode", teams, playersPerTeam, minPlayers, new[] { "arena", "arena2" }, new[] { "terra", "fuoco" });
-            var room = new LobbyRoom(rules, "arena");
+            var room = new LobbyRoom(rules, "arena", new Random(1));
             for (int number = 1; number <= joined; number++)
                 Assert.AreEqual(LobbyResult.Ok, room.Join("p" + number, "Giocatore " + number));
             return room;
@@ -43,6 +44,21 @@ namespace Arena.Tests
 
             Assert.AreEqual(LobbyPhase.Loading, room.Phase);
             Assert.AreEqual("fuoco", View(room, "p2", "p1").CharacterId);
+        }
+
+        [Test]
+        public void RandomCharacter_IsDrawnOnlyWhenLoadingStarts()
+        {
+            LobbyRoom room = CreateRoom(2, 1, 2, 2);
+            Assert.AreEqual(LobbyResult.Ok, room.LockCharacter("p1", RandomCharacter.Id));
+            room.SetReady("p1", true);
+            Assert.AreEqual(RandomCharacter.Id, View(room, "p1", "p1").CharacterId);
+            Assert.IsNull(View(room, "p2", "p1").CharacterId);
+
+            LockAndReady(room, "p2");
+            Assert.AreEqual(LobbyPhase.Loading, room.Phase);
+            CollectionAssert.Contains(new[] { "terra", "fuoco" }, View(room, "p1", "p1").CharacterId);
+            Assert.AreEqual(View(room, "p1", "p1").CharacterId, View(room, "p2", "p1").CharacterId);
         }
 
         [Test]

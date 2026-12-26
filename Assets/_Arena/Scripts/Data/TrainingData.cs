@@ -18,10 +18,14 @@ namespace Arena.Data
         [Tooltip("Velocità dello spostamento, rispetto a quella del personaggio.")]
         [SerializeField, Range(0, 1)] private float patrolSpeed = 0.5f;
 
+        [Tooltip("Ogni quanti secondi usa l'attacco leggero del personaggio, dritto davanti a sé. Con 0 non attacca.")]
+        [SerializeField, Min(0)] private float secondsBetweenShots;
+
         public string DisplayName => displayName;
         public CharacterData Character => character;
         public float PatrolMeters => patrolMeters;
         public float PatrolSpeed => patrolSpeed;
+        public float SecondsBetweenShots => secondsBetweenShots;
     }
 
     /// <summary>The training area: who the player starts with and the targets to hit.</summary>

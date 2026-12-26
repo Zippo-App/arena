@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.turbolenza
   displayName: Turbolenza
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Una corrente d'aria danneggia e solleva il nemico. Se \xE8 gi\xE0 In Aria lo schianta al suolo: 115 danni invece di 80."
+  description: "80 danni. Dopo 0,35 s una corrente dove miri, fino a 24 m, solleva di 2,5 m chi \xE8 in un raggio di 2,5 m. Chi \xE8 gi\xE0 In Aria viene schiantato al suolo: 115 danni."
   windupSeconds: 0.2
   recoverySeconds: 0.35
   delivery: 3

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.pilastro_tettonico
   displayName: Pilastro Tettonico
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "Un pilastro emerge dal suolo, solleva chi colpisce, lascia a terra 1 Crepa e resta come riparo per 4 secondi. Con MD si pu\xF2 scagliare."
+  description: "110 danni. Dopo 0,5 s un pilastro emerge dove miri, fino a 28 m, in un raggio di 2 m. Solleva di 1,5 m, lascia a terra 1 Crepa per 2 s e ripara per 4 s. Con MD lo scagli: 110 danni."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 3

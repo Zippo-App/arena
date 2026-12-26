@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.fionda_barometrica
   displayName: Fionda Barometrica
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Un colpo d'aria compressa che solleva in alto il nemico colpito."
+  description: "110 danni. Un colpo d'aria compressa, fino a 24 m, che solleva di 5 m il nemico colpito."
   windupSeconds: 0.25
   recoverySeconds: 0.45
   delivery: 2

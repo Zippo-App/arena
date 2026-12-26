@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.attacco_base
   displayName: Attacco Base
-  dataVersion: 2
+  dataVersion: 3
   input: 1
-  description: "Lancia una fiammata. Tre a segno di fila aprono la chiusura con E."
+  description: "35 danni. Lancia una fiammata fino a 28 m. Tre a segno di fila aprono la chiusura con E."
   windupSeconds: 0.12
   recoverySeconds: 0.33
   delivery: 2

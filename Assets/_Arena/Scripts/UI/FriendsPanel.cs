@@ -36,6 +36,11 @@ namespace Arena.UI
             _nameField.maxLength = PlayerName.MaxLength;
 
             Get<Button>("close-button").clicked += Close;
+            VisualElement overlay = Get<VisualElement>("overlay");
+            overlay.RegisterCallback<PointerDownEvent>(press =>
+            {
+                if (press.target == overlay) Close();
+            });
             Get<Button>("rename-button").clicked += () => friends.Rename(_nameField.value);
             Get<Button>("copy-button").clicked += () => GUIUtility.systemCopyBuffer = friends.Current.PlayerName;
             Get<Button>("add-button").clicked += Add;

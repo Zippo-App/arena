@@ -14,12 +14,19 @@ namespace Arena.UI
         public static VisualElement CreateCloseUp(CharacterData character, string className) =>
             Create(character, character.CloseUp, className);
 
+        /// <summary>For a character that nobody knows yet.</summary>
+        public static VisualElement CreateUnknown(string className)
+        {
+            VisualElement portrait = CreateFrame(className);
+            portrait.AddToClassList("portrait-unknown");
+            AddLetter(portrait, "?");
+            return portrait;
+        }
+
         /// <summary>The picture, or the character's initial on the element colour while the picture is missing.</summary>
         private static VisualElement Create(CharacterData character, Sprite picture, string className)
         {
-            var portrait = new VisualElement();
-            portrait.AddToClassList("portrait");
-            portrait.AddToClassList(className);
+            VisualElement portrait = CreateFrame(className);
             if (picture != null)
             {
                 portrait.style.backgroundImage = new StyleBackground(picture);
@@ -27,10 +34,23 @@ namespace Arena.UI
             }
 
             portrait.style.backgroundColor = character.Element.Color;
-            var initial = new Label(character.DisplayName.Substring(0, 1));
-            initial.AddToClassList("portrait-initial");
-            portrait.Add(initial);
+            AddLetter(portrait, character.DisplayName.Substring(0, 1));
             return portrait;
+        }
+
+        private static VisualElement CreateFrame(string className)
+        {
+            var portrait = new VisualElement();
+            portrait.AddToClassList("portrait");
+            portrait.AddToClassList(className);
+            return portrait;
+        }
+
+        private static void AddLetter(VisualElement portrait, string letter)
+        {
+            var label = new Label(letter);
+            label.AddToClassList("portrait-initial");
+            portrait.Add(label);
         }
     }
 }

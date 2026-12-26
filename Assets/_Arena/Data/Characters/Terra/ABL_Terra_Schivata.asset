@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.schivata
   displayName: Schivata
-  dataVersion: 3
+  dataVersion: 4
   input: 0
-  description: "Si tuffa nel terreno e riemerge 5 metri pi\xF9 avanti. Sotto terra i colpi non lo raggiungono."
+  description: "Nessun danno. Ti tuffi nel terreno e riemergi dopo 0,4 s, 5 m pi\xF9 avanti. Sotto terra i colpi non ti raggiungono."
   windupSeconds: 0
   recoverySeconds: 0.42
   delivery: 1

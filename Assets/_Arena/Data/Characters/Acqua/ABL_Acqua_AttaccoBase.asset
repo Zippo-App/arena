@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.attacco_base
   displayName: Attacco Base
-  dataVersion: 1
+  dataVersion: 2
   input: 1
-  description: "Un getto pressurizzato a media-lunga gittata. Tre a segno di fila aprono la chiusura con E."
+  description: "30 danni. Un getto pressurizzato fino a 26 m. Tre a segno di fila aprono la chiusura con E."
   windupSeconds: 0.12
   recoverySeconds: 0.28
   delivery: 2

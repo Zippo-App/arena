@@ -432,10 +432,18 @@
     margin-right: 16px;
 }
 
+.character-row {
+    margin: 0 -6px 32px -6px;
+}
+
+/* They share the row, so they are always equal */
 .character-card {
-    width: 220px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
     padding: 0;
-    margin-right: 20px;
+    margin: 0 6px;
     align-items: stretch;
 }
 
@@ -446,9 +454,13 @@
 }
 
 .character-portrait {
-    height: 230px;
+    height: 180px;
     margin: 7px 7px 0 7px;
     border-top-left-radius: 10px;
+}
+
+.portrait-unknown {
+    background-color: var(--raised);
 }
 
 .portrait-initial {
@@ -795,8 +807,12 @@
     left: 5px;
     right: 5px;
     bottom: 5px;
-    max-height: 68px;
     background-color: rgba(76, 108, 146, 0.75);
+}
+
+/* The time in which the next Schivata costs more */
+.ability-charge.ability-charge-dodge {
+    background-color: rgba(150, 156, 162, 0.6);
 }
 
 .ability-percent {
@@ -920,32 +936,19 @@
     padding: 40px 40px 20px 40px;
 }
 
-/* Training: test controls next to the menu, Combo Check on the right of the screen */
-.training-tools {
-    width: 600px;
-    margin-right: 24px;
+/* Training: the test controls are part of the menu, Combo Check is on the right of the screen */
+.dialog.training-menu {
+    width: 680px;
 }
 
-.training-label {
-    font-size: 20px;
-    color: var(--muted);
-    margin-bottom: 8px;
-}
-
-.training-heading {
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.training-value {
-    font-size: 24px;
-    -unity-font-definition: var(--font-bold);
-    color: var(--text);
+.training-menu .menu-button {
+    height: 80px;
+    margin-bottom: 14px;
 }
 
 .training-row {
     flex-direction: row;
-    margin: 0 -6px 20px -6px;
+    margin: 0 -6px 14px -6px;
 }
 
 .training-button {
@@ -953,12 +956,8 @@
     flex-basis: 0;
     height: 60px;
     margin: 0 6px;
-}
-
-.setting-slider.training-slider {
-    flex-grow: 0;
-    height: 28px;
-    margin-bottom: 18px;
+    padding: 0 10px;
+    font-size: 20px;
 }
 
 .combo-check {
@@ -1075,10 +1074,23 @@
 }
 
 /* The bottom space keeps the list clear of the selector */
-.roster-moves {
+.roster-column {
     width: 25%;
     padding: 40px 24px 0 32px;
     margin-bottom: 172px;
+}
+
+.roster-moves {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.roster-try {
+    flex-shrink: 0;
+    margin-top: 12px;
+    padding: 0 12px;
 }
 
 .move-button {
@@ -1132,19 +1144,16 @@
 
 .move-title {
     margin-top: 24px;
-    font-size: 36px;
+    font-size: 32px;
     -unity-font-definition: var(--font-bold);
     color: var(--text);
 }
 
-.move-details,
+/* Room for the longest text, so the video always has the same size */
 .move-description {
     margin-top: 8px;
+    min-height: 156px;
     white-space: normal;
-    color: var(--muted);
-}
-
-.move-description {
     color: var(--text);
 }
 
@@ -1371,6 +1380,11 @@
 }
 
 /* Friends */
+
+/* In the middle of what the navigation of the Home leaves free */
+.friends-overlay {
+    padding-left: 33.333%;
+}
 
 .dialog.friends {
     width: 860px;

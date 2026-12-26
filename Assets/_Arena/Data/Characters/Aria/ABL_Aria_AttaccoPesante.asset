@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.attacco_pesante
   displayName: Attacco Pesante
-  dataVersion: 1
+  dataVersion: 2
   input: 2
-  description: "Fendente d'aria a cono, lungo 12 m, che spinge indietro di 1 m. Gli ostacoli coprono."
+  description: "60 danni. Fendente d'aria a cono, lungo 12 m e aperto di 40\xB0, che spinge indietro di 1 m. Gli ostacoli coprono."
   windupSeconds: 0.25
   recoverySeconds: 0.45
   delivery: 3

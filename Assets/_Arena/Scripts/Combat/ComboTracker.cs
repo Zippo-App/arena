@@ -23,6 +23,8 @@ namespace Arena.Combat
         private readonly ComboRuleset _rules;
         private readonly Queue<Attack> _pending = new Queue<Attack>();
         private readonly List<CombatInput> _hits = new List<CombatInput>();
+        /// <summary>The hits that choose the combo while <see cref="IsInstant"/>.</summary>
+        private readonly List<CombatInput> _instantHits = new List<CombatInput>();
         private int _nextId;
         private float _secondsSinceAttack = float.PositiveInfinity;
         /// <summary>A combo was valid, and since then no attack has missed or come too late.</summary>
@@ -39,6 +41,12 @@ namespace Arena.Combat
         public event Action<bool> Missed;
 
         public IReadOnlyList<CombatInput> Hits => _hits;
+
+        /// <summary>
+        /// Only for training: every hit completes a combo that E can close. It is the first one that starts with
+        /// the latest hits, so MD opens MD-MD-MS and MS right after it opens MD-MS-MS.
+        /// </summary>
+        public bool IsInstant { get; set; }
 
         public static bool Follows(CombatInput input) => input == CombatInput.Light || input == CombatInput.Heavy;
 
@@ -80,6 +88,12 @@ namespace Arena.Combat
 
         private void AddHit(CombatInput input)
         {
+            if (IsInstant)
+            {
+                CompleteAtOnce(input);
+                return;
+            }
+
             _hits.Add(input);
             // MS-MD-MS and MD-MS-MD are not combos: the last hit starts a new one.
             if (!_rules.Combos.Any(StartsWithHits)) _hits.RemoveRange(0, _hits.Count - 1);
@@ -95,9 +109,28 @@ namespace Arena.Combat
             Completed?.Invoke(combo, isFirst);
         }
 
+        private void CompleteAtOnce(CombatInput input)
+        {
+            if (_instantHits.Count == _rules.HitsRequired) _instantHits.Clear();
+            _instantHits.Add(input);
+            ComboDefinition combo;
+            while ((combo = _rules.Combos.FirstOrDefault(candidate => candidate.SignatureCancellable && StartsWith(candidate, _instantHits))) == null)
+                _instantHits.RemoveAt(0);
+
+            _hits.Clear();
+            _hits.Add(input);
+            Started?.Invoke();
+            if (_isInStreak) Continued?.Invoke();
+            bool isFirst = !_isInStreak;
+            _isInStreak = true;
+            _hits.Clear();
+            Completed?.Invoke(combo, isFirst);
+        }
+
         private void AddMiss(CombatInput input)
         {
             _isInStreak = false;
+            _instantHits.Clear();
             if (_hits.Count == 0) return;
 
             _hits.Add(input);
@@ -109,9 +142,13 @@ namespace Arena.Combat
         private void Restart()
         {
             _hits.Clear();
+            _instantHits.Clear();
             _isInStreak = false;
         }
 
-        private bool StartsWithHits(ComboDefinition combo) => combo.Inputs.Take(_hits.Count).SequenceEqual(_hits);
+        private bool StartsWithHits(ComboDefinition combo) => StartsWith(combo, _hits);
+
+        private static bool StartsWith(ComboDefinition combo, IReadOnlyCollection<CombatInput> hits) =>
+            combo.Inputs.Take(hits.Count).SequenceEqual(hits);
     }
 }

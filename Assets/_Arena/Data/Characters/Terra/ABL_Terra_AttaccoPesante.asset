@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.attacco_pesante
   displayName: Attacco Pesante
-  dataVersion: 3
+  dataVersion: 4
   input: 2
-  description: "Scaglia un masso che spinge indietro e lascia a terra 1 Crepa. Mirando un proprio pilastro o muro, scaglia quello."
+  description: "70 danni. Scaglia un masso fino a 28 m, che spinge indietro di 1 m e lascia a terra 1 Crepa per 2 s. Mirando un tuo pilastro o muro scagli quello: 110 danni e spinta di 4 m."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 2

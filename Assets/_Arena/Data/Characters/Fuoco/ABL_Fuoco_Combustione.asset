@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.combustione
   displayName: Combustione
-  dataVersion: 4
+  dataVersion: 5
   input: 3
-  description: "Lancia 3 fiamme che per 2 secondi inseguono il nemico pi\xF9 vicino: 40 danni ciascuna."
+  description: "40 danni per fiamma, 120 in totale. Lancia 3 fiamme che per 2 s inseguono il nemico pi\xF9 vicino, fino a 32 m."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.doppio_taglio
   displayName: Doppio Taglio
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Tre fendenti da 35 danni che rimbalzano tra nemici vicini, fino a 2 volte ciascuno."
+  description: "35 danni per fendente, 105 in totale. Lancia 3 fendenti fino a 20 m, uno ogni 0,12 s. Ognuno rimbalza fino a 2 volte tra nemici distanti al massimo 6 m."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2

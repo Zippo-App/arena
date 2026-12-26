@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.mulinello_d_acqua
   displayName: Mulinello d'Acqua
-  dataVersion: 1
+  dataVersion: 2
   input: 4
-  description: "Un mulinello ti gira intorno per 5 secondi: recuperi Vita pari al 5% di tutto il danno che infliggi, compresi danni nel tempo e combo."
+  description: "Nessun danno. Per 5 s un mulinello ti gira intorno: recuperi Vita pari al 5% di tutto il danno che infliggi, compresi danni nel tempo e combo."
   windupSeconds: 0.05
   recoverySeconds: 0.25
   delivery: 3

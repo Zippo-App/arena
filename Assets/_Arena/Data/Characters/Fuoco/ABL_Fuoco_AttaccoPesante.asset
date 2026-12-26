@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.attacco_pesante
   displayName: Attacco Pesante
-  dataVersion: 2
+  dataVersion: 3
   input: 2
-  description: "Lancia una sfera di fuoco che lascia 1 Bruciatura."
+  description: "70 danni. Lancia fino a 28 m una sfera di fuoco che lascia 1 Bruciatura: 8 danni al secondo per 3 s."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 2

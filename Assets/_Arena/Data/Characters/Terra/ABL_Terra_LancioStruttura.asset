@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.lancio_struttura
   displayName: Scaglia Struttura
-  dataVersion: 2
+  dataVersion: 3
   input: 2
-  description: "Con il mirino su un proprio pilastro o muro, MD lo scaglia dove si guarda. Si rompe sul primo nemico e lo spinge indietro."
+  description: "110 danni. Con il mirino su un tuo pilastro o muro, MD lo scaglia dove guardi, fino a 28 m. Si rompe sul primo nemico e lo spinge indietro di 4 m."
   windupSeconds: 0.3
   recoverySeconds: 0.5
   delivery: 4

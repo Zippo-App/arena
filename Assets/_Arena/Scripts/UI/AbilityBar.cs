@@ -11,6 +11,8 @@ namespace Arena.UI
     public sealed class AbilityBar
     {
         private const float PressedSeconds = 0.16f;
+        /// <summary>The part of the slot that is inside its frame.</summary>
+        private const float FullChargePercent = 87f;
 
         /// <summary>From the left hand to the most important on the right.</summary>
         private static readonly CombatInput[] Order =
@@ -77,11 +79,15 @@ namespace Arena.UI
                 slot.Root.EnableInClassList("ability-ready", !isBlocked && (isCancel || isThrow || (isUltimate && isCharged)));
                 slot.Root.EnableInClassList("ability-blocked", isBlocked || !isCharged);
                 slot.Name.text = isCancel || isThrow ? slot.Shown.DisplayName : "";
+                if (slot.Input == CombatInput.Dodge) SetCharge(slot, fighter.DodgeSurchargeLeft);
                 if (!isUltimate) continue;
-                slot.Charge.style.height = Length.Percent(Mathf.Clamp01(fighter.UltimatePercent / 100f) * 100f);
+                SetCharge(slot, fighter.UltimatePercent / 100f);
                 slot.Percent.text = isCharged ? "" : $"{Mathf.FloorToInt(fighter.UltimatePercent)}%";
             }
         }
+
+        private static void SetCharge(Slot slot, float amount) =>
+            slot.Charge.style.height = Length.Percent(Mathf.Clamp01(amount) * FullChargePercent);
 
         private static void Show(Slot slot, AbilityData ability)
         {
@@ -102,6 +108,7 @@ namespace Arena.UI
                 Percent = Add(new Label(), "ability-percent", root),
                 Name = Add(new Label(), "ability-name", root)
             };
+            if (input == CombatInput.Dodge) slot.Charge.AddToClassList("ability-charge-dodge");
             Add(new Label(InputNames.Of(input)), "ability-key", root);
             return slot;
         }

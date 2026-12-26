@@ -2,7 +2,7 @@
 
 Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28 m. Solo build desktop native: WebGL non è supportato.
 
-**Stato:** versione 0.9.5, con amici, launcher e statistiche del PC dello [Step 16](Docs/STEP_16.md), le prestazioni dello [Step 14](Docs/STEP_14.md) e i colpi alla testa e i modelli nuovi dello [Step 15](Docs/STEP_15.md). I sei step sono completi, più luci, suoni e impatto dello [Step 7](Docs/STEP_07.md), animazioni e arena dello [Step 8](Docs/STEP_08.md) e nuove abilità dello [Step 10](Docs/STEP_10.md). Terra, Fuoco, [Aria](Docs/STEP_11.md) e [Acqua](Docs/STEP_12.md) sono giocabili. Si gioca online invitando gli amici o con il codice stanza, contro avversari simulati o nell'area di addestramento.
+**Stato:** versione 0.9.5, con amici, launcher, statistiche del PC e ritocchi ai menu dello [Step 16](Docs/STEP_16.md), le prestazioni dello [Step 14](Docs/STEP_14.md) e i colpi alla testa e i modelli nuovi dello [Step 15](Docs/STEP_15.md). I sei step sono completi, più luci, suoni e impatto dello [Step 7](Docs/STEP_07.md), animazioni e arena dello [Step 8](Docs/STEP_08.md) e nuove abilità dello [Step 10](Docs/STEP_10.md). Terra, Fuoco, [Aria](Docs/STEP_11.md) e [Acqua](Docs/STEP_12.md) sono giocabili. Si gioca online invitando gli amici o con il codice stanza, contro avversari simulati o nell'area di addestramento.
 
 ## Requisiti
 

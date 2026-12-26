@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.meteora
   displayName: Meteora
-  dataVersion: 3
+  dataVersion: 4
   input: 5
-  description: "Salta e per 1 secondo accumula fiamme, poi si lancia in picchiata verso il mirino. All'impatto incendia per 3 secondi un'area di 5 metri di raggio."
+  description: "100 danni. Salti a 6 m, accumuli fiamme per 1 s e ti lanci in picchiata verso il mirino, fino a 28 m. Incendia per 3 s un raggio di 5 m: 40 danni ogni 0,5 s e 1 Bruciatura."
   windupSeconds: 1.3
   recoverySeconds: 0.9
   delivery: 5

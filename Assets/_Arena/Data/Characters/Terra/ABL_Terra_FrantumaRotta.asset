@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.frantuma_rotta
   displayName: Frantuma-Rotta
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "Scaglia 3 rocce in rapida successione."
+  description: "36,7 danni per roccia, 110 in totale. Scaglia 3 rocce fino a 28 m, una ogni 0,12 s."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 2

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.bolla_implosiva
   displayName: Bolla Implosiva
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Chiude il nemico in una bolla che lo stordisce per mezzo secondo. Poi la bolla implode: 125 danni."
+  description: "125 danni. Una bolla lanciata fino a 24 m chiude il nemico e lo stordisce per 0,5 s, poi implode."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 2

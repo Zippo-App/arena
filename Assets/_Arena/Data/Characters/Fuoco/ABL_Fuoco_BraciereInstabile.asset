@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.braciere_instabile
   displayName: Braciere Instabile
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "Un braciere brucia chi resta vicino per 3 secondi, poi esplode."
+  description: "65 danni. Dopo 0,5 s un braciere si accende dove miri, fino a 28 m, in un raggio di 3 m, e lascia 1 Bruciatura. Brucia per 3 s con 12 danni ogni 0,5 s, poi esplode con altri 60 danni."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 3

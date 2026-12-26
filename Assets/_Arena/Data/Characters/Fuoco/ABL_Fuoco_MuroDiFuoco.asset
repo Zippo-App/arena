@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.muro_di_fuoco
   displayName: Muro di Fuoco
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "Due muri di fiamme larghi 7 metri si incrociano a X per 4 secondi. Bruciano chi li attraversa e lasciano 1 Bruciatura al contatto."
+  description: "80 danni. Dopo 0,4 s due muri di fiamme larghi 7 m si incrociano a X dove miri, fino a 28 m, e restano per 4 s: 20 danni ogni 0,5 s a chi li attraversa e 1 Bruciatura al primo contatto."
   windupSeconds: 0.2
   recoverySeconds: 0.4
   delivery: 3

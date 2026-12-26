@@ -73,7 +73,7 @@ namespace Arena.App
             _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
             _stage = new MenuStage(catalog, gameplayAssets, menuCamera.Stage);
             var training = new TrainingSession(
-                catalog.Training, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
+                catalog, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
             _friendsBackend = new UnityFriends(account);
             _friends = new FriendsService(_lobby, _friendsBackend, _events);
             _statistics = new PcStatistics(

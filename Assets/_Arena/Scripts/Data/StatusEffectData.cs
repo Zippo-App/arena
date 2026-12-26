@@ -1,3 +1,4 @@
+using System.IO;
 using Arena.Core;
 using UnityEngine;
 
@@ -38,6 +39,10 @@ namespace Arena.Data
         [Tooltip("Sul personaggio, oppure a terra e largo 1 metro se il segno resta a terra.")]
         [SerializeField] private GameObject vfxPrefab;
 
+        [Header("Roster")]
+        [Tooltip("Nome del file in Assets/StreamingAssets/Previews. Solo per l'effetto principale di un personaggio.")]
+        [SerializeField] private string previewFile;
+
         public string Description => description;
         public float DurationSeconds => durationSeconds;
         public int MaxStacks => maxStacks;
@@ -53,6 +58,9 @@ namespace Arena.Data
         public float FallSlowPercent => fallSlowPercent;
         public Sprite Icon => icon;
         public GameObject VfxPrefab => vfxPrefab;
+        /// <summary>Full path of the video, or null.</summary>
+        public string PreviewPath =>
+            string.IsNullOrEmpty(previewFile) ? null : Path.Combine(Application.streamingAssetsPath, "Previews", previewFile);
 
         public override void Validate(ValidationReport report)
         {
@@ -61,6 +69,9 @@ namespace Arena.Data
             report.Require(!IsOnGround || groundRadiusMeters > 0f, name, "groundRadiusMeters deve essere maggiore di 0");
             report.Require(!marksAirborne || !IsOnGround, name, "uno stato di chi vola non può restare a terra");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
+            // The Roster shows only the main effect of each character, and none of them stuns.
+            report.Expect(PreviewPath != null || stuns, name, "video anteprima mancante");
+            report.Require(PreviewPath == null || File.Exists(PreviewPath), name, $"il video {previewFile} non esiste");
             report.Expect(vfxPrefab != null || stuns, name, "effetto visivo mancante");
         }
     }

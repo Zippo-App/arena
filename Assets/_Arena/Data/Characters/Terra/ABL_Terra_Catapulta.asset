@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.catapulta
   displayName: Catapulta
-  dataVersion: 2
+  dataVersion: 3
   input: 3
-  description: "Un macigno esplode all'impatto entro 3 metri e respinge i nemici."
+  description: "140 danni. Un macigno lanciato fino a 28 m esplode all'impatto entro 3 m e respinge i nemici di 5 m."
   windupSeconds: 0.2
   recoverySeconds: 0.4
   delivery: 2

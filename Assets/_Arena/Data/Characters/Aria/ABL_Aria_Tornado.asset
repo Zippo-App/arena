@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.tornado
   displayName: Tornado
-  dataVersion: 1
+  dataVersion: 2
   input: 5
-  description: "Un tornado largo 8 m insegue per 4 secondi il nemico pi\xF9 vicino: 40 danni ogni mezzo secondo, e solleva chi \xE8 dentro."
+  description: "40 danni ogni 0,5 s per 4 s. Un tornado di 4 m di raggio nasce dove miri, fino a 20 m, insegue il nemico pi\xF9 vicino a 5 m al secondo e solleva chi \xE8 dentro."
   windupSeconds: 0.45
   recoverySeconds: 0.5
   delivery: 3
