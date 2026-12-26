@@ -28,6 +28,11 @@ namespace Arena.Online
         private const int ConnectAttempts = 15;
         /// <summary>Longer than the pauses that loading an arena can cause.</summary>
         private const int DisconnectTimeoutMilliseconds = 20000;
+        /// <summary>
+        /// After two silent seconds the transport starts a second encrypted session with the relay. The default is
+        /// one ping every three, so a host waiting alone would keep doing that and might miss who enters.
+        /// </summary>
+        private const int RelayPingMilliseconds = 1000;
 
         private sealed class Peer
         {
@@ -137,7 +142,7 @@ namespace Arena.Online
         {
             _secondsWaiting = 0f;
             var settings = new NetworkSettings();
-            settings.WithRelayParameters(ref server);
+            settings.WithRelayParameters(ref server, RelayPingMilliseconds);
             settings.WithNetworkConfigParameters(
                 maxConnectAttempts: ConnectAttempts, disconnectTimeoutMS: DisconnectTimeoutMilliseconds);
             _driver = server.IsWebSocket != 0
