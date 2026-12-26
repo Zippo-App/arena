@@ -82,6 +82,14 @@ namespace Arena.Data
         [Tooltip("Velocità di caduta da cui l'atterraggio alza polvere.")]
         [SerializeField, Min(0)] private float hardLandingSpeed = 5;
 
+        [Header("Nemici")]
+        [Tooltip("Shader dei nemici: aggiunge una linea attorno alla figura.")]
+        [SerializeField] private Shader enemyShader;
+        [Tooltip("Colore di quella linea.")]
+        [SerializeField] private Color enemyOutlineColor = new Color(0.95f, 0.13f, 0.09f);
+        [Tooltip("Spessore per ogni metro di distanza. Il contorno a inchiostro vale 0,0021.")]
+        [SerializeField, Range(0, 0.01f)] private float enemyOutlineWidth = 0.0018f;
+
         [Header("Fine del match")]
         [SerializeField, Range(0.05f, 1)] private float endTimeScale = 0.3f;
         [Tooltip("Durata reale del rallentatore.")]
@@ -104,6 +112,9 @@ namespace Arena.Data
         public float ImpactLightSeconds => impactLightSeconds;
         public float StrideMeters => strideMeters;
         public float HardLandingSpeed => hardLandingSpeed;
+        public Shader EnemyShader => enemyShader;
+        public Color EnemyOutlineColor => enemyOutlineColor;
+        public float EnemyOutlineWidth => enemyOutlineWidth;
         public float EndTimeScale => endTimeScale;
         public float EndSlowSeconds => endSlowSeconds;
 
@@ -120,6 +131,7 @@ namespace Arena.Data
         {
             base.Validate(report);
             report.Require(hits.Count > 0 && hits[0].MinDamage <= 0f, name, "la prima reazione deve partire da 0 danni");
+            report.Require(enemyShader != null, name, "manca lo shader dei nemici");
             report.Require(
                 hits.Zip(hits.Skip(1), (first, second) => first.MinDamage < second.MinDamage).All(ordered => ordered),
                 name, "le reazioni devono andare dalla più debole alla più forte");

@@ -2,16 +2,19 @@ namespace Arena.Core
 {
     public readonly struct HitLanded : IGameEvent
     {
-        public HitLanded(string attackerId, string targetId, float damage)
+        public HitLanded(string attackerId, string targetId, float damage, bool isHeadShot)
         {
             AttackerId = attackerId;
             TargetId = targetId;
             Damage = damage;
+            IsHeadShot = isHeadShot;
         }
 
         public string AttackerId { get; }
         public string TargetId { get; }
+        /// <summary>With every bonus already in it.</summary>
         public float Damage { get; }
+        public bool IsHeadShot { get; }
     }
 
     /// <summary>The first hit of a chain landed: the combo is running.</summary>

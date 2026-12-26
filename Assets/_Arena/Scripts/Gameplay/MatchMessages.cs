@@ -98,7 +98,7 @@ namespace Arena.Gameplay
             return new[]
             {
                 events.Subscribe<HitLanded>(hit =>
-                    send(Begin(EventKind.HitLanded).Text(hit.AttackerId).Text(hit.TargetId).Float(hit.Damage).ToArray())),
+                    send(Begin(EventKind.HitLanded).Text(hit.AttackerId).Text(hit.TargetId).Float(hit.Damage).Bool(hit.IsHeadShot).ToArray())),
                 events.Subscribe<ComboStarted>(combo =>
                     send(Begin(EventKind.ComboStarted).Text(combo.PlayerId).ToArray())),
                 events.Subscribe<ComboCompleted>(combo =>
@@ -125,7 +125,7 @@ namespace Arena.Gameplay
             switch (kind)
             {
                 case EventKind.HitLanded:
-                    events.Publish(new HitLanded(reader.Text(), reader.Text(), reader.Float()));
+                    events.Publish(new HitLanded(reader.Text(), reader.Text(), reader.Float(), reader.Bool()));
                     break;
                 case EventKind.ComboStarted:
                     events.Publish(new ComboStarted(reader.Text()));

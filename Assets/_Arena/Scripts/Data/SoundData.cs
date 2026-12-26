@@ -126,7 +126,8 @@ namespace Arena.Data
         public float MusicFadeSeconds => musicFadeSeconds;
         public float CalmSeconds => calmSeconds;
 
-        public SoundCue HitDealt(float damage) => damage >= heavyHitDamage ? heavyHitDealt : hitDealt;
+        /// <summary>A shot on the head always sounds heavy.</summary>
+        public SoundCue HitDealt(float damage, bool isHeadShot) => isHeadShot || damage >= heavyHitDamage ? heavyHitDealt : hitDealt;
 
         /// <summary>Null for abilities without sounds.</summary>
         public AbilitySounds For(string abilityId) => abilities.Find(sounds => sounds.Ability != null && sounds.Ability.Id == abilityId);

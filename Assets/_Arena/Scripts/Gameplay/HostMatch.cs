@@ -165,7 +165,8 @@ namespace Arena.Gameplay
             float damage = hit.Damage;
             if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
                 damage += effect.DamagePerConsumedStack * target.ConsumeStatus(hit.Status);
-            Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage);
+            if (hit.IsHeadShot) damage *= Setup.Catalog.Hits.HeadDamageMultiplier;
+            Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage, hit.IsHeadShot);
             if (!target.IsAlive || HasEnded) return;
             if (!hit.IsTick && hit.Ability.Attached.Exists) Attach(hit);
 
@@ -236,7 +237,7 @@ namespace Arena.Gameplay
         }
 
         /// <summary>The attacker may already be out of the match, when a status effect goes on without them.</summary>
-        private void Damage(FighterBody target, string attackerId, float damage)
+        private void Damage(FighterBody target, string attackerId, float damage, bool isHeadShot = false)
         {
             if (HasEnded || !target.Fighter.IsAlive || damage <= 0f) return;
 
@@ -244,7 +245,7 @@ namespace Arena.Gameplay
             FighterBody attacker = Bodies.First(body => body.Fighter.PlayerId == attackerId);
             FighterOf(attacker).OnDamageDealt(taken);
             FighterOf(attacker).Heal(taken * Attacks.HealPercentOf(attacker) / 100f);
-            Setup.Events.Publish(new HitLanded(attackerId, target.Fighter.PlayerId, taken));
+            Setup.Events.Publish(new HitLanded(attackerId, target.Fighter.PlayerId, taken, isHeadShot));
             if (!target.Fighter.IsAlive) Eliminate(target, attackerId);
         }
 

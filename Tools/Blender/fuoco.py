@@ -3,7 +3,7 @@
     blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/fuoco.py -- ArtSource/Blender/CHR_Fuoco_v002.blend
     blender -b ArtSource/Blender/CHR_Fuoco_v002.blend -P Tools/Blender/arena_pipeline.py -- export
 
-A furnace that walks: a dark helmet with burning eyes, horns and a crest of flames, red plates that end in points, closed
+A furnace that walks: the dark helmet of the first version with burning eyes, red plates that end in points, closed
 bracers with slots of embers and a boiler with two exhausts on the back. The body of every character comes from the
 first version of this one, so that file stays.
 Needs numpy and Pillow in the Python of Blender.
@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from personaggio import C, CELLS, SIZE, TURN, Parts, attach, base_picture, bone, circle, finish, noise, places, step, worn  # noqa: E402
+from personaggio import C, CELLS, SIZE, TURN, Parts, attach, base_picture, bone, circle, finish, noise, places, step, wear_helmet, worn  # noqa: E402
 
 OUT = Path(sys.argv[-1]).resolve()
 
@@ -27,53 +27,10 @@ UNDER_PAINT = (.42, .36, .33)
 # Places in the texture of the parts.
 SHELL, PLATE, METAL, RUBBER, FLAME, LIGHT, DARK_RED, EMBERS, TIP = range(9)
 
-HEAD, CHEST, BACK, HIPS = ({bone(name): 1} for name in ("Head", "Spine2", "Spine1", "Hips"))
+CHEST, BACK, HIPS = ({bone(name): 1} for name in ("Spine2", "Spine1", "Hips"))
 UP, FRONT = Vector((0, 0, 1)), Vector((0, -1, 0))
 SIDES = ((1, "Left"), (-1, "Right"))
 parts = Parts(5)
-
-# ---------------------------------------------------------------- helmet
-
-CENTER = Vector((0, .014, 1.640))
-
-
-def dome(turn, rise, out=0.0):
-    """A point of the helmet: turn from the front to the side, rise from the middle to the top. Degrees."""
-    turn, rise = math.radians(turn), math.radians(rise)
-    # Narrow at the jaw and longer behind.
-    slim = 1 - .24 * max(0, -math.sin(rise)) ** 1.2
-    x, y = math.sin(turn) * math.cos(rise), -math.cos(turn) * math.cos(rise)
-    return CENTER + Vector((x * (.118 * slim + out), y * ((.138 if y < 0 else .150) * slim + out), math.sin(rise) * (.142 + out)))
-
-
-parts.tube([[dome(i * 22.5, -62 + 150 * k / 8) for i in range(16)] for k in range(9)], SHELL, HEAD)
-for side, _ in SIDES:
-    s = lambda points, out: [dome(side * a, r, out) for a, r in points]
-    look = lambda a, r: dome(side * a, r, .1) - dome(side * a, r)
-    # The brow comes down to the nose and goes up to the horn, so the eyes look angry.
-    parts.hull(s(((1, 12), (4, -2), (30, 13), (58, 24), (62, 40), (34, 40), (1, 36)), .004) + s(((3, 14), (6, 4), (30, 18), (54, 29), (34, 34), (3, 30)), .021), PLATE, HEAD)
-    parts.hull(s(((8, -7), (13, -12), (34, -6), (43, 7), (28, 4)), .000) + s(((10, -7.5), (14, -11), (33, -5), (39, 5), (28, 2)), .010), LIGHT, HEAD)
-    # Cheeks: two plates, one over the other.
-    parts.hull(s(((16, -20), (44, -11), (72, 6), (84, -8), (72, -38), (30, -50), (18, -40)), .002) + s(((22, -24), (44, -17), (68, -4), (74, -12), (64, -34), (32, -43), (24, -37)), .019), METAL, HEAD)
-    parts.hull(s(((60, 12), (100, 22), (128, 4), (118, -26), (86, -34), (74, -10)), .001) + s(((68, 9), (98, 17), (120, 2), (112, -20), (88, -26), (80, -8)), .015), DARK_RED, HEAD)
-    for x0, x1, r, cell in ((.112, .140, .031, METAL), (.136, .1445, .020, LIGHT)):
-        parts.tube([circle((side * x, .032, 1.628), r, 8, "x") for x in (x0, x1)], cell, HEAD)
-    horn = [(side * x, y, z) for x, y, z in ((.088, -.022, 1.722), (.128, .018, 1.768), (.150, .085, 1.815), (.142, .165, 1.880))]
-    parts.blade(horn, .029, .017, (METAL, METAL, TIP), HEAD, (0, 0, 1), 9, .2)
-    # Low flames behind the ears.
-    for (y, z), reach in (((.095, 1.700), .125), ((.110, 1.640), .100)):
-        parts.blade([(side * .086, y, z), (side * .108, y + reach * .5, z + .016), (side * .098, y + reach, z + .055)], .026, .010, (PLATE, FLAME), HEAD, (1, 0, 0), 6)
-
-# The mask on the mouth, with embers behind a grille.
-parts.hull([dome(a, r, .004) for a in (-26, 26) for r in (-22, -56)] + [dome(a, -20, .020) for a in (-9, 9)] + [dome(a, -40, .040) for a in (-13, 13)] + [dome(a, -58, .026) for a in (-10, 10)], METAL, HEAD)
-for x in (-.0195, -.0065, .0065, .0195):
-    parts.hull([p + Vector((x + d, y, 0)) for p in (dome(0, -45, .036), dome(0, -29, .032)) for d in (-.0032, .0032) for y in (-.007, .012)], LIGHT, HEAD)
-
-# The crest: five tongues of fire from the forehead to the nape.
-for turn, rise, length, sweep in ((0, 46, .062, .070), (0, 70, .092, .110), (180, 80, .108, .135), (180, 56, .096, .130), (180, 32, .072, .100)):
-    root = dome(turn, rise, -.012)
-    up = (root - CENTER).normalized()
-    parts.blade([root, root + up * length * .5 + Vector((0, sweep * .30, 0)), root + up * length * .62 + Vector((0, sweep, length * .42))], .034, .015, (DARK_RED, PLATE, TIP), HEAD, (1, 0, 0), 9, .28)
 
 # ---------------------------------------------------------------- neck and chest
 
@@ -270,5 +227,6 @@ def paint_body():
     return result, np.array(GLOW) * mix * .8
 
 
+wear_helmet("Fuoco", kit, atlas, light)
 painted, shining = paint_body()
 finish("Fuoco", body, kit, {"Body": painted, "Parts": atlas}, {"Body": shining, "Parts": light}, OUT)

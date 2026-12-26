@@ -20,6 +20,7 @@ namespace Arena.UI
             public Label Label;
             public string TargetId;
             public float Damage;
+            public bool IsHeadShot;
             public Vector3 Position;
             public float Seconds = float.PositiveInfinity;
         }
@@ -58,13 +59,17 @@ namespace Arena.UI
                 _next = (_next + 1) % Count;
                 number.TargetId = hit.TargetId;
                 number.Damage = 0f;
+                number.IsHeadShot = false;
             }
             number.Damage += hit.Damage;
+            number.IsHeadShot |= hit.IsHeadShot;
             number.Seconds = 0f;
             // Different places, so that numbers close in time do not cover each other.
             float side = _next % 2 == 0 ? 0.3f : -0.3f;
             number.Position = new Vector3(hit.Point.X, hit.Point.Y + HeadMeters, hit.Point.Z) + _camera.transform.right * side;
-            number.Label.text = $"{Mathf.Max(1, Mathf.RoundToInt(number.Damage))}";
+            int damage = Mathf.Max(1, Mathf.RoundToInt(number.Damage));
+            number.Label.text = number.IsHeadShot ? $"<size=55%>TESTA</size>\n{damage}" : $"{damage}";
+            number.Label.EnableInClassList("damage-head", number.IsHeadShot);
             number.Label.EnableInClassList("damage-big", number.Damage >= BigDamage);
         }
 

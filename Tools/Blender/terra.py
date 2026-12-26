@@ -3,7 +3,7 @@
     blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/terra.py -- ArtSource/Blender/CHR_Terra_v002.blend
     blender -b ArtSource/Blender/CHR_Terra_v002.blend -P Tools/Blender/arena_pipeline.py -- export
 
-A soldier of the quarry: a wide helmet with a yellow visor over a gas mask, shoulders like slabs of rock, gauntlets as big
+A soldier of the quarry: the helmet of the first version, a wide cap over a gas mask, shoulders like slabs of rock, gauntlets as big
 as hammers and a hexagonal shell on the back with a yellow heart. Orange, brown and stone, with a green scarf.
 Needs numpy and Pillow in the Python of Blender.
 """
@@ -15,7 +15,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from personaggio import C, CELLS, SIZE, TURN, Parts, attach, base_picture, bone, circle, finish, noise, places, step, worn  # noqa: E402
+from personaggio import C, CELLS, SIZE, TURN, Parts, attach, base_picture, bone, circle, finish, noise, places, step, wear_helmet, worn  # noqa: E402
 
 OUT = Path(sys.argv[-1]).resolve()
 
@@ -26,7 +26,7 @@ UNDER_PAINT = (.52, .47, .40)
 # Places in the texture of the parts.
 ROCK, PLATE, METAL, RUBBER, CLOTH, LIGHT, EARTH, HEART, GRASS = range(9)
 
-HEAD, CHEST, BACK, HIPS = ({bone(name): 1} for name in ("Head", "Spine2", "Spine1", "Hips"))
+CHEST, BACK, HIPS = ({bone(name): 1} for name in ("Spine2", "Spine1", "Hips"))
 UP, FRONT = Vector((0, 0, 1)), Vector((0, -1, 0))
 SIDES = ((1, "Left"), (-1, "Right"))
 parts = Parts(3)
@@ -42,51 +42,6 @@ def bolt(center, out, radius, cell, bones, high=.008):
     v = out.cross(u)
     parts.hull([Vector(center) + (u * math.cos(a) + v * math.sin(a)) * radius + out * h for a in (i * TURN / 6 for i in range(6)) for h in (-.006, high)], cell, bones)
 
-
-# ---------------------------------------------------------------- helmet
-
-CENTER = Vector((0, .012, 1.640))
-
-
-def around(turn, radius, z, long=1.12):
-    """A point on a ring of the helmet. Turn goes from the front to the side, in degrees."""
-    a = math.radians(turn)
-    return Vector((math.sin(a) * radius, CENTER.y - math.cos(a) * radius * long, z))
-
-
-# Eight sides, like something cut from a block.
-eight = [22.5 + i * 45 for i in range(8)]
-twelve = [15 + i * 30 for i in range(12)]
-parts.tube([[around(a, r, z) for a in twelve] for r, z in ((.098, 1.525), (.116, 1.560), (.122, 1.640), (.124, 1.690))], METAL, HEAD)
-# The cap: low and wide, with a border that comes out and a slab on the top.
-parts.tube([[around(a, r, z + .008 * math.cos(math.radians(a))) for a in twelve] for r, z in ((.128, 1.668), (.150, 1.676), (.154, 1.706), (.142, 1.722))], PLATE, HEAD)
-parts.tube([[around(a, r, z) for a in twelve] for r, z in ((.140, 1.715), (.143, 1.745), (.118, 1.786), (.070, 1.802))], ROCK, HEAD)
-parts.tube([[around(a, r, z, 1.25) for a in eight] for r, z in ((.078, 1.785), (.078, 1.806), (.062, 1.818))], PLATE, HEAD)
-# The bill over the eyes.
-parts.hull([around(a, r, z) for a, r, z in ((-52, .140, 1.712), (52, .140, 1.712), (-52, .140, 1.684), (52, .140, 1.684), (-34, .186, 1.690), (34, .186, 1.690), (-34, .184, 1.676), (34, .184, 1.676), (0, .196, 1.690), (0, .194, 1.676), (0, .146, 1.728))], ROCK, HEAD)
-for a in (-150, -90, 90, 150, 180):
-    bolt(around(a, .152, 1.692), around(a, 1, 0) - around(a, 0, 0), .0095, METAL, HEAD)
-# The visor: a frame and one band of light that goes round the eyes.
-turns = [-66 + 132 * i / 8 for i in range(9)]
-parts.sheet([[around(a, .1285, z) for a in turns] for z in (1.662, 1.612)][::-1], .010, RUBBER, HEAD)
-parts.sheet([[around(a * .93, .1335 + .004 * (r == 1), z + .006 * abs(a) / 66) for a in turns] for r, z in enumerate((1.622, 1.638, 1.654))], .006, LIGHT, HEAD)
-parts.hull([around(a, r, z) for a, r, z in ((-5, .130, 1.606), (5, .130, 1.606), (-2.5, .144, 1.664), (2.5, .144, 1.664), (-5, .130, 1.664), (5, .130, 1.664), (-3.5, .146, 1.612), (3.5, .146, 1.612))], METAL, HEAD)
-# The gas mask: a snout and two filters.
-parts.hull([around(a, r, z) for a, r, z in ((-46, .120, 1.614), (46, .120, 1.614), (-20, .152, 1.610), (20, .152, 1.610), (-17, .168, 1.572), (17, .168, 1.572), (-22, .140, 1.518), (22, .140, 1.518), (-52, .112, 1.545), (52, .112, 1.545))], EARTH, HEAD)
-snout = lambda r, y: circle((0, CENTER.y - y, 1.560), r, 8, "y", TURN / 16)
-parts.tube([snout(r, y) for r, y in ((.034, .165), (.036, .198), (.030, .206))], METAL, HEAD)
-for z in (1.547, 1.560, 1.573):
-    parts.hull([(x, CENTER.y - y, z + d) for x in (-.020, .020) for y in (.200, .2095) for d in (-.003, .003)], RUBBER, HEAD)
-for side, _ in SIDES:
-    out = Vector((side * .78, -.52, -.34)).normalized()
-    u = out.cross(UP).normalized()
-    v = u.cross(out)
-    root = Vector((side * .070, -.098, 1.560))
-    can = lambda r, d: [root + out * d + (u * math.cos(i * TURN / 10) + v * math.sin(i * TURN / 10)) * r for i in range(10)]
-    for ring, cell in ((((.028, .0), (.028, .030)), RUBBER), (((.037, .026), (.039, .060), (.034, .066)), GRASS), (((.024, .062), (.024, .071)), RUBBER)):
-        parts.tube([can(r, d) for r, d in ring], cell, HEAD)
-    for x0, x1, r, cell in ((.112, .146, .046, METAL), (.140, .152, .031, PLATE)):
-        parts.tube([hexagon((side * x, .022, 1.630), r, "x") for x in (x0, x1)], cell, HEAD)
 
 # ---------------------------------------------------------------- scarf
 
@@ -279,5 +234,6 @@ def paint_body():
     return result, np.array(GLOW) * mix * .7
 
 
+wear_helmet("Terra", kit, atlas, light)
 painted, shining = paint_body()
 finish("Terra", body, kit, {"Body": painted, "Parts": atlas}, {"Body": shining, "Parts": light}, OUT)

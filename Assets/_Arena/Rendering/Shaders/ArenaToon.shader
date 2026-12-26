@@ -17,27 +17,7 @@ Shader "Arena/Toon"
     }
 
     HLSLINCLUDE
-    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-    #include "ArenaStyle.hlsl"
-
-    TEXTURE2D(_BaseMap);
-    SAMPLER(sampler_BaseMap);
-    TEXTURE2D(_EmissionMap);
-    SAMPLER(sampler_EmissionMap);
-
-    // The same block in every pass keeps the shader compatible with the SRP Batcher.
-    CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST;
-        half4 _BaseColor;
-        half4 _EmissionColor;
-        half4 _ShadowTint;
-        half4 _RimColor;
-        half4 _OutlineColor;
-        half _ShadowEdge;
-        half _RimWidth;
-        half _Flash;
-        float _OutlineWidth;
-    CBUFFER_END
+    #include "ArenaToon.hlsl"
     ENDHLSL
 
     SubShader
@@ -141,9 +121,7 @@ Shader "Arena/Toon"
             {
                 Varyings output;
                 float3 position = TransformObjectToWorld(input.positionOS.xyz);
-                // About the same thickness on screen at every distance, within limits.
-                float thickness = clamp(distance(position, GetCameraPositionWS()) * _OutlineWidth, 0.004, 0.03);
-                position += TransformObjectToWorldNormal(input.normalOS) * thickness * step(0.00001, _OutlineWidth);
+                position += TransformObjectToWorldNormal(input.normalOS) * ArenaOutlineMeters(position);
                 output.positionCS = TransformWorldToHClip(position);
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;

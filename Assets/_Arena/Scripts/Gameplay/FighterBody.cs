@@ -10,6 +10,7 @@ namespace Arena.Gameplay
     {
         private const float Height = 1.8f;
         private const float Radius = 0.35f;
+        public const float EyesMeters = 1.65f;
         /// <summary>Inside the body, so a search from here does not find it.</summary>
         private const float GroundSearchHeight = 0.2f;
         /// <summary>Keeps the body pressed to the ground on slopes and steps.</summary>

@@ -22,7 +22,7 @@ namespace Arena.Gameplay
     {
         public AttackHit(
             FighterBody attacker, FighterBody target, AbilityData ability, float damage, Vector3 direction, bool isTick,
-            StatusEffectData status, int statusStacks, HitMotion motion, Vector3 center, float carryMeters = 0f)
+            StatusEffectData status, int statusStacks, HitMotion motion, Vector3 center, float carryMeters = 0f, bool isHeadShot = false)
         {
             Attacker = attacker;
             Target = target;
@@ -35,6 +35,7 @@ namespace Arena.Gameplay
             Motion = motion;
             Center = center;
             CarryMeters = carryMeters;
+            IsHeadShot = isHeadShot;
         }
 
         public FighterBody Attacker { get; }
@@ -53,5 +54,7 @@ namespace Arena.Gameplay
         /// <summary>Of the attack, at the moment of the hit.</summary>
         public Vector3 Center { get; }
         public float CarryMeters { get; }
+        /// <summary>Only for a projectile. The damage above does not include the bonus yet.</summary>
+        public bool IsHeadShot { get; }
     }
 }

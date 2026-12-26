@@ -63,6 +63,7 @@ namespace Arena.Gameplay
         private StatusVisuals _statusVisuals;
         private MatchFeel _feel;
         private StructureHighlight _highlight;
+        private EnemyOutlines _outlines;
         private SalvoQueue _salvos;
         private int _countdown;
         private bool _menuIsOpen;
@@ -100,6 +101,7 @@ namespace Arena.Gameplay
             Setup.Channel.MatchMessageReceived -= OnMessage;
             foreach (IDisposable subscription in _subscriptions) subscription.Dispose();
             _feel.Dispose();
+            _outlines.Dispose();
             _camera.enabled = false;
             Destroy(_camera);
             Destroy(gameObject);
@@ -175,7 +177,7 @@ namespace Arena.Gameplay
             Setup = setup;
             var effects = new EffectPool(setup.CreateEffect, transform);
             Attacks = new AttackSystem(
-                _bodies, setup.Assets, effects, transform, CharacterOf, OnHit, OnStepped, view => _feel.OnEffect(view));
+                _bodies, setup.Assets, setup.Catalog.Hits, effects, transform, CharacterOf, OnHit, OnStepped, view => _feel.OnEffect(view));
             _salvos = new SalvoQueue(OnReleased);
             _statusVisuals = new StatusVisuals(_bodies, setup.Catalog.Statuses, effects);
             _camera = setup.Camera.gameObject.AddComponent<ShoulderCamera>();
@@ -198,12 +200,19 @@ namespace Arena.Gameplay
                 }
             }
 
+            FeelData feel = setup.Catalog.Feel;
+            _outlines = new EnemyOutlines(feel.EnemyShader, feel.EnemyOutlineColor, feel.EnemyOutlineWidth);
+            int team = _bodies.First(body => body.Fighter.IsLocal).Fighter.Team;
+            foreach (FighterBody body in _bodies)
+                if (body.Fighter.Team != team) _outlines.Add(body.Transform.gameObject);
+
             Listen(setup.Events.Subscribe<MatchMenuChanged>(OnMenuChanged));
             Listen(setup.Events.Subscribe<MatchEnded>(_ => OnEnded()));
             setup.Channel.MatchMessageReceived += OnMessage;
             OnBegin();
             SetCursorFree(false);
-            setup.Events.Publish(new MatchStarted(_bodies.Select(body => (IFighterView)body.Fighter).ToList(), Training));
+            setup.Events.Publish(new MatchStarted(
+                _bodies.Select(body => (IFighterView)body.Fighter).ToList(), new FighterPlaces(_bodies, setup.Camera.transform), Training));
             if (!IsWaiting) return;
             _camera.BeginIntro(setup.IntroSeconds);
             Count();

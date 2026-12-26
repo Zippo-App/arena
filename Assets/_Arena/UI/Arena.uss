@@ -612,6 +612,24 @@
     color: var(--warning);
 }
 
+.damage-number.damage-head {
+    -unity-text-align: middle-center;
+    color: rgb(255, 112, 74);
+}
+
+/* Over the head of an enemy. The place is the middle of its lower side */
+.overhead {
+    position: absolute;
+    width: 132px;
+    height: 12px;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+    border-width: 2px;
+    border-color: var(--ink);
+    background-color: rgba(20, 16, 22, 0.7);
+    overflow: hidden;
+}
+
 .banner-layer {
     position: absolute;
     left: 0;
@@ -661,6 +679,11 @@
     border-width: 3px;
     border-color: var(--accent);
     rotate: 45deg;
+}
+
+.hit-marker.hit-marker-head {
+    border-width: 5px;
+    border-color: rgb(255, 112, 74);
 }
 
 .others {
@@ -788,6 +811,21 @@
     background-color: rgba(76, 108, 146, 0.75);
 }
 
+.ability-percent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 16px;
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    color: var(--text);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--ink);
+}
+
 .ability-key {
     position: absolute;
     left: 0;
@@ -868,10 +906,6 @@
 
 .burnout .fatigue-fill {
     background-color: rgb(186, 58, 44);
-}
-
-.ultimate-fill {
-    background-color: rgb(76, 108, 146);
 }
 
 .hud-text {

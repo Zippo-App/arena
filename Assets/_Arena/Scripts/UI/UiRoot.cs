@@ -182,7 +182,7 @@ namespace Arena.UI
 
         private void OnMatchStarted(MatchStarted started)
         {
-            _match.Begin(started.Fighters, started.Training);
+            _match.Begin(started.Fighters, started.Places, started.Training);
             Show(_match);
         }
 

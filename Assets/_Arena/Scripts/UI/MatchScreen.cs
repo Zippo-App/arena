@@ -71,16 +71,15 @@ namespace Arena.UI
         private readonly LossBar _healthLoss;
         private readonly AbilityBar _abilities;
         private readonly DamageNumbers _numbers;
+        private readonly OverheadBars _overhead;
         private readonly HurtView _hurt;
         private readonly Label _banner;
         private readonly VisualElement _news;
         private readonly Label _resultStats;
         private readonly VisualElement _fatigueFill;
         private readonly VisualElement _fatigueBar;
-        private readonly VisualElement _ultimateFill;
         private readonly Label _healthText;
         private readonly Label _fatigueText;
-        private readonly Label _ultimateText;
         private readonly Label _combo;
         private readonly Label _statuses;
         private readonly Label _message;
@@ -120,6 +119,7 @@ namespace Arena.UI
             _healthLoss = new LossBar(Get<VisualElement>("health-loss"));
             _abilities = new AbilityBar(Get<VisualElement>("abilities"), catalog);
             _numbers = new DamageNumbers(Get<VisualElement>("numbers"), camera);
+            _overhead = new OverheadBars(Get<VisualElement>("overhead"), camera);
             _hurt = new HurtView(Get<VisualElement>("hurt"), Get<VisualElement>("hurt-arc"), camera);
             _banner = Get<Label>("banner");
             _news = Get<VisualElement>("news");
@@ -128,8 +128,6 @@ namespace Arena.UI
             _fatigueBar = Get<VisualElement>("fatigue-bar");
             _fatigueFill = Get<VisualElement>("fatigue-fill");
             _fatigueText = Get<Label>("fatigue-text");
-            _ultimateFill = Get<VisualElement>("ultimate-fill");
-            _ultimateText = Get<Label>("ultimate-text");
             _combo = Get<Label>("combo");
             _statuses = Get<Label>("statuses");
             _message = Get<Label>("message");
@@ -156,12 +154,13 @@ namespace Arena.UI
         public ComboCheck ComboCheck => _training.ComboCheck;
 
         /// <summary>The training controls are null in normal matches.</summary>
-        public void Begin(IReadOnlyList<IFighterView> fighters, ITrainingControls training)
+        public void Begin(IReadOnlyList<IFighterView> fighters, IFighterPlaces places, ITrainingControls training)
         {
             _isTraining = training != null;
             _local = fighters.First(fighter => fighter.IsLocal);
             _abilities.Follow(_local);
             _numbers.Clear();
+            _overhead.Begin(fighters.Where(fighter => fighter.Team != _local.Team), places);
             _hurt.Clear();
             _news.Clear();
             _newsItems.Clear();
@@ -210,6 +209,7 @@ namespace Arena.UI
             _healthLoss.Refresh(_local.Health / _local.MaxHealth, deltaSeconds);
             _abilities.Refresh(_local, deltaSeconds);
             _numbers.Refresh(deltaSeconds);
+            _overhead.Refresh(deltaSeconds);
             _hurt.Refresh(_local, deltaSeconds);
             RefreshBanner(deltaSeconds);
             RefreshNews(deltaSeconds);
@@ -218,8 +218,6 @@ namespace Arena.UI
             SetFillFromCenter(_fatigueFill, _local.Fatigue / _local.MaxFatigue);
             _fatigueBar.EnableInClassList("burnout", _local.IsInBurnout);
             _fatigueText.text = _local.IsInBurnout ? "BURNOUT" : $"Fatica {Mathf.FloorToInt(_local.Fatigue)}";
-            SetFill(_ultimateFill, _local.UltimatePercent / 100f);
-            _ultimateText.text = _local.UltimatePercent >= 100f ? "Q pronta" : $"Q {Mathf.FloorToInt(_local.UltimatePercent)}%";
             // The name of the variant of E is written on its slot.
             _combo.text = _local.CancellableComboId != null ? "" : InputNames.Of(_local.ComboHits);
             _statuses.text = StatusText(_local);
@@ -260,6 +258,7 @@ namespace Arena.UI
             {
                 _damageDealt += hit.Damage;
                 _hitMarkerSecondsLeft = HitMarkerSeconds;
+                _hitMarker.EnableInClassList("hit-marker-head", hit.IsHeadShot);
                 _numbers.Add(hit);
             }
         }
@@ -411,7 +410,7 @@ namespace Arena.UI
         private static void SetFill(VisualElement fill, float amount) => fill.style.width = Length.Percent(Mathf.Clamp01(amount) * 100f);
 
         /// <summary>Empty in the middle, and as wide as the bar at the maximum.</summary>
-        private static void SetFillFromCenter(VisualElement fill, float amount)
+        internal static void SetFillFromCenter(VisualElement fill, float amount)
         {
             float percent = Mathf.Clamp01(amount) * 100f;
             fill.style.left = Length.Percent(50f - percent / 2f);

@@ -244,6 +244,25 @@ def attach(parts):
     return body, kit
 
 
+def wear_helmet(name, kit, atlas, light):
+    """Adds the sculpted helmet of the first version of a character. Its texture takes the four free cells at the lower right."""
+    with bpy.data.libraries.load(str(REPO / f"ArtSource/Blender/PRP_Elmo{name}_v001.blend")) as (_, wanted):
+        wanted.objects, wanted.images = ["Helmet"], ["Helmet_BaseColor", "Helmet_Emission"]
+    helmet, half = wanted.objects[0], SIZE // 2
+    bpy.context.scene.collection.objects.link(helmet)
+    for target, image in zip((atlas, light), wanted.images):
+        pixels = np.empty(half * half * 4, np.float32)
+        image.pixels.foreach_get(pixels)
+        target[half:, half:] = pixels.reshape(half, half, 4)[::-1, :, :3]
+    for corner in helmet.data.uv_layers[0].data:
+        corner.uv = (.5 + corner.uv.x / 2, corner.uv.y / 2)
+    bpy.ops.object.select_all(action="DESELECT")
+    helmet.select_set(True)
+    kit.select_set(True)
+    bpy.context.view_layer.objects.active = kit
+    bpy.ops.object.join()
+
+
 def save(pixels, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(pixels, 0, 1) * 255 + .5).astype(np.uint8)).save(folder / name)
