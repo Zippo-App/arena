@@ -474,6 +474,10 @@ Transform:
   - {fileID: 100303}
   - {fileID: 100306}
   - {fileID: 100309}
+  - {fileID: 398001}
+  - {fileID: 398004}
+  - {fileID: 398007}
+  - {fileID: 398010}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &100002
@@ -853,9 +857,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 100026}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 21.1, y: 3.9, z: 2.38}
-  m_LocalScale: {x: 4.6, y: 1.0, z: 0.26}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1.0000000}
+  m_LocalPosition: {x: 21.9, y: 3.9, z: 2.38}
+  m_LocalScale: {x: 3, y: 1, z: 0.26}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 100001}
@@ -2129,9 +2133,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 100128}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -21.1, y: 3.9, z: -2.38}
-  m_LocalScale: {x: 4.6, y: 1.0, z: 0.26}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0.0000000}
+  m_LocalPosition: {x: -21.9, y: 3.9, z: -2.38}
+  m_LocalScale: {x: 3, y: 1, z: 0.26}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 100001}
@@ -4718,8 +4722,6 @@ Transform:
   - {fileID: 310473}
   - {fileID: 310477}
   - {fileID: 310481}
-  - {fileID: 310485}
-  - {fileID: 310489}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &310000
@@ -11979,7 +11981,7 @@ GameObject:
   - component: {fileID: 310462}
   - component: {fileID: 310463}
   m_Layer: 0
-  m_Name: Roccia_55
+  m_Name: Bronzo_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12007,7 +12009,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310460}
-  m_Mesh: {fileID: -4269488256986958117, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: 4374028421491390936, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310463
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12026,7 +12028,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 024ada2863eb06ab80b4ad30ae63fbf3, type: 2}
+  - {fileID: 2100000, guid: 7cb24219e51f3040c77d82c25f851ab5, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -12042,7 +12044,7 @@ GameObject:
   - component: {fileID: 310466}
   - component: {fileID: 310467}
   m_Layer: 0
-  m_Name: Roccia_56
+  m_Name: Bronzo_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12070,7 +12072,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310464}
-  m_Mesh: {fileID: 3274094718657045677, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: -255306014340785990, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310467
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12089,7 +12091,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 024ada2863eb06ab80b4ad30ae63fbf3, type: 2}
+  - {fileID: 2100000, guid: 7cb24219e51f3040c77d82c25f851ab5, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -12105,7 +12107,7 @@ GameObject:
   - component: {fileID: 310470}
   - component: {fileID: 310471}
   m_Layer: 0
-  m_Name: Bronzo_1
+  m_Name: Bronzo_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12133,7 +12135,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310468}
-  m_Mesh: {fileID: 4374028421491390936, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: 460801253654370356, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310471
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12168,7 +12170,7 @@ GameObject:
   - component: {fileID: 310474}
   - component: {fileID: 310475}
   m_Layer: 0
-  m_Name: Bronzo_2
+  m_Name: Bronzo_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12196,7 +12198,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310472}
-  m_Mesh: {fileID: -255306014340785990, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: -7091102707880421437, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310475
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12231,7 +12233,7 @@ GameObject:
   - component: {fileID: 310478}
   - component: {fileID: 310479}
   m_Layer: 0
-  m_Name: Bronzo_3
+  m_Name: Bronzo_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12259,7 +12261,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310476}
-  m_Mesh: {fileID: 460801253654370356, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: -4580672139531880056, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310479
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12294,7 +12296,7 @@ GameObject:
   - component: {fileID: 310482}
   - component: {fileID: 310483}
   m_Layer: 0
-  m_Name: Bronzo_4
+  m_Name: Bronzo_6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12322,7 +12324,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310480}
-  m_Mesh: {fileID: -7091102707880421437, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
+  m_Mesh: {fileID: 5247682767068142983, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
 --- !u!23 &310483
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12345,7 +12347,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
---- !u!1 &310484
+--- !u!1 &398000
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -12353,62 +12355,43 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 310485}
-  - component: {fileID: 310486}
-  - component: {fileID: 310487}
+  - component: {fileID: 398001}
+  - component: {fileID: 398002}
   m_Layer: 0
-  m_Name: Bronzo_5
+  m_Name: Strada_Rampa_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &310485
+--- !u!4 &398001
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310484}
+  m_GameObject: {fileID: 398000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.149347, y: 0.691155, z: 0.149347, w: 0.6911552}
+  m_LocalPosition: {x: 19, y: 1.4723, z: 6.14678}
+  m_LocalScale: {x: 8.23468, y: 0.5, z: 2.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 200001}
+  m_Father: {fileID: 100001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &310486
-MeshFilter:
+--- !u!65 &398002
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310484}
-  m_Mesh: {fileID: -4580672139531880056, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
---- !u!23 &310487
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310484}
+  m_GameObject: {fileID: 398000}
+  m_IsTrigger: 0
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 7cb24219e51f3040c77d82c25f851ab5, type: 2}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
---- !u!1 &310488
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &398003
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -12416,61 +12399,130 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 310489}
-  - component: {fileID: 310490}
-  - component: {fileID: 310491}
+  - component: {fileID: 398004}
+  - component: {fileID: 398005}
   m_Layer: 0
-  m_Name: Bronzo_6
+  m_Name: Strada_Macerie_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &310489
+--- !u!4 &398004
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310488}
+  m_GameObject: {fileID: 398003}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0, y: 0.707107, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 19, y: 0.45, z: 6.9}
+  m_LocalScale: {x: 2.6, y: 0.9, z: 2.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 200001}
+  m_Father: {fileID: 100001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &310490
-MeshFilter:
+--- !u!65 &398005
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310488}
-  m_Mesh: {fileID: 5247682767068142983, guid: 3174c2ce8e47bfcafd6e019a0d453265, type: 3}
---- !u!23 &310491
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310488}
+  m_GameObject: {fileID: 398003}
+  m_IsTrigger: 0
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 7cb24219e51f3040c77d82c25f851ab5, type: 2}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &398006
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 398007}
+  - component: {fileID: 398008}
+  m_Layer: 0
+  m_Name: Strada_Rampa_04
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &398007
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398006}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.149347, y: -0.691155, z: 0.149347, w: 0.6911552}
+  m_LocalPosition: {x: -19, y: 1.4723, z: -6.14678}
+  m_LocalScale: {x: 8.23468, y: 0.5, z: 2.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &398008
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398006}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &398009
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 398010}
+  - component: {fileID: 398011}
+  m_Layer: 0
+  m_Name: Strada_Macerie_04
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &398010
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398009}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.707107, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -19, y: 0.45, z: -6.9}
+  m_LocalScale: {x: 2.6, y: 0.9, z: 2.3}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &398011
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398009}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

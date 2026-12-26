@@ -35,10 +35,11 @@ Per tornare indietro: `git switch main`.
 | Materiali | `Arena/Toon`, `Arena/Flat` | `Universal Render Pipeline/Lit` con colore, normali e maschera |
 | Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**: resti di un tempio in una conca fra le montagne |
 | Ripari | 18 | 12: tolti due blocchi bassi, due muretti e due bracieri, a coppie opposte |
+| Ponti | Una rampa ciascuno, al centro | Due rampe ciascuno: la seconda sale di fianco, vicino alla parete |
 | Confine | Mura della città | Parete di roccia sullo stesso cerchio di 48 m |
 | Luce | Sole alto | Sole a 24 gradi, cielo fotografico, foschia calda |
 
-Codice, abilità, statistiche, animazioni, scheletro e punti di partenza non cambiano. Dei 103 collider ne restano 93, identici: gli altri 10 erano dei ripari tolti.
+Codice, abilità, statistiche, animazioni, scheletro e punti di partenza non cambiano. Dei 103 collider, 10 erano dei ripari tolti e 2 balaustre sono più corte; 4 sono nuovi, per le due rampe laterali dei ponti. Gli altri 91 sono identici.
 
 ## Limiti della prova
 
