@@ -22,7 +22,7 @@ namespace Arena.Lobby
     internal static class RoomProtocol
     {
         /// <summary>To increase whenever a message changes, so that different builds do not mix.</summary>
-        public const int Version = 11;
+        public const int Version = 12;
 
         public static PacketWriter Begin(RoomMessage message) => new PacketWriter().Byte((int)message);
 
@@ -42,6 +42,8 @@ namespace Arena.Lobby
                 .Text(snapshot.RoomCode)
                 .Text(snapshot.ModeId)
                 .Text(snapshot.ArenaId)
+                .Byte(snapshot.Format.BestOf)
+                .Int(snapshot.Format.RoundSeconds)
                 .Byte(snapshot.TeamCount)
                 .Byte(snapshot.PlayersPerTeam)
                 .Byte(snapshot.MinPlayers)
@@ -70,6 +72,7 @@ namespace Arena.Lobby
             string code = reader.Text();
             string modeId = reader.Text();
             string arenaId = reader.Text();
+            MatchFormat format = ReadFormat(reader);
             int teamCount = reader.Byte();
             int playersPerTeam = reader.Byte();
             int minPlayers = reader.Byte();
@@ -81,7 +84,15 @@ namespace Arena.Lobby
                     reader.Text(), reader.Text(), reader.Byte(), reader.Bool(), reader.Bool(), reader.Bool(),
                     reader.Bool(), NullIfEmpty(reader.Text()), reader.Bool(), reader.Float()));
             }
-            return new LobbySnapshot(phase, access, code, modeId, arenaId, teamCount, playersPerTeam, minPlayers, players);
+            return new LobbySnapshot(phase, access, code, modeId, arenaId, format, teamCount, playersPerTeam, minPlayers, players);
+        }
+
+        private static MatchFormat ReadFormat(PacketReader reader)
+        {
+            int bestOf = reader.Byte();
+            int roundSeconds = reader.Int();
+            if (!MatchFormat.IsValid(bestOf, roundSeconds)) throw new InvalidPacketException("formato della partita sconosciuto");
+            return new MatchFormat(bestOf, roundSeconds);
         }
 
         private static string NullIfEmpty(string text) => text.Length == 0 ? null : text;

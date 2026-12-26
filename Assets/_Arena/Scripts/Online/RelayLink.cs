@@ -28,6 +28,11 @@ namespace Arena.Online
         private const int ConnectAttempts = 15;
         /// <summary>Longer than the pauses that loading an arena can cause.</summary>
         private const int DisconnectTimeoutMilliseconds = 20000;
+        /// <summary>
+        /// After two silent seconds the transport starts a second encrypted session with the relay. The default is
+        /// one ping every three, so a host waiting alone would keep doing that and might miss who enters.
+        /// </summary>
+        private const int RelayPingMilliseconds = 1000;
 
         private sealed class Peer
         {
@@ -90,7 +95,9 @@ namespace Arena.Online
             {
                 NetworkConnection connection = _driver.Accept();
                 if (connection == default) break;
-                PeerConnected?.Invoke(Add(connection));
+                int guest = Add(connection);
+                Debug.Log($"[Arena] Ospite {guest} collegato.");
+                PeerConnected?.Invoke(guest);
             }
 
             while (!_isClosed)
@@ -135,7 +142,7 @@ namespace Arena.Online
         {
             _secondsWaiting = 0f;
             var settings = new NetworkSettings();
-            settings.WithRelayParameters(ref server);
+            settings.WithRelayParameters(ref server, RelayPingMilliseconds);
             settings.WithNetworkConfigParameters(
                 maxConnectAttempts: ConnectAttempts, disconnectTimeoutMS: DisconnectTimeoutMilliseconds);
             _driver = server.IsWebSocket != 0
@@ -204,6 +211,7 @@ namespace Arena.Online
             switch (type)
             {
                 case NetworkEvent.Type.Connect:
+                    Debug.Log("[Arena] Chi ospita ha risposto.");
                     PeerConnected?.Invoke(peer);
                     break;
                 case NetworkEvent.Type.Data:
@@ -214,11 +222,17 @@ namespace Arena.Online
                     }
                     break;
                 case NetworkEvent.Type.Disconnect:
+                    // The only trace of why a player could not enter, or fell out of the room.
+                    Debug.Log($"[Arena] Collegamento {peer} chiuso: {ReasonIn(reader)}.");
                     _peers.Remove(peer);
                     PeerDisconnected?.Invoke(peer);
                     break;
             }
         }
+
+        /// <summary>The transport puts the reason in the only byte of the event.</summary>
+        private static DisconnectReason ReasonIn(DataStreamReader reader) =>
+            reader.Length > 0 ? (DisconnectReason)reader.ReadByte() : DisconnectReason.Default;
 
         private void SendWaiting()
         {
@@ -235,8 +249,10 @@ namespace Arena.Online
                 using (var bytes = new NativeArray<byte>(data, Allocator.Temp)) writer.WriteBytes(bytes);
                 result = _driver.EndSend(writer);
             }
+            if (result == (int)StatusCode.NetworkSendQueueFull) return false;
             // Other errors mean that the connection is closing: a Disconnect event follows.
-            return result != (int)StatusCode.NetworkSendQueueFull;
+            if (result < 0) Debug.LogWarning($"[Arena] Messaggio di {data.Length} byte non inviato: {(StatusCode)result}.");
+            return true;
         }
     }
 }

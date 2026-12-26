@@ -63,6 +63,13 @@ namespace Arena.Gameplay
         /// <summary>Moves to another fighter, still looking in the same direction.</summary>
         public void Retarget(Transform target) => _target = target;
 
+        /// <summary>Looks straight ahead in this direction.</summary>
+        public void Face(float yaw)
+        {
+            Yaw = yaw;
+            Pitch = 0f;
+        }
+
         /// <summary>Goes around the fighter, from the face to the shoulder.</summary>
         public void BeginIntro(float seconds)
         {

@@ -78,6 +78,14 @@ namespace Arena.Combat
             if (_pending.Count == 0 && _secondsSinceAttack > _rules.MaxSecondsBetweenAttacks) Restart();
         }
 
+        /// <summary>Forgets everything, also the attacks still flying: their results do not count any more.</summary>
+        public void Reset()
+        {
+            _pending.Clear();
+            _secondsSinceAttack = float.PositiveInfinity;
+            Restart();
+        }
+
         private void Evaluate(Attack attack)
         {
             if (attack.StartsNewChain) Restart();

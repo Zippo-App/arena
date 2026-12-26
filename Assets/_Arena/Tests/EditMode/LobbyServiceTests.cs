@@ -34,7 +34,7 @@ namespace Arena.Tests
         [TestCase("mode.ffa", 2)]
         public void SimulatedPlayers_CompleteTheWholeFlow(string modeId, int invited)
         {
-            _lobby.CreateRoom(modeId, "arena.elementale");
+            _lobby.CreateRoom(modeId, "arena.elementale", MatchFormat.Single);
             _lobby.Tick(Frame);
             _rejections.Clear();
             for (int count = 0; count < invited; count++) _lobby.AddSimulatedPlayer();
@@ -58,7 +58,7 @@ namespace Arena.Tests
         [Test]
         public void SimulatedPicks_AreNeverVisibleInTheLobby()
         {
-            _lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             _lobby.AddSimulatedPlayer();
             _events.Subscribe<LobbyChanged>(change =>
                 Assert.IsTrue(change.Snapshot.Players.All(player => player.IsLocal || player.CharacterId == null)));
@@ -71,7 +71,7 @@ namespace Arena.Tests
         [Test]
         public void InvitingIntoAFullRoom_IsRejected()
         {
-            _lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             _lobby.AddSimulatedPlayer();
             _lobby.AddSimulatedPlayer();
 
@@ -92,7 +92,7 @@ namespace Arena.Tests
         [Test]
         public void WithoutOnlineServices_TheRoomStaysUsable()
         {
-            _lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             Assert.AreEqual(RoomAccess.Opening, _lobby.Current.Access);
 
             _lobby.Tick(Frame);
@@ -106,7 +106,7 @@ namespace Arena.Tests
         [Test]
         public void Leaving_PublishesAnEmptyLobby()
         {
-            _lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             LobbySnapshot last = _lobby.Current;
             _events.Subscribe<LobbyChanged>(change => last = change.Snapshot);
 

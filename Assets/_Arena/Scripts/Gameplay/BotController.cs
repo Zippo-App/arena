@@ -55,6 +55,13 @@ namespace Arena.Gameplay
 
         private bool IsCautious => _body.Fighter.Fatigue > _data.CautiousFatigue;
 
+        public override void Restart(Vector3 position, float yaw)
+        {
+            base.Restart(position, yaw);
+            _sequence = null;
+            _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
+        }
+
         public override void Tick(float deltaSeconds)
         {
             FighterBody target = NearestEnemy();

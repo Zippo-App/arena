@@ -26,6 +26,15 @@ namespace Arena.Gameplay
 
         public abstract void Tick(float deltaSeconds);
 
+        /// <summary>A new round begins from this place.</summary>
+        public virtual void Restart(Vector3 position, float yaw)
+        {
+            Stop();
+            Yaw = yaw;
+            AimOrigin = position;
+            AimPoint = position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        }
+
         /// <summary>Called instead of Tick while the fighter must stand still.</summary>
         public void Stop()
         {

@@ -22,6 +22,7 @@ namespace Arena.UI
         private readonly OverlayScreen _overlay;
         private readonly ISettingsService _settings;
         private readonly IFriendsService _friendsService;
+        private readonly ILobbyService _lobbyService;
         private readonly KeyCode _menuKey;
         private readonly Camera _camera;
         private readonly int _drawnLayers;
@@ -42,6 +43,7 @@ namespace Arena.UI
             _drawnLayers = camera.cullingMask;
             _settings = settings;
             _friendsService = friends;
+            _lobbyService = lobby;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
             _panel.themeStyleSheet = assets.Theme;
             _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -96,6 +98,9 @@ namespace Arena.UI
                 events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
                 events.Subscribe<ComboMissed>(_match.OnComboMissed),
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
+                events.Subscribe<RoundTimeChanged>(_match.OnRoundTime),
+                events.Subscribe<RoundEnded>(_match.OnRoundEnded),
+                events.Subscribe<RoundStarted>(_match.OnRoundStarted),
                 events.Subscribe<MatchEnded>(_match.OnMatchEnded)
             };
             Show(_home);
@@ -213,8 +218,19 @@ namespace Arena.UI
 
         private void OnCommandRejected(LobbyCommandRejected rejected)
         {
-            if (_visible == _home) _home.ShowRejection(rejected.Reason);
-            else _lobby.ShowRejection(rejected.Reason);
+            Debug.Log($"[Arena] Risposta della lobby: {rejected.Reason}.");
+            if (_lobbyService.Current != null)
+            {
+                _lobby.ShowRejection(rejected.Reason);
+                return;
+            }
+            // Entering takes some seconds: meanwhile the player may have opened the Roster, where the reason would not be seen.
+            if (_visible == _roster)
+            {
+                _roster.Close();
+                Show(_home);
+            }
+            _home.ShowRejection(rejected.Reason);
         }
 
         private void OnMatchStarted(MatchStarted started)

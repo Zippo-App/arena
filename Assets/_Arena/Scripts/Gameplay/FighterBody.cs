@@ -343,6 +343,7 @@ namespace Arena.Gameplay
         private void StopMoving()
         {
             _dashSecondsLeft = 0f;
+            _liftSpeed = 0f;
             _undergroundSecondsLeft = 0f;
             _pullSecondsLeft = 0f;
             _isSlammed = false;

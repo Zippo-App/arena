@@ -9,10 +9,11 @@ namespace Arena.Lobby
     public sealed class LobbyRules
     {
         public LobbyRules(
-            string modeId, int teamCount, int playersPerTeam, int minPlayers,
+            string modeId, MatchFormat format, int teamCount, int playersPerTeam, int minPlayers,
             IEnumerable<string> arenaIds, IEnumerable<string> characterIds)
         {
             ModeId = modeId;
+            Format = format;
             TeamCount = teamCount;
             PlayersPerTeam = playersPerTeam;
             MinPlayers = minPlayers;
@@ -21,6 +22,7 @@ namespace Arena.Lobby
         }
 
         public string ModeId { get; }
+        public MatchFormat Format { get; }
         public int TeamCount { get; }
         public int PlayersPerTeam { get; }
         public int MinPlayers { get; }
@@ -195,7 +197,7 @@ namespace Arena.Lobby
                 player.LoadProgress)).ToList();
 
             return new LobbySnapshot(
-                Phase, _access, _code, _rules.ModeId, _arenaId,
+                Phase, _access, _code, _rules.ModeId, _arenaId, _rules.Format,
                 _rules.TeamCount, _rules.PlayersPerTeam, _rules.MinPlayers, views);
         }
 

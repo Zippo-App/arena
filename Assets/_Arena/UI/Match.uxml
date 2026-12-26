@@ -8,6 +8,10 @@
     </ui:VisualElement>
     <ui:VisualElement name="others" class="others" picking-mode="Ignore" />
     <ui:VisualElement name="news" class="news" picking-mode="Ignore" />
+    <ui:VisualElement class="round" picking-mode="Ignore">
+        <ui:Label name="round-time" class="round-time" picking-mode="Ignore" />
+        <ui:Label name="round-score" class="round-score" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement class="banner-layer" picking-mode="Ignore">
         <ui:Label name="banner" class="banner" picking-mode="Ignore" />
     </ui:VisualElement>

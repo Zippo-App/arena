@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement name="navigation" class="navigation">
-        <ui:Label text="ARENA 2.0" class="game-title" />
+        <ui:Label text="[Arena - Nome Gioco? Boh]" class="game-title" />
         <ui:VisualElement class="stripes title-stripes" picking-mode="Ignore" />
         <ui:Label name="version" class="version" />
         <ui:Button name="play-button" text="Gioca" class="menu-button" />
@@ -12,16 +12,29 @@
         <ui:Button name="exit-button" text="Esci dal gioco" class="secondary-button exit-button" />
     </ui:VisualElement>
     <ui:VisualElement name="mode-window" class="mode-window">
-        <ui:Label text="Scegli la modalità" class="section-title" />
-        <ui:VisualElement name="mode-list" />
-        <ui:Button name="join-button" text="Unisciti a Lobby" class="mode-button" />
-        <ui:VisualElement name="join-panel">
-            <ui:Label text="Codice della lobby" class="join-label" />
-            <ui:VisualElement class="join-row">
-                <ui:TextField name="code-field" class="code-field" />
-                <ui:Button name="enter-button" text="Entra" class="secondary-button" />
+        <ui:VisualElement class="mode-side">
+            <ui:Label text="Scegli la modalità" class="section-title" />
+            <ui:VisualElement name="mode-list" />
+            <ui:Button name="join-button" text="Unisciti a Lobby" class="mode-button" />
+            <ui:VisualElement name="join-panel">
+                <ui:Label text="Codice della lobby" class="join-label" />
+                <ui:VisualElement class="join-row">
+                    <ui:TextField name="code-field" class="code-field" />
+                    <ui:Button name="enter-button" text="Entra" class="secondary-button" />
+                </ui:VisualElement>
+                <ui:Label name="join-message" class="notice" />
             </ui:VisualElement>
-            <ui:Label name="join-message" class="notice" />
+        </ui:VisualElement>
+        <ui:VisualElement class="mode-side mode-options">
+            <ui:Label text="Formato" class="section-title" />
+            <ui:VisualElement name="format-list" class="format-list" />
+            <ui:Label text="Tempo per round" class="section-title time-title" />
+            <ui:Button name="time-button" class="secondary-button time-button" />
+            <ui:VisualElement name="time-row" class="time-row">
+                <ui:Button name="time-less-button" text="-" class="stepper-button time-step" />
+                <ui:TextField name="time-field" max-length="5" class="code-field time-field" />
+                <ui:Button name="time-more-button" text="+" class="stepper-button time-step" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
