@@ -20,6 +20,7 @@ namespace Arena.UI
             _surface = surface;
             _texture = new RenderTexture(Width, Height, 0);
             _player = new GameObject("Roster Preview").AddComponent<VideoPlayer>();
+            _player.source = VideoSource.Url;
             _player.playOnAwake = false;
             _player.isLooping = true;
             _player.audioOutputMode = VideoAudioOutputMode.None;
@@ -28,13 +29,13 @@ namespace Arena.UI
             _player.targetTexture = _texture;
         }
 
-        /// <summary>Returns false when there is no clip to show.</summary>
-        public bool Play(VideoClip clip)
+        /// <summary>Returns false when there is no video to show.</summary>
+        public bool Play(string path)
         {
             Stop();
-            if (clip == null) return false;
+            if (path == null) return false;
 
-            _player.clip = clip;
+            _player.url = path;
             _player.Play();
             _surface.style.backgroundImage = Background.FromRenderTexture(_texture);
             return true;
@@ -43,7 +44,7 @@ namespace Arena.UI
         public void Stop()
         {
             _player.Stop();
-            _player.clip = null;
+            _player.url = "";
             _surface.style.backgroundImage = StyleKeyword.None;
             // Otherwise the next clip would start on the last frame of this one.
             _texture.Release();

@@ -82,7 +82,7 @@ namespace Arena.Tests
         }
 
         private void Apply(float ultimate = 0f, bool burnout = false, string comboId = null) =>
-            _fighter.Apply(new FighterState(500f, 10f, ultimate, burnout, Array.Empty<CombatInput>(), comboId, Array.Empty<StatusStacks>()));
+            _fighter.Apply(new FighterState(500f, 10f, 0f, ultimate, burnout, Array.Empty<CombatInput>(), comboId, Array.Empty<StatusStacks>()));
 
         private void Run(float seconds)
         {

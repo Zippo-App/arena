@@ -2,7 +2,7 @@
     <ui:VisualElement class="page">
         <ui:Label text="Impostazioni" class="page-title" />
         <ui:VisualElement class="settings-body">
-            <ui:ScrollView name="categories" class="settings-list" horizontal-scroller-visibility="Hidden" />
+            <ui:ScrollView name="categories" class="settings-list" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
             <ui:VisualElement class="settings-side">
                 <ui:Label text="Anteprima mirino" class="section-title" />
                 <ui:VisualElement name="crosshair-preview" class="crosshair-preview" />

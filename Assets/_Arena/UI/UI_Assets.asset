@@ -20,5 +20,6 @@ MonoBehaviour:
   settings: {fileID: 9197481963319205126, guid: a55ad30bbd4486ebff4c7d22caf625f9, type: 3}
   lobby: {fileID: 9197481963319205126, guid: cce66ba0ad7a0d0a49b85dd2fdf1289f, type: 3}
   loading: {fileID: 9197481963319205126, guid: 7d2e6681532e41886fa8b7735450a4e1, type: 3}
-  update: {fileID: 9197481963319205126, guid: 86d0aa6f51a05ce123d8989451c8e2fa, type: 3}
   match: {fileID: 9197481963319205126, guid: 3145014c1f18c7c2a6f1a1173325ca48, type: 3}
+  friends: {fileID: 9197481963319205126, guid: fb19db45afda449092fbf553e74e7dfb, type: 3}
+  overlay: {fileID: 9197481963319205126, guid: ba567ae2f9f7455fb95c37ac642888db, type: 3}

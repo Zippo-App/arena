@@ -40,11 +40,13 @@ namespace Arena.Audio
         public float Volume { get; set; } = 1f;
 
         /// <summary>For the interface and for what only the player hears.</summary>
-        public void Play(SoundCue cue) => Play(cue, Vector3.zero, 0f);
+        public void Play(SoundCue cue) => Play(cue, Vector3.zero, 0f, 1f);
 
-        public void Play(SoundCue cue, WorldPoint point) => Play(cue, new Vector3(point.X, point.Y, point.Z), 1f);
+        /// <summary>Loudness goes from 0 to 1, over the volume of the sound.</summary>
+        public void Play(SoundCue cue, WorldPoint point, float loudness = 1f) =>
+            Play(cue, new Vector3(point.X, point.Y, point.Z), 1f, loudness);
 
-        private void Play(SoundCue cue, Vector3 position, float spatialBlend)
+        private void Play(SoundCue cue, Vector3 position, float spatialBlend, float loudness)
         {
             if (cue == null || cue.Clips.Count == 0) return;
             float now = Time.unscaledTime;
@@ -57,7 +59,7 @@ namespace Arena.Audio
             source.spatialBlend = spatialBlend;
             source.maxDistance = Mathf.Max(cue.MaxMeters, FullVolumeMeters + 1f);
             source.clip = NextClip(cue);
-            source.volume = cue.Volume * Volume;
+            source.volume = cue.Volume * Volume * loudness;
             source.pitch = Mathf.Pow(2f, ((float)_random.NextDouble() * 2f - 1f) * cue.PitchSemitones / 12f);
             source.Play();
         }

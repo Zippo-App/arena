@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.SoundData
   id: sound.default
   displayName: Suoni
-  dataVersion: 1
+  dataVersion: 2
   abilities:
   - ability: {fileID: 11400000, guid: 41861ab0123f01ba55f2e6c6d1125955, type: 2}
     gesture:
@@ -900,6 +900,7 @@ MonoBehaviour:
     pitchSemitones: 0
     maxMeters: 45
     minSecondsBetween: 0.03
+  dummyVolume: 0.3
   comboCompleted:
     clips:
     - {fileID: 8300000, guid: 5f803178cf7af650026a355e084d26ef, type: 3}

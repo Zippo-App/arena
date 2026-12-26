@@ -27,6 +27,19 @@ namespace Arena.Tests
             Assert.AreEqual(30f, meter.CostOf(CombatInput.Dodge));
         }
 
+        [Test]
+        public void DodgeSurcharge_EmptiesInFiveSeconds()
+        {
+            var meter = new FatigueMeter(_rules, 0f);
+            Assert.AreEqual(0f, meter.DodgeSurchargeLeft);
+            meter.Spend(CombatInput.Dodge);
+            Assert.AreEqual(1f, meter.DodgeSurchargeLeft);
+            meter.Tick(2.5f);
+            Assert.AreEqual(0.5f, meter.DodgeSurchargeLeft, Tolerance);
+            meter.Tick(3f);
+            Assert.AreEqual(0f, meter.DodgeSurchargeLeft);
+        }
+
         [TestCase(1)]
         [TestCase(600)]
         public void PassiveRecovery_StartsAfterThreeSeconds_AtAnyFrameRate(int frames)

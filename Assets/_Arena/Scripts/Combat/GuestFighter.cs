@@ -10,11 +10,12 @@ namespace Arena.Combat
     public readonly struct FighterState
     {
         public FighterState(
-            float health, float fatigue, float ultimatePercent, bool isInBurnout,
+            float health, float fatigue, float dodgeSurchargeLeft, float ultimatePercent, bool isInBurnout,
             IReadOnlyList<CombatInput> comboHits, string cancellableComboId, IReadOnlyList<StatusStacks> statuses)
         {
             Health = health;
             Fatigue = fatigue;
+            DodgeSurchargeLeft = dodgeSurchargeLeft;
             UltimatePercent = ultimatePercent;
             IsInBurnout = isInBurnout;
             ComboHits = comboHits;
@@ -24,6 +25,7 @@ namespace Arena.Combat
 
         public float Health { get; }
         public float Fatigue { get; }
+        public float DodgeSurchargeLeft { get; }
         public float UltimatePercent { get; }
         public bool IsInBurnout { get; }
         public IReadOnlyList<CombatInput> ComboHits { get; }
@@ -59,7 +61,7 @@ namespace Arena.Combat
             _character = character;
             _catalog = catalog;
             IsLocal = isLocal;
-            _state = new FighterState(character.MaxHealth, player.Fatigue, player.UltimatePercent, false,
+            _state = new FighterState(character.MaxHealth, player.Fatigue, 0f, player.UltimatePercent, false,
                 Array.Empty<CombatInput>(), null, Array.Empty<StatusStacks>());
 
             _moves = new MoveSequence(character, catalog.Combos, CanUse, () => CancellableComboId);
@@ -82,6 +84,7 @@ namespace Arena.Combat
         public float MaxHealth => _character.MaxHealth;
         public float Fatigue => _state.Fatigue;
         public float MaxFatigue => _catalog.Fatigue.MaxFatigue;
+        public float DodgeSurchargeLeft => _state.DodgeSurchargeLeft;
         public bool IsInBurnout => _state.IsInBurnout;
         public float UltimatePercent => _hideUltimateSeconds > 0f ? 0f : _state.UltimatePercent;
         public IReadOnlyList<CombatInput> ComboHits => _state.ComboHits;
@@ -90,13 +93,30 @@ namespace Arena.Combat
         public bool IsBusy => _moves.IsBusy;
         public float MoveSpeed => _character.MoveSpeed * (IsInBurnout ? _catalog.Fatigue.BurnoutMoveSpeedMultiplier : 1f) * StatusSpeedMultiplier;
 
-        public bool IsStunned => _state.Statuses.Any(active =>
-            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status) && status.Stuns);
+        // Read many times per frame, so without garbage.
+        public bool IsStunned
+        {
+            get
+            {
+                for (int index = 0; index < _state.Statuses.Count; index++)
+                    if (_catalog.TryGetStatus(_state.Statuses[index].StatusId, out StatusEffectData status) && status.Stuns) return true;
+                return false;
+            }
+        }
 
-        private float StatusSpeedMultiplier => _state.Statuses.Aggregate(1f, (speed, active) =>
-            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status)
-                ? speed * StatusMeter.SpeedMultiplier(status, active.Stacks)
-                : speed);
+        private float StatusSpeedMultiplier
+        {
+            get
+            {
+                float speed = 1f;
+                for (int index = 0; index < _state.Statuses.Count; index++)
+                {
+                    StatusStacks active = _state.Statuses[index];
+                    if (_catalog.TryGetStatus(active.StatusId, out StatusEffectData status)) speed *= StatusMeter.SpeedMultiplier(status, active.Stacks);
+                }
+                return speed;
+            }
+        }
 
         public void Apply(FighterState state)
         {

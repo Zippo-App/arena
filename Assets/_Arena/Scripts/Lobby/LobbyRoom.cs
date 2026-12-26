@@ -47,17 +47,19 @@ namespace Arena.Lobby
         }
 
         private readonly LobbyRules _rules;
+        private readonly Random _random;
         private readonly List<Player> _players = new List<Player>();
         private string _arenaId;
         private RoomAccess _access = RoomAccess.Opening;
         private string _code = "";
 
-        public LobbyRoom(LobbyRules rules, string arenaId)
+        public LobbyRoom(LobbyRules rules, string arenaId, Random random)
         {
             if (!rules.ArenaIds.Contains(arenaId))
                 throw new ArgumentException($"Arena '{arenaId}' non disponibile per {rules.ModeId}");
 
             _rules = rules;
+            _random = random;
             _arenaId = arenaId;
         }
 
@@ -126,7 +128,7 @@ namespace Arena.Lobby
             if (player == null) return LobbyResult.UnknownPlayer;
             if (Phase != LobbyPhase.Gathering) return LobbyResult.WrongPhase;
             if (player.CharacterId != null) return LobbyResult.CharacterAlreadyLocked;
-            if (!_rules.CharacterIds.Contains(characterId)) return LobbyResult.UnknownCharacter;
+            if (characterId != RandomCharacter.Id && !_rules.CharacterIds.Contains(characterId)) return LobbyResult.UnknownCharacter;
 
             player.CharacterId = characterId;
             return LobbyResult.Ok;
@@ -199,8 +201,12 @@ namespace Arena.Lobby
 
         private void TryStartLoading()
         {
-            if (_players.Count >= _rules.MinPlayers && _players.All(player => player.IsReady))
-                Phase = LobbyPhase.Loading;
+            if (_players.Count < _rules.MinPlayers || !_players.All(player => player.IsReady)) return;
+
+            // Only now, so not even who has asked for it knows the character before the others.
+            foreach (Player player in _players.Where(player => player.CharacterId == RandomCharacter.Id))
+                player.CharacterId = _rules.CharacterIds.ElementAt(_random.Next(_rules.CharacterIds.Count));
+            Phase = LobbyPhase.Loading;
         }
 
         private void TryOpenBarrier()

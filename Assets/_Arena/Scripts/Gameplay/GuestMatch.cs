@@ -17,7 +17,6 @@ namespace Arena.Gameplay
 
         private float _lastStateTime = float.NegativeInfinity;
 
-        private FighterBody LocalBody => Bodies.First(body => body.Fighter.IsLocal);
 
         protected override IFighter CreateFighter(SpawnedPlayer player, CharacterData character)
         {
@@ -69,7 +68,7 @@ namespace Arena.Gameplay
 
         protected override void SendPacket()
         {
-            FighterBody body = LocalBody;
+            FighterBody body = Local;
             if (!body.Fighter.IsAlive) return;
             Setup.Channel.SendToHost(
                 MatchMessages.Begin(MatchMessage.Pose)
@@ -96,13 +95,13 @@ namespace Arena.Gameplay
                     OnRemoteMove(message);
                     break;
                 case MatchMessage.Push:
-                    LocalBody.Push(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
+                    Local.Push(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
                     break;
                 case MatchMessage.Slam:
-                    LocalBody.Slam();
+                    Local.Slam();
                     break;
                 case MatchMessage.Pull:
-                    LocalBody.Pull(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
+                    Local.Pull(message.Vector(), message.Float(), message.Float(), message.Float(), message.Float());
                     break;
                 case MatchMessage.Attach:
                     FighterBody owner = MatchMessages.ItemAt(Bodies, message.Byte());
@@ -110,7 +109,7 @@ namespace Arena.Gameplay
                     Attacks.Attach(owner, ability, MatchMessages.ItemAt(Bodies, message.Byte()));
                     break;
                 case MatchMessage.Correction:
-                    LocalBody.Teleport(message.Vector());
+                    Local.Teleport(message.Vector());
                     break;
                 case MatchMessage.Event:
                     MatchMessages.PublishEvent(message, Setup.Events);
@@ -172,8 +171,8 @@ namespace Arena.Gameplay
             Setup.Channel.SendToHost(
                 MatchMessages.Begin(MatchMessage.Command)
                     .Byte((int)input)
-                    .Vector(LocalBody.Controller.AimOrigin)
-                    .Vector(LocalBody.Controller.AimPoint)
+                    .Vector(Local.Controller.AimOrigin)
+                    .Vector(Local.Controller.AimPoint)
                     .ToArray(), true);
     }
 }

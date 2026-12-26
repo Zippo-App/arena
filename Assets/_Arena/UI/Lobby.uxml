@@ -11,13 +11,14 @@
         <ui:VisualElement class="lobby-body">
             <ui:VisualElement class="lobby-players">
                 <ui:VisualElement name="teams" class="teams" />
-                <ui:Button name="simulated-button" text="Aggiungi giocatore simulato" class="secondary-button" />
+                <ui:Button name="invite-button" text="Invita amici" class="secondary-button invite-button" />
+                <ui:Button name="simulated-button" text="Aggiungi BOT" class="secondary-button" />
             </ui:VisualElement>
             <ui:VisualElement class="lobby-choices">
                 <ui:Label text="Arena" class="section-title" />
                 <ui:VisualElement name="arenas" class="choice-row" />
                 <ui:Label text="Il tuo personaggio" class="section-title" />
-                <ui:VisualElement name="characters" class="choice-row" />
+                <ui:VisualElement name="characters" class="choice-row character-row" />
                 <ui:Button name="lock-button" class="secondary-button" />
             </ui:VisualElement>
         </ui:VisualElement>

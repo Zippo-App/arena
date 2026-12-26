@@ -1,6 +1,0 @@
-{
-    "name": "Arena.Updates",
-    "rootNamespace": "Arena.Updates",
-    "references": ["Arena.Core", "Arena.Data"],
-    "autoReferenced": false
-}

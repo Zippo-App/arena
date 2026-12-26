@@ -11,6 +11,8 @@ namespace Arena.Combat
     {
         /// <summary>Damage over time is dealt in steps, so it does not become an event per frame.</summary>
         private const float SecondsBetweenDamage = 0.5f;
+        /// <summary>The last damage of a stack comes together with its end, and short frames add small errors.</summary>
+        private const float Tolerance = 0.001f;
 
         private sealed class Entry
         {
@@ -23,16 +25,44 @@ namespace Arena.Combat
         }
 
         private readonly List<Entry> _entries = new List<Entry>();
+        /// <summary>The entries of this frame, because the damage can end the match and change the list.</summary>
+        private readonly List<Entry> _ticking = new List<Entry>();
 
         /// <summary>Player who caused it and damage.</summary>
         public event Action<string, float> Damaged;
 
         public IReadOnlyList<StatusStacks> Stacks { get; private set; } = Array.Empty<StatusStacks>();
-        public float DamageTakenMultiplier => 1f + _entries.Sum(entry => entry.Data.ExtraDamagePercent * entry.Stacks) / 100f;
-        public float MoveSpeedMultiplier =>
-            _entries.Aggregate(1f, (speed, entry) => speed * SpeedMultiplier(entry.Data, entry.Stacks));
 
-        public bool IsStunned => _entries.Any(entry => entry.Data.Stuns);
+        // These are read many times per frame: plain loops leave nothing for the garbage collector.
+        public float DamageTakenMultiplier
+        {
+            get
+            {
+                float percent = 0f;
+                foreach (Entry entry in _entries) percent += entry.Data.ExtraDamagePercent * entry.Stacks;
+                return 1f + percent / 100f;
+            }
+        }
+
+        public float MoveSpeedMultiplier
+        {
+            get
+            {
+                float speed = 1f;
+                foreach (Entry entry in _entries) speed *= SpeedMultiplier(entry.Data, entry.Stacks);
+                return speed;
+            }
+        }
+
+        public bool IsStunned
+        {
+            get
+            {
+                foreach (Entry entry in _entries)
+                    if (entry.Data.Stuns) return true;
+                return false;
+            }
+        }
 
         public static float SpeedMultiplier(StatusEffectData status, int stacks) => status.Stuns ? 0f : 1f - status.SlowPercent * stacks / 100f;
 
@@ -42,20 +72,11 @@ namespace Arena.Combat
             if (entry == null) _entries.Add(entry = new Entry { Data = status, SecondsToDamage = SecondsBetweenDamage });
             int before = entry.Stacks;
             entry.Stacks = Math.Min(status.MaxStacks, before + stacks);
-            entry.SecondsLeft = status.DurationSeconds;
+            // Stacks that go away one at a time keep their own pace: a new one does not restart it.
+            if (before == 0 || !status.LosesOneStackAtATime) entry.SecondsLeft = status.DurationSeconds;
             entry.SourceId = sourceId;
             // Some effects are renewed at every frame.
             if (entry.Stacks != before) RefreshStacks();
-        }
-
-        /// <summary>Removes the effect and returns how many stacks there were.</summary>
-        public int Consume(StatusEffectData status)
-        {
-            Entry entry = _entries.Find(candidate => candidate.Data == status);
-            if (entry == null) return 0;
-            _entries.Remove(entry);
-            RefreshStacks();
-            return entry.Stacks;
         }
 
         public void Clear()
@@ -66,13 +87,12 @@ namespace Arena.Combat
 
         public void Tick(float deltaSeconds)
         {
-            // Most of the time there are no effects, and the copy below would be garbage at every frame.
-            if (_entries.Count == 0) return;
-            // A copy, because the damage can end the match and change the list.
-            foreach (Entry entry in _entries.ToList())
+            _ticking.Clear();
+            _ticking.AddRange(_entries);
+            foreach (Entry entry in _ticking)
             {
                 entry.SecondsToDamage -= deltaSeconds;
-                if (entry.SecondsToDamage <= 0f)
+                if (entry.SecondsToDamage <= Tolerance)
                 {
                     entry.SecondsToDamage += SecondsBetweenDamage;
                     if (entry.Data.DamagePerSecond > 0f)
@@ -80,8 +100,16 @@ namespace Arena.Combat
                 }
 
                 entry.SecondsLeft -= deltaSeconds;
-                if (entry.SecondsLeft <= 0f) Consume(entry.Data);
+                if (entry.SecondsLeft <= 0f) Expire(entry);
             }
+        }
+
+        private void Expire(Entry entry)
+        {
+            entry.Stacks = entry.Data.LosesOneStackAtATime ? entry.Stacks - 1 : 0;
+            entry.SecondsLeft += entry.Data.DurationSeconds;
+            if (entry.Stacks == 0) _entries.Remove(entry);
+            RefreshStacks();
         }
 
         private void RefreshStacks() =>

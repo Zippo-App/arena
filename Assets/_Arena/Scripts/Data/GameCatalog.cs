@@ -25,7 +25,6 @@ namespace Arena.Data
         [SerializeField] private FeelData feel;
         [SerializeField] private QualityData quality;
         [SerializeField] private SoundData sounds;
-        [SerializeField] private UpdateData updates;
         [SerializeField] private List<CharacterData> characters = new List<CharacterData>();
         [SerializeField] private List<ArenaData> arenas = new List<ArenaData>();
         [SerializeField] private List<ModeData> modes = new List<ModeData>();
@@ -43,7 +42,6 @@ namespace Arena.Data
         public FeelData Feel => feel;
         public QualityData Quality => quality;
         public SoundData Sounds => sounds;
-        public UpdateData Updates => updates;
         public IReadOnlyList<CharacterData> Characters => characters;
         public IReadOnlyList<ArenaData> Arenas => arenas;
         public IReadOnlyList<ModeData> Modes => modes;
@@ -57,7 +55,19 @@ namespace Arena.Data
             characters.SelectMany(character => new[] { character.StatusEffect, character.StunEffect })
                 .Where(status => status != null).Distinct().ToList();
 
-        public bool TryGetStatus(string id, out StatusEffectData status) => TryFind(Statuses.ToList(), id, out status);
+        /// <summary>Asked many times per frame, so it does not build the list above.</summary>
+        public bool TryGetStatus(string id, out StatusEffectData status)
+        {
+            foreach (CharacterData character in characters)
+            {
+                status = character.StatusEffect;
+                if (status != null && status.Id == id) return true;
+                status = character.StunEffect;
+                if (status != null && status.Id == id) return true;
+            }
+            status = null;
+            return false;
+        }
 
         public override void Validate(ValidationReport report)
         {
@@ -75,7 +85,6 @@ namespace Arena.Data
             report.Require(feel != null, name, "impatto mancante");
             report.Require(quality != null, name, "qualità grafica mancante");
             report.Require(sounds != null, name, "suoni mancanti");
-            report.Require(updates != null, name, "aggiornamenti mancanti");
             ValidateList(characters, "personaggi", report);
             ValidateList(arenas, "arene", report);
             ValidateList(modes, "modalità", report);
@@ -102,8 +111,14 @@ namespace Arena.Data
 
         private static bool TryFind<T>(List<T> items, string id, out T result) where T : DataDefinition
         {
-            result = items.Find(item => item != null && item.Id == id);
-            return result != null;
+            foreach (T item in items)
+            {
+                if (item == null || item.Id != id) continue;
+                result = item;
+                return true;
+            }
+            result = null;
+            return false;
         }
     }
 }

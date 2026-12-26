@@ -1,5 +1,7 @@
 using System.Linq;
+using Arena.Core;
 using Arena.Data;
+using Arena.UI;
 using Arena.Visuals;
 using NUnit.Framework;
 using UnityEditor;
@@ -43,6 +45,26 @@ namespace Arena.Tests
             FramePacing pacing = FramePacing.For(option, refreshRate, true, false);
             Assert.AreEqual(vSyncs, pacing.VSyncs);
             Assert.AreEqual(targetFps, pacing.TargetFps);
+        }
+
+        [TestCase("fps_60", 60f, 60)]
+        [TestCase("vsync", 144f, 144)]
+        public void IgnoredMonitor_LeavesTheLimitToTheGame(string option, float refreshRate, int targetFps)
+        {
+            FramePacing pacing = FramePacing.For(option, refreshRate, true, true, false);
+            Assert.AreEqual(0, pacing.VSyncs);
+            Assert.AreEqual(targetFps, pacing.TargetFps);
+        }
+
+        [TestCase(434f, true)]
+        [TestCase(61f, false)]
+        [TestCase(30f, false)]
+        public void VSyncCheck_NoticesOnlyFramesFasterThanTheMonitor(float fps, bool isIgnored)
+        {
+            var check = new VSyncCheck();
+            bool noticed = false;
+            for (int i = 0; i < fps * 3f; i++) noticed |= check.IsIgnored(1f / fps, 60f);
+            Assert.AreEqual(isIgnored, noticed);
         }
 
         [TestCase(true)]
@@ -114,6 +136,21 @@ namespace Arena.Tests
                 Assert.AreEqual(pixels[above * 4], pixels[(y * NoiseField.Cells + x) * 4 + 1]);
             }
             Assert.AreEqual(127.5, pixels.Average(value => (double)value), 2.0);
+        }
+
+        [Test]
+        public void SlowestFrames_ShowTheHitchesThatTheAverageHides()
+        {
+            (float average, float slowest) = PcStatistics.RatesOf(Enumerable.Repeat(0.01f, 198).Concat(new[] { 0.1f, 0.1f }).ToList());
+            Assert.AreEqual(91.7f, average, 0.1f);
+            Assert.AreEqual(10f, slowest, 0.01f);
+        }
+
+        [Test]
+        public void Statistics_SayWhenATemperatureIsMissing()
+        {
+            string text = OverlayScreen.Describe(new PcStatisticsMeasured(60f, 16.67f, null, 61.4f));
+            Assert.AreEqual("60 fps   16,7 ms\nCPU n.d.   GPU 61 °C", text);
         }
     }
 }

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Arena.Core;
 using UnityEngine;
-using UnityEngine.Video;
 
 namespace Arena.Data
 {
@@ -53,8 +53,6 @@ namespace Arena.Data
     {
         [Tooltip("Accumuli dell'effetto di stato del personaggio lasciati sul bersaglio.")]
         [SerializeField, Min(0)] private int statusStacks;
-        [Tooltip("Danno in più per ogni accumulo già presente, che viene consumato. Con 0 non consuma nulla.")]
-        [SerializeField, Min(0)] private float damagePerConsumedStack;
         [Tooltip("Metri di spinta, in direzione opposta al colpo. Un'onda trascina con sé fino a questi metri, nel verso in cui va.")]
         [SerializeField, Min(0)] private float pushMeters;
         [Tooltip("Altezza a cui il bersaglio viene sollevato.")]
@@ -63,7 +61,6 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float airborneDamage;
 
         public int StatusStacks => statusStacks;
-        public float DamagePerConsumedStack => damagePerConsumedStack;
         public float PushMeters => pushMeters;
         public float LiftMeters => liftMeters;
         public float AirborneDamage => airborneDamage;
@@ -283,7 +280,8 @@ namespace Arena.Data
 
         [Header("Roster")]
         [SerializeField] private Sprite icon;
-        [SerializeField] private VideoClip preview;
+        [Tooltip("Nome del file in Assets/StreamingAssets/Previews. I video restano file separati, così un aggiornamento scarica solo quelli cambiati.")]
+        [SerializeField] private string previewFile;
 
         public CombatInput Input => input;
         public string Description => description;
@@ -344,7 +342,9 @@ namespace Arena.Data
         /// <summary>An area without a range stays around who uses it, instead of going where they aim.</summary>
         public bool IsAroundUser => delivery == AbilityDelivery.Area && shape == AreaShape.Circle && rangeMeters <= 0f;
         public Sprite Icon => icon;
-        public VideoClip Preview => preview;
+        /// <summary>Full path of the video, or null.</summary>
+        public string PreviewPath =>
+            string.IsNullOrEmpty(previewFile) ? null : Path.Combine(Application.streamingAssetsPath, "Previews", previewFile);
 
         public override void Validate(ValidationReport report)
         {
@@ -379,7 +379,8 @@ namespace Arena.Data
             report.Expect(delivery != AbilityDelivery.None, name, "effetto da definire");
             report.Expect(!string.IsNullOrWhiteSpace(description), name, "descrizione da scrivere");
             // It is part of the heavy attack, which has its own video.
-            report.Expect(preview != null || delivery == AbilityDelivery.Structure, name, "video anteprima mancante");
+            report.Expect(PreviewPath != null || delivery == AbilityDelivery.Structure, name, "video anteprima mancante");
+            report.Require(PreviewPath == null || File.Exists(PreviewPath), name, $"il video {previewFile} non esiste");
         }
     }
 }

@@ -9,11 +9,24 @@ namespace Arena.Gameplay
     /// <summary>Shows on each fighter the status effects it carries. Marks on the ground are drawn by <see cref="GroundMarks"/>.</summary>
     public sealed class StatusVisuals
     {
+        private readonly struct Shown
+        {
+            public Shown(GameObject visual)
+            {
+                Visual = visual;
+                Stacks = visual.GetComponent<StackedEffect>();
+            }
+
+            public GameObject Visual { get; }
+            /// <summary>Null when the effect has no stacks to count.</summary>
+            public StackedEffect Stacks { get; }
+        }
+
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly IReadOnlyList<StatusEffectData> _statuses;
         private readonly EffectPool _effects;
-        private readonly Dictionary<(FighterBody, StatusEffectData), GameObject> _shown =
-            new Dictionary<(FighterBody, StatusEffectData), GameObject>();
+        private readonly Dictionary<(FighterBody, StatusEffectData), Shown> _shown =
+            new Dictionary<(FighterBody, StatusEffectData), Shown>();
 
         public StatusVisuals(IReadOnlyList<FighterBody> bodies, IReadOnlyList<StatusEffectData> statuses, EffectPool effects)
         {
@@ -31,24 +44,27 @@ namespace Arena.Gameplay
 
         private void Refresh(FighterBody body, StatusEffectData status)
         {
-            bool isActive = body.Fighter.IsAlive && Has(body.Fighter.Statuses, status.Id);
-            bool isShown = _shown.TryGetValue((body, status), out GameObject visual);
+            int stacks = body.Fighter.IsAlive ? StacksOf(body.Fighter.Statuses, status.Id) : 0;
+            bool isActive = stacks > 0;
+            bool isShown = _shown.TryGetValue((body, status), out Shown shown);
 
             if (isActive && !isShown)
-                _shown.Add((body, status), visual = _effects.Take(status.VfxPrefab, body.Transform.position, Quaternion.identity));
+                _shown.Add((body, status), shown = new Shown(_effects.Take(status.VfxPrefab, body.Transform.position, Quaternion.identity)));
             else if (!isActive && isShown)
             {
-                _effects.Return(status.VfxPrefab, visual);
+                _effects.Return(status.VfxPrefab, shown.Visual);
                 _shown.Remove((body, status));
             }
-            if (isActive) visual.transform.position = body.Transform.position;
+            if (!isActive) return;
+            shown.Visual.transform.position = body.Transform.position;
+            if (shown.Stacks != null) shown.Stacks.Show(stacks);
         }
 
-        private static bool Has(IReadOnlyList<StatusStacks> active, string statusId)
+        private static int StacksOf(IReadOnlyList<StatusStacks> active, string statusId)
         {
             foreach (StatusStacks status in active)
-                if (status.StatusId == statusId) return true;
-            return false;
+                if (status.StatusId == statusId) return status.Stacks;
+            return 0;
         }
     }
 }

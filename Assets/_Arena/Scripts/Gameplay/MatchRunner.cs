@@ -73,6 +73,8 @@ namespace Arena.Gameplay
         protected MatchSetup Setup { get; private set; }
         protected AttackSystem Attacks { get; private set; }
         protected IReadOnlyList<FighterBody> Bodies => _bodies;
+        /// <summary>The fighter of the player who is at this machine.</summary>
+        protected FighterBody Local { get; private set; }
         protected bool HasEnded { get; private set; }
         /// <summary>Seconds since the start, on this machine.</summary>
         protected float Clock { get; private set; }
@@ -151,6 +153,7 @@ namespace Arena.Gameplay
 
             FighterBody body = CreateBody(player);
             _bodies[IndexOf(current)] = body;
+            Local = body;
             _camera.Retarget(body.Transform);
             body.Controller = CreateLocalController(body);
             return body;
@@ -185,6 +188,7 @@ namespace Arena.Gameplay
             _highlight = new StructureHighlight();
 
             foreach (SpawnedPlayer player in setup.Players) _bodies.Add(CreateBody(player));
+            Local = _bodies.First(body => body.Fighter.IsLocal);
 
             for (int index = 0; index < _bodies.Count; index++)
             {
@@ -202,9 +206,8 @@ namespace Arena.Gameplay
 
             FeelData feel = setup.Catalog.Feel;
             _outlines = new EnemyOutlines(feel.EnemyShader, feel.EnemyOutlineColor, feel.EnemyOutlineWidth);
-            int team = _bodies.First(body => body.Fighter.IsLocal).Fighter.Team;
             foreach (FighterBody body in _bodies)
-                if (body.Fighter.Team != team) _outlines.Add(body.Transform.gameObject);
+                if (body.Fighter.Team != Local.Fighter.Team) _outlines.Add(body.Transform.gameObject);
 
             Listen(setup.Events.Subscribe<MatchMenuChanged>(OnMenuChanged));
             Listen(setup.Events.Subscribe<MatchEnded>(_ => OnEnded()));
@@ -249,9 +252,8 @@ namespace Arena.Gameplay
         /// <summary>The local player sees which structure the heavy attack would throw, and the interface is told.</summary>
         private void TickAimedStructure(float deltaSeconds)
         {
-            FighterBody local = _bodies.First(body => body.Fighter.IsLocal);
-            bool canThrow = local.Fighter.IsAlive && CharacterOf(local).StructureThrow != null;
-            GameObject aimed = canThrow ? Attacks.AimedStructure(local) : null;
+            bool canThrow = Local.Fighter.IsAlive && CharacterOf(Local).StructureThrow != null;
+            GameObject aimed = canThrow ? Attacks.AimedStructure(Local) : null;
             _highlight.Tick(aimed, deltaSeconds);
             bool isAimed = aimed != null;
             if (isAimed == _structureIsAimed) return;

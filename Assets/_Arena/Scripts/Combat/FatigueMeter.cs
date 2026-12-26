@@ -21,12 +21,17 @@ namespace Arena.Combat
 
         public float Value { get; private set; }
         public bool IsInBurnout { get; private set; }
+        /// <summary>From 1, just after a Dodge, to 0, when the next one has its usual cost again.</summary>
+        public float DodgeSurchargeLeft => IsFree ? 0f : Math.Max(0f, 1f - _secondsSinceDodge / _rules.DodgeRepeatWindowSeconds);
+        /// <summary>Only for training: nothing costs Fatigue.</summary>
+        public bool IsFree { get; set; }
         public float MoveSpeedMultiplier => IsInBurnout ? _rules.BurnoutMoveSpeedMultiplier : 1f;
 
         public bool Allows(CombatInput input) => !IsInBurnout || _rules.InputsAllowedInBurnout.Contains(input);
 
         public float CostOf(CombatInput input)
         {
+            if (IsFree) return 0f;
             float cost = _rules.GetBaseCost(input);
             bool isRepeatedDodge = input == CombatInput.Dodge && _secondsSinceDodge <= _rules.DodgeRepeatWindowSeconds;
             return isRepeatedDodge ? cost * _rules.DodgeRepeatCostMultiplier : cost;
@@ -40,9 +45,15 @@ namespace Arena.Combat
             SpendAs(input, cost);
         }
 
-        public void SpendSignatureCancel() => SpendAs(CombatInput.Signature, _rules.SignatureCancelCost);
+        public void SpendSignatureCancel() => SpendAs(CombatInput.Signature, IsFree ? 0f : _rules.SignatureCancelCost);
 
-        public void AddWhiffPenalty() => Add(_rules.HeavyFinisherWhiffPenalty);
+        /// <summary>Returns what the miss costs.</summary>
+        public float AddWhiffPenalty()
+        {
+            float penalty = IsFree ? 0f : _rules.HeavyFinisherWhiffPenalty;
+            Add(penalty);
+            return penalty;
+        }
 
         /// <summary>Returns what the hit is worth: nothing during Burnout.</summary>
         public float RecoverFromCombo() => Recover(_rules.ComboCompletionRecovery);

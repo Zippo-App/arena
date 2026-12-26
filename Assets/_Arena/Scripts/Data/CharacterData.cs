@@ -62,8 +62,12 @@ namespace Arena.Data
             abilities.Concat(signatureCancels.Select(variant => variant.Ability))
                 .Concat(structureThrow != null ? new[] { structureThrow } : Array.Empty<AbilityData>()).ToList();
 
-        public AbilityData GetAbility(CombatInput input) =>
-            abilities.Find(ability => ability != null && ability.Input == input);
+        public AbilityData GetAbility(CombatInput input)
+        {
+            foreach (AbilityData ability in abilities)
+                if (ability != null && ability.Input == input) return ability;
+            return null;
+        }
 
         public AbilityData GetSignatureCancel(string comboId) =>
             signatureCancels.Find(variant => variant.ComboId == comboId)?.Ability;

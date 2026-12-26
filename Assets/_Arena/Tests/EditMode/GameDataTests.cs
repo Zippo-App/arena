@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Arena.Core;
 using Arena.Data;
+using Arena.Gameplay;
+using Arena.UI;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine.Video;
 
 namespace Arena.Tests
 {
@@ -21,6 +24,17 @@ namespace Arena.Tests
         {
             _catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");
             Assert.IsNotNull(_catalog, "CAT_Game.asset non caricato");
+        }
+
+        [Test]
+        public void EveryStatus_IsFoundByItsId()
+        {
+            foreach (StatusEffectData status in _catalog.Statuses)
+            {
+                Assert.IsTrue(_catalog.TryGetStatus(status.Id, out StatusEffectData found));
+                Assert.AreSame(status, found);
+            }
+            Assert.IsFalse(_catalog.TryGetStatus("inesistente", out _));
         }
 
         [Test]
@@ -121,7 +135,7 @@ namespace Arena.Tests
         [TestCase("aria", CombatInput.Signature, 80)]
         [TestCase("acqua", CombatInput.Light, 30)]
         [TestCase("acqua", CombatInput.Heavy, 65)]
-        [TestCase("acqua", CombatInput.Signature, 70)]
+        [TestCase("acqua", CombatInput.Signature, 110)]
         [TestCase("acqua", CombatInput.Ultimate, 250)]
         public void Damage_MatchesSpec(string id, CombatInput input, float damage)
         {
@@ -170,18 +184,69 @@ namespace Arena.Tests
         [TestCase(SettingIds.FrameLimit)]
         [TestCase(SettingIds.CameraShake)]
         [TestCase(SettingIds.Flashes)]
+        [TestCase(SettingIds.Statistics)]
         public void NewSettings_AreInTheList(string id) => Assert.IsTrue(_catalog.Settings.TryGetSetting(id, out _));
 
         [Test]
         public void EveryMoveOfTheRoster_HasItsOwnVideo()
         {
-            var videos = new HashSet<VideoClip>();
+            var videos = new HashSet<string>();
             foreach (CharacterData character in _catalog.Characters)
+            {
+                FileAssert.Exists(character.StatusEffect.PreviewPath, character.StatusEffect.name);
+                Assert.IsTrue(videos.Add(character.StatusEffect.PreviewPath), character.StatusEffect.name + ": video già usato");
                 foreach (AbilityData ability in character.Abilities.Concat(character.SignatureCancels.Select(variant => variant.Ability)))
                 {
-                    Assert.IsTrue(ability.Preview != null, ability.name);
-                    Assert.IsTrue(videos.Add(ability.Preview), ability.name + ": video già usato");
+                    FileAssert.Exists(ability.PreviewPath, ability.name);
+                    Assert.IsTrue(videos.Add(ability.PreviewPath), ability.name + ": video già usato");
                 }
+            }
+        }
+
+        [Test]
+        public void EveryDescription_TellsDamageAndRange()
+        {
+            var italian = CultureInfo.GetCultureInfo("it-IT");
+            foreach (AbilityData ability in _catalog.Characters.SelectMany(character => character.AllAbilities))
+            {
+                var numbers = new Dictionary<string, float>
+                {
+                    ["danni"] = ability.Damage,
+                    ["danni ogni"] = ability.Lingering.TickDamage + ability.Attached.TickDamage,
+                    ["danni finali"] = ability.Lingering.FinalDamage + ability.Attached.FinalDamage,
+                    ["danni in aria"] = ability.Target.AirborneDamage,
+                    ["gittata"] = ability.RangeMeters
+                };
+                foreach (KeyValuePair<string, float> number in numbers.Where(number => number.Value > 0f))
+                    StringAssert.IsMatch(
+                        $@"(^|\D){Regex.Escape(number.Value.ToString("0.#", italian))}(\D|$)", ability.Description, $"{ability.Id}: {number.Key}");
+            }
+        }
+
+        [Test]
+        public void MoveDetails_SayTheCost()
+        {
+            Assert.AreEqual("Zero Fatica", MoveDetails.CostOf(CombatInput.Light, _catalog.Fatigue));
+            Assert.AreEqual("Zero Fatica", MoveDetails.CostOf(CombatInput.Ultimate, _catalog.Fatigue));
+            Assert.AreEqual("Fatica +30", MoveDetails.CostOf(CombatInput.Dodge, _catalog.Fatigue));
+            Assert.AreEqual("Fatica +12", MoveDetails.CancelCost(_catalog.Fatigue));
+        }
+
+        [Test]
+        public void Training_HasOneDummyThatShootsEverySecond()
+        {
+            TrainingDummy shooter = _catalog.Training.Dummies.Single(dummy => dummy.SecondsBetweenShots > 0f);
+            AbilityData light = shooter.Character.GetAbility(CombatInput.Light);
+            Assert.AreEqual(1500f, _catalog.Training.DummyHealth);
+            Assert.AreEqual(1f, shooter.SecondsBetweenShots);
+            Assert.Less(light.WindupSeconds + light.RecoverySeconds, shooter.SecondsBetweenShots);
+        }
+
+        [Test]
+        public void EveryStack_HasItsPiece()
+        {
+            foreach (StatusEffectData status in _catalog.Characters.Select(character => character.StatusEffect).Where(status => status.MaxStacks > 1))
+                Assert.AreEqual(status.MaxStacks, status.VfxPrefab.GetComponent<StackedEffect>().Pieces.Count, status.name);
         }
 
         [Test]

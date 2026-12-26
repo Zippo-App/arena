@@ -78,8 +78,8 @@ namespace Arena.UI
         private readonly Label _resultStats;
         private readonly VisualElement _fatigueFill;
         private readonly VisualElement _fatigueBar;
-        private readonly Label _healthText;
-        private readonly Label _fatigueText;
+        private readonly NumberLabel _healthText;
+        private readonly NumberLabel _fatigueText;
         private readonly Label _combo;
         private readonly Label _statuses;
         private readonly Label _message;
@@ -107,7 +107,8 @@ namespace Arena.UI
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
-            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Camera camera, Action openSettings)
+            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Camera camera, Action openSettings,
+            Action<string> openRoster)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -124,10 +125,10 @@ namespace Arena.UI
             _banner = Get<Label>("banner");
             _news = Get<VisualElement>("news");
             _resultStats = Get<Label>("result-stats");
-            _healthText = Get<Label>("health-text");
+            _healthText = new NumberLabel(Get<Label>("health-text"));
             _fatigueBar = Get<VisualElement>("fatigue-bar");
             _fatigueFill = Get<VisualElement>("fatigue-fill");
-            _fatigueText = Get<Label>("fatigue-text");
+            _fatigueText = new NumberLabel(Get<Label>("fatigue-text"), "Fatica ");
             _combo = Get<Label>("combo");
             _statuses = Get<Label>("statuses");
             _message = Get<Label>("message");
@@ -136,7 +137,7 @@ namespace Arena.UI
             _result = Get<VisualElement>("result");
             _resultTitle = Get<Label>("result-title");
             Get<VisualElement>("aim").Add(_crosshair);
-            _training = new TrainingPanel(Root, catalog);
+            _training = new TrainingPanel(Root, catalog, openRoster);
 
             Get<Button>("resume-button").clicked += () => SetMenuOpen(false);
             Get<Button>("settings-button").clicked += openSettings;
@@ -152,6 +153,13 @@ namespace Arena.UI
         }
 
         public ComboCheck ComboCheck => _training.ComboCheck;
+
+        /// <summary>Only in the training area: closes the menu and goes on with this character.</summary>
+        public void TryCharacter(string characterId)
+        {
+            _training.SelectCharacter(characterId);
+            SetMenuOpen(false);
+        }
 
         /// <summary>The training controls are null in normal matches.</summary>
         public void Begin(IReadOnlyList<IFighterView> fighters, IFighterPlaces places, ITrainingControls training)
@@ -214,12 +222,13 @@ namespace Arena.UI
             RefreshBanner(deltaSeconds);
             RefreshNews(deltaSeconds);
             RefreshResult(deltaSeconds);
-            _healthText.text = $"{Mathf.CeilToInt(_local.Health)}";
+            _healthText.Show(Mathf.CeilToInt(_local.Health));
             SetFillFromCenter(_fatigueFill, _local.Fatigue / _local.MaxFatigue);
             _fatigueBar.EnableInClassList("burnout", _local.IsInBurnout);
-            _fatigueText.text = _local.IsInBurnout ? "BURNOUT" : $"Fatica {Mathf.FloorToInt(_local.Fatigue)}";
+            if (_local.IsInBurnout) _fatigueText.Show("BURNOUT");
+            else _fatigueText.Show(Mathf.FloorToInt(_local.Fatigue));
             // The name of the variant of E is written on its slot.
-            _combo.text = _local.CancellableComboId != null ? "" : InputNames.Of(_local.ComboHits);
+            _combo.text = _local.CancellableComboId != null || _local.ComboHits.Count == 0 ? "" : InputNames.Of(_local.ComboHits);
             _statuses.text = StatusText(_local);
             _training.Refresh();
 
@@ -388,7 +397,7 @@ namespace Arena.UI
         }
 
         private string StatusText(IFighterView fighter) =>
-            string.Join("  ", fighter.Statuses.Select(active =>
+            fighter.Statuses.Count == 0 ? "" : string.Join("  ", fighter.Statuses.Select(active =>
                 _catalog.TryGetStatus(active.StatusId, out StatusEffectData status) ? $"{status.DisplayName} x{active.Stacks}" : ""));
 
         private void ShowMessage(string text)

@@ -14,12 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: fuoco.bruciatura
   displayName: Bruciatura
-  dataVersion: 3
-  description: "Ogni Bruciatura infligge danni nel tempo."
-  durationSeconds: 3
+  dataVersion: 5
+  description: "8 danni al secondo per ogni accumulo, fino a 3 accumuli e 24 danni al secondo. Ogni nuova Bruciatura ne aggiunge uno e ogni secondo se ne toglie uno."
+  durationSeconds: 1
   maxStacks: 3
+  losesOneStackAtATime: 1
   damagePerSecond: 8
   extraDamagePercent: 0
   slowPercent: 0
   icon: {fileID: 0}
   vfxPrefab: {fileID: 100, guid: 1ebba0233bb528cd45a9db4342b0534a, type: 3}
+  previewFile: VID_Fuoco_Bruciatura.mp4

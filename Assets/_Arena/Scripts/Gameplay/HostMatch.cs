@@ -62,7 +62,9 @@ namespace Arena.Gameplay
         protected override IFighter CreateFighter(SpawnedPlayer player, CharacterData character) =>
             new Fighter(
                 player.Player, player.Control == PlayerControl.Local, character,
-                Setup.Catalog.Fatigue, Setup.Catalog.Combos, Setup.Catalog.Ultimate, Setup.Events);
+                Setup.Catalog.Fatigue, Setup.Catalog.Combos, Setup.Catalog.Ultimate, Setup.Events, MaxHealthOf(player, character));
+
+        protected virtual float MaxHealthOf(SpawnedPlayer player, CharacterData character) => character.MaxHealth;
 
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player)
         {
@@ -121,9 +123,15 @@ namespace Arena.Gameplay
         protected override void OnFrameEnd()
         {
             if (HasEnded) return;
-            foreach (FighterBody body in Bodies) TickAir(body, Time.deltaTime);
-            List<int> teams = Bodies.Where(body => body.Fighter.IsAlive).Select(body => body.Fighter.Team).Distinct().ToList();
-            if (teams.Count <= 1) Setup.Events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
+            TickAir();
+            int winner = MatchEnded.NoTeam;
+            foreach (FighterBody body in Bodies)
+            {
+                if (!body.Fighter.IsAlive) continue;
+                if (winner != MatchEnded.NoTeam && winner != body.Fighter.Team) return;
+                winner = body.Fighter.Team;
+            }
+            Setup.Events.Publish(new MatchEnded(winner));
         }
 
         protected override void OnReleased(FighterBody body, AbilityRelease release, int shot)
@@ -163,8 +171,6 @@ namespace Arena.Gameplay
             TargetEffect effect = hit.Ability.Target;
 
             float damage = hit.Damage;
-            if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
-                damage += effect.DamagePerConsumedStack * target.ConsumeStatus(hit.Status);
             if (hit.IsHeadShot) damage *= Setup.Catalog.Hits.HeadDamageMultiplier;
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage, hit.IsHeadShot);
             if (!target.IsAlive || HasEnded) return;
@@ -209,6 +215,11 @@ namespace Arena.Gameplay
         /// also after an ordinary jump. Only who was lifted by an ability comes down more slowly.
         /// It goes to everybody with the other values, so guests see it too.
         /// </summary>
+        protected void TickAir()
+        {
+            foreach (FighterBody body in Bodies) TickAir(body, Time.deltaTime);
+        }
+
         private void TickAir(FighterBody body, float deltaSeconds)
         {
             bool isAirborne = body.Fighter.IsAlive && body.IsAirborne;
@@ -220,9 +231,15 @@ namespace Arena.Gameplay
             }
 
             if (!isAirborne || _lifted.ContainsKey(body)) return;
-            FighterBody master = MarksAirborne(body) ? body
-                : Bodies.FirstOrDefault(other => other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other));
+            FighterBody master = MarksAirborne(body) ? body : EnemyWhoMarks(body);
             if (master != null) FighterOf(body).AddStatus(CharacterOf(master).StatusEffect, 1, master.Fighter.PlayerId);
+        }
+
+        private FighterBody EnemyWhoMarks(FighterBody body)
+        {
+            foreach (FighterBody other in Bodies)
+                if (other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other)) return other;
+            return null;
         }
 
         private bool MarksAirborne(FighterBody body)

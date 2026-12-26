@@ -17,12 +17,14 @@ namespace Arena.Core
         public const string Quality = "display.graphics";
         public const string FrameLimit = "display.fps";
         public const string CameraShake = "camera.shake";
+        public const string Statistics = "display.stats";
         public const string Flashes = "hud.flashes";
     }
 
     /// <summary>Options that code reacts to.</summary>
     public static class SettingOptions
     {
+        public const string StatisticsOn = "on";
         public const string ReducedFlashes = "reduced";
         /// <summary>The game chooses the graphics level and lowers it when a match is slow.</summary>
         public const string AutomaticQuality = "auto";

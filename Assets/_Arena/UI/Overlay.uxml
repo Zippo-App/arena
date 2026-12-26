@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="invite" class="invite">
+        <ui:Label name="invite-text" class="invite-text" />
+        <ui:VisualElement class="button-row">
+            <ui:Button name="decline-button" text="Rifiuta" class="secondary-button" />
+            <ui:Button name="accept-button" text="Entra" class="primary-button invite-accept" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="statistics" class="statistics" picking-mode="Ignore" />
+</ui:UXML>

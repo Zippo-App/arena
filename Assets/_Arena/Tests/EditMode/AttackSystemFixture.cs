@@ -121,6 +121,9 @@ namespace Arena.Tests
             GameObject model = Create(id);
             model.transform.position = position;
             var body = new FighterBody(fighter, _catalog.Movement, model) { Controller = new Aim() };
+            // Outside Play physics never runs a step, so the raycasts would find the collider where it was before its center was set.
+            // Turning it off and on builds it again in the right place.
+            body.Teleport(position);
             _bodies.Add(body);
             return body;
         }

@@ -18,6 +18,7 @@ namespace Arena.Lobby
         private readonly LobbyRoom _room;
         private readonly SimulatedPlayers _simulated;
         private readonly int _contentVersion;
+        private readonly string _playerName;
         private readonly PendingConnection<HostedRoom> _opening;
         private readonly Dictionary<int, string> _guests = new Dictionary<int, string>();
         private INetworkLink _link;
@@ -26,11 +27,12 @@ namespace Arena.Lobby
         private float _secondsSinceSnapshot;
         private int _nextNumber = 1;
 
-        public HostSession(LobbyRoom room, LobbyRules rules, IRoomConnector connector, int contentVersion, Random random)
+        public HostSession(LobbyRoom room, LobbyRules rules, IRoomConnector connector, int contentVersion, string playerName, Random random)
         {
             _room = room;
             _simulated = new SimulatedPlayers(room, rules.CharacterIds, random);
             _contentVersion = contentVersion;
+            _playerName = playerName;
             _opening = new PendingConnection<HostedRoom>(
                 cancellation => connector.HostAsync(rules.MaxPlayers - 1, cancellation), opened => opened.Link.Close());
         }
@@ -46,7 +48,7 @@ namespace Arena.Lobby
 
         public event Action<string, PacketReader> MatchMessageReceived;
 
-        public void Start() => Execute(_room.Join(LocalPlayerId, NextName()));
+        public void Start() => Execute(_room.Join(LocalPlayerId, NameOr(_playerName)));
 
         public void AddSimulatedPlayer()
         {
@@ -139,7 +141,9 @@ namespace Arena.Lobby
             if (!_guests.TryGetValue(peer, out string playerId))
             {
                 if (kind != RoomMessage.Hello) throw new InvalidPacketException("il primo messaggio deve essere Hello");
-                Welcome(peer, message.Int() == RoomProtocol.Version && message.Int() == _contentVersion);
+                bool sameVersion = message.Int() == RoomProtocol.Version && message.Int() == _contentVersion;
+                // Only the same version is known to send a name.
+                Welcome(peer, sameVersion, sameVersion ? message.Text() : "");
                 return;
             }
 
@@ -166,7 +170,7 @@ namespace Arena.Lobby
             }
         }
 
-        private void Welcome(int peer, bool sameVersion)
+        private void Welcome(int peer, bool sameVersion, string name)
         {
             if (!sameVersion)
             {
@@ -188,7 +192,7 @@ namespace Arena.Lobby
 
             string playerId = "guest" + _nextNumber;
             // Removing the simulated player may have been all that the others were waiting for.
-            if (_room.Join(playerId, NextName()) == LobbyResult.Ok) _guests.Add(peer, playerId);
+            if (_room.Join(playerId, NameOr(name)) == LobbyResult.Ok) _guests.Add(peer, playerId);
             else Reject(peer, LobbyResult.MatchInProgress);
             Publish();
         }
@@ -227,6 +231,13 @@ namespace Arena.Lobby
             _sentPhase = _room.Phase;
             foreach (KeyValuePair<int, string> guest in _guests.ToList())
                 _link.Send(guest.Key, RoomProtocol.Write(_room.CreateSnapshot(guest.Value)), true);
+        }
+
+        /// <summary>Another machine wrote the name, so it is checked. The number goes on even when it is not used, because ids need it.</summary>
+        private string NameOr(string chosen)
+        {
+            string numbered = NextName();
+            return PlayerName.IsWellFormed(chosen) ? chosen : numbered;
         }
 
         private string NextName() => "Giocatore " + _nextNumber++;
