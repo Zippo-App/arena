@@ -1,6 +1,6 @@
 # Step 18 - Round e tempo limite
 
-Dalla prossima versione. Chi crea la stanza sceglie, nella finestra **Gioca**, quanti round si giocano e quanto possono durare. Gli ospiti ricevono la scelta e la leggono nella lobby, sotto il nome della modalità.
+Dalla versione 1.0.1. Chi crea la stanza sceglie, nella finestra **Gioca**, quanti round si giocano e quanto possono durare. Gli ospiti ricevono la scelta e la leggono nella lobby, sotto il nome della modalità.
 
 ## Formato
 
