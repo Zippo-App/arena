@@ -83,6 +83,8 @@ namespace Arena.UI
         /// <param name="characterId">Null for the usual character.</param>
         public void EnterTraining(string characterId = null)
         {
+            // Gives up a room that is still being entered: it would open over the training area.
+            _lobby.Leave();
             ShowNotice("Ingresso nell'area di addestramento...");
             // Until the area is ready nothing else can start.
             Root.SetEnabled(false);
