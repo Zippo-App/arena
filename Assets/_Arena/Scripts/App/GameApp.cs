@@ -174,6 +174,7 @@ namespace Arena.App
             catalog.TryGetMode(snapshot.ModeId, out ModeData mode);
             MatchSetup setup = PrepareMatch(arena, _spawner.Spawn(snapshot, _arena.Current));
             setup.IntroSeconds = mode.IntroSeconds;
+            setup.Format = snapshot.Format;
             _match = MatchRunner.Begin(setup, snapshot.LocalPlayer.IsHost);
         }
 

@@ -72,6 +72,7 @@ namespace Arena.Gameplay
             if (!body.Fighter.IsAlive) return;
             Setup.Channel.SendToHost(
                 MatchMessages.Begin(MatchMessage.Pose)
+                    .Int(Round)
                     .Float(Clock)
                     .Vector(body.Transform.position)
                     .Float(body.Controller.Yaw)
@@ -111,6 +112,9 @@ namespace Arena.Gameplay
                 case MatchMessage.Correction:
                     Local.Teleport(message.Vector());
                     break;
+                case MatchMessage.Round:
+                    OnRound(message);
+                    break;
                 case MatchMessage.Event:
                     MatchMessages.PublishEvent(message, Setup.Events);
                     break;
@@ -119,8 +123,20 @@ namespace Arena.Gameplay
             }
         }
 
+        private void OnRound(PacketReader message)
+        {
+            int number = message.Int();
+            var isPresent = new bool[Bodies.Count];
+            for (int index = 0; index < isPresent.Length; index++) isPresent[index] = message.Bool();
+            BeginRound(number, isPresent);
+        }
+
+        protected override void RestartFighter(FighterBody body) => ((GuestFighter)body.Fighter).BeginRound();
+
         private void OnState(PacketReader message)
         {
+            // Not reliable, so it can arrive before or after the message that begins its round.
+            if (message.Int() != Round) return;
             float time = message.Float();
             if (time <= _lastStateTime) return;
             _lastStateTime = time;
@@ -170,6 +186,7 @@ namespace Arena.Gameplay
         private void OnUsed(CombatInput input) =>
             Setup.Channel.SendToHost(
                 MatchMessages.Begin(MatchMessage.Command)
+                    .Int(Round)
                     .Byte((int)input)
                     .Vector(Local.Controller.AimOrigin)
                     .Vector(Local.Controller.AimPoint)

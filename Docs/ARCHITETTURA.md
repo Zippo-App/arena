@@ -54,6 +54,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 - **Amici:** `FriendsService` tiene lista e inviti e parla con il servizio solo tramite `IFriendsBackend`, implementato da `UnityFriends`. Un invito contiene il codice stanza, quindi si entra dalla stessa strada di chi lo scrive.
 - **Chi decide:** nel match chi ospita (`HostMatch`) stabilisce colpi, danni, Fatica e combo. Un ospite (`GuestMatch`) muove subito il proprio personaggio e chi ospita ne controlla la velocità con `MovementBudget`.
 - **Ritardo:** gli altri personaggi si vedono con un piccolo ritardo costante, gestito da `PoseBuffer`, così il movimento resta fluido.
+- **Round:** `MatchFormat` dice quanti round si giocano e quanto durano. Lo sceglie chi crea la stanza e viaggia nello `LobbySnapshot`. Vedi lo [Step 18](STEP_18.md).
 - **Versioni:** entra solo chi ha la stessa `RoomProtocol.Version` e la stessa `dataVersion` di `CAT_Game`. La prima va aumentata quando cambiano i messaggi, la seconda quando cambiano i dati.
 
 ## Combattimento

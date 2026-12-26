@@ -183,7 +183,7 @@ namespace Arena.Tests
         public void LeavingWhileConnecting_LeavesNothingOpen()
         {
             _network.Answers = false;
-            _host.Lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _host.Lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             _host.Lobby.Leave();
             Run(1f);
 
@@ -277,6 +277,16 @@ namespace Arena.Tests
             Assert.AreEqual(12, received);
         }
 
+        [Test]
+        public void Format_ReachesTheGuests()
+        {
+            _host.Lobby.CreateRoom("mode.1v1", "arena.elementale", new MatchFormat(MatchFormat.Endless, 95));
+            Run(0.2f);
+            Machine guest = Join();
+            Assert.AreEqual(MatchFormat.Endless, guest.Room.Format.BestOf);
+            Assert.AreEqual(95, guest.Room.Format.RoundSeconds);
+        }
+
         private Machine AddMachine()
         {
             var machine = new Machine(_catalog, _network, _machines.Count + 1);
@@ -286,7 +296,7 @@ namespace Arena.Tests
 
         private void HostRoom(string modeId)
         {
-            _host.Lobby.CreateRoom(modeId, "arena.elementale");
+            _host.Lobby.CreateRoom(modeId, "arena.elementale", MatchFormat.Single);
             Run(0.2f);
             Assert.AreEqual(RoomAccess.Open, _host.Room.Access);
         }

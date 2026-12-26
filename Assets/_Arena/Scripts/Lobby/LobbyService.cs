@@ -32,13 +32,13 @@ namespace Arena.Lobby
         /// <summary>The name the others see, from the next room on. When it is empty the room gives one.</summary>
         public string PlayerName { get; set; } = "";
 
-        public void CreateRoom(string modeId, string arenaId)
+        public void CreateRoom(string modeId, string arenaId, MatchFormat format)
         {
             if (!_catalog.TryGetMode(modeId, out ModeData mode))
                 throw new ArgumentException($"Modalità '{modeId}' inesistente");
 
             var rules = new LobbyRules(
-                mode.Id, mode.TeamCount, mode.PlayersPerTeam, mode.MinPlayers,
+                mode.Id, format, mode.TeamCount, mode.PlayersPerTeam, mode.MinPlayers,
                 _catalog.Arenas.Where(arena => arena.Supports(mode)).Select(arena => arena.Id),
                 _catalog.Characters.Select(character => character.Id));
             Enter(new HostSession(new LobbyRoom(rules, arenaId, _random), rules, _connector, _catalog.DataVersion, PlayerName, _random));

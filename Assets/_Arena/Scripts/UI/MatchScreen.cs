@@ -14,6 +14,9 @@ namespace Arena.UI
         private const float HitMarkerSeconds = 0.12f;
         private const float MessageSeconds = 1.5f;
         private const float FightSeconds = 0.9f;
+        private const float RoundResultSeconds = 2.4f;
+        /// <summary>From here the time is written in another color.</summary>
+        private const int LastSeconds = 10;
         private const float BannerPopSeconds = 0.25f;
         private const float NewsSeconds = 4.5f;
         /// <summary>The end of the match is seen before the result covers it.</summary>
@@ -75,6 +78,8 @@ namespace Arena.UI
         private readonly HurtView _hurt;
         private readonly Label _banner;
         private readonly VisualElement _news;
+        private readonly Label _time;
+        private readonly Label _score;
         private readonly Label _resultStats;
         private readonly VisualElement _fatigueFill;
         private readonly VisualElement _fatigueBar;
@@ -104,6 +109,10 @@ namespace Arena.UI
         private float _damageTaken;
         private int _combosCompleted;
         private int _eliminations;
+        private MatchFormat _format = MatchFormat.Single;
+        private MatchScore _rounds;
+        private int _round;
+        private bool _hasTwoTeams;
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
@@ -124,6 +133,8 @@ namespace Arena.UI
             _hurt = new HurtView(Get<VisualElement>("hurt"), Get<VisualElement>("hurt-arc"), camera);
             _banner = Get<Label>("banner");
             _news = Get<VisualElement>("news");
+            _time = Get<Label>("round-time");
+            _score = Get<Label>("round-score");
             _resultStats = Get<Label>("result-stats");
             _healthText = new NumberLabel(Get<Label>("health-text"));
             _fatigueBar = Get<VisualElement>("fatigue-bar");
@@ -181,6 +192,13 @@ namespace Arena.UI
             _damageTaken = 0f;
             _combosCompleted = 0;
             _eliminations = 0;
+            _format = _isTraining ? MatchFormat.Single : _lobby.Current.Format;
+            _rounds = new MatchScore();
+            _round = 1;
+            _hasTwoTeams = fighters.Select(fighter => fighter.Team).Distinct().Count() == 2;
+            SetShown(_time, _format.HasLimit);
+            SetShown(_score, _format.HasManyRounds);
+            RefreshScore();
             RefreshCrosshair();
             _training.Begin(training, _local);
             _menuTitle.text = _isTraining ? "Addestramento" : "Il match continua";
@@ -309,8 +327,33 @@ namespace Arena.UI
             if (eliminated.AttackerId == _local.PlayerId) _eliminations++;
             if (!_isTraining) AddNews(eliminated);
             if (eliminated.PlayerId != _local.PlayerId) return;
-            _message.text = "Sei stato eliminato. Premi Esc per uscire";
+            _message.text = _format.HasManyRounds ? "Sei stato eliminato. Torni nel prossimo round" : "Sei stato eliminato. Premi Esc per uscire";
             _messageSecondsLeft = float.PositiveInfinity;
+        }
+
+        public void OnRoundTime(RoundTimeChanged time)
+        {
+            _time.text = RoundTime.Describe(time.SecondsLeft);
+            _time.EnableInClassList("round-time-last", time.SecondsLeft <= LastSeconds);
+        }
+
+        public void OnRoundEnded(RoundEnded ended)
+        {
+            _rounds.Add(ended.WinningTeam);
+            RefreshScore();
+            _message.text = "";
+            _messageSecondsLeft = 0f;
+            ShowBanner(
+                ended.WinningTeam == MatchEnded.NoTeam ? "ROUND PARI" : ended.WinningTeam == _local.Team ? "ROUND VINTO" : "ROUND PERSO",
+                RoundResultSeconds);
+        }
+
+        public void OnRoundStarted(RoundStarted started)
+        {
+            _round = started.Number;
+            RefreshScore();
+            _message.text = "";
+            _messageSecondsLeft = 0f;
         }
 
         public void OnMatchEnded(MatchEnded ended)
@@ -320,12 +363,24 @@ namespace Arena.UI
                 : ended.WinningTeam == _local.Team ? "Vittoria"
                 : "Sconfitta";
             _hasEnded = true;
+            _rounds.Add(ended.WinningTeam);
+            RefreshScore();
             _resultDelay = ResultDelaySeconds;
             _message.text = "";
             _resultTitle.text = title;
-            _resultStats.text =
+            _resultStats.text = (_format.HasManyRounds ? ScoreText() + "\n" : "") +
                 $"Danni inflitti  {_damageDealt:0}\nDanni subiti  {_damageTaken:0}\nCombo valide  {_combosCompleted}\nEliminazioni  {_eliminations}";
             ShowBanner(title.ToUpperInvariant(), ResultDelaySeconds);
+        }
+
+        private void RefreshScore() => _score.text = $"Round {_round}\n{ScoreText()}";
+
+        /// <summary>With more than two teams only the best of the others matters.</summary>
+        private string ScoreText()
+        {
+            int own = _rounds.Of(_local.Team);
+            int others = _rounds.BestAgainst(_local.Team);
+            return _hasTwoTeams ? $"{own} - {others}" : $"Tu {own}, miglior avversario {others}";
         }
 
         private void RefreshResult(float deltaSeconds)

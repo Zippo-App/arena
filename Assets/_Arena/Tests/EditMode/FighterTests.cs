@@ -268,6 +268,39 @@ namespace Arena.Tests
             Assert.IsEmpty(fighter.Statuses);
         }
 
+        [Test]
+        public void NewRound_BringsEverythingBackToTheStart()
+        {
+            Fighter fighter = Create(fatigue: 20f);
+            fighter.OnDamageDealt(100000f);
+            fighter.SetFatigue(fighter.MaxFatigue);
+            fighter.AddStatus(_character.StatusEffect, 2, "b");
+            fighter.TryUse(CombatInput.Light);
+            fighter.TakeDamage(fighter.MaxHealth * 2f);
+
+            fighter.BeginRound();
+            Assert.AreEqual(fighter.MaxHealth, fighter.Health);
+            Assert.AreEqual(20f, fighter.Fatigue);
+            Assert.AreEqual(0f, fighter.UltimatePercent);
+            Assert.IsFalse(fighter.IsInBurnout);
+            Assert.IsFalse(fighter.IsBusy);
+            Assert.IsEmpty(fighter.Statuses);
+        }
+
+        [Test]
+        public void AttackOfTheLastRound_DoesNotCountInTheNewOne()
+        {
+            Fighter fighter = Create();
+            Attack(fighter, CombatInput.Light, true);
+            fighter.TryUse(CombatInput.Light);
+            Run(fighter, 1f);
+            int flying = _releases.Last().ComboAttackId;
+
+            fighter.BeginRound();
+            fighter.ResolveAttack(flying, true);
+            Assert.IsEmpty(fighter.ComboHits);
+        }
+
         private Fighter Create(float fatigue = 0f)
         {
             var player = new MatchPlayer("a", "A", "terra", 0, 0, fatigue, 0f);

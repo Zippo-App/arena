@@ -267,7 +267,7 @@ namespace Arena.Tests
 
         private void Host()
         {
-            _host.Lobby.CreateRoom("mode.1v1", "arena.elementale");
+            _host.Lobby.CreateRoom("mode.1v1", "arena.elementale", MatchFormat.Single);
             Run(0.3f);
             Assert.AreEqual(RoomAccess.Open, _host.Lobby.Current.Access);
         }

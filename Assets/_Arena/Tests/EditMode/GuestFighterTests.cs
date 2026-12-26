@@ -81,6 +81,18 @@ namespace Arena.Tests
             Assert.IsFalse(_fighter.TryUse(CombatInput.Light));
         }
 
+        [Test]
+        public void DefeatedFighter_ComesBackInTheNewRound()
+        {
+            Apply(ultimate: 100f, burnout: true);
+            _fighter.Defeat();
+            _fighter.BeginRound();
+            Assert.IsTrue(_fighter.IsAlive);
+            Assert.AreEqual(_fighter.MaxHealth, _fighter.Health);
+            Assert.AreEqual(0f, _fighter.UltimatePercent);
+            Assert.IsFalse(_fighter.IsInBurnout);
+        }
+
         private void Apply(float ultimate = 0f, bool burnout = false, string comboId = null) =>
             _fighter.Apply(new FighterState(500f, 10f, 0f, ultimate, burnout, Array.Empty<CombatInput>(), comboId, Array.Empty<StatusStacks>()));
 

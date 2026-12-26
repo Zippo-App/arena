@@ -1,7 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement class="page">
         <ui:VisualElement class="page-header">
-            <ui:Label name="mode-name" class="page-title" />
+            <ui:VisualElement>
+                <ui:Label name="mode-name" class="page-title" />
+                <ui:Label name="format-name" class="format-name" />
+            </ui:VisualElement>
             <ui:VisualElement class="room">
                 <ui:Label text="Codice stanza" class="room-label" />
                 <ui:Label name="room-code" class="room-code" />

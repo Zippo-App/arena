@@ -60,7 +60,7 @@ namespace Arena.Core
     public sealed class LobbySnapshot
     {
         public LobbySnapshot(
-            LobbyPhase phase, RoomAccess access, string roomCode, string modeId, string arenaId,
+            LobbyPhase phase, RoomAccess access, string roomCode, string modeId, string arenaId, MatchFormat format,
             int teamCount, int playersPerTeam, int minPlayers, IReadOnlyList<LobbyPlayerView> players)
         {
             Phase = phase;
@@ -68,6 +68,7 @@ namespace Arena.Core
             RoomCode = roomCode;
             ModeId = modeId;
             ArenaId = arenaId;
+            Format = format;
             TeamCount = teamCount;
             PlayersPerTeam = playersPerTeam;
             MinPlayers = minPlayers;
@@ -80,6 +81,7 @@ namespace Arena.Core
         public string RoomCode { get; }
         public string ModeId { get; }
         public string ArenaId { get; }
+        public MatchFormat Format { get; }
         public int TeamCount { get; }
         public int PlayersPerTeam { get; }
         public int MinPlayers { get; }

@@ -41,6 +41,14 @@ namespace Arena.Gameplay
         public Vector3 Position { get; private set; }
         public float Yaw { get; private set; }
 
+        /// <summary>Jumps to a place instead of moving there. The next pose starts the playback again.</summary>
+        public void Restart(Vector3 position, float yaw)
+        {
+            _poses.Clear();
+            Position = position;
+            Yaw = yaw;
+        }
+
         /// <summary>The time is the sender's. Messages that arrive late are ignored.</summary>
         public void Add(float time, Vector3 position, float yaw)
         {

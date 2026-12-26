@@ -11,6 +11,7 @@ namespace Arena.UI
     public sealed class HomeScreen : UiScreen
     {
         private readonly VisualElement _modeWindow;
+        private readonly MatchFormatPanel _format;
         private readonly Label _notice;
         private readonly Button _playButton;
         private readonly VisualElement _joinPanel;
@@ -31,6 +32,7 @@ namespace Arena.UI
             _codeField = Get<TextField>("code-field");
             _joinMessage = Get<Label>("join-message");
             _modeWindow = Get<VisualElement>("mode-window");
+            _format = new MatchFormatPanel(_modeWindow);
             _notice = Get<Label>("notice");
             Get<Label>("version").text = "Versione " + Application.version;
 
@@ -45,7 +47,7 @@ namespace Arena.UI
             foreach (ModeData mode in catalog.Modes.OrderBy(mode => mode.MenuOrder))
             {
                 ArenaData arena = catalog.Arenas.First(candidate => candidate.Supports(mode));
-                var button = new Button(() => lobby.CreateRoom(mode.Id, arena.Id)) { text = mode.DisplayName };
+                var button = new Button(() => lobby.CreateRoom(mode.Id, arena.Id, _format.Read())) { text = mode.DisplayName };
                 button.AddToClassList("mode-button");
                 list.Add(button);
             }

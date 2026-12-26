@@ -43,7 +43,7 @@ namespace Arena.Core
         LobbySnapshot Current { get; }
 
         /// <summary>The room can be used at once. Its code arrives later, when the room is online.</summary>
-        void CreateRoom(string modeId, string arenaId);
+        void CreateRoom(string modeId, string arenaId, MatchFormat format);
         void JoinRoom(string roomCode);
         void AddSimulatedPlayer();
         void SelectArena(string arenaId);

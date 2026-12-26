@@ -80,11 +80,11 @@ namespace Arena.Gameplay
                 _setup.Events.Publish(new EffectShown(view.Owner.Fighter.PlayerId, view.Ability.Id, view.Moment, PointOf(position)));
         }
 
-        public void OnEnded()
+        public void OnEnded(int winningTeam)
         {
             _camera.BeginOutro();
             foreach (FighterBody body in _bodies)
-                if (body.Fighter.IsAlive) body.Animation?.Celebrate();
+                if (body.Fighter.IsAlive && body.Fighter.Team == winningTeam) body.Animation?.Celebrate();
             if (_feel.EndSlowSeconds <= 0f) return;
             _slowSecondsLeft = _feel.EndSlowSeconds;
             Time.timeScale = _feel.EndTimeScale;

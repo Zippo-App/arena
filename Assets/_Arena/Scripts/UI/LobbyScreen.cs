@@ -106,6 +106,7 @@ namespace Arena.UI
             _highlightedCharacterId = null;
             _catalog.TryGetMode(snapshot.ModeId, out ModeData mode);
             Get<Label>("mode-name").text = mode.DisplayName;
+            Get<Label>("format-name").text = MatchFormatPanel.Describe(snapshot.Format);
 
             BuildSlots(snapshot);
 
