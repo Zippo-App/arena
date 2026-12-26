@@ -1,6 +1,6 @@
 # Pipeline degli asset: Meshy, Blender, Unity
 
-L'aspetto di ogni asset segue le [regole di stile](STILE.md).
+L'aspetto di ogni asset nuovo segue l'[Art Bible](../ART_BIBLE.md).
 
 ## Nomi
 

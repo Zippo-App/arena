@@ -1,5 +1,7 @@
 # Regole di stile
 
+> Descrive la grafica attuale, in via di sostituzione. Per ogni grafica nuova vale [ART_BIBLE.md](../ART_BIBLE.md). Restano validi suono e interfaccia.
+
 Tutto ciò che si vede nel gioco deve sembrare fatto dalla stessa mano che ha fatto i personaggi: arena, effetti, interfaccia, ritratti, video e ogni contenuto futuro.
 
 ## In breve
