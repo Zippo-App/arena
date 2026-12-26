@@ -116,7 +116,7 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 - **Confine:** una barriera naturale di montagne tutto intorno. La parete parte sul bordo del cerchio ed è quasi a piombo fino a 5-10 m: si capisce a colpo d'occhio che non si passa. Più indietro sale in cime, con quattro valichi bassi che lasciano vedere cielo e orizzonte.
 - **Sole libero:** le montagne dal lato del sole restano basse, così la luce arriva a terra.
 - **Ripari:** 12, a coppie opposte rispetto al centro. Pochi e distanziati: lo spazio aperto prevale, senza aprire nuove linee di tiro fra i punti di partenza.
-- **Architettura:** colonne scanalate rotte, muri a conci, due rampe con balaustra, statue giganti di maghi incappucciati e colonne sopra la parete, torri lontane nei valichi, bracieri di bronzo.
+- **Architettura:** colonne scanalate rotte, muri a conci, due ponti con balaustra e due rampe ciascuno, statue giganti di maghi incappucciati e colonne sopra la parete, torri lontane nei valichi, bracieri di bronzo.
 - **Pietra:** blocchi separati con giunti veri, spigoli scheggiati, colature scure. La roccia delle montagne è più grigia e grezza della pietra lavorata.
 - **Terreno:** lastre ad anelli, qualche lastra mancante, schegge ai piedi dei ripari e della parete, mai più alte di 20 cm.
 - **Leggibilità:** la zona di gioco è più pulita del bordo. Ripari e alture hanno spigoli chiari contro il pavimento.
