@@ -1,5 +1,7 @@
 # Step 9: aggiornamento all'avvio
 
+> Dalla 0.9.5 l'aggiornamento è compito del launcher: vedi lo [Step 16](STEP_16.md). Questa pagina descrive le versioni dalla 0.9.1 alla 0.9.4.
+
 Versione 0.9.1, su `main`, pubblicata nella release [v0.9.1](https://github.com/Zippo-App/arena/releases/tag/v0.9.1). Il contenuto è quello della 0.9.0: è servita a provare l'aggiornamento.
 
 ## Contenuto

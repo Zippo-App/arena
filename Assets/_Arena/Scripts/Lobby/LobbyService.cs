@@ -29,6 +29,9 @@ namespace Arena.Lobby
 
         public LobbySnapshot Current { get; private set; }
 
+        /// <summary>The name the others see, from the next room on. When it is empty the room gives one.</summary>
+        public string PlayerName { get; set; } = "";
+
         public void CreateRoom(string modeId, string arenaId)
         {
             if (!_catalog.TryGetMode(modeId, out ModeData mode))
@@ -38,13 +41,13 @@ namespace Arena.Lobby
                 mode.Id, mode.TeamCount, mode.PlayersPerTeam, mode.MinPlayers,
                 _catalog.Arenas.Where(arena => arena.Supports(mode)).Select(arena => arena.Id),
                 _catalog.Characters.Select(character => character.Id));
-            Enter(new HostSession(new LobbyRoom(rules, arenaId), rules, _connector, _catalog.DataVersion, _random));
+            Enter(new HostSession(new LobbyRoom(rules, arenaId), rules, _connector, _catalog.DataVersion, PlayerName, _random));
         }
 
         public void JoinRoom(string roomCode)
         {
             string code = RoomCode.Normalize(roomCode);
-            if (RoomCode.IsWellFormed(code)) Enter(new GuestSession(code, _connector, _catalog.DataVersion));
+            if (RoomCode.IsWellFormed(code)) Enter(new GuestSession(code, _connector, _catalog.DataVersion, PlayerName));
             else Reject(LobbyResult.InvalidCode);
         }
 

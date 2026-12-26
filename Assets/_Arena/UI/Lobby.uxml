@@ -11,6 +11,7 @@
         <ui:VisualElement class="lobby-body">
             <ui:VisualElement class="lobby-players">
                 <ui:VisualElement name="teams" class="teams" />
+                <ui:Button name="invite-button" text="Invita amici" class="secondary-button invite-button" />
                 <ui:Button name="simulated-button" text="Aggiungi giocatore simulato" class="secondary-button" />
             </ui:VisualElement>
             <ui:VisualElement class="lobby-choices">

@@ -4,7 +4,6 @@ using Arena.Core;
 using Arena.Data;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine.Video;
 
 namespace Arena.Tests
 {
@@ -170,17 +169,18 @@ namespace Arena.Tests
         [TestCase(SettingIds.FrameLimit)]
         [TestCase(SettingIds.CameraShake)]
         [TestCase(SettingIds.Flashes)]
+        [TestCase(SettingIds.Statistics)]
         public void NewSettings_AreInTheList(string id) => Assert.IsTrue(_catalog.Settings.TryGetSetting(id, out _));
 
         [Test]
         public void EveryMoveOfTheRoster_HasItsOwnVideo()
         {
-            var videos = new HashSet<VideoClip>();
+            var videos = new HashSet<string>();
             foreach (CharacterData character in _catalog.Characters)
                 foreach (AbilityData ability in character.Abilities.Concat(character.SignatureCancels.Select(variant => variant.Ability)))
                 {
-                    Assert.IsTrue(ability.Preview != null, ability.name);
-                    Assert.IsTrue(videos.Add(ability.Preview), ability.name + ": video già usato");
+                    FileAssert.Exists(ability.PreviewPath, ability.name);
+                    Assert.IsTrue(videos.Add(ability.PreviewPath), ability.name + ": video già usato");
                 }
         }
 

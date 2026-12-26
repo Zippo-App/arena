@@ -89,6 +89,21 @@ MonoBehaviour:
     - id: free
       displayName: Senza limite
     defaultOptionId: fps_60
+  - id: display.stats
+    displayName: Visualizza Statistiche PC
+    category: Schermo
+    kind: 1
+    min: 0
+    max: 1
+    step: 0.05
+    defaultValue: 0
+    numberFormat: 0.0
+    options:
+    - id: "off"
+      displayName: "No"
+    - id: "on"
+      displayName: "S\xEC"
+    defaultOptionId: "off"
   - id: camera.sensitivity
     displayName: "Sensibilit\u00e0 visuale"
     category: Visuale

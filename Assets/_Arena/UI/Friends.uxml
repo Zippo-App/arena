@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="overlay" class="overlay">
+        <ui:VisualElement class="dialog friends">
+            <ui:VisualElement class="friends-header">
+                <ui:Label text="Amici" class="page-title" />
+                <ui:Button name="close-button" text="Chiudi" class="secondary-button" />
+            </ui:VisualElement>
+            <ui:Label name="state" class="notice" />
+            <ui:VisualElement name="content" class="friends-content">
+                <ui:Label text="Il tuo nome" class="join-label" />
+                <ui:VisualElement class="join-row">
+                    <ui:TextField name="name-field" class="code-field name-field" />
+                    <ui:Button name="rename-button" text="Cambia" class="secondary-button" />
+                    <ui:Button name="copy-button" text="Copia" class="secondary-button friends-next" />
+                </ui:VisualElement>
+                <ui:Label name="whole-name" class="friends-whole-name" />
+                <ui:Label text="Aggiungi un amico con il suo nome completo" class="join-label" />
+                <ui:VisualElement class="join-row">
+                    <ui:TextField name="add-field" class="code-field name-field" />
+                    <ui:Button name="add-button" text="Aggiungi" class="secondary-button" />
+                </ui:VisualElement>
+                <ui:Label name="message" class="notice" />
+                <ui:ScrollView name="list" class="friends-list" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

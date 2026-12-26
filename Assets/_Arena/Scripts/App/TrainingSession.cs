@@ -39,7 +39,11 @@ namespace Arena.App
             _end = end;
         }
 
-        public void Enter() => _run(Open());
+        public void Enter()
+        {
+            _events.Publish(new TrainingStarted());
+            _run(Open());
+        }
 
         public void Leave()
         {

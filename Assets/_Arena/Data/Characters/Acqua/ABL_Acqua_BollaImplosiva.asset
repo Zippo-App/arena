@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: f44453ed3fe8e624e9a38707fe8cab0c, type: 3}
-  preview: {fileID: 32900000, guid: 1691303705b00124b24e41b09eb5dd67, type: 3}
+  previewFile: VID_Acqua_BollaImplosiva.mp4

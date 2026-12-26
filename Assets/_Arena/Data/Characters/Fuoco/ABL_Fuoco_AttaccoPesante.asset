@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: d9ba3ec366428016bf324a2246b22d3c, type: 3}
-  preview: {fileID: 32900000, guid: b92b3641cbf651382ee7aaa7efe64fa7, type: 3}
+  previewFile: VID_Fuoco_AttaccoPesante.mp4

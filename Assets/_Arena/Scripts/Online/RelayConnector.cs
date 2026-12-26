@@ -2,7 +2,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Arena.Core;
-using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
@@ -19,7 +18,9 @@ namespace Arena.Online
         /// <summary>Without a limit, services that do not answer would leave the player waiting for minutes.</summary>
         private const int ServicesTimeoutMilliseconds = 20000;
 
-        private Task _signIn;
+        private readonly OnlineAccount _account;
+
+        public RelayConnector(OnlineAccount account) => _account = account;
 
         public async Task<HostedRoom> HostAsync(int maxGuests, CancellationToken cancellation)
         {
@@ -54,14 +55,14 @@ namespace Arena.Online
 
         private async Task<(Allocation, string)> OpenAllocation(int maxGuests)
         {
-            await SignInOnce();
+            await _account.SignInOnce();
             Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxGuests);
             return (allocation, await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId));
         }
 
         private async Task<JoinAllocation> EnterAllocation(string code)
         {
-            await SignInOnce();
+            await _account.SignInOnce();
             return await RelayService.Instance.JoinAllocationAsync(code);
         }
 
@@ -70,19 +71,6 @@ namespace Arena.Online
             if (await Task.WhenAny(request, Task.Delay(ServicesTimeoutMilliseconds)) != request)
                 throw new TimeoutException("i servizi online non hanno risposto in tempo");
             return await request;
-        }
-
-        /// <summary>Shared by requests that overlap, and tried again after a failure.</summary>
-        private Task SignInOnce()
-        {
-            if (_signIn == null || _signIn.IsFaulted || _signIn.IsCanceled) _signIn = SignIn();
-            return _signIn;
-        }
-
-        private static async Task SignIn()
-        {
-            await UnityServices.InitializeAsync();
-            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
         private static RoomConnectionException Explain(Exception error)

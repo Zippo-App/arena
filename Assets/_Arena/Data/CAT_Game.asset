@@ -28,7 +28,6 @@ MonoBehaviour:
   feel: {fileID: 11400000, guid: bb108beaa11e8b7ab318059c028654a5, type: 2}
   quality: {fileID: 11400000, guid: 0e7bb8db3e2bcf9d2143b83296b2bb9e, type: 2}
   sounds: {fileID: 11400000, guid: 70eefe393a9602953ee29c3dff04cda0, type: 2}
-  updates: {fileID: 11400000, guid: 33ae7e390075875ad96eb16210b62d1d, type: 2}
   characters:
   - {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
   - {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}

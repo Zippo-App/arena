@@ -1,6 +1,6 @@
 {
     "name": "Arena.App",
     "rootNamespace": "Arena.App",
-    "references": ["Arena.Core", "Arena.Data", "Arena.Lobby", "Arena.Settings", "Arena.UI", "Arena.Gameplay", "Arena.Online", "Arena.Visuals", "Arena.Audio", "Arena.Updates"],
+    "references": ["Arena.Core", "Arena.Data", "Arena.Lobby", "Arena.Settings", "Arena.UI", "Arena.Gameplay", "Arena.Online", "Arena.Visuals", "Arena.Audio"],
     "autoReferenced": false
 }

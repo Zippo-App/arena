@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 2507457aa4441d361c7c21ea4786cff8, type: 3}
-  preview: {fileID: 32900000, guid: 6418335fbd4cdacfbbaabe0e325d8310, type: 3}
+  previewFile: VID_Acqua_Tsunami.mp4

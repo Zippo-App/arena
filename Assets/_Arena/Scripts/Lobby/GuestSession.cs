@@ -11,6 +11,7 @@ namespace Arena.Lobby
         private const float MaxSecondsToEnter = 45f;
 
         private readonly int _contentVersion;
+        private readonly string _playerName;
         private readonly PendingConnection<INetworkLink> _joining;
         private INetworkLink _link;
         private int _host;
@@ -19,9 +20,10 @@ namespace Arena.Lobby
         private float _sentProgress;
         private float _secondsEntering;
 
-        public GuestSession(string code, IRoomConnector connector, int contentVersion)
+        public GuestSession(string code, IRoomConnector connector, int contentVersion, string playerName)
         {
             _contentVersion = contentVersion;
+            _playerName = playerName;
             _joining = new PendingConnection<INetworkLink>(
                 cancellation => connector.JoinAsync(code, cancellation), link => link.Close());
         }
@@ -79,7 +81,7 @@ namespace Arena.Lobby
             link.PeerConnected += peer =>
             {
                 _host = peer;
-                Send(RoomProtocol.Begin(RoomMessage.Hello).Int(RoomProtocol.Version).Int(_contentVersion));
+                Send(RoomProtocol.Begin(RoomMessage.Hello).Int(RoomProtocol.Version).Int(_contentVersion).Text(_playerName));
             };
             link.PeerDisconnected += _ => Ended?.Invoke(_hasEntered ? LobbyResult.RoomClosed : LobbyResult.HostUnreachable);
             link.Lost += () => Ended?.Invoke(_hasEntered ? LobbyResult.RoomClosed : LobbyResult.ConnectionFailed);

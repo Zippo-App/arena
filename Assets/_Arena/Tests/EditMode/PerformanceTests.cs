@@ -1,5 +1,7 @@
 using System.Linq;
+using Arena.Core;
 using Arena.Data;
+using Arena.UI;
 using Arena.Visuals;
 using NUnit.Framework;
 using UnityEditor;
@@ -114,6 +116,21 @@ namespace Arena.Tests
                 Assert.AreEqual(pixels[above * 4], pixels[(y * NoiseField.Cells + x) * 4 + 1]);
             }
             Assert.AreEqual(127.5, pixels.Average(value => (double)value), 2.0);
+        }
+
+        [Test]
+        public void SlowestFrames_ShowTheHitchesThatTheAverageHides()
+        {
+            (float average, float slowest) = PcStatistics.RatesOf(Enumerable.Repeat(0.01f, 198).Concat(new[] { 0.1f, 0.1f }).ToList());
+            Assert.AreEqual(91.7f, average, 0.1f);
+            Assert.AreEqual(10f, slowest, 0.01f);
+        }
+
+        [Test]
+        public void Statistics_SayWhenATemperatureIsMissing()
+        {
+            string text = OverlayScreen.Describe(new PcStatisticsMeasured(60f, 16.67f, 5.2f, 0f, null, 61.4f));
+            Assert.AreEqual("60 fps\n16,7 ms (CPU 5,2 ms, GPU n.d.)\nCPU n.d.\nGPU 61 °C", text);
         }
     }
 }

@@ -48,4 +48,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 100, guid: 445942dad85615772971bfa66d077a16, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 0f9fb40e4e1068da046e7f64345b2662, type: 3}
-  preview: {fileID: 32900000, guid: 98718c27edbd12da4fbf09f976e9fec7, type: 3}
+  previewFile: VID_Fuoco_Detonazione.mp4

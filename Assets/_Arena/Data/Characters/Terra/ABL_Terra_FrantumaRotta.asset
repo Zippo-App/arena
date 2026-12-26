@@ -55,4 +55,4 @@ MonoBehaviour:
   - {fileID: 100, guid: c6a0abbc7efb56c6b68600bca49645af, type: 3}
   - {fileID: 100, guid: 0206db7689c173fd94f92df597f6e27d, type: 3}
   icon: {fileID: 21300000, guid: f7d9777218d3120cc1933315584db17f, type: 3}
-  preview: {fileID: 32900000, guid: cc71d20d7373cf3680d5b0e6ad8fda08, type: 3}
+  previewFile: VID_Terra_FrantumaRotta.mp4

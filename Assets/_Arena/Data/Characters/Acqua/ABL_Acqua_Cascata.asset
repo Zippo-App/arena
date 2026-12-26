@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 893b86218a37e9eb765829c8790342b2, type: 3}
-  preview: {fileID: 32900000, guid: 849c8f4987d96162511a034b3e7e986c, type: 3}
+  previewFile: VID_Acqua_Cascata.mp4

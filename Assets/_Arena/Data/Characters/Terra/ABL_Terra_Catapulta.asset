@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 66d18914717e9c9fb3bb86f3b78d109e, type: 3}
-  preview: {fileID: 32900000, guid: 6a1f09f5239ac627e97d488a0fc92150, type: 3}
+  previewFile: VID_Terra_Catapulta.mp4

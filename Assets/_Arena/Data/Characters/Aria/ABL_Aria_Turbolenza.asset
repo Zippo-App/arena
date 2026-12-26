@@ -73,4 +73,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 3b2de6a7914fbdea0c6a36c238b1a836, type: 3}
-  preview: {fileID: 32900000, guid: fd9ccb7b8a06e30a2aa2d325b5ac4eb6, type: 3}
+  previewFile: VID_Aria_Turbolenza.mp4

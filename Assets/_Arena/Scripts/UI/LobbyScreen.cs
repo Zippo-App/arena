@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Arena.Core;
@@ -42,7 +43,7 @@ namespace Arena.UI
         private bool _isBuilt;
         private string _highlightedCharacterId;
 
-        public LobbyScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby)
+        public LobbyScreen(VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, Action openFriends)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -57,6 +58,7 @@ namespace Arena.UI
             _lockButton = Get<Button>("lock-button");
             _readyButton = Get<Button>("ready-button");
 
+            Get<Button>("invite-button").clicked += openFriends;
             _simulatedButton.clicked += lobby.AddSimulatedPlayer;
             _copyButton.clicked += () => GUIUtility.systemCopyBuffer = lobby.Current.RoomCode;
             _lockButton.clicked += ConfirmOrChangeCharacter;

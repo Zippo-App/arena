@@ -4,7 +4,6 @@ using System.Linq;
 using Arena.Core;
 using Arena.Data;
 using UnityEngine.UIElements;
-using UnityEngine.Video;
 
 namespace Arena.UI
 {
@@ -109,7 +108,7 @@ namespace Arena.UI
             _title.text = $"{InputNames.Of(ability.Input)}, {ability.DisplayName}";
             _details.text = MoveDetails.Of(ability.Input, _catalog.Fatigue);
             _description.text = ability.Description;
-            ShowVideo(ability.Preview);
+            ShowVideo(ability.PreviewPath);
         }
 
         private void ShowCombo(ComboDefinition combo, AbilityData cancel)
@@ -117,13 +116,13 @@ namespace Arena.UI
             _title.text = $"{KeysOf(combo)}, {cancel.DisplayName}";
             _details.text = MoveDetails.Of(combo, cancel, _catalog.Combos, _catalog.Fatigue);
             _description.text = cancel.Description;
-            ShowVideo(cancel.Preview);
+            ShowVideo(cancel.PreviewPath);
         }
 
         private static string KeysOf(ComboDefinition combo) =>
             InputNames.Of(combo.Inputs.Append(CombatInput.Signature));
 
-        private void ShowVideo(VideoClip clip) =>
-            _noVideo.style.display = _video.Play(clip) ? DisplayStyle.None : DisplayStyle.Flex;
+        private void ShowVideo(string path) =>
+            _noVideo.style.display = _video.Play(path) ? DisplayStyle.None : DisplayStyle.Flex;
     }
 }

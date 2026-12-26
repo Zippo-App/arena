@@ -20,7 +20,7 @@ namespace Arena.UI
 
         public HomeScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
-            Action openRoster, Action openSettings, Action quitGame)
+            Action openRoster, Action openFriends, Action openSettings, Action quitGame)
             : base(layout, parent)
         {
             _lobby = lobby;
@@ -35,6 +35,7 @@ namespace Arena.UI
             _playButton.clicked += () => OpenModes(!_modeWindow.visible);
             Get<Button>("training-button").clicked += () => EnterTraining(training);
             Get<Button>("roster-button").clicked += openRoster;
+            Get<Button>("friends-button").clicked += openFriends;
             Get<Button>("settings-button").clicked += openSettings;
             Get<Button>("exit-button").clicked += quitGame;
 

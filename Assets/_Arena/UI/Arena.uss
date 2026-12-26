@@ -262,18 +262,6 @@
     color: var(--muted);
 }
 
-/* Update, before the home screen */
-
-.update-status {
-    font-size: 34px;
-    white-space: normal;
-    color: var(--text);
-}
-
-.bar-track.update-track {
-    margin: 20px 0 4px 0;
-}
-
 /* Centred like the menu buttons, so its top lines up with Gioca */
 .mode-window {
     position: absolute;
@@ -1380,4 +1368,139 @@
     border-radius: 12px;
     border-color: var(--crosshair-color);
     background-color: rgba(0, 0, 0, 0);
+}
+
+/* Friends */
+
+.dialog.friends {
+    width: 860px;
+    height: 900px;
+    padding: 36px 40px;
+}
+
+.friends-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.friends-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.code-field.name-field .unity-base-text-field__input {
+    font-size: 24px;
+    letter-spacing: 0;
+}
+
+.friends-next {
+    margin-left: 12px;
+}
+
+.friends-whole-name {
+    margin: 8px 0 20px 0;
+    font-size: 22px;
+    color: var(--accent);
+}
+
+.friends-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-top: 12px;
+}
+
+.friend-row {
+    min-height: 72px;
+    margin-bottom: 8px;
+    padding: 4px 16px;
+    flex-direction: row;
+    align-items: center;
+    border-left-width: 6px;
+    border-color: var(--line);
+    background-color: var(--raised);
+}
+
+.friend-row.friend-online {
+    border-color: var(--ready);
+}
+
+.friend-names {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.friend-name {
+    font-size: 24px;
+    color: var(--text);
+}
+
+.friend-activity {
+    font-size: 18px;
+    color: var(--muted);
+}
+
+.friend-row .secondary-button {
+    height: 56px;
+    margin-left: 8px;
+    padding: 0 20px;
+    font-size: 20px;
+}
+
+.invite-button {
+    margin-bottom: 12px;
+}
+
+.invite {
+    position: absolute;
+    left: 50%;
+    top: 32px;
+    width: 720px;
+    margin-left: -360px;
+    padding: 20px 28px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-width: 3px;
+    border-color: var(--accent);
+    background-color: var(--ink);
+}
+
+.invite-text {
+    flex-shrink: 1;
+    font-size: 24px;
+    white-space: normal;
+    color: var(--text);
+}
+
+.unity-button.primary-button.invite-accept {
+    height: 64px;
+    min-width: 140px;
+    font-size: 24px;
+}
+
+/* PC statistics: top right corner of every screen. What was there moves down while they are visible */
+
+.statistics {
+    position: absolute;
+    right: 16px;
+    top: 12px;
+    padding: 6px 14px;
+    font-size: 20px;
+    -unity-text-align: upper-right;
+    color: var(--text);
+    background-color: rgba(18, 17, 22, 0.75);
+}
+
+.with-statistics .news,
+.with-statistics .combo-check {
+    top: 152px;
+}
+
+.with-statistics .page-header {
+    padding-right: 400px;
 }

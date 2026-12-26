@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 100, guid: c74615535a259eb468de55d7b129ba84, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 3fce01c8d909bfa0a26e8b280d9cdc10, type: 3}
-  preview: {fileID: 32900000, guid: a788af414d3185788d53be69e01e26c2, type: 3}
+  previewFile: VID_Fuoco_BraciereInstabile.mp4

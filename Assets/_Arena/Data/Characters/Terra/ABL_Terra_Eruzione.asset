@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: e290be9ee8b1b83fb0deced9594a1694, type: 3}
-  preview: {fileID: 32900000, guid: 9addb4dd5268c41c88e9d9ee3398f149, type: 3}
+  previewFile: VID_Terra_Eruzione.mp4

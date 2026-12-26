@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 100, guid: 5d91c4482ef8384ce40c1f9fd2edabf4, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: d129cdd4f05d5d2450233df42b0cfe9f, type: 3}
-  preview: {fileID: 32900000, guid: 956d632973fd936476a350674848c850, type: 3}
+  previewFile: VID_Terra_PilastroTettonico.mp4

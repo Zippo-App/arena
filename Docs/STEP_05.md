@@ -41,7 +41,7 @@ I valori sono un punto di partenza da bilanciare. Si cambiano negli asset `ABL_*
 | Colori dei personaggi | Materiali in `Art/Characters/<Elemento>` |
 | Ombre, contorno e luce sul bordo | Gli stessi materiali, shader `Arena/Toon` |
 | Effetti | Prefab in `Prefabs/Projectiles` e `Prefabs/VFX` |
-| Video del Roster | `Art/Previews`: basta sostituire il file con lo stesso nome |
+| Video del Roster | `Assets/StreamingAssets/Previews`: basta sostituire il file con lo stesso nome |
 
 ## Limiti attuali
 

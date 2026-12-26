@@ -56,4 +56,4 @@ MonoBehaviour:
   - {fileID: 100, guid: 2696ddee331541774379e33afc2a9b23, type: 3}
   - {fileID: 100, guid: 39e75fe6e40204fc42cc1d3dd2624c80, type: 3}
   icon: {fileID: 21300000, guid: 334955f67bb6ef67611465e29e53b9bd, type: 3}
-  preview: {fileID: 32900000, guid: c3110e1169f405bfdedb4cb8b8e5993e, type: 3}
+  previewFile: VID_Fuoco_Combustione.mp4

@@ -53,4 +53,4 @@ MonoBehaviour:
   preloadPrefabs:
   - {fileID: 100, guid: 1e3c0a4000897b5405ba9597a7f8daa7, type: 3}
   icon: {fileID: 21300000, guid: c3f2bb9fda06bb783d82c346ce8672b4, type: 3}
-  preview: {fileID: 32900000, guid: a32460d9757d3035cfeae2823c85bd26, type: 3}
+  previewFile: VID_Terra_FagliaTettonica.mp4

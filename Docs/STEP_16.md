@@ -1,0 +1,80 @@
+# Step 16 - Amici, launcher e statistiche del PC
+
+Versione 0.9.5.
+
+## Amici
+
+- Pulsante **Amici** nella Home e **Invita amici** nella lobby.
+- Ogni giocatore sceglie un nome. Il servizio aggiunge `#` e un numero: per aggiungere un amico serve il nome completo, per esempio `Zippo#12345`.
+- L'invito compare all'amico in alto, su qualsiasi schermata di menu. Durante una partita o l'addestramento aspetta la fine.
+- **Entra** porta nella stanza senza scrivere il codice.
+- Il codice stanza funziona come prima, anche quando la lista amici non è raggiungibile.
+
+| Limite | Valore |
+|---|---|
+| Amici | 50 |
+| Richieste in attesa | 10 |
+| Inviti | solo ad amici con il gioco aperto |
+
+Non c'è un account con password: nome e lista restano legati a questo PC. Cambiando PC si riparte da zero.
+
+La lista usa Unity Friends (`com.unity.services.friends`), con lo stesso accesso anonimo di Relay. Prima della prova va controllato che Friends sia attivo per il progetto, da [dashboard.unity3d.com/friends](https://dashboard.unity3d.com/friends).
+
+`RoomProtocol.Version` è 11, perché il nome scelto passa in rete: la 0.9.4 non può entrare nelle stanze della 0.9.5.
+
+## Launcher
+
+Sostituisce l'aggiornamento dello [Step 9](STEP_09.md). `Arena2.0.exe` ora è un programma piccolo che aggiorna il gioco e poi lo apre, quindi il gioco non si riavvia più.
+
+```
+Arena2.0.exe          launcher: è il file da aprire
+Gioco/                il gioco, con versione.txt
+Arena2.0_Data/        solo un file di testo, serve al passaggio dalla 0.9.4
+```
+
+- Scarica solo i file cambiati, leggendoli dentro lo zip della release.
+- I video del Roster sono file separati in `Assets/StreamingAssets/Previews`. Prima stavano in un unico file da 80 MB, da riscaricare per intero.
+- **Gioca senza aggiornare** apre subito la versione che c'è già.
+- Se manca internet, la linea cade o un file è rovinato, resta la versione di prima. Se il PC si spegne durante la sostituzione, al riavvio tornano i file di prima.
+- Il passaggio dalla 0.9.4 avviene con il vecchio sistema: scarica tutto e si riapre un'ultima volta.
+- Il launcher non è firmato: Windows può mostrare un avviso alla prima apertura.
+
+Il codice è in `Launcher/`, fuori da `Assets`. **Arena > Crea build Windows** lo compila con il compilatore già presente in Windows.
+
+## Pubblicare un aggiornamento
+
+1. Alza il numero in **Project Settings > Player > Version**.
+2. Lancia **Arena > Crea build Windows**.
+3. In https://github.com/Zippo-App/arena/releases/new crea il tag con lo stesso numero, per esempio `v0.9.5`.
+4. Allega lo zip creato in `Builds`, senza cambiargli nome.
+5. Lascia attivo **Set as the latest release** e pubblica.
+
+Una release arriva subito a tutti i giocatori: va provata prima.
+
+## Statistiche del PC
+
+**Impostazioni > Visualizza Statistiche PC**, spenta all'inizio. Mostra in alto a destra, su ogni schermata, fps, millisecondi, temperatura della CPU e della GPU.
+
+- La temperatura della CPU viene da Windows. Molti PC fissi non la comunicano: in quel caso compare "n.d.".
+- Alla fine di ogni partita la voce scrive un riepilogo in `Player.log`, nella riga che inizia con `[Arena] Statistiche della partita`. Serve a scegliere che cosa ottimizzare.
+
+## Verifiche già fatte fuori da Unity
+
+- 167 test su 180 superati su una versione ridotta delle funzioni di Unity. I 13 rimasti richiedono parti di Unity che lì mancano.
+- Launcher provato su Linux con Mono: aggiornamento, linea caduta, file rovinato, spegnimento a metà, passaggio dalla 0.9.4.
+- Letti e controllati 12 file dalla vera release 0.9.4 su GitHub.
+
+Non provati: apertura in Unity, launcher su Windows vero, amici con il servizio vero, lettura delle temperature.
+
+## Definition of Done
+
+- [ ] Nessun errore rosso in Console
+- [ ] **Arena > Valida dati**: 0 errori
+- [ ] **Test Runner > EditMode > Run All**: tutti superati
+- [ ] I video del Roster si vedono, nell'Editor e nella build
+- [ ] Le statistiche compaiono su ogni schermata e spariscono spegnendo la voce
+- [ ] **Arena > Crea build Windows** crea lo zip con `Arena2.0.exe` e la cartella `Gioco`
+- [ ] Aprendo `Arena2.0.exe` parte il gioco
+- [ ] Due PC diventano amici, uno invita l'altro e la partita comincia
+- [ ] Si entra in una stanza anche con il codice
+- [ ] Una copia della 0.9.4 passa alla 0.9.5

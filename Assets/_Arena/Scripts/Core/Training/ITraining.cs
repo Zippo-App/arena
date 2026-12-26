@@ -20,6 +20,9 @@ namespace Arena.Core
         void RestoreDummies();
     }
 
+    /// <summary>The player is entering the training area: until <see cref="TrainingEnded"/> nothing else can start.</summary>
+    public readonly struct TrainingStarted : IGameEvent { }
+
     /// <summary>Published when the player leaves the training area, or when it could not be opened.</summary>
     public readonly struct TrainingEnded : IGameEvent
     {

@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: dbce060849f2454cc144955721292ead, type: 3}
-  preview: {fileID: 32900000, guid: 1ebcc2d30df572a72a4780b9f15312e4, type: 3}
+  previewFile: VID_Terra_AttaccoBase.mp4

@@ -72,4 +72,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 100, guid: c0c1c7c55c67648298370e92a52a0464, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: ab7ebe4c62be3d831fd76a95582b5cb0, type: 3}
-  preview: {fileID: 32900000, guid: b82bfb9e6bd17f7a28b35977b21a2f90, type: 3}
+  previewFile: VID_Aria_OcchioDelCiclone.mp4
