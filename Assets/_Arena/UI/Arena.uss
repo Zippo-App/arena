@@ -221,8 +221,8 @@
 .game-title {
     position: absolute;
     left: 64px;
-    top: 72px;
-    font-size: 64px;
+    top: 98px;
+    font-size: 38px;
     -unity-font-definition: var(--font-bold);
     color: var(--text);
 }
