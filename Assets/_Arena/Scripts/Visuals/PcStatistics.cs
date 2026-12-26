@@ -101,15 +101,13 @@ namespace Arena.Visuals
 
         private void Publish(bool isInMatch)
         {
-            float cpu = _timings > 0 ? (float)(_cpu / _timings) : 0f;
-            float gpu = _timings > 0 ? (float)(_gpu / _timings) : 0f;
-            if (isInMatch)
+            if (isInMatch && _timings > 0)
             {
-                _matchCpu += cpu;
-                _matchGpu += gpu;
+                _matchCpu += _cpu / _timings;
+                _matchGpu += _gpu / _timings;
                 _matchMeasures++;
             }
-            _events.Publish(new PcStatisticsMeasured(_frames / _seconds, _seconds * 1000f / _frames, cpu, gpu, _cpuCelsius, _gpuCelsius));
+            _events.Publish(new PcStatisticsMeasured(_frames / _seconds, _seconds * 1000f / _frames, _cpuCelsius, _gpuCelsius));
             StartMeasure();
         }
 

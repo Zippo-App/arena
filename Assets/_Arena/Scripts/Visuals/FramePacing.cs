@@ -31,8 +31,9 @@ namespace Arena.Visuals
         public int TargetFps { get; }
         public int FramesPerDrawing { get; }
 
+        /// <param name="waitsForMonitor">False where the screen refreshes are ignored: see <see cref="VSyncCheck"/>.</param>
         /// <param name="option">"vsync" follows the monitor, "free" has no limit, the others are frames per second such as "fps_60".</param>
-        public static FramePacing For(string option, float refreshRate, bool isFocused, bool isInMatch)
+        public static FramePacing For(string option, float refreshRate, bool isFocused, bool isInMatch, bool waitsForMonitor = true)
         {
             if (!isFocused) return new FramePacing(0, BackgroundFps, BackgroundFramesPerDrawing);
 
@@ -42,7 +43,7 @@ namespace Arena.Visuals
 
             // Waiting for the monitor avoids torn images, when its rate is a multiple of the limit.
             int vSyncs = (int)Math.Round(refreshRate / limit);
-            bool fits = vSyncs >= 1 && vSyncs <= MaxVSyncs && Math.Abs(refreshRate / vSyncs - limit) <= 1f;
+            bool fits = waitsForMonitor && vSyncs >= 1 && vSyncs <= MaxVSyncs && Math.Abs(refreshRate / vSyncs - limit) <= 1f;
             return fits ? new FramePacing(vSyncs, NoLimit, 1) : new FramePacing(0, limit, 1);
         }
 

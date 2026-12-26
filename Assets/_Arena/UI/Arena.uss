@@ -1498,9 +1498,9 @@
 
 .with-statistics .news,
 .with-statistics .combo-check {
-    top: 152px;
+    top: 100px;
 }
 
 .with-statistics .page-header {
-    padding-right: 400px;
+    padding-right: 300px;
 }

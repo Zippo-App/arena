@@ -47,6 +47,26 @@ namespace Arena.Tests
             Assert.AreEqual(targetFps, pacing.TargetFps);
         }
 
+        [TestCase("fps_60", 60f, 60)]
+        [TestCase("vsync", 144f, 144)]
+        public void IgnoredMonitor_LeavesTheLimitToTheGame(string option, float refreshRate, int targetFps)
+        {
+            FramePacing pacing = FramePacing.For(option, refreshRate, true, true, false);
+            Assert.AreEqual(0, pacing.VSyncs);
+            Assert.AreEqual(targetFps, pacing.TargetFps);
+        }
+
+        [TestCase(434f, true)]
+        [TestCase(61f, false)]
+        [TestCase(30f, false)]
+        public void VSyncCheck_NoticesOnlyFramesFasterThanTheMonitor(float fps, bool isIgnored)
+        {
+            var check = new VSyncCheck();
+            bool noticed = false;
+            for (int i = 0; i < fps * 3f; i++) noticed |= check.IsIgnored(1f / fps, 60f);
+            Assert.AreEqual(isIgnored, noticed);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void Background_KeepsRunningButDrawsLittle(bool isInMatch)
@@ -129,8 +149,8 @@ namespace Arena.Tests
         [Test]
         public void Statistics_SayWhenATemperatureIsMissing()
         {
-            string text = OverlayScreen.Describe(new PcStatisticsMeasured(60f, 16.67f, 5.2f, 0f, null, 61.4f));
-            Assert.AreEqual("60 fps\n16,7 ms (CPU 5,2 ms, GPU n.d.)\nCPU n.d.\nGPU 61 °C", text);
+            string text = OverlayScreen.Describe(new PcStatisticsMeasured(60f, 16.67f, null, 61.4f));
+            Assert.AreEqual("60 fps   16,7 ms\nCPU n.d.   GPU 61 °C", text);
         }
     }
 }

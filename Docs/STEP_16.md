@@ -53,9 +53,10 @@ Una release arriva subito a tutti i giocatori: va provata prima.
 
 ## Statistiche del PC
 
-**Impostazioni > Visualizza Statistiche PC**, spenta all'inizio. Mostra in alto a destra, su ogni schermata, fps, millisecondi, temperatura della CPU e della GPU.
+**Impostazioni > Visualizza Statistiche PC**, spenta all'inizio. Mostra in alto a destra, in due righe e su ogni schermata, fps, millisecondi, temperatura della CPU e della GPU.
 
 - La temperatura della CPU viene da Windows. Molti PC fissi non la comunicano: in quel caso compare "n.d.".
+- **Fotogrammi al secondo** ora vale anche quando la sincronizzazione con il monitor viene ignorata, come nell'Editor o con certe impostazioni della scheda video: dopo un secondo il limite lo tiene il gioco.
 - Alla fine di ogni partita la voce scrive un riepilogo in `Player.log`, nella riga che inizia con `[Arena] Statistiche della partita`. Serve a scegliere che cosa ottimizzare.
 
 ## Verifiche già fatte fuori da Unity

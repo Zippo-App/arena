@@ -45,12 +45,8 @@ namespace Arena.UI
         public void Refresh(PcStatisticsMeasured measured) => _statistics.text = Describe(measured);
 
         public static string Describe(PcStatisticsMeasured measured) =>
-            $"{measured.FramesPerSecond:0} fps\n" +
-            $"{Milliseconds(measured.FrameMilliseconds)} (CPU {Milliseconds(measured.CpuMilliseconds)}, GPU {Milliseconds(measured.GpuMilliseconds)})\n" +
-            $"CPU {Celsius(measured.CpuCelsius)}\n" +
-            $"GPU {Celsius(measured.GpuCelsius)}";
-
-        private static string Milliseconds(float value) => value > 0f ? value.ToString("0.0", CultureInfo.GetCultureInfo("it-IT")) + " ms" : "n.d.";
+            $"{measured.FramesPerSecond:0} fps   {measured.FrameMilliseconds.ToString("0.0", CultureInfo.GetCultureInfo("it-IT"))} ms\n" +
+            $"CPU {Celsius(measured.CpuCelsius)}   GPU {Celsius(measured.GpuCelsius)}";
 
         private static string Celsius(float? value) => value.HasValue ? $"{value.Value:0} °C" : "n.d.";
     }
