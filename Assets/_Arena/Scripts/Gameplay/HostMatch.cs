@@ -19,6 +19,8 @@ namespace Arena.Gameplay
         private const float SecondsBetweenCorrections = 0.2f;
         /// <summary>The countdown of a guest can end a little earlier than here.</summary>
         private const float EarlyCommandSeconds = 0.4f;
+        /// <summary>To see how the round ended before everybody goes back.</summary>
+        private const float SecondsBetweenRounds = 3f;
         /// <summary>From higher a guest who is thrown down goes on with the usual allowance.</summary>
         private const float SlamAllowanceMeters = 10f;
         /// <summary>Hits that repeat keep the target up instead of throwing it higher and higher.</summary>
@@ -48,12 +50,18 @@ namespace Arena.Gameplay
 
         private readonly Dictionary<string, Guest> _guests = new Dictionary<string, Guest>();
         private readonly Dictionary<FighterBody, Lifted> _lifted = new Dictionary<FighterBody, Lifted>();
+        /// <summary>Players who left the room: they do not come back in the next round.</summary>
+        private readonly HashSet<string> _absent = new HashSet<string>();
+        private readonly MatchScore _score = new MatchScore();
+        private float _nextRoundTime;
 
         public override void KeepOnly(ICollection<string> playerIds)
         {
             foreach (FighterBody body in Bodies)
             {
-                if (HasEnded || !body.Fighter.IsAlive || playerIds.Contains(body.Fighter.PlayerId)) continue;
+                if (HasEnded || playerIds.Contains(body.Fighter.PlayerId)) continue;
+                _absent.Add(body.Fighter.PlayerId);
+                if (!body.Fighter.IsAlive) continue;
                 FighterOf(body).TakeDamage(body.Fighter.Health);
                 Eliminate(body, null);
             }
@@ -123,16 +131,60 @@ namespace Arena.Gameplay
         protected override void OnFrameEnd()
         {
             if (HasEnded) return;
+            if (IsRoundOver)
+            {
+                if (Clock >= _nextRoundTime) BeginNextRound();
+                return;
+            }
             TickAir();
-            int winner = MatchEnded.NoTeam;
+            if (TryFindWinner(out int winner)) EndRound(winner);
+        }
+
+        /// <summary>False while the round goes on.</summary>
+        private bool TryFindWinner(out int winner)
+        {
+            winner = MatchEnded.NoTeam;
             foreach (FighterBody body in Bodies)
             {
                 if (!body.Fighter.IsAlive) continue;
-                if (winner != MatchEnded.NoTeam && winner != body.Fighter.Team) return;
+                if (winner != MatchEnded.NoTeam && winner != body.Fighter.Team)
+                {
+                    if (!IsTimeOver) return false;
+                    winner = RoundJudge.WinnerOnTime(Bodies.Select(other => other.Fighter));
+                    return true;
+                }
                 winner = body.Fighter.Team;
             }
-            Setup.Events.Publish(new MatchEnded(winner));
+            return true;
         }
+
+        /// <summary>A draw gives no round to anybody, so in a longer match it is played again.</summary>
+        private void EndRound(int winner)
+        {
+            _score.Add(winner);
+            if (!Setup.Format.HasManyRounds || Setup.Format.IsWonWith(_score.Of(winner)))
+            {
+                Setup.Events.Publish(new MatchEnded(winner));
+                return;
+            }
+            _nextRoundTime = Clock + SecondsBetweenRounds;
+            Setup.Events.Publish(new RoundEnded(winner));
+        }
+
+        private void BeginNextRound()
+        {
+            int number = Round + 1;
+            List<bool> isPresent = Bodies.Select(body => !_absent.Contains(body.Fighter.PlayerId)).ToList();
+            PacketWriter message = MatchMessages.Begin(MatchMessage.Round).Int(number);
+            foreach (bool present in isPresent) message.Bool(present);
+            Setup.Channel.SendToGuests(message.ToArray(), true);
+
+            _lifted.Clear();
+            foreach (Guest guest in _guests.Values) guest.LastPosition = StartOf(guest.Body);
+            BeginRound(number, isPresent);
+        }
+
+        protected override void RestartFighter(FighterBody body) => FighterOf(body).BeginRound();
 
         protected override void OnReleased(FighterBody body, AbilityRelease release, int shot)
         {
@@ -165,7 +217,7 @@ namespace Arena.Gameplay
 
         protected override void OnHit(AttackHit hit)
         {
-            if (HasEnded || !hit.Target.Fighter.IsAlive) return;
+            if (IsDecided || !hit.Target.Fighter.IsAlive) return;
 
             Fighter target = FighterOf(hit.Target);
             TargetEffect effect = hit.Ability.Target;
@@ -173,7 +225,7 @@ namespace Arena.Gameplay
             float damage = hit.Damage;
             if (hit.IsHeadShot) damage *= Setup.Catalog.Hits.HeadDamageMultiplier;
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage, hit.IsHeadShot);
-            if (!target.IsAlive || HasEnded) return;
+            if (!target.IsAlive || IsDecided) return;
             if (!hit.IsTick && hit.Ability.Attached.Exists) Attach(hit);
 
             if (hit.StatusStacks > 0) target.AddStatus(hit.Status, hit.StatusStacks, hit.Attacker.Fighter.PlayerId);
@@ -250,13 +302,13 @@ namespace Arena.Gameplay
 
         protected override void OnStepped(GroundContact contact)
         {
-            if (!HasEnded) FighterOf(contact.Target).AddStatus(contact.Status, contact.Stacks, contact.Owner.Fighter.PlayerId);
+            if (!IsDecided) FighterOf(contact.Target).AddStatus(contact.Status, contact.Stacks, contact.Owner.Fighter.PlayerId);
         }
 
         /// <summary>The attacker may already be out of the match, when a status effect goes on without them.</summary>
         private void Damage(FighterBody target, string attackerId, float damage, bool isHeadShot = false)
         {
-            if (HasEnded || !target.Fighter.IsAlive || damage <= 0f) return;
+            if (IsDecided || !target.Fighter.IsAlive || damage <= 0f) return;
 
             float taken = FighterOf(target).TakeDamage(damage);
             FighterBody attacker = Bodies.First(body => body.Fighter.PlayerId == attackerId);
@@ -319,12 +371,15 @@ namespace Arena.Gameplay
             switch (kind)
             {
                 case MatchMessage.Pose:
+                    // Sent before the guest knew that everybody went back to the start.
+                    if (message.Int() != Round) break;
                     OnPose(guest, message.Float(), message.Vector(), message.Float(), message.Vector(), message.Vector());
                     break;
                 case MatchMessage.Command:
+                    if (message.Int() != Round) break;
                     var input = message.Enum<CombatInput>();
                     guest.Controller.ReceiveAim(message.Vector(), message.Vector());
-                    if (!HasEnded && Clock >= Setup.IntroSeconds - EarlyCommandSeconds) guest.Body.Fighter.TryUse(input);
+                    if (!IsDecided && Clock >= FightTime - EarlyCommandSeconds) guest.Body.Fighter.TryUse(input);
                     break;
                 default:
                     throw new InvalidPacketException($"messaggio inatteso: {kind}");
@@ -335,7 +390,7 @@ namespace Arena.Gameplay
         {
             if (_guests.Count == 0) return;
 
-            PacketWriter state = MatchMessages.Begin(MatchMessage.State).Float(Clock);
+            PacketWriter state = MatchMessages.Begin(MatchMessage.State).Int(Round).Float(Clock);
             foreach (FighterBody body in Bodies)
             {
                 state.Vector(body.Transform.position).Float(body.Controller.Yaw).Float(body.Controller.Pitch);

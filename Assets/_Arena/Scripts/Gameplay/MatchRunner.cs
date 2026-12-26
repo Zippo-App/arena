@@ -38,8 +38,9 @@ namespace Arena.Gameplay
         public GameCatalog Catalog;
         public GameplayAssets Assets;
         public ArenaData Arena;
-        /// <summary>How long everybody stands still at the start.</summary>
+        /// <summary>How long everybody stands still at the start of each round.</summary>
         public float IntroSeconds;
+        public MatchFormat Format = MatchFormat.Single;
         public IReadOnlyList<SpawnedPlayer> Players;
         public Func<GameObject, Transform, GameObject> CreateEffect;
         public Func<CharacterData, GameObject> CreateModel;
@@ -65,7 +66,11 @@ namespace Arena.Gameplay
         private StructureHighlight _highlight;
         private EnemyOutlines _outlines;
         private SalvoQueue _salvos;
+        /// <summary>Where each fighter begins a round, in the order of the bodies.</summary>
+        private readonly List<Pose> _starts = new List<Pose>();
+        private float _fightTime;
         private int _countdown;
+        private int _shownSeconds;
         private bool _menuIsOpen;
         private bool _structureIsAimed;
         private float _secondsSincePacket;
@@ -76,10 +81,19 @@ namespace Arena.Gameplay
         /// <summary>The fighter of the player who is at this machine.</summary>
         protected FighterBody Local { get; private set; }
         protected bool HasEnded { get; private set; }
-        /// <summary>Seconds since the start, on this machine.</summary>
+        /// <summary>From 1.</summary>
+        protected int Round { get; private set; } = 1;
+        /// <summary>The round is over and the next one has not begun yet.</summary>
+        protected bool IsRoundOver { get; private set; }
+        /// <summary>Nothing that happens now can change the result.</summary>
+        protected bool IsDecided => HasEnded || IsRoundOver;
+        /// <summary>When the countdown of this round ends, on <see cref="Clock"/>.</summary>
+        protected float FightTime => _fightTime;
+        protected bool IsTimeOver => Setup.Format.HasLimit && Clock >= _fightTime + Setup.Format.RoundSeconds;
+        /// <summary>Seconds since the start of the match, on this machine.</summary>
         protected float Clock { get; private set; }
         /// <summary>During the countdown nobody acts and no value changes.</summary>
-        protected bool IsWaiting => Clock < Setup.IntroSeconds;
+        protected bool IsWaiting => Clock < _fightTime;
         /// <summary>Null in normal matches.</summary>
         protected virtual ITrainingControls Training => null;
 
@@ -131,6 +145,9 @@ namespace Arena.Gameplay
         {
         }
 
+        /// <summary>The values of a fighter go back to the ones of the start.</summary>
+        protected abstract void RestartFighter(FighterBody body);
+
         /// <summary>Called once, when all the bodies are ready.</summary>
         protected abstract void OnBegin();
 
@@ -159,6 +176,32 @@ namespace Arena.Gameplay
             return body;
         }
 
+        /// <summary>Everybody goes back to the start, as in a new match. Who has left the room stays out.</summary>
+        protected void BeginRound(int number, IReadOnlyList<bool> isPresent)
+        {
+            Round = number;
+            IsRoundOver = false;
+            Attacks.Clear();
+            _salvos.Clear();
+            for (int index = 0; index < _bodies.Count; index++)
+            {
+                if (!isPresent[index]) continue;
+                FighterBody body = _bodies[index];
+                Pose start = _starts[index];
+                RestartFighter(body);
+                body.Transform.rotation = start.rotation;
+                body.Return(start.position);
+                body.Controller.Restart(start.position, start.rotation.eulerAngles.y);
+                if (body == Local) _camera.Face(start.rotation.eulerAngles.y);
+            }
+            Physics.SyncTransforms();
+            Setup.Events.Publish(new RoundStarted(number));
+            BeginCountdown();
+        }
+
+        /// <summary>Where a fighter begins every round.</summary>
+        protected Vector3 StartOf(FighterBody body) => _starts[IndexOf(body)].position;
+
         protected void Listen(IDisposable subscription) => _subscriptions.Add(subscription);
 
         protected CharacterData CharacterOf(FighterBody body)
@@ -167,10 +210,10 @@ namespace Arena.Gameplay
             return character;
         }
 
-        /// <summary>The local player stands still while the menu is open, and everybody does at the end.</summary>
+        /// <summary>The local player stands still while the menu is open, and everybody does when the round is over.</summary>
         protected void TickController(FighterBody body, float deltaSeconds)
         {
-            bool canAct = !HasEnded && !IsWaiting && !(_menuIsOpen && body.Fighter.IsLocal);
+            bool canAct = !IsDecided && !IsWaiting && !(_menuIsOpen && body.Fighter.IsLocal);
             if (canAct) body.Controller.Tick(deltaSeconds);
             else body.Controller.Stop();
         }
@@ -187,7 +230,11 @@ namespace Arena.Gameplay
             _feel = new MatchFeel(_bodies, setup, _camera, effects, transform);
             _highlight = new StructureHighlight();
 
-            foreach (SpawnedPlayer player in setup.Players) _bodies.Add(CreateBody(player));
+            foreach (SpawnedPlayer player in setup.Players)
+            {
+                _bodies.Add(CreateBody(player));
+                _starts.Add(new Pose(player.Model.transform.position, player.Model.transform.rotation));
+            }
             Local = _bodies.First(body => body.Fighter.IsLocal);
 
             for (int index = 0; index < _bodies.Count; index++)
@@ -210,15 +257,14 @@ namespace Arena.Gameplay
                 if (body.Fighter.Team != Local.Fighter.Team) _outlines.Add(body.Transform.gameObject);
 
             Listen(setup.Events.Subscribe<MatchMenuChanged>(OnMenuChanged));
-            Listen(setup.Events.Subscribe<MatchEnded>(_ => OnEnded()));
+            Listen(setup.Events.Subscribe<MatchEnded>(ended => OnEnded(ended.WinningTeam)));
+            Listen(setup.Events.Subscribe<RoundEnded>(_ => IsRoundOver = true));
             setup.Channel.MatchMessageReceived += OnMessage;
             OnBegin();
             SetCursorFree(false);
             setup.Events.Publish(new MatchStarted(
                 _bodies.Select(body => (IFighterView)body.Fighter).ToList(), new FighterPlaces(_bodies, setup.Camera.transform), Training));
-            if (!IsWaiting) return;
-            _camera.BeginIntro(setup.IntroSeconds);
-            Count();
+            BeginCountdown();
         }
 
         private FighterBody CreateBody(SpawnedPlayer player)
@@ -264,10 +310,31 @@ namespace Arena.Gameplay
         /// <summary>For a gesture that begins now on this machine.</summary>
         protected void ShowGesture(FighterBody body, AbilityData ability) => _feel.OnGesture(body, ability);
 
+        private void BeginCountdown()
+        {
+            _fightTime = Clock + Setup.IntroSeconds;
+            _countdown = -1;
+            _shownSeconds = -1;
+            ShowTime();
+            if (!IsWaiting) return;
+            _camera.BeginIntro(Setup.IntroSeconds);
+            Count();
+        }
+
+        private void ShowTime()
+        {
+            if (!Setup.Format.HasLimit || IsDecided) return;
+            float seconds = Setup.Format.RoundSeconds - Mathf.Max(0f, Clock - _fightTime);
+            int secondsLeft = Mathf.Max(0, Mathf.CeilToInt(seconds));
+            if (secondsLeft == _shownSeconds) return;
+            _shownSeconds = secondsLeft;
+            Setup.Events.Publish(new RoundTimeChanged(secondsLeft));
+        }
+
         private void Count()
         {
-            int secondsLeft = Mathf.CeilToInt(Setup.IntroSeconds - Clock);
-            if (secondsLeft < 0 || (secondsLeft == _countdown && Clock > 0f)) return;
+            int secondsLeft = Mathf.Max(0, Mathf.CeilToInt(_fightTime - Clock));
+            if (secondsLeft == _countdown) return;
             _countdown = secondsLeft;
             Setup.Events.Publish(new CountdownChanged(secondsLeft));
         }
@@ -281,6 +348,7 @@ namespace Arena.Gameplay
             bool wasWaiting = IsWaiting;
             Clock += deltaSeconds;
             if (wasWaiting) Count();
+            ShowTime();
             foreach (FighterBody body in _bodies)
             {
                 if (!body.Fighter.IsAlive) continue;
@@ -290,7 +358,7 @@ namespace Arena.Gameplay
 
             // Bodies moved by the network do not go through the CharacterController.
             Physics.SyncTransforms();
-            if (!HasEnded) _salvos.Tick(deltaSeconds);
+            if (!IsDecided) _salvos.Tick(deltaSeconds);
             Attacks.Tick(deltaSeconds);
             _statusVisuals.Tick();
             _feel.Tick(deltaSeconds);
@@ -303,10 +371,10 @@ namespace Arena.Gameplay
             SendPacket();
         }
 
-        private void OnEnded()
+        private void OnEnded(int winningTeam)
         {
             HasEnded = true;
-            _feel.OnEnded();
+            _feel.OnEnded(winningTeam);
             SetCursorFree(true);
         }
 

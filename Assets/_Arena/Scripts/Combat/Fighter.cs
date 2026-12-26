@@ -20,7 +20,7 @@ namespace Arena.Combat
         private readonly ComboRuleset _comboRules;
         private readonly UltimateRuleset _ultimateRules;
         private readonly IEventBus _events;
-        private readonly FatigueMeter _fatigue;
+        private FatigueMeter _fatigue;
         private readonly ComboTracker _combo;
         private readonly StatusMeter _statuses = new StatusMeter();
 
@@ -123,6 +123,17 @@ namespace Arena.Combat
         {
             Health = MaxHealth;
             _statuses.Clear();
+        }
+
+        /// <summary>Everything as at the start of the match, also after being eliminated.</summary>
+        public void BeginRound()
+        {
+            Restore();
+            _moves.Interrupt();
+            _combo.Reset();
+            CloseCancelWindow();
+            ChangeFatigue(() => _fatigue = new FatigueMeter(_fatigueRules, _player.Fatigue));
+            UltimatePercent = _player.UltimatePercent;
         }
 
         /// <summary>Only for training. The maximum starts Burnout, any other value ends it.</summary>

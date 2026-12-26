@@ -46,3 +46,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 15](Docs/STEP_15.md): colpi alla testa, nemici più leggibili, modelli nuovi, versione 0.9.4
 - [Step 16](Docs/STEP_16.md): amici, launcher, statistiche del PC e come pubblicare un aggiornamento
 - [Step 17](Docs/STEP_17.md): gioco più leggero e pubblicazione della versione 1.0.0
+- [Step 18](Docs/STEP_18.md): round, formati Bo1, Bo3, Bo5 e Infinita, tempo limite

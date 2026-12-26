@@ -113,6 +113,31 @@ namespace Arena.Core
         public int WinningTeam { get; }
     }
 
+    /// <summary>A round is over and another one follows. After the last one there is only <see cref="MatchEnded"/>.</summary>
+    public readonly struct RoundEnded : IGameEvent
+    {
+        public RoundEnded(int winningTeam) => WinningTeam = winningTeam;
+
+        /// <summary><see cref="MatchEnded.NoTeam"/> for a draw.</summary>
+        public int WinningTeam { get; }
+    }
+
+    /// <summary>Everybody is back in place. Not published for the first round, which begins with <see cref="MatchStarted"/>.</summary>
+    public readonly struct RoundStarted : IGameEvent
+    {
+        public RoundStarted(int number) => Number = number;
+
+        public int Number { get; }
+    }
+
+    /// <summary>Published once per second while a round has a time limit.</summary>
+    public readonly struct RoundTimeChanged : IGameEvent
+    {
+        public RoundTimeChanged(int secondsLeft) => SecondsLeft = secondsLeft;
+
+        public int SecondsLeft { get; }
+    }
+
     /// <summary>While the in-match menu is open the player does not control the fighter.</summary>
     public readonly struct MatchMenuChanged : IGameEvent
     {

@@ -30,7 +30,9 @@ namespace Arena.Gameplay
         /// <summary>An area draws the guest who receives this to its center.</summary>
         Pull = 17,
         /// <summary>An ability stays on who it has hit.</summary>
-        Attach = 18
+        Attach = 18,
+        /// <summary>Another round begins: its number and who is still in the match.</summary>
+        Round = 19
     }
 
     /// <summary>How match messages are written and read. Fighters are identified by their place in the match.</summary>
@@ -48,7 +50,8 @@ namespace Arena.Gameplay
             BurnoutChanged = 5,
             FighterEliminated = 6,
             MatchEnded = 7,
-            ComboContinued = 8
+            ComboContinued = 8,
+            RoundEnded = 9
         }
 
         public static PacketWriter Begin(MatchMessage message) => new PacketWriter().Byte((int)message);
@@ -116,7 +119,9 @@ namespace Arena.Gameplay
                 events.Subscribe<FighterEliminated>(eliminated =>
                     send(Begin(EventKind.FighterEliminated).Text(eliminated.PlayerId).Text(eliminated.AttackerId).ToArray())),
                 events.Subscribe<MatchEnded>(ended =>
-                    send(Begin(EventKind.MatchEnded).Int(ended.WinningTeam).ToArray()))
+                    send(Begin(EventKind.MatchEnded).Int(ended.WinningTeam).ToArray())),
+                events.Subscribe<RoundEnded>(ended =>
+                    send(Begin(EventKind.RoundEnded).Int(ended.WinningTeam).ToArray()))
             };
         }
 
@@ -152,6 +157,9 @@ namespace Arena.Gameplay
                     break;
                 case EventKind.MatchEnded:
                     events.Publish(new MatchEnded(reader.Int()));
+                    break;
+                case EventKind.RoundEnded:
+                    events.Publish(new RoundEnded(reader.Int()));
                     break;
             }
         }

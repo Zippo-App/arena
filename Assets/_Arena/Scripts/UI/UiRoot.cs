@@ -96,6 +96,9 @@ namespace Arena.UI
                 events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
                 events.Subscribe<ComboMissed>(_match.OnComboMissed),
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
+                events.Subscribe<RoundTimeChanged>(_match.OnRoundTime),
+                events.Subscribe<RoundEnded>(_match.OnRoundEnded),
+                events.Subscribe<RoundStarted>(_match.OnRoundStarted),
                 events.Subscribe<MatchEnded>(_match.OnMatchEnded)
             };
             Show(_home);

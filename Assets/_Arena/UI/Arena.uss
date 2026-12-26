@@ -267,10 +267,67 @@
     position: absolute;
     left: 33.333%;
     top: 50%;
-    width: 440px;
+    width: 852px;
     margin-left: 24px;
     margin-top: -254px;
     padding: 28px;
+    flex-direction: row;
+}
+
+.mode-side {
+    width: 384px;
+}
+
+.mode-options {
+    margin-left: 28px;
+}
+
+/* Two in a row, as high as the modes beside them */
+.format-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.format-button {
+    width: 186px;
+    height: 72px;
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.time-title {
+    margin-top: 12px;
+}
+
+.time-button {
+    height: 72px;
+    margin-bottom: 12px;
+}
+
+.time-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.time-row .time-step {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+}
+
+.time-row .time-field {
+    margin: 0 12px;
+}
+
+.code-field.time-field .unity-base-text-field__input {
+    letter-spacing: 0;
+    -unity-text-align: middle-center;
+}
+
+.format-name {
+    font-size: 24px;
+    color: var(--muted);
 }
 
 .mode-button {
@@ -628,6 +685,37 @@
     border-color: var(--ink);
     background-color: rgba(20, 16, 22, 0.7);
     overflow: hidden;
+}
+
+/* Time left and rounds won, over the middle of the screen */
+.round {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24px;
+    align-items: center;
+}
+
+.round-time {
+    font-size: 56px;
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    color: var(--text);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--ink);
+}
+
+.round-time-last {
+    color: var(--warning);
+}
+
+.round-score {
+    font-size: 26px;
+    -unity-font-definition: var(--font-bold);
+    -unity-text-align: middle-center;
+    color: var(--text);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--ink);
 }
 
 .banner-layer {

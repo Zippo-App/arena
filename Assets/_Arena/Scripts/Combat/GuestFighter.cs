@@ -61,8 +61,7 @@ namespace Arena.Combat
             _character = character;
             _catalog = catalog;
             IsLocal = isLocal;
-            _state = new FighterState(character.MaxHealth, player.Fatigue, 0f, player.UltimatePercent, false,
-                Array.Empty<CombatInput>(), null, Array.Empty<StatusStacks>());
+            _state = StartingState();
 
             _moves = new MoveSequence(character, catalog.Combos, CanUse, () => CancellableComboId);
             _moves.Started += OnMoveStarted;
@@ -126,7 +125,17 @@ namespace Arena.Combat
             if (state.UltimatePercent < FullCharge) _hideUltimateSeconds = 0f;
         }
 
-        /// <summary>Final: values that were still travelling cannot bring the fighter back.</summary>
+        /// <summary>Everything as at the start of the match, also after being defeated.</summary>
+        public void BeginRound()
+        {
+            _isDefeated = false;
+            _hideCancelSeconds = 0f;
+            _hideUltimateSeconds = 0f;
+            _moves.Interrupt();
+            _state = StartingState();
+        }
+
+        /// <summary>Until the next round: values that were still travelling cannot bring the fighter back.</summary>
         public void Defeat() => _isDefeated = true;
 
         public bool TryUse(CombatInput input) => _moves.TryUse(input);
@@ -142,6 +151,10 @@ namespace Arena.Combat
             _hideUltimateSeconds -= deltaSeconds;
             if (IsAlive) _moves.Tick(deltaSeconds);
         }
+
+        private FighterState StartingState() =>
+            new FighterState(_character.MaxHealth, _player.Fatigue, 0f, _player.UltimatePercent, false,
+                Array.Empty<CombatInput>(), null, Array.Empty<StatusStacks>());
 
         private bool CanUse(CombatInput input) =>
             IsAlive

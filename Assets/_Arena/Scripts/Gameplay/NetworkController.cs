@@ -25,6 +25,12 @@ namespace Arena.Gameplay
             AimPoint = point;
         }
 
+        public override void Restart(Vector3 position, float yaw)
+        {
+            base.Restart(position, yaw);
+            _poses.Restart(position, yaw);
+        }
+
         public override void Tick(float deltaSeconds)
         {
             _poses.Tick(deltaSeconds);
