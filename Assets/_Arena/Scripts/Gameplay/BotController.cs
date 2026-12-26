@@ -155,10 +155,20 @@ namespace Arena.Gameplay
             _nextInput = 0;
         }
 
-        private FighterBody NearestEnemy() =>
-            _bodies.Where(body => body.Fighter.IsAlive && body.Fighter.Team != _body.Fighter.Team)
-                .OrderBy(body => (body.Transform.position - _body.Transform.position).sqrMagnitude)
-                .FirstOrDefault();
+        private FighterBody NearestEnemy()
+        {
+            FighterBody nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+            foreach (FighterBody body in _bodies)
+            {
+                if (!body.Fighter.IsAlive || body.Fighter.Team == _body.Fighter.Team) continue;
+                float distance = (body.Transform.position - _body.Transform.position).sqrMagnitude;
+                if (distance >= nearestDistance) continue;
+                nearest = body;
+                nearestDistance = distance;
+            }
+            return nearest;
+        }
 
         private bool Sees(FighterBody target) =>
             !Physics.Linecast(_body.Chest, target.Chest, out RaycastHit hit) || hit.collider == target.Collider;

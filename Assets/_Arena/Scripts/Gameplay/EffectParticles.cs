@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Arena.Gameplay
 {
@@ -79,6 +80,8 @@ namespace Arena.Gameplay
             view.renderMode = ParticleSystemRenderMode.Mesh;
             view.mesh = mesh;
             view.sharedMaterial = material;
+            // Too small and quick for their shadow to be seen, but each piece would be drawn again for it.
+            view.shadowCastingMode = ShadowCastingMode.Off;
             view.alignment = followsMotion ? ParticleSystemRenderSpace.Velocity : ParticleSystemRenderSpace.Local;
         }
 

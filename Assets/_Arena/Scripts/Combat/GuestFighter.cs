@@ -93,13 +93,30 @@ namespace Arena.Combat
         public bool IsBusy => _moves.IsBusy;
         public float MoveSpeed => _character.MoveSpeed * (IsInBurnout ? _catalog.Fatigue.BurnoutMoveSpeedMultiplier : 1f) * StatusSpeedMultiplier;
 
-        public bool IsStunned => _state.Statuses.Any(active =>
-            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status) && status.Stuns);
+        // Read many times per frame, so without garbage.
+        public bool IsStunned
+        {
+            get
+            {
+                for (int index = 0; index < _state.Statuses.Count; index++)
+                    if (_catalog.TryGetStatus(_state.Statuses[index].StatusId, out StatusEffectData status) && status.Stuns) return true;
+                return false;
+            }
+        }
 
-        private float StatusSpeedMultiplier => _state.Statuses.Aggregate(1f, (speed, active) =>
-            _catalog.TryGetStatus(active.StatusId, out StatusEffectData status)
-                ? speed * StatusMeter.SpeedMultiplier(status, active.Stacks)
-                : speed);
+        private float StatusSpeedMultiplier
+        {
+            get
+            {
+                float speed = 1f;
+                for (int index = 0; index < _state.Statuses.Count; index++)
+                {
+                    StatusStacks active = _state.Statuses[index];
+                    if (_catalog.TryGetStatus(active.StatusId, out StatusEffectData status)) speed *= StatusMeter.SpeedMultiplier(status, active.Stacks);
+                }
+                return speed;
+            }
+        }
 
         public void Apply(FighterState state)
         {

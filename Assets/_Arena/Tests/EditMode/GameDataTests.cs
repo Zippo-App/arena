@@ -27,6 +27,17 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void EveryStatus_IsFoundByItsId()
+        {
+            foreach (StatusEffectData status in _catalog.Statuses)
+            {
+                Assert.IsTrue(_catalog.TryGetStatus(status.Id, out StatusEffectData found));
+                Assert.AreSame(status, found);
+            }
+            Assert.IsFalse(_catalog.TryGetStatus("inesistente", out _));
+        }
+
+        [Test]
         public void AllReachableData_HasNoErrors()
         {
             var report = new ValidationReport();

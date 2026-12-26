@@ -55,7 +55,19 @@ namespace Arena.Data
             characters.SelectMany(character => new[] { character.StatusEffect, character.StunEffect })
                 .Where(status => status != null).Distinct().ToList();
 
-        public bool TryGetStatus(string id, out StatusEffectData status) => TryFind(Statuses.ToList(), id, out status);
+        /// <summary>Asked many times per frame, so it does not build the list above.</summary>
+        public bool TryGetStatus(string id, out StatusEffectData status)
+        {
+            foreach (CharacterData character in characters)
+            {
+                status = character.StatusEffect;
+                if (status != null && status.Id == id) return true;
+                status = character.StunEffect;
+                if (status != null && status.Id == id) return true;
+            }
+            status = null;
+            return false;
+        }
 
         public override void Validate(ValidationReport report)
         {
@@ -99,8 +111,14 @@ namespace Arena.Data
 
         private static bool TryFind<T>(List<T> items, string id, out T result) where T : DataDefinition
         {
-            result = items.Find(item => item != null && item.Id == id);
-            return result != null;
+            foreach (T item in items)
+            {
+                if (item == null || item.Id != id) continue;
+                result = item;
+                return true;
+            }
+            result = null;
+            return false;
         }
     }
 }

@@ -17,7 +17,6 @@ namespace Arena.Gameplay
         private readonly HashSet<TrainingAid> _aids = new HashSet<TrainingAid>();
 
         protected override ITrainingControls Training => this;
-        private FighterBody Local => Bodies.First(body => body.Fighter.IsLocal);
 
         public void SelectCharacter(string characterId)
         {

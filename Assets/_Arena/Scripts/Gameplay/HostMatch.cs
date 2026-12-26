@@ -124,8 +124,14 @@ namespace Arena.Gameplay
         {
             if (HasEnded) return;
             TickAir();
-            List<int> teams = Bodies.Where(body => body.Fighter.IsAlive).Select(body => body.Fighter.Team).Distinct().ToList();
-            if (teams.Count <= 1) Setup.Events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
+            int winner = MatchEnded.NoTeam;
+            foreach (FighterBody body in Bodies)
+            {
+                if (!body.Fighter.IsAlive) continue;
+                if (winner != MatchEnded.NoTeam && winner != body.Fighter.Team) return;
+                winner = body.Fighter.Team;
+            }
+            Setup.Events.Publish(new MatchEnded(winner));
         }
 
         protected override void OnReleased(FighterBody body, AbilityRelease release, int shot)
@@ -225,9 +231,15 @@ namespace Arena.Gameplay
             }
 
             if (!isAirborne || _lifted.ContainsKey(body)) return;
-            FighterBody master = MarksAirborne(body) ? body
-                : Bodies.FirstOrDefault(other => other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other));
+            FighterBody master = MarksAirborne(body) ? body : EnemyWhoMarks(body);
             if (master != null) FighterOf(body).AddStatus(CharacterOf(master).StatusEffect, 1, master.Fighter.PlayerId);
+        }
+
+        private FighterBody EnemyWhoMarks(FighterBody body)
+        {
+            foreach (FighterBody other in Bodies)
+                if (other.Fighter.IsAlive && other.Fighter.Team != body.Fighter.Team && MarksAirborne(other)) return other;
+            return null;
         }
 
         private bool MarksAirborne(FighterBody body)

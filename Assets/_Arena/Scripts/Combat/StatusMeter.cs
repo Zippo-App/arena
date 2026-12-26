@@ -25,16 +25,44 @@ namespace Arena.Combat
         }
 
         private readonly List<Entry> _entries = new List<Entry>();
+        /// <summary>The entries of this frame, because the damage can end the match and change the list.</summary>
+        private readonly List<Entry> _ticking = new List<Entry>();
 
         /// <summary>Player who caused it and damage.</summary>
         public event Action<string, float> Damaged;
 
         public IReadOnlyList<StatusStacks> Stacks { get; private set; } = Array.Empty<StatusStacks>();
-        public float DamageTakenMultiplier => 1f + _entries.Sum(entry => entry.Data.ExtraDamagePercent * entry.Stacks) / 100f;
-        public float MoveSpeedMultiplier =>
-            _entries.Aggregate(1f, (speed, entry) => speed * SpeedMultiplier(entry.Data, entry.Stacks));
 
-        public bool IsStunned => _entries.Any(entry => entry.Data.Stuns);
+        // These are read many times per frame: plain loops leave nothing for the garbage collector.
+        public float DamageTakenMultiplier
+        {
+            get
+            {
+                float percent = 0f;
+                foreach (Entry entry in _entries) percent += entry.Data.ExtraDamagePercent * entry.Stacks;
+                return 1f + percent / 100f;
+            }
+        }
+
+        public float MoveSpeedMultiplier
+        {
+            get
+            {
+                float speed = 1f;
+                foreach (Entry entry in _entries) speed *= SpeedMultiplier(entry.Data, entry.Stacks);
+                return speed;
+            }
+        }
+
+        public bool IsStunned
+        {
+            get
+            {
+                foreach (Entry entry in _entries)
+                    if (entry.Data.Stuns) return true;
+                return false;
+            }
+        }
 
         public static float SpeedMultiplier(StatusEffectData status, int stacks) => status.Stuns ? 0f : 1f - status.SlowPercent * stacks / 100f;
 
@@ -59,10 +87,9 @@ namespace Arena.Combat
 
         public void Tick(float deltaSeconds)
         {
-            // Most of the time there are no effects, and the copy below would be garbage at every frame.
-            if (_entries.Count == 0) return;
-            // A copy, because the damage can end the match and change the list.
-            foreach (Entry entry in _entries.ToList())
+            _ticking.Clear();
+            _ticking.AddRange(_entries);
+            foreach (Entry entry in _ticking)
             {
                 entry.SecondsToDamage -= deltaSeconds;
                 if (entry.SecondsToDamage <= Tolerance)

@@ -1,6 +1,6 @@
 # Step 16 - Amici, launcher, statistiche del PC e ritocchi ai menu
 
-Versione 0.9.5.
+Esce con la versione 1.0.0, insieme allo [Step 17](STEP_17.md).
 
 ## Amici
 
@@ -20,7 +20,7 @@ Non c'è un account con password: nome e lista restano legati a questo PC. Cambi
 
 La lista usa Unity Friends (`com.unity.services.friends`), con lo stesso accesso anonimo di Relay. Prima della prova va controllato che Friends sia attivo per il progetto, da [dashboard.unity3d.com/friends](https://dashboard.unity3d.com/friends).
 
-`RoomProtocol.Version` è 11, perché il nome scelto passa in rete: la 0.9.4 non può entrare nelle stanze della 0.9.5.
+`RoomProtocol.Version` è 11, perché il nome scelto passa in rete: la 0.9.4 non può entrare nelle stanze della 1.0.0.
 
 ## Launcher
 
@@ -45,7 +45,7 @@ Il codice è in `Launcher/`, fuori da `Assets`. **Arena > Crea build Windows** l
 
 1. Alza il numero in **Project Settings > Player > Version**.
 2. Lancia **Arena > Crea build Windows**.
-3. In https://github.com/Zippo-App/arena/releases/new crea il tag con lo stesso numero, per esempio `v0.9.5`.
+3. In https://github.com/Zippo-App/arena/releases/new crea il tag con lo stesso numero, per esempio `v1.0.0`.
 4. Allega lo zip creato in `Builds`, senza cambiargli nome.
 5. Lascia attivo **Set as the latest release** e pubblica.
 
@@ -85,7 +85,7 @@ Le descrizioni stanno negli asset e riportano i numeri a mano: cambiando un valo
 
 ## Verifiche già fatte fuori da Unity
 
-- 222 test su 236 superati su una versione ridotta delle funzioni di Unity. I 14 rimasti richiedono parti di Unity che lì mancano.
+- 223 test su 237 superati su una versione ridotta delle funzioni di Unity. I 14 rimasti richiedono parti di Unity che lì mancano.
 - Launcher provato su Linux con Mono: aggiornamento, linea caduta, file rovinato, spegnimento a metà, passaggio dalla 0.9.4.
 - Letti e controllati 12 file dalla vera release 0.9.4 su GitHub.
 
@@ -104,4 +104,4 @@ Non provati: apertura in Unity, launcher su Windows vero, amici con il servizio 
 - [ ] Aprendo `Arena2.0.exe` parte il gioco
 - [ ] Due PC diventano amici, uno invita l'altro e la partita comincia
 - [ ] Si entra in una stanza anche con il codice
-- [ ] Una copia della 0.9.4 passa alla 0.9.5
+- [ ] Una copia della 0.9.4 passa alla 1.0.0

@@ -9,6 +9,9 @@ namespace Arena.UI
     /// <summary>Creates the interface and shows the screen that matches the current phase.</summary>
     public sealed class UiRoot : IDisposable
     {
+        /// <summary>A little longer than the fade of the style sheet.</summary>
+        private const long RosterFadeMilliseconds = 400;
+
         private readonly HomeScreen _home;
         private readonly RosterScreen _roster;
         private readonly SettingsScreen _settingsScreen;
@@ -20,6 +23,8 @@ namespace Arena.UI
         private readonly ISettingsService _settings;
         private readonly IFriendsService _friendsService;
         private readonly KeyCode _menuKey;
+        private readonly Camera _camera;
+        private readonly int _drawnLayers;
         private readonly PanelSettings _panel;
         private readonly GameObject _document;
         private readonly VisualElement _root;
@@ -33,6 +38,8 @@ namespace Arena.UI
             ISettingsService settings, IFriendsService friends, IEventBus events, Camera camera, Action quitGame)
         {
             _menuKey = catalog.Controls.Menu;
+            _camera = camera;
+            _drawnLayers = camera.cullingMask;
             _settings = settings;
             _friendsService = friends;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -223,6 +230,11 @@ namespace Arena.UI
             Show(_home);
         }
 
+        private void StopDrawingArena()
+        {
+            if (_visible == _roster) _camera.cullingMask = 0;
+        }
+
         private void Show(UiScreen screen)
         {
             if (_visible == screen) return;
@@ -232,6 +244,9 @@ namespace Arena.UI
             _visible?.SetVisible(false);
             _visible = screen;
             _visible.SetVisible(true);
+            _camera.cullingMask = _drawnLayers;
+            // The Roster covers everything: once it has faded in, drawing the arena behind it would be wasted.
+            if (_visible == _roster) _root.schedule.Execute(StopDrawingArena).StartingIn(RosterFadeMilliseconds);
         }
     }
 }

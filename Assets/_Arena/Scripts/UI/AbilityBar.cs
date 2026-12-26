@@ -28,7 +28,7 @@ namespace Arena.UI
             public VisualElement Charge;
             public Label Name;
             /// <summary>How much of the Ultimate is ready.</summary>
-            public Label Percent;
+            public NumberLabel Percent;
             public AbilityData Shown;
             public float PressedSecondsLeft;
         }
@@ -82,7 +82,8 @@ namespace Arena.UI
                 if (slot.Input == CombatInput.Dodge) SetCharge(slot, fighter.DodgeSurchargeLeft);
                 if (!isUltimate) continue;
                 SetCharge(slot, fighter.UltimatePercent / 100f);
-                slot.Percent.text = isCharged ? "" : $"{Mathf.FloorToInt(fighter.UltimatePercent)}%";
+                if (isCharged) slot.Percent.Show("");
+                else slot.Percent.Show(Mathf.FloorToInt(fighter.UltimatePercent));
             }
         }
 
@@ -105,7 +106,7 @@ namespace Arena.UI
                 Root = root,
                 Charge = Add(new VisualElement(), "ability-charge", root),
                 Icon = Add(new VisualElement(), "ability-icon", root),
-                Percent = Add(new Label(), "ability-percent", root),
+                Percent = new NumberLabel(Add(new Label(), "ability-percent", root), "", "%"),
                 Name = Add(new Label(), "ability-name", root)
             };
             if (input == CombatInput.Dodge) slot.Charge.AddToClassList("ability-charge-dodge");

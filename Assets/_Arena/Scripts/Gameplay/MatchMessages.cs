@@ -66,8 +66,9 @@ namespace Arena.Gameplay
             foreach (CombatInput hit in fighter.ComboHits) writer.Byte((int)hit);
             writer.Byte(IndexOf(fighter.CancellableComboId, catalog.Combos));
 
-            List<string> statusIds = catalog.Statuses.Select(status => status.Id).ToList();
             writer.Byte(fighter.Statuses.Count);
+            if (fighter.Statuses.Count == 0) return;
+            List<string> statusIds = catalog.Statuses.Select(status => status.Id).ToList();
             foreach (StatusStacks active in fighter.Statuses) writer.Byte(statusIds.IndexOf(active.StatusId)).Byte(active.Stacks);
         }
 
