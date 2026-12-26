@@ -16,10 +16,13 @@ half3 ArenaBounceTint(half3 shadowTint)
 /// 1 in the sun, 0 in the shadow, with a hard border.
 half ArenaSunlight(Light sun, float3 positionWS, half facing)
 {
+    half direct = facing * smoothstep(0.45h, 0.55h, sun.shadowAttenuation);
+    UNITY_BRANCH
+    if (direct <= 0.0h) return 0.0h;
     // Follows the light up to the height of the clouds, so that walls and ground agree.
     float2 above = positionWS.xz + sun.direction.xz / max(sun.direction.y, 0.2) * (40.0 - positionWS.y);
     half cloud = smoothstep(_ArenaCloudShadow.y, _ArenaCloudShadow.y + 0.05, ArenaCloudCover(above, _Time.y)) * _ArenaCloudShadow.x;
-    return facing * smoothstep(0.45h, 0.55h, sun.shadowAttenuation) * (1.0h - cloud);
+    return direct * (1.0h - cloud);
 }
 
 /// Flames, cracks and explosions light what is around them.

@@ -24,6 +24,7 @@ Shader "Arena/Sky"
             HLSLPROGRAM
             #pragma vertex Vertex
             #pragma fragment Fragment
+            #pragma multi_compile_fragment _ _ARENA_PLAIN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "ArenaStyle.hlsl"
 

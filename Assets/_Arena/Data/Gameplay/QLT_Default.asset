@@ -16,18 +16,55 @@ MonoBehaviour:
   displayName: Qualità grafica
   dataVersion: 1
   levels:
+  - id: minimum
+    msaaSamples: 1
+    maxLines: 540
+    shadowMeters: 0
+    shadowTexels: 256
+    shadowCascades: 1
+    softShadows: 0
+    lightsPerObject: 2
+    bloom: 0
+    plainSurfaces: 1
+    sceneryOutline: 0
+    airParticles: 0
+    minVideoMemoryMb: 0
   - id: low
     msaaSamples: 1
-    renderScale: 0.8
-    shadowMeters: 35
+    maxLines: 720
+    shadowMeters: 30
+    shadowTexels: 1024
+    shadowCascades: 1
+    softShadows: 0
+    lightsPerObject: 3
+    bloom: 1
+    plainSurfaces: 1
+    sceneryOutline: 1
     airParticles: 0.35
+    minVideoMemoryMb: 0
   - id: medium
     msaaSamples: 2
-    renderScale: 1
-    shadowMeters: 50
+    maxLines: 1080
+    shadowMeters: 45
+    shadowTexels: 2048
+    shadowCascades: 2
+    softShadows: 1
+    lightsPerObject: 5
+    bloom: 1
+    plainSurfaces: 0
+    sceneryOutline: 1
     airParticles: 0.7
+    minVideoMemoryMb: 3000
   - id: high
     msaaSamples: 4
-    renderScale: 1
+    maxLines: 0
     shadowMeters: 60
+    shadowTexels: 4096
+    shadowCascades: 2
+    softShadows: 1
+    lightsPerObject: 8
+    bloom: 1
+    plainSurfaces: 0
+    sceneryOutline: 1
     airParticles: 1
+    minVideoMemoryMb: 6000

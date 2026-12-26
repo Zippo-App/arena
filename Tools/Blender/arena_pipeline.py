@@ -19,6 +19,9 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.append(str(Path(__file__).parent))
+import blocchi  # after the path, because Blender does not look next to the script
+
 REPO = Path(__file__).resolve().parents[2]
 BLEND_DIR = REPO / "ArtSource" / "Blender"
 ART_DIR = REPO / "Assets" / "_Arena" / "Art"
@@ -210,7 +213,14 @@ def export_unity():
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name['asset']}.fbx"
 
+    # An arena is cut only in the exported file.
+    blocks = blocchi.cut() if category == "ENV" else None
     export_fbx(target, category)
+    if blocks:
+        scene = REPO / "Assets" / "_Arena" / "Scenes" / f"ARN_{name['subject']}.unity"
+        if scene.is_file():
+            blocchi.update_scene(scene, target.with_name(target.name + ".meta"), blocks)
+            print(f"[Arena] Aggiornata {scene.relative_to(REPO)}: {sum(map(len, blocks.values()))} blocchi")
     print(f"[Arena] Esportato {target.relative_to(REPO)}")
 
 
