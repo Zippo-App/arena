@@ -80,7 +80,8 @@ namespace Arena.Tests
         [Test]
         public void LookingUp_StillLands()
         {
-            LeapAndDive(Owner.Chest + new Vector3(0f, 20f, 20f));
+            // To the side, because straight ahead it would land on the enemy.
+            LeapAndDive(Owner.Chest + new Vector3(20f, 20f, 0f));
 
             Assert.Less(Owner.Transform.position.y, 0.6f);
         }
