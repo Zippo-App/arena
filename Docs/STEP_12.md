@@ -10,7 +10,7 @@ Quarto personaggio, 900 HP. È un palombaro: casco tondo mezzo pieno d'acqua, cr
 | Shift | Schivata | | Scatto di 5,5 m. La scia d'acqua resta 3 secondi e applica 1 Bagnato a chi la attraversa |
 | MS | Attacco Base | 30 | Getto veloce, 26 m |
 | MD | Frusta d'Acqua | 65 | Una sola frustata larga 45 gradi e lunga 9,5 m, applica 1 Bagnato. Muri e pilastri coprono |
-| E | Cascata | 110 | La colonna cade dopo 0,5 s, raggio 2,5 m. Applica 1 Bagnato e non li consuma |
+| E | Cascata | 110 | La colonna cade dopo 0,5 s, raggio 2,5 m. Applica 2 Bagnato e non li consuma |
 | F | Mulinello d'Acqua | | Per 5 secondi recuperi il 5% di tutto il danno che infliggi, compresi danni nel tempo e combo |
 | Q | Tsunami | 250 | Onda larga 10 m che avanza di 24 m, trascina in avanti fino a 8 m e applica 1 Bagnato |
 | MS-MS-MS, E | Legame Idrico | 35 ogni 0,5 s, 105 in tutto | Se il getto colpisce, un raggio d'acqua ti lega al nemico per 1,5 secondi |

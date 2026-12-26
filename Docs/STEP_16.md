@@ -79,7 +79,7 @@ Una release arriva subito a tutti i giocatori: va provata prima.
 | In Aria | Chi viene sollevato scende più lento del 50% |
 | Bagnato | Fino a 3 accumuli, ognuno rallenta del 4%. Se ne toglie uno al secondo |
 
-Attorno al personaggio c'è una fiamma o una goccia per ogni accumulo. Cascata fa 110 danni e non consuma più i Bagnato.
+Attorno al personaggio c'è una fiamma o una goccia per ogni accumulo. Cascata fa 110 danni, applica 2 Bagnato e non li consuma più.
 
 Le descrizioni stanno negli asset e riportano i numeri a mano: cambiando un valore va cambiato anche il testo. Il test `EveryDescription_TellsDamageAndRange` segnala danni e gittate rimasti indietro.
 

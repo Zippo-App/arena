@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.cascata
   displayName: Cascata
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "110 danni. Dopo 0,5 s una colonna d'acqua cade dove miri, fino a 24 m, in un raggio di 2,5 m, e applica 1 Bagnato."
+  description: "110 danni. Dopo 0,5 s una colonna d'acqua cade dove miri, fino a 24 m, in un raggio di 2,5 m, e applica 2 Bagnato."
   windupSeconds: 0.2
   recoverySeconds: 0.4
   delivery: 3
@@ -26,7 +26,7 @@ MonoBehaviour:
   metersPerSecond: 0
   impactDelaySeconds: 0.5
   target:
-    statusStacks: 1
+    statusStacks: 2
     pushMeters: 0
     liftMeters: 0
     airborneDamage: 0

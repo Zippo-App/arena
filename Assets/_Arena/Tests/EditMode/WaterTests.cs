@@ -264,7 +264,7 @@ namespace Arena.Tests
             Wait(0.3f);
 
             Assert.AreEqual(110f, Hits.Single().Damage);
-            Assert.AreEqual(1, Hits.Single().StatusStacks);
+            Assert.AreEqual(2, Hits.Single().StatusStacks);
         }
 
         [Test]
