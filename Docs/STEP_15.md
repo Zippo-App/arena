@@ -24,6 +24,17 @@ La barra della Q non c'è più. La percentuale è dentro l'icona, il riempimento
 - Ogni personaggio ha il suo script: `terra.py`, `fuoco.py`, `aria.py`, `acqua.py`.
 - Terra e Fuoco tengono l'elmo della prima versione, in `PRP_ElmoTerra_v001.blend` e `PRP_ElmoFuoco_v001.blend`.
 
+## Prova prima di pubblicare la 0.9.4
+
+Una release arriva subito a tutti i giocatori. La 0.9.4 contiene anche le prestazioni dello [Step 14](STEP_14.md).
+
+1. Scarica `main`, apri il progetto in Unity e controlla che la Console non abbia errori rossi.
+2. Lancia **Arena > Crea build Windows**.
+3. Manda lo stesso zip agli altri giocatori. La 0.9.3 non può entrare nelle stanze della 0.9.4.
+4. Uno ospita, l'altro entra con il codice, e si finisce un match.
+
+Se la prova va bene, si pubblica proprio quello zip con il tag `v0.9.4`. Se serve una correzione, chi ha provato la prima 0.9.4 deve riscaricarla a mano: il gioco si aggiorna solo a un numero maggiore.
+
 ## Definition of Done
 
 - [ ] Nessun errore rosso in Console, nessuno shader rosa

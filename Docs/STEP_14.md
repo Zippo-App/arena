@@ -1,6 +1,6 @@
 # Step 14: leggero anche sui PC lenti
 
-Meno calore e meno lavoro per la scheda video. Personaggi, regole e rete non cambiano, la versione resta 0.9.3.
+Meno calore e meno lavoro per la scheda video. Personaggi, regole e rete non cambiano, esce con la versione 0.9.4.
 
 ## Perché il PC scaldava
 
