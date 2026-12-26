@@ -10,11 +10,14 @@ namespace Arena.App
     {
         [SerializeField] private Vector3 position;
         [SerializeField] private float yaw;
+        [Tooltip("1 è la grandezza vera.")]
+        [SerializeField, Min(0.1f)] private float scale;
         [Tooltip("Movimento che si ripete. Vuoto: il personaggio sta in guardia.")]
         [SerializeField] private AnimationClip clip;
 
         public Vector3 Position => position;
         public Quaternion Rotation => Quaternion.Euler(0f, yaw, 0f);
+        public float Scale => scale;
         public AnimationClip Clip => clip;
     }
 
@@ -25,11 +28,11 @@ namespace Arena.App
     public sealed class OrbitCamera : MonoBehaviour
     {
         [Tooltip("Punto attorno a cui si muove la camera.")]
-        [SerializeField] private Vector3 lookAt = new Vector3(1.5f, 1.75f, -16f);
+        [SerializeField] private Vector3 lookAt = new Vector3(1.6f, 2f, -16f);
         [SerializeField, Min(1)] private float radius = 4.6f;
         [SerializeField] private float height = 0.1f;
         [Tooltip("Quanto si sposta da ogni lato.")]
-        [SerializeField] private float swayDegrees = 4f;
+        [SerializeField] private float swayDegrees = 3f;
         [SerializeField, Min(1)] private float swaySeconds = 22f;
         [SerializeField, Range(20, 90)] private float fieldOfView = 35f;
         [SerializeField] private StageSpot[] stage = Array.Empty<StageSpot>();

@@ -44,6 +44,7 @@ namespace Arena.App
         private void Place(CharacterData character, StageSpot spot)
         {
             GameObject model = Object.Instantiate(_assets.ModelOf(character), spot.Position, spot.Rotation, _root.transform);
+            model.transform.localScale = Vector3.one * spot.Scale;
             if (spot.Clip != null && model.TryGetComponent(out FighterAnimation animation)) animation.Loop(spot.Clip);
         }
     }

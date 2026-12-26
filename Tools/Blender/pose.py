@@ -5,7 +5,7 @@ The ground, or the edge where the character sits, is at height 0 under the hips.
 """
 import numpy as np
 
-from movimento import FPS, SPINE, Clip, axis_angle, from_to, qinv, qmul, qnorm, qrot, yaw
+from movimento import FPS, SPINE, Clip, axis_angle, ease, from_to, qinv, qmul, qnorm, qrot, yaw
 
 RIGHT_AXIS, FORWARD_AXIS = (1, 0, 0), (0, 0, 1)
 SIDES = (("Left", 1), ("Right", -1))
@@ -24,6 +24,14 @@ def standing(source, seconds):
 
 def wave(phase, cycles=1, delay=0.):
     return np.sin(2 * np.pi * (phase * cycles - delay))
+
+
+def keys(phase, *pairs):
+    """Moves softly from a value to the next one. Every pair is a moment of the clip, from 0 to 1, and its value."""
+    times, values = np.array(pairs, float).T
+    after = np.searchsorted(times, phase, "right").clip(1, len(times) - 1)
+    weight = ease((phase - times[after - 1]) / (times[after] - times[after - 1]))
+    return values[after - 1] * (1 - weight) + values[after] * weight
 
 
 def track(*columns):
@@ -102,19 +110,23 @@ def look(clip, down, side):
 
 
 def sit_on_ground(source):
-    """The back on something behind, one leg along the ground, an arm resting on the other knee."""
-    clip, t = standing(source, 6.)
+    """The back on something behind, one leg along the ground, an arm resting on the other knee. Looks right, then left."""
+    clip, t = standing(source, 9.)
     turned(clip, "Hips", RIGHT_AXIS, -24)
     hips_at(clip, SEAT)
-    bend_back(clip, 6 + 1.6 * wave(t, 2))
-    look(clip, 24 + 3 * wave(t, 1, .1), 10 * wave(t, 1, .3) - 6)
+    side = keys(t, (0, -4), (.12, -4), (.22, -58), (.42, -52), (.56, 56), (.78, 50), (.90, -4), (1, -4))
+    down = keys(t, (0, 24), (.10, 24), (.20, 8), (.42, 6), (.50, 14), (.58, 6), (.78, 8), (.90, 24), (1, 24))
+    bend_back(clip, 6 + 1.6 * wave(t, 3))
+    for name in SPINE:
+        turned(clip, name, (0, 1, 0), side * .14 / len(SPINE))
+    look(clip, down, side)
 
     leg(clip, "Left", track(.24, ANKLE + .01, .80), (.25, 1, 0), -16, 16)
     leg(clip, "Right", track(-.20, ANKLE - .02, .47), (-.16, 1, .2), 0, -8)
 
     P, _ = clip.world()
     knee = P[:, clip.bone("RightLeg")]
-    arm(clip, "Right", knee + track(.05, .11 + .006 * wave(t, 2), .13), (-1, -.3, 0))
+    arm(clip, "Right", knee + track(.05, .11 + .006 * wave(t, 3), .13), (-1, -.3, 0))
     point(clip, "RightHand", "RightHandMiddle4", track(.25, -.8, .55))
     arm(clip, "Left", track(.36, .13, .16), (.8, .2, -1))
     point(clip, "LeftHand", "LeftHandMiddle4", (.35, -.25, .9))
@@ -122,24 +134,52 @@ def sit_on_ground(source):
 
 
 def sit_on_edge(source):
-    """The hands on the edge, the legs hanging and swinging in turn. The edge is 10 cm in front of the hips."""
-    clip, t = standing(source, 4.8)
+    """
+    At ease: the weight on the left hand, the other arm on the knee, the legs hanging. Then stretches the back,
+    with the arms up. The edge is 10 cm in front of the hips.
+    """
+    clip, t = standing(source, 9.)
+    stretch = keys(t, (0, 0), (.36, 0), (.52, 1), (.70, 1), (.86, 0), (1, 0))
+    # The back starts before the arms and comes back after them.
+    arch = keys(t, (0, 0), (.33, 0), (.52, 1), (.72, 1), (.90, 0), (1, 0))
+    ease_off = 1 - arch
+    turned(clip, "Hips", (0, 1, 0), 9)
+    turned(clip, "Hips", RIGHT_AXIS, -8 + 6 * arch)
+    turned(clip, "Hips", FORWARD_AXIS, -5 * ease_off)
     hips_at(clip, SEAT)
-    bend_back(clip, 15 + 1.5 * wave(t, 2))
-    look(clip, 4 + 2 * wave(t, 1, .1), 13 * wave(t, 1))
-    for (side, sign), delay in zip(SIDES, (0., .5)):
-        swing = 11 * wave(t, 2, delay)
-        thigh = np.radians(6)
+    bend_back(clip, (21 + 2 * wave(t, 3)) * ease_off - 27 * arch)
+    for name in SPINE:
+        turned(clip, name, FORWARD_AXIS, ((-5 + 1.5 * wave(t, 1)) * ease_off + 5 * arch * wave(t, 3)) / len(SPINE))
+        turned(clip, name, (0, 1, 0), (-13 + 3 * wave(t, 1, .2)) * ease_off / len(SPINE))
+    look(clip, -4 + 4 * wave(t, 1, .1) - 12 * arch, (-16 + 12 * wave(t, 1, .05)) * ease_off)
+    turned(clip, "Head", FORWARD_AXIS, (7 + 2 * wave(t, 1, .3)) * ease_off)
+
+    # The left leg swings, the right one, wider and pulled back, only follows a little.
+    for side, sign, out, thigh, angle in (
+            ("Left", 1, .16, 3, 16 + 13 * wave(t, 4) * ease_off + 22 * arch),
+            ("Right", -1, .42, -4, -9 + 4 * wave(t, 4, .35) * ease_off + 34 * arch)):
         P, _ = clip.world()
         hip = P[:, clip.bone(side + "UpLeg")]
         length = np.linalg.norm(clip.T[0, clip.bone(side + "Leg")])
         shin = np.linalg.norm(clip.T[0, clip.bone(side + "Foot")])
-        knee = hip + length * np.array([sign * .22, -np.sin(thigh), np.sqrt(1 - .22 ** 2) * np.cos(thigh)])
-        angle = np.radians(swing + 4)
-        ankle = knee + shin * track(0, -np.cos(angle), np.sin(angle))
-        leg(clip, side, ankle, (sign * .1, .6, 1), 14 - swing * .8, sign * 8)
-        arm(clip, side, track(sign * .36, .115, .04), (sign * .5, .2, -1))
-        point(clip, side + "Hand", side + "HandMiddle4", (sign * .15, -.45, .9))
+        down = np.radians(thigh)
+        knee = hip + length * np.array([sign * out, -np.sin(down), np.sqrt(1 - out ** 2) * np.cos(down)])
+        angle = np.radians(angle)
+        ankle = knee + shin * track(-sign * out * .3, -np.cos(angle), np.sin(angle))
+        leg(clip, side, ankle, (sign * out * .5, .6, 1), 20 - np.degrees(angle) * .7, sign * (6 + out * 40))
+
+    P, _ = clip.world()
+    knee = P[:, clip.bone("RightLeg")]
+    rests = {"Left": (track(.40 + 0 * t, .115, -.12), (.6, .1, -1), (.75, -.35, .3)),
+             "Right": (knee + track(.03, .13, -.03), (-1, -.1, -.3), (.35, -.75, .55))}
+    w = stretch[:, None]
+    for side, sign in SIDES:
+        wrist, elbow, hand = rests[side]
+        up = P[:, clip.bone(side + "Arm")] + track(sign * (.31 + .02 * wave(t, 6)), .40, -.10)
+        # Around the body, not through it.
+        around = np.sin(np.pi * w) * np.array([sign * .24, 0, .10])
+        arm(clip, side, wrist * (1 - w) + up * w + around, np.array(elbow) * (1 - w) + np.array([sign * 1., -.5, -.1]) * w)
+        point(clip, side + "Hand", side + "HandMiddle4", np.array(hand) * (1 - w) + np.array([sign * .25, .9, -.3]) * w)
     return clip
 
 
