@@ -32,7 +32,7 @@ Per scegliere il prossimo passo serve la riga `[Arena] Statistiche della partita
 
 ## Verifiche
 
-- 223 test su 237 superati fuori da Unity, con gli stessi limiti di prima. I 14 rimasti richiedono parti di Unity che lì mancano.
+- Tutti i test EditMode superati in Unity il 26 dicembre 2026.
 - Video confrontati con gli originali: somiglianza (SSIM) tra 0,978 e 0,99.
 - Il guadagno in fps non è stato misurato: serve il gioco aperto su un PC.
 
@@ -42,7 +42,7 @@ Prima della release:
 
 - [ ] Aperto il progetto in Unity e aspettata la reimportazione, nessun errore rosso in Console
 - [ ] **Arena > Valida dati**: 0 errori
-- [ ] **Test Runner > EditMode > Run All**: tutti superati
+- [x] **Test Runner > EditMode > Run All**: tutti superati
 - [ ] Friends attivo per il progetto su [dashboard.unity3d.com/friends](https://dashboard.unity3d.com/friends)
 - [ ] `Packages/packages-lock.json` aggiornato da Unity e salvato nel repository
 - [ ] I personaggi si vedono bene da vicino e da lontano
@@ -50,7 +50,7 @@ Prima della release:
 - [ ] **Arena > Crea build Windows** crea `Builds/Arena2.0-v1.0.0-Windows.zip`
 - [ ] Estratto lo zip in una cartella nuova, `Arena2.0.exe` apre il gioco e la Home mostra 1.0.0
 - [ ] Partita completa tra due PC, una volta con l'invito e una con il codice
-- [ ] Pull request unita a `main`
+- [x] Pull request unita a `main`
 
 Poi, su [releases/new](https://github.com/Zippo-App/arena/releases/new):
 
