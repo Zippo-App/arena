@@ -101,7 +101,8 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 
 ### Mani e gambe
 
-- **Palmo:** guarda la materia che comanda. Fuoco e Acqua tengono il palmo in alto, con la fiamma o l'acqua appoggiata sopra, e lo girano in avanti quando lanciano. L'Aria spinge con i palmi in basso. La Terra solleva e afferra.
+- **Palmo:** guarda la materia che comanda. Fuoco e Acqua tengono il palmo in alto e lo girano in avanti quando lanciano. L'Aria spinge con i palmi in basso. La Terra solleva e afferra.
+- **Origine dell'elemento:** vedi la prima regola in "Effetti".
 - **Dita:** ogni dito ha una piega diversa, crescente dall'indice al mignolo. Mai dita tutte dritte, parallele o piegate allo stesso modo.
 - **Polso:** la rotazione si divide fra avambraccio e mano. Il polso non si strozza e non si piega oltre 70 gradi.
 - **Ginocchio:** si piega nella direzione della punta del piede. Mai verso l'interno, mai del tutto teso.
@@ -155,7 +156,12 @@ Il lato in ombra di un personaggio deve restare leggibile. Se il sole mette in s
 
 ## Effetti
 
-1. **Nascono dalla mano e dal terreno**, non dal nulla.
+1. **Partono dai palmi.** Fuoco, acqua e aria nascono sempre dal centro del palmo, a contatto con la pelle, e partono nella direzione in cui il palmo guarda. Mai dalle dita, dal dorso, dal polso o dal corpo.
+   - **Fuoco:** la fiamma esce dal palmo, poi il calore la piega in alto.
+   - **Acqua:** il getto sgorga da un palmo e può richiudersi nell'altro.
+   - **Aria:** un vortice stretto sul palmo, che si allarga allontanandosi.
+   - **Terra è l'eccezione:** non crea la roccia, la comanda. I massi si staccano dal terreno e le girano intorno, e le mani restano libere.
+   - **In gioco:** il punto di uscita dei colpi resta quello del codice. L'effetto visibile parte dal palmo e si allinea alla traiettoria reale nei primi istanti del volo.
 2. **Hanno tre tempi:** carica breve, colpo netto, residuo che si dissolve.
 3. **Sono materia:** fiamma con lingue vere, acqua che rifrange, vento fatto di polvere, roccia con peso.
 4. **Il bordo dell'area è onesto.** Ciò che si vede coincide con ciò che colpisce, con i raggi già definiti nei dati.
