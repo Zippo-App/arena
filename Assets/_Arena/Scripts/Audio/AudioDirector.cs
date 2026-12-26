@@ -23,6 +23,7 @@ namespace Arena.Audio
         private readonly MusicPlayer _music;
         private readonly IDisposable[] _subscriptions;
         private IFighterView _local;
+        private bool _isTraining;
         private bool _isFighting;
         private bool _wasUltimateReady;
         private float _heartbeatSeconds;
@@ -42,10 +43,10 @@ namespace Arena.Audio
             {
                 events.Subscribe<SettingChanged>(_ => ApplyVolumes()),
                 events.Subscribe<InterfaceTouched>(touched => _cues.Play(touched.Touch == InterfaceTouch.Hover ? data.Hover : data.Click)),
-                events.Subscribe<MatchStarted>(started => Begin(started.Fighters.First(fighter => fighter.IsLocal))),
+                events.Subscribe<MatchStarted>(started => Begin(started.Fighters.First(fighter => fighter.IsLocal), started.Training != null)),
                 events.Subscribe<LocalFighterChanged>(changed => Follow(changed.Fighter)),
                 events.Subscribe<CountdownChanged>(countdown => _cues.Play(countdown.SecondsLeft > 0 ? data.Countdown : data.Fight)),
-                events.Subscribe<GestureShown>(gesture => _cues.Play(data.For(gesture.AbilityId)?.Gesture, gesture.Point)),
+                events.Subscribe<GestureShown>(gesture => _cues.Play(data.For(gesture.AbilityId)?.Gesture, gesture.Point, LoudnessOf(gesture.PlayerId))),
                 events.Subscribe<EffectShown>(OnEffect),
                 events.Subscribe<StepShown>(OnStep),
                 events.Subscribe<HitShown>(OnHit),
@@ -91,8 +92,9 @@ namespace Arena.Audio
             Object.Destroy(_root);
         }
 
-        private void Begin(IFighterView local)
+        private void Begin(IFighterView local, bool isTraining)
         {
+            _isTraining = isTraining;
             Follow(local);
             _isFighting = true;
             _heat = 0f;
@@ -109,8 +111,12 @@ namespace Arena.Audio
         private void OnEffect(EffectShown effect)
         {
             AbilitySounds sounds = _data.For(effect.AbilityId);
-            if (sounds != null) _cues.Play(effect.Moment == EffectMoment.Launch ? sounds.Launch : sounds.Impact, effect.Point);
+            if (sounds != null) _cues.Play(effect.Moment == EffectMoment.Launch ? sounds.Launch : sounds.Impact, effect.Point, LoudnessOf(effect.OwnerId));
         }
+
+        /// <summary>A dummy that shoots all the time would cover everything else.</summary>
+        private float LoudnessOf(string playerId) =>
+            _isTraining && _local != null && playerId != _local.PlayerId ? _data.DummyVolume : 1f;
 
         private void OnStep(StepShown step) =>
             _cues.Play(step.Kind == StepKind.Run ? _data.Run : step.Kind == StepKind.Jump ? _data.Jump : _data.Land, step.Point);

@@ -6,13 +6,13 @@ Versione 0.9.2, su `main`.
 
 | Abilità | Come funziona ora |
 |---|---|
-| **Crepa** | Resta a terra per 2 secondi dove arriva il colpo. Chi ci sta sopra è più lento del 10% e subisce l'8% di danni in più. Sulle pareti verticali non si crea |
+| **Crepa** | Resta a terra per 2 secondi dove arriva il colpo. Chi ci sta sopra subisce il 10% di danni in più. Sulle pareti verticali non si crea |
 | Terra, Shift | Si tuffa nel terreno per 5 m. Sotto terra i colpi non lo raggiungono |
 | Terra, lancio della struttura | Non lascia più Crepe. La struttura che MD può scagliare si illumina leggermente mentre la miri. La vedi solo tu |
 | Terra, Q Faglia Tettonica | Due pareti lunghe 10 m a 6 m dal mirino, una per lato. Dopo 1,5 secondi si schiantano |
 | Terra, Eruzione | 1 Crepa invece di 2 |
 | Terra, Frantuma-Rotta | 3 rocce in fila, 110 danni in tutto |
-| **Bruciatura** | Dura 3 secondi invece di 4 |
+| **Bruciatura** | Fino a 3 accumuli da 8 danni al secondo. Ogni colpo ne aggiunge uno, ogni secondo se ne toglie uno |
 | Fuoco, Shift | Più rapida. Lascia per 2 secondi una scia: chi la calpesta prende 1 Bruciatura |
 | Fuoco, F Detonazione | Stesse regole, nuovo effetto da eruzione solare |
 | Fuoco, Q Meteora | Sostituisce Pioggia Solare: salto, 1 secondo di carica, picchiata sul mirino, area di 5 m che brucia per 3 secondi |

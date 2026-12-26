@@ -6,7 +6,7 @@ Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto 
 
 | Tasto | Abilità | Danno | Come funziona |
 |---|---|---|---|
-| | **Corrente** | | Chi è **sollevato o in volo** è In Aria fino a terra, Aria compresa. Un nemico sollevato da un'abilità scende più lento del 40% |
+| | **Corrente** | | Chi è **sollevato o in volo** è In Aria fino a terra, Aria compresa. Un nemico sollevato da un'abilità scende più lento del 50% |
 | Shift | Schivata | | Da terra scatto di 6 m. In volo scatto di 4 m che resta alla stessa altezza e finisce con un salto potenziato (2,4 m) con capriola |
 | MS | Attacco Base | 28 | Colpo d'aria veloce, 24 m |
 | MD | Attacco Pesante | 60 | Cono lungo 12 m, spinge di 1 m. Muri e pilastri coprono |

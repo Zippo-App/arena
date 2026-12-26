@@ -66,6 +66,9 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float heavyHitDamage = 100;
         [SerializeField] private SoundCue eliminated;
 
+        [Tooltip("Volume degli attacchi dei manichini, che si ripetono di continuo.")]
+        [SerializeField, Range(0, 1)] private float dummyVolume = 0.3f;
+
         [Header("Regole, solo per il giocatore")]
         [SerializeField] private SoundCue comboCompleted;
         [SerializeField] private SoundCue comboMissed;
@@ -103,6 +106,7 @@ namespace Arena.Data
         public SoundCue Land => land;
         public SoundCue HitTaken => hitTaken;
         public SoundCue Eliminated => eliminated;
+        public float DummyVolume => dummyVolume;
         public SoundCue ComboCompleted => comboCompleted;
         public SoundCue ComboMissed => comboMissed;
         public SoundCue SignatureCancel => signatureCancel;

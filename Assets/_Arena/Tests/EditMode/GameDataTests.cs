@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Arena.Core;
 using Arena.Data;
+using Arena.Gameplay;
 using Arena.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -123,7 +124,7 @@ namespace Arena.Tests
         [TestCase("aria", CombatInput.Signature, 80)]
         [TestCase("acqua", CombatInput.Light, 30)]
         [TestCase("acqua", CombatInput.Heavy, 65)]
-        [TestCase("acqua", CombatInput.Signature, 70)]
+        [TestCase("acqua", CombatInput.Signature, 110)]
         [TestCase("acqua", CombatInput.Ultimate, 250)]
         public void Damage_MatchesSpec(string id, CombatInput input, float damage)
         {
@@ -203,7 +204,6 @@ namespace Arena.Tests
                     ["danni ogni"] = ability.Lingering.TickDamage + ability.Attached.TickDamage,
                     ["danni finali"] = ability.Lingering.FinalDamage + ability.Attached.FinalDamage,
                     ["danni in aria"] = ability.Target.AirborneDamage,
-                    ["danni per accumulo"] = ability.Target.DamagePerConsumedStack,
                     ["gittata"] = ability.RangeMeters
                 };
                 foreach (KeyValuePair<string, float> number in numbers.Where(number => number.Value > 0f))
@@ -226,8 +226,16 @@ namespace Arena.Tests
         {
             TrainingDummy shooter = _catalog.Training.Dummies.Single(dummy => dummy.SecondsBetweenShots > 0f);
             AbilityData light = shooter.Character.GetAbility(CombatInput.Light);
+            Assert.AreEqual(1500f, _catalog.Training.DummyHealth);
             Assert.AreEqual(1f, shooter.SecondsBetweenShots);
             Assert.Less(light.WindupSeconds + light.RecoverySeconds, shooter.SecondsBetweenShots);
+        }
+
+        [Test]
+        public void EveryStack_HasItsPiece()
+        {
+            foreach (StatusEffectData status in _catalog.Characters.Select(character => character.StatusEffect).Where(status => status.MaxStacks > 1))
+                Assert.AreEqual(status.MaxStacks, status.VfxPrefab.GetComponent<StackedEffect>().Pieces.Count, status.name);
         }
 
         [Test]

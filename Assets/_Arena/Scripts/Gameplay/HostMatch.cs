@@ -62,7 +62,9 @@ namespace Arena.Gameplay
         protected override IFighter CreateFighter(SpawnedPlayer player, CharacterData character) =>
             new Fighter(
                 player.Player, player.Control == PlayerControl.Local, character,
-                Setup.Catalog.Fatigue, Setup.Catalog.Combos, Setup.Catalog.Ultimate, Setup.Events);
+                Setup.Catalog.Fatigue, Setup.Catalog.Combos, Setup.Catalog.Ultimate, Setup.Events, MaxHealthOf(player, character));
+
+        protected virtual float MaxHealthOf(SpawnedPlayer player, CharacterData character) => character.MaxHealth;
 
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player)
         {
@@ -163,8 +165,6 @@ namespace Arena.Gameplay
             TargetEffect effect = hit.Ability.Target;
 
             float damage = hit.Damage;
-            if (!hit.IsTick && effect.DamagePerConsumedStack > 0f)
-                damage += effect.DamagePerConsumedStack * target.ConsumeStatus(hit.Status);
             if (hit.IsHeadShot) damage *= Setup.Catalog.Hits.HeadDamageMultiplier;
             Damage(hit.Target, hit.Attacker.Fighter.PlayerId, damage, hit.IsHeadShot);
             if (!target.IsAlive || HasEnded) return;

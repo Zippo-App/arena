@@ -32,7 +32,8 @@ namespace Arena.Combat
 
         public Fighter(
             MatchPlayer player, bool isLocal, CharacterData character,
-            FatigueRuleset fatigueRules, ComboRuleset comboRules, UltimateRuleset ultimateRules, IEventBus events)
+            FatigueRuleset fatigueRules, ComboRuleset comboRules, UltimateRuleset ultimateRules, IEventBus events,
+            float? maxHealth = null)
         {
             _player = player;
             _character = character;
@@ -54,7 +55,8 @@ namespace Arena.Combat
             _statuses.Damaged += (sourceId, damage) => StatusDamaged?.Invoke(sourceId, damage);
 
             IsLocal = isLocal;
-            Health = character.MaxHealth;
+            MaxHealth = maxHealth ?? character.MaxHealth;
+            Health = MaxHealth;
             UltimatePercent = player.UltimatePercent;
         }
 
@@ -70,7 +72,7 @@ namespace Arena.Combat
         public bool IsLocal { get; }
         public bool IsAlive => Health > 0f;
         public float Health { get; private set; }
-        public float MaxHealth => _character.MaxHealth;
+        public float MaxHealth { get; }
         public float Fatigue => _fatigue.Value;
         public float MaxFatigue => _fatigueRules.MaxFatigue;
         public bool IsInBurnout => _fatigue.IsInBurnout;
@@ -115,8 +117,6 @@ namespace Arena.Combat
             // An attack that never leaves is a miss.
             if (status.Stuns && _moves.Interrupt()) ResolveAttack(_currentAttackId, false);
         }
-
-        public int ConsumeStatus(StatusEffectData status) => _statuses.Consume(status);
 
         /// <summary>Only for training: full Health and no status effects, also after being eliminated.</summary>
         public void Restore()

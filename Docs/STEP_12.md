@@ -6,11 +6,11 @@ Quarto personaggio, 900 HP. È un palombaro: casco tondo mezzo pieno d'acqua, cr
 
 | Tasto | Abilità | Danno | Come funziona |
 |---|---|---|---|
-| | **Bagnato** | | Fino a 3 accumuli, 6 secondi. Da soli non fanno nulla: servono a Cascata |
+| | **Bagnato** | | Fino a 3 accumuli, ognuno rallenta il movimento del 4%. Se ne toglie uno al secondo |
 | Shift | Schivata | | Scatto di 5,5 m. La scia d'acqua resta 3 secondi e applica 1 Bagnato a chi la attraversa |
 | MS | Attacco Base | 30 | Getto veloce, 26 m |
 | MD | Frusta d'Acqua | 65 | Una sola frustata larga 45 gradi e lunga 9,5 m, applica 1 Bagnato. Muri e pilastri coprono |
-| E | Cascata | 70 + 35 per Bagnato | La colonna cade dopo 0,5 s, raggio 2,5 m. Consuma tutti i Bagnato, poi ne applica 1. Con 3 accumuli fa 175 |
+| E | Cascata | 110 | La colonna cade dopo 0,5 s, raggio 2,5 m. Applica 1 Bagnato e non li consuma |
 | F | Mulinello d'Acqua | | Per 5 secondi recuperi il 5% di tutto il danno che infliggi, compresi danni nel tempo e combo |
 | Q | Tsunami | 250 | Onda larga 10 m che avanza di 24 m, trascina in avanti fino a 8 m e applica 1 Bagnato |
 | MS-MS-MS, E | Legame Idrico | 35 ogni 0,5 s, 105 in tutto | Se il getto colpisce, un raggio d'acqua ti lega al nemico per 1,5 secondi |
@@ -30,7 +30,7 @@ Quarto personaggio, 900 HP. È un palombaro: casco tondo mezzo pieno d'acqua, cr
 | Valore | Ora | Dove |
 |---|---|---|
 | Velocità di corsa | 6 m/s | `CHR_Acqua` |
-| Bagnato: accumuli e durata | 3, 6 s | `STS_Acqua_Bagnato` |
+| Bagnato: accumuli, durata di ognuno, rallentamento | 3, 1 s, 4% | `STS_Acqua_Bagnato` |
 | Scia: durata e raggio | 3 s, 0,9 m | `ABL_Acqua_Schivata` |
 | Frusta: lunghezza e apertura | 9,5 m, 45 gradi | `ABL_Acqua_FrustaDAcqua` |
 | Cascata: raggio e ritardo | 2,5 m, 0,5 s | `ABL_Acqua_Cascata` |

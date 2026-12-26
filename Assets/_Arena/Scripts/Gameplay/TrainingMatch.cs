@@ -51,6 +51,9 @@ namespace Arena.Gameplay
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player) =>
             new DummyController(body, Setup.Catalog.Training.Dummies[IndexOf(body) - 1]);
 
+        protected override float MaxHealthOf(SpawnedPlayer player, CharacterData character) =>
+            player.Control == PlayerControl.Local ? character.MaxHealth : Setup.Catalog.Training.DummyHealth;
+
         /// <summary>A dummy shoots, and a player who is eliminated could not go on.</summary>
         protected override void OnAdded(FighterBody body)
         {

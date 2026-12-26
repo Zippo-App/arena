@@ -4,7 +4,7 @@
 
 - **Area di addestramento:** un hangar senza tetto nella stessa città dell'arena, chiuso su ogni lato e separato dalle mappe PvP
 - **Accesso diretto** da **Home > Addestramento** con Terra, oppure dal **Roster** con **Prova in Addestramento** e il personaggio scelto
-- **Sette manichini** con la Vita di Terra o di Fuoco. Uno spara
+- **Sette manichini** con 1500 di Vita. Uno spara
 - **Menu ESC** con i controlli di prova
 - **Combo Check** sempre a schermo, in alto a destra
 - **Build Windows** con un solo comando dal menu di Unity
@@ -20,6 +20,7 @@
 | Coppia, circa 22 m | Due bersagli vicini, per le abilità ad area |
 | Che spara, in fondo a destra | Ogni secondo usa l'attacco leggero di Terra verso l'albero. Mettendosi in mezzo si provano difese, cure e proiettili rimandati |
 
+- La Vita di tutti è **Dummy Health** in `TRN_Default`. Il volume degli attacchi del manichino è **Dummy Volume** in `SND_Default`.
 - Sul pavimento le linee segnano 12, 16, 20, 24 e 28 m dal punto di partenza.
 - Dopo 4 secondi senza colpi un manichino torna intero. Se viene eliminato si ribalta e si rialza dopo 2 secondi.
 - Se una spinta lo allontana, torna al suo posto da solo.

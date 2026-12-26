@@ -27,7 +27,6 @@ MonoBehaviour:
   impactDelaySeconds: 0
   target:
     statusStacks: 0
-    damagePerConsumedStack: 0
     pushMeters: 0
     liftMeters: 0
   shape: 0

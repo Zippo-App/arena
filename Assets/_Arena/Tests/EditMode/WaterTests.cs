@@ -253,18 +253,17 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void Waterfall_AsksToConsumeWhatIsWet()
+        public void Waterfall_FallsAfterItsSignal()
         {
             PlaceOnGround(8f);
             AbilityData waterfall = Ability("cascata");
 
-            Assert.AreEqual(35f, waterfall.Target.DamagePerConsumedStack);
             Launch(Owner, waterfall, new Vector3(1000f, 0f, 8f));
             Wait(0.4f);
             Assert.IsEmpty(Hits, "prima cade");
             Wait(0.3f);
 
-            Assert.AreEqual(70f, Hits.Single().Damage);
+            Assert.AreEqual(110f, Hits.Single().Damage);
             Assert.AreEqual(1, Hits.Single().StatusStacks);
         }
 

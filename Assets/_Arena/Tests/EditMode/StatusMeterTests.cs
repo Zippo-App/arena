@@ -13,6 +13,7 @@ namespace Arena.Tests
 
         private StatusEffectData _crack;
         private StatusEffectData _burn;
+        private StatusEffectData _wet;
         private StatusMeter _meter;
 
         [SetUp]
@@ -20,6 +21,7 @@ namespace Arena.Tests
         {
             _crack = AssetDatabase.LoadAssetAtPath<StatusEffectData>(Characters + "Terra/STS_Terra_Crepa.asset");
             _burn = AssetDatabase.LoadAssetAtPath<StatusEffectData>(Characters + "Fuoco/STS_Fuoco_Bruciatura.asset");
+            _wet = AssetDatabase.LoadAssetAtPath<StatusEffectData>(Characters + "Acqua/STS_Acqua_Bagnato.asset");
             _meter = new StatusMeter();
         }
 
@@ -31,21 +33,23 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void ConsumingRemovesTheEffect()
+        public void WetSlowsForEachStack()
         {
-            _meter.Add(_burn, 2, "a");
-            Assert.AreEqual(2, _meter.Consume(_burn));
-            Assert.AreEqual(0, _meter.Consume(_burn));
-            Assert.IsEmpty(_meter.Stacks);
-            Assert.AreEqual(1f, _meter.DamageTakenMultiplier);
+            for (int stacks = 1; stacks <= 3; stacks++)
+            {
+                _meter.Add(_wet, 1, "a");
+                Assert.AreEqual(1f - 0.04f * stacks, _meter.MoveSpeedMultiplier, 0.001f);
+            }
+            _meter.Add(_wet, 1, "a");
+            Assert.AreEqual(0.88f, _meter.MoveSpeedMultiplier, 0.001f, "mai più di tre");
         }
 
         [Test]
-        public void CrackSlowsAndIncreasesDamage()
+        public void CrackOnlyIncreasesDamage()
         {
             _meter.Add(_crack, 1, "a");
-            Assert.AreEqual(1.08f, _meter.DamageTakenMultiplier, 0.001f);
-            Assert.AreEqual(0.9f, _meter.MoveSpeedMultiplier, 0.001f);
+            Assert.AreEqual(1.1f, _meter.DamageTakenMultiplier, 0.001f);
+            Assert.AreEqual(1f, _meter.MoveSpeedMultiplier);
         }
 
         [Test]
@@ -67,20 +71,56 @@ namespace Arena.Tests
             };
             _meter.Add(_burn, 1, "a");
             _meter.Add(_burn, 1, "b");
-            for (float time = 0f; time < _burn.DurationSeconds + 0.5f; time += 0.05f) _meter.Tick(0.05f);
+            Wait(2.1f);
 
             Assert.IsEmpty(_meter.Stacks);
-            Assert.AreEqual(_burn.DamagePerSecond * 2f * _burn.DurationSeconds, damages.Sum(), _burn.DamagePerSecond * 1.01f);
+            Assert.AreEqual(24f, damages.Sum(), 0.01f, "un secondo con due accumuli e uno con uno");
         }
 
         [Test]
-        public void NewStacksRestartTheDuration()
+        public void StacksGoAwayOneEverySecond()
+        {
+            foreach (StatusEffectData status in new[] { _burn, _wet })
+            {
+                _meter.Add(status, 3, "a");
+                foreach (int left in new[] { 2, 1 })
+                {
+                    Wait(1f);
+                    Assert.AreEqual(left, _meter.Stacks.Single().Stacks, status.Id);
+                }
+                Wait(1f);
+                Assert.IsEmpty(_meter.Stacks, status.Id);
+            }
+        }
+
+        [Test]
+        public void ANewStackDoesNotRestartTheTime()
         {
             _meter.Add(_burn, 1, "a");
-            _meter.Tick(_burn.DurationSeconds * 0.9f);
+            Wait(0.8f);
             _meter.Add(_burn, 1, "a");
-            _meter.Tick(_burn.DurationSeconds * 0.9f);
             Assert.AreEqual(2, _meter.Stacks.Single().Stacks);
+            Wait(0.3f);
+            Assert.AreEqual(1, _meter.Stacks.Single().Stacks);
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(144)]
+        public void OneBurnDealsItsWholeDamageAtAnyFrameRate(int framesPerSecond)
+        {
+            float damage = 0f;
+            _meter.Damaged += (sourceId, dealt) => damage += dealt;
+            _meter.Add(_burn, 1, "a");
+            for (int frame = 0; frame < framesPerSecond * 2; frame++) _meter.Tick(1f / framesPerSecond);
+            Assert.AreEqual(8f, damage, 0.01f);
+        }
+
+        /// <summary>A little more than asked, against the errors of adding short frames.</summary>
+        private void Wait(float seconds)
+        {
+            int frames = (int)System.Math.Round(seconds * 100f);
+            for (int frame = 0; frame < frames; frame++) _meter.Tick(0.010001f);
         }
     }
 }

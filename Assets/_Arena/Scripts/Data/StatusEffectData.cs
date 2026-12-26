@@ -9,9 +9,11 @@ namespace Arena.Data
     public sealed class StatusEffectData : DataDefinition
     {
         [SerializeField, TextArea] private string description;
-        [Tooltip("Secondi dall'ultimo accumulo ricevuto.")]
+        [Tooltip("Secondi dall'ultimo accumulo ricevuto. Se gli accumuli si tolgono uno alla volta, ogni quanti secondi se ne toglie uno.")]
         [SerializeField, Min(0.1f)] private float durationSeconds = 5;
         [SerializeField, Min(1)] private int maxStacks = 3;
+        [Tooltip("Gli accumuli si tolgono uno alla volta, e uno nuovo non fa ripartire il tempo. Altrimenti finiscono tutti insieme.")]
+        [SerializeField] private bool losesOneStackAtATime;
 
         [Header("A terra")]
         [Tooltip("Se maggiore di 0 il segno resta a terra dove arriva il colpo, per questi secondi, e agisce solo su chi ci sta sopra.")]
@@ -46,6 +48,7 @@ namespace Arena.Data
         public string Description => description;
         public float DurationSeconds => durationSeconds;
         public int MaxStacks => maxStacks;
+        public bool LosesOneStackAtATime => losesOneStackAtATime;
         public float GroundSeconds => groundSeconds;
         public float GroundRadiusMeters => groundRadiusMeters;
         /// <summary>It marks a place instead of a fighter.</summary>

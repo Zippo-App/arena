@@ -53,8 +53,6 @@ namespace Arena.Data
     {
         [Tooltip("Accumuli dell'effetto di stato del personaggio lasciati sul bersaglio.")]
         [SerializeField, Min(0)] private int statusStacks;
-        [Tooltip("Danno in più per ogni accumulo già presente, che viene consumato. Con 0 non consuma nulla.")]
-        [SerializeField, Min(0)] private float damagePerConsumedStack;
         [Tooltip("Metri di spinta, in direzione opposta al colpo. Un'onda trascina con sé fino a questi metri, nel verso in cui va.")]
         [SerializeField, Min(0)] private float pushMeters;
         [Tooltip("Altezza a cui il bersaglio viene sollevato.")]
@@ -63,7 +61,6 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float airborneDamage;
 
         public int StatusStacks => statusStacks;
-        public float DamagePerConsumedStack => damagePerConsumedStack;
         public float PushMeters => pushMeters;
         public float LiftMeters => liftMeters;
         public float AirborneDamage => airborneDamage;

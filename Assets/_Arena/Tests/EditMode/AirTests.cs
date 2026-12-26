@@ -71,14 +71,14 @@ namespace Arena.Tests
             Move(Enemy, 0.8f);
             Move(Owner, 0.8f);
 
-            Assert.AreEqual(0.6f, (20f - Enemy.Transform.position.y) / (20f - Owner.Transform.position.y), 0.02f);
+            Assert.AreEqual(0.5f, (20f - Enemy.Transform.position.y) / (20f - Owner.Transform.position.y), 0.02f);
         }
 
         [Test]
         public void SlowFall_EndsOnTheGround()
         {
             PlaceOnGround(10f);
-            Enemy.Push(Vector3.forward, 0f, 1f, 0.6f);
+            Enemy.Push(Vector3.forward, 0f, 1f, 0.5f);
             Move(Enemy, 2f);
 
             Raise(Enemy, 20f);

@@ -78,6 +78,11 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 - Un'abilità con **Salvo** parte una volta sola e `SalvoQueue` lancia i colpi successivi. Agli ospiti ogni colpo arriva come un messaggio a sé.
 - Con `Dive` il salto comincia con la preparazione, in `FighterBody.Play`. Dove finisce la picchiata lo decide `AttackSystem` guardando solo le posizioni, perché il corpo di un ospite si muove sulla sua macchina.
 
+### Accumuli
+
+- Con **Loses One Stack At A Time** gli accumuli di uno stato si tolgono uno alla volta, ogni `durationSeconds`, e uno nuovo non fa ripartire il tempo. Lo usano Bruciatura e Bagnato, in `StatusMeter`.
+- L'effetto di uno stato con più accumuli ha `StackedEffect`: un pezzo per ogni accumulo, acceso da `StatusVisuals`.
+
 ### In aria
 
 - Uno stato con **Marks Airborne** resta su chi è stato sollevato finché non tocca terra. Lo tiene solo l'host, in `HostMatch.TickAir`, che lo dà anche al suo proprietario quando è in volo. La discesa lenta viaggia con il messaggio `Push`, perché ognuno cade sulla propria macchina.

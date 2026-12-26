@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.TrainingData
   id: training.default
   displayName: Addestramento
-  dataVersion: 2
+  dataVersion: 3
   arena: {fileID: 11400000, guid: 683393b57a3c733253f153ffb8795e39, type: 2}
   startingCharacter: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
   dummyPrefab: {fileID: 100, guid: 457903258f09de57a91817ea09728290, type: 3}
@@ -54,6 +54,7 @@ MonoBehaviour:
     patrolMeters: 0
     patrolSpeed: 0.5
     secondsBetweenShots: 1
+  dummyHealth: 1500
   recoverySeconds: 4
   respawnSeconds: 2
   comboHistory: 4

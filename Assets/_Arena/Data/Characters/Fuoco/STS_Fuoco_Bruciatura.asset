@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: fuoco.bruciatura
   displayName: Bruciatura
-  dataVersion: 4
-  description: "8 danni al secondo per 3 s. Si accumula fino a 3 volte, per 24 danni al secondo, e ogni nuova Bruciatura fa ripartire i 3 s."
-  durationSeconds: 3
+  dataVersion: 5
+  description: "8 danni al secondo per ogni accumulo, fino a 3 accumuli e 24 danni al secondo. Ogni nuova Bruciatura ne aggiunge uno e ogni secondo se ne toglie uno."
+  durationSeconds: 1
   maxStacks: 3
+  losesOneStackAtATime: 1
   damagePerSecond: 8
   extraDamagePercent: 0
   slowPercent: 0

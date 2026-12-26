@@ -70,11 +70,22 @@ Una release arriva subito a tutti i giocatori: va provata prima.
 - **In Aria** ora funziona anche nell'area di addestramento. Prima gli stati di chi è in volo valevano solo nelle partite.
 - **Video:** nuovi i 9 di Acqua e i 4 degli effetti.
 
+### Effetti
+
+| Effetto | Ora |
+|---|---|
+| Crepa | +10% di danni subiti, nessun rallentamento |
+| Bruciatura | Fino a 3 accumuli da 8 danni al secondo. Se ne toglie uno al secondo |
+| In Aria | Chi viene sollevato scende più lento del 50% |
+| Bagnato | Fino a 3 accumuli, ognuno rallenta del 4%. Se ne toglie uno al secondo |
+
+Attorno al personaggio c'è una fiamma o una goccia per ogni accumulo. Cascata fa 110 danni e non consuma più i Bagnato.
+
 Le descrizioni stanno negli asset e riportano i numeri a mano: cambiando un valore va cambiato anche il testo. Il test `EveryDescription_TellsDamageAndRange` segnala danni e gittate rimasti indietro.
 
 ## Verifiche già fatte fuori da Unity
 
-- 212 test su 225 superati su una versione ridotta delle funzioni di Unity. I 13 rimasti richiedono parti di Unity che lì mancano.
+- 222 test su 236 superati su una versione ridotta delle funzioni di Unity. I 14 rimasti richiedono parti di Unity che lì mancano.
 - Launcher provato su Linux con Mono: aggiornamento, linea caduta, file rovinato, spegnimento a metà, passaggio dalla 0.9.4.
 - Letti e controllati 12 file dalla vera release 0.9.4 su GitHub.
 
@@ -87,6 +98,7 @@ Non provati: apertura in Unity, launcher su Windows vero, amici con il servizio 
 - [ ] **Test Runner > EditMode > Run All**: tutti superati
 - [ ] I video del Roster si vedono, nell'Editor e nella build
 - [ ] Amici, lobby, Roster, menu di addestramento e riempimento di Shift come descritti sopra
+- [ ] Bruciatura e Bagnato mostrano una fiamma o una goccia per accumulo, e ne perdono una al secondo
 - [ ] Le statistiche compaiono su ogni schermata e spariscono spegnendo la voce
 - [ ] **Arena > Crea build Windows** crea lo zip con `Arena2.0.exe` e la cartella `Gioco`
 - [ ] Aprendo `Arena2.0.exe` parte il gioco

@@ -11,7 +11,7 @@ namespace Arena.Data
     public sealed class TrainingDummy
     {
         [SerializeField] private string displayName;
-        [Tooltip("Da chi prende la Vita e la velocità.")]
+        [Tooltip("Da chi prende la velocità e l'attacco.")]
         [SerializeField] private CharacterData character;
         [Tooltip("Quanto si sposta a destra e a sinistra del suo posto. Con 0 sta fermo.")]
         [SerializeField, Min(0)] private float patrolMeters;
@@ -37,6 +37,8 @@ namespace Arena.Data
         [SerializeField] private CharacterData startingCharacter;
         [SerializeField] private GameObject dummyPrefab;
         [SerializeField] private List<TrainingDummy> dummies = new List<TrainingDummy>();
+        [Tooltip("Vita di ogni manichino, qualunque sia il personaggio.")]
+        [SerializeField, Min(1)] private float dummyHealth = 1500f;
         [Tooltip("Secondi senza subire colpi dopo i quali un manichino torna intero.")]
         [SerializeField, Min(0.1f)] private float recoverySeconds = 4f;
         [Tooltip("Secondi a terra prima di rialzarsi.")]
@@ -48,6 +50,7 @@ namespace Arena.Data
         public CharacterData StartingCharacter => startingCharacter;
         public GameObject DummyPrefab => dummyPrefab;
         public IReadOnlyList<TrainingDummy> Dummies => dummies;
+        public float DummyHealth => dummyHealth;
         public float RecoverySeconds => recoverySeconds;
         public float RespawnSeconds => respawnSeconds;
         public int ComboHistory => comboHistory;
