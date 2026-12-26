@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LOK_Elementale
   m_EditorClassIdentifier: Arena.Data::Arena.Data.LookData
   id: look.elementale
-  displayName: Luce della città
+  displayName: Luce delle rovine
   dataVersion: 1
   bounceColor: {r: 0.7, g: 0.6, b: 0.52, a: 1}
   cloudShadowStrength: 0.5
@@ -27,7 +27,7 @@ MonoBehaviour:
   shadowTone: {r: 0.47, g: 0.48, b: 0.53, a: 1}
   highlightTone: {r: 0.53, g: 0.51, b: 0.48, a: 1}
   vignette: 0.24
-  airMaterial: {fileID: 2100000, guid: f9968130b255c66023922c43ba1d5c67, type: 2}
+  airMaterial: {fileID: 2100000, guid: 46f0d13f87ca6d4606968eef56219a67, type: 2}
   air:
   - count: 150
     color: {r: 1, g: 0.86, b: 0.6, a: 1}

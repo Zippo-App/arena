@@ -15,14 +15,15 @@ Branch `claude/test-grafica-realistica`. Serve per giudicare la direzione artist
 
 3. Apri il progetto con Unity 6000.7.1f1. La prima apertura importa i nuovi file e richiede qualche minuto.
 4. Esegui `Arena > Valida dati` e controlla che la Console non mostri errori.
-5. Apri `Assets/_Arena/Scenes/Boot.unity`, premi Play e avvia una partita nella Città Abbandonata.
+5. Apri `Assets/_Arena/Scenes/Boot.unity`, premi Play e avvia una partita nelle Antiche Rovine.
 
 Per tornare indietro: `git switch main`.
 
 ## Che cosa guardare
 
 - La luce del tramonto e le ombre lunghe: si leggono bene i nemici?
-- La pietra vicino alla camera e il recinto di colonne.
+- La pietra vicino alla camera e la parete di montagna: si capisce che non si passa?
+- I ripari rimasti: sono abbastanza?
 - I maghi in corsa, in attacco e in volo: la veste segue le gambe?
 - Il contrasto fra i personaggi e lo sfondo neutro.
 
@@ -32,14 +33,16 @@ Per tornare indietro: `git switch main`.
 |---|---|---|
 | Quattro personaggi | Modelli stilizzati | Maghi incappucciati con pelle, stoffa, cuoio e metallo |
 | Materiali | `Arena/Toon`, `Arena/Flat` | `Universal Render Pipeline/Lit` con colore, normali e maschera |
-| Città Abbandonata | Città in rovina | Tempio di pietra costruito sulle stesse misure |
+| Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**: resti di un tempio in una conca fra le montagne |
+| Ripari | 18 | 12: tolti due blocchi bassi, due muretti e due bracieri, a coppie opposte |
+| Confine | Mura della città | Parete di roccia sullo stesso cerchio di 48 m |
 | Luce | Sole alto | Sole a 24 gradi, cielo fotografico, foschia calda |
 
-Codice, abilità, statistiche, animazioni, scheletro, punti di partenza e 103 collider non cambiano.
+Codice, abilità, statistiche, animazioni, scheletro e punti di partenza non cambiano. Dei 103 collider ne restano 93, identici: gli altri 10 erano dei ripari tolti.
 
 ## Limiti della prova
 
-- I file sono stati preparati e controllati fuori da Unity. Nessuno ha ancora aperto questo branch nell'editor.
+- La prima versione è stata provata in Unity 6000.7.1f1. L'arena con le montagne va ancora aperta nell'editor.
 - Le animazioni sono quelle di oggi. Lo stile acrobatico arriva nella Fase 3.
 - Gli effetti delle abilità sono ancora quelli stilizzati.
 - Il lampo quando un personaggio viene colpito e il contorno dei nemici non si vedono: dipendono dal vecchio shader.

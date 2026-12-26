@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ARN_Elementale
   m_EditorClassIdentifier: Arena.Data::Arena.Data.ArenaData
   id: arena.elementale
-  displayName: "Citt\xE0 Abbandonata"
+  displayName: Antiche Rovine
   dataVersion: 1
   purpose: 0
   sceneName: ARN_Elementale
