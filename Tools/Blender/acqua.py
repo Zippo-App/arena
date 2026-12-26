@@ -1,7 +1,7 @@
 """Makes the model and the textures of Acqua on the body shared by every character.
 
-    blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/acqua.py -- ArtSource/Blender/CHR_Acqua_v001.blend
-    blender -b ArtSource/Blender/CHR_Acqua_v001.blend -P Tools/Blender/arena_pipeline.py -- export
+    blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/acqua.py -- ArtSource/Blender/CHR_Acqua_v002.blend
+    blender -b ArtSource/Blender/CHR_Acqua_v002.blend -P Tools/Blender/arena_pipeline.py -- export
 
 A diver: a round helmet half full of water, with a crest that breaks like a wave, tanks on the back and hoses down to
 the hands. Blue and turquoise, with a few pale plates. No hat, no cloth: those are of Aria.
@@ -15,7 +15,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from personaggio import C, CELLS, SIZE, TURN, Parts, attach, base_picture, bone, circle, finish, places, step, worn  # noqa: E402
+from personaggio import C, CELLS, SIZE, TURN, Parts, along, attach, base_picture, bone, circle, finish, places, step, worn  # noqa: E402
 
 OUT = Path(sys.argv[-1]).resolve()
 
@@ -30,29 +30,6 @@ SHELL, PLATE, METAL, RUBBER, CREST, LIGHT, VISOR, TANK, TURQUOISE = range(9)
 HEAD, CHEST, BACK, HIPS = ({bone(name): 1} for name in ("Head", "Spine2", "Spine1", "Hips"))
 UP = Vector((0, 0, 1))
 parts = Parts(11)
-
-
-def along(points, t):
-    """A soft curve through some points."""
-    t = max(0, min(1, t)) * (len(points) - 1)
-    i = min(int(t), len(points) - 2)
-    t -= i
-    a, b, c, d = (Vector(points[max(0, min(len(points) - 1, k))]) for k in (i - 1, i, i + 1, i + 2))
-    return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * .5
-
-
-def pipe(points, radius, cell, bones, steps=14, sides=7):
-    rings = []
-    for k in range(steps + 1):
-        t = k / steps
-        d = (along(points, t + .02) - along(points, t - .02)).normalized()
-        s = d.orthogonal().normalized() if abs(d.x) > .9 else d.cross(Vector((1, 0, 0))).normalized()
-        u = d.cross(s)
-        # Ridges, like a real hose.
-        r = radius * (1.16 if k % 2 else 1)
-        rings.append([along(points, t) + (s * math.cos(a) + u * math.sin(a)) * r for a in (i * TURN / sides for i in range(sides))])
-    parts.tube(rings, cell, bones)
-
 
 # ---------------------------------------------------------------- helmet
 
@@ -165,7 +142,7 @@ for side, name in ((1, "Left"), (-1, "Right")):
                 return {bone(a): 1} if a == b else {bone(a): 1 - k, bone(b): k}
         return {bone(chain[-1][1]): 1}
 
-    pipe([(side * x, y, z) for x, y, z in ((.112, .180, 1.500), (.150, .165, 1.560), (.215, .125, 1.545), (.290, .112, 1.492), (.380, .104, 1.478), (.470, .086, 1.474), (.520, .062, 1.470))], .0155, RUBBER, hose, 22)
+    parts.pipe([(side * x, y, z) for x, y, z in ((.112, .180, 1.500), (.150, .165, 1.560), (.215, .125, 1.545), (.290, .112, 1.492), (.380, .104, 1.478), (.470, .086, 1.474), (.520, .062, 1.470))], .0155, RUBBER, hose, 22)
 
 # ---------------------------------------------------------------- arms: gauntlets that end in a nozzle
 
