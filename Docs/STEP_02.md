@@ -2,7 +2,7 @@
 
 ## Contenuto
 
-- **Home:** arena 3D a tutto schermo e colonna sinistra larga 1/3 con i quattro pulsanti
+- **Home:** arena 3D a tutto schermo e colonna sinistra larga 1/3 con i quattro pulsanti. Tre personaggi diversi, scelti a caso a ogni ritorno: uno seduto contro il blocco di cemento, uno seduto sul pullman, uno che cammina sul posto vicino all'albero. Posizioni e movimenti si cambiano nella camera della scena `Boot`
 - **Gioca:** finestra a destra con le modalità lette da `CAT_Game`. Si chiude cliccando in qualsiasi altro punto
 - **Unisciti a Lobby:** campo per il codice di una lobby esistente
 - **Lobby:** arena, inviti, blind pick modificabile fino al Pronto, Pronto

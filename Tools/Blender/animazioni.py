@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from movimento import (  # noqa: E402
     FPS, Clip, blend, close_loop, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot, read_glb, slide, stride,
     turn_hips, yaw)
+from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 LIBRARY = REPO / "ArtSource/Meshy/ANM_Libreria_v001.npz"
@@ -180,6 +181,8 @@ def all_clips():
     yield "Comune_Dodge", roll()
     yield "Comune_AirForward", in_air("Regular_Jump", 17, 33)
     yield "Comune_AirBack", in_air("Back_Jump", 6, 17)
+    for name, make in (("SitGround", sit_on_ground), ("SitEdge", sit_on_edge), ("Walk", walk)):
+        yield "Comune_" + name, make(source("Block1"))
     for character, style in STYLES.items():
         name, first, last = style["idle"]
         idle = flat(close_loop(source(name).sample(np.arange(first, last + 1))))

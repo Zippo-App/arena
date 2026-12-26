@@ -18,8 +18,8 @@ namespace Arena.EditorTools
         private static readonly Regex NamePattern =
             new Regex("^(CHR|ANM|ENV|PRP|VFX|POR|ICN|VID|TEX|SFX|MUS)_[A-Z][A-Za-z0-9]*(_[A-Z0-9][A-Za-z0-9]*)*$");
 
-        /// <summary>Standing still and running, in every direction.</summary>
-        private static readonly Regex LoopPattern = new Regex("_(Idle|Tired|Run[A-Z]{1,2})$");
+        /// <summary>Standing still, sitting, walking and running in every direction.</summary>
+        private static readonly Regex LoopPattern = new Regex("_(Idle|Tired|Run[A-Z]{1,2}|Sit[A-Z][a-z]+|Walk)$");
 
         private bool IsFirstImport => assetImporter.importSettingsMissing;
 

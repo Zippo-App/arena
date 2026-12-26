@@ -38,7 +38,10 @@ namespace Arena.Data
 
         [Header("Presentazione")]
         [SerializeField] private GameObject modelPrefab;
+        [Tooltip("Figura intera, al centro. La stessa scala per tutti i personaggi.")]
         [SerializeField] private Sprite portrait;
+        [Tooltip("Primo piano, per i riquadri piccoli. La stessa scala per tutti i personaggi.")]
+        [SerializeField] private Sprite closeUp;
 
         public ElementData Element => element;
         public float MaxHealth => maxHealth;
@@ -52,6 +55,7 @@ namespace Arena.Data
         public AbilityData StructureThrow => structureThrow;
         public GameObject ModelPrefab => modelPrefab;
         public Sprite Portrait => portrait;
+        public Sprite CloseUp => closeUp;
 
         /// <summary>Base moves first, then the variants of E and the throw. The order is the same on every machine.</summary>
         public IReadOnlyList<AbilityData> AllAbilities =>
@@ -86,6 +90,7 @@ namespace Arena.Data
             report.Expect(statusEffect != null, name, "effetto di stato mancante");
             report.Expect(modelPrefab != null, name, "modello mancante");
             report.Expect(portrait != null, name, "ritratto mancante");
+            report.Expect(closeUp != null, name, "primo piano mancante");
         }
 
         /// <summary>Checks the links between this character and the combos in use.</summary>

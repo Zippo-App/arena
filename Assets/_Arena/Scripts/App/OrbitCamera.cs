@@ -4,15 +4,18 @@ using UnityEngine;
 
 namespace Arena.App
 {
-    /// <summary>Where a character stands behind the menus.</summary>
+    /// <summary>Where a character is behind the menus, and what it does there.</summary>
     [Serializable]
     public struct StageSpot
     {
         [SerializeField] private Vector3 position;
         [SerializeField] private float yaw;
+        [Tooltip("Movimento che si ripete. Vuoto: il personaggio sta in guardia.")]
+        [SerializeField] private AnimationClip clip;
 
         public Vector3 Position => position;
         public Quaternion Rotation => Quaternion.Euler(0f, yaw, 0f);
+        public AnimationClip Clip => clip;
     }
 
     /// <summary>
@@ -22,13 +25,13 @@ namespace Arena.App
     public sealed class OrbitCamera : MonoBehaviour
     {
         [Tooltip("Punto attorno a cui si muove la camera.")]
-        [SerializeField] private Vector3 lookAt = new Vector3(0.6f, 1.45f, -16f);
+        [SerializeField] private Vector3 lookAt = new Vector3(1.5f, 1.75f, -16f);
         [SerializeField, Min(1)] private float radius = 4.6f;
         [SerializeField] private float height = 0.1f;
         [Tooltip("Quanto si sposta da ogni lato.")]
-        [SerializeField] private float swayDegrees = 7f;
+        [SerializeField] private float swayDegrees = 4f;
         [SerializeField, Min(1)] private float swaySeconds = 22f;
-        [SerializeField, Range(20, 90)] private float fieldOfView = 42f;
+        [SerializeField, Range(20, 90)] private float fieldOfView = 35f;
         [SerializeField] private StageSpot[] stage = Array.Empty<StageSpot>();
 
         public IReadOnlyList<StageSpot> Stage => stage;
