@@ -24,6 +24,7 @@ Per tornare indietro: `git switch main`.
 - La luce del tramonto e le ombre lunghe: si leggono bene i nemici?
 - La pietra vicino alla camera e la parete di montagna: si capisce che non si passa?
 - I ripari rimasti: sono abbastanza?
+- Le mani in attacco: le dita si piegano in modo naturale?
 - I maghi in corsa, in attacco e in volo: la veste segue le gambe?
 - Il contrasto fra i personaggi e lo sfondo neutro.
 
