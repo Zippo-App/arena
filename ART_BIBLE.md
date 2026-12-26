@@ -110,15 +110,19 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 
 ## Arena
 
-Rovine di un tempio dedicato ai quattro elementi. Non appartiene a nessuno di loro: è neutra e nessun lato è favorito.
+**Antiche Rovine**: i resti di un tempio dedicato ai quattro elementi, in una conca chiusa fra le montagne. Non appartiene a nessun elemento: è neutra e nessun lato è favorito.
 
-- **Architettura:** colonne scanalate, architravi, un grande portale con gradinata, statue giganti di maghi incappucciati, bracieri di bronzo, stendardi.
-- **Pietra:** blocchi separati con giunti veri, spigoli scheggiati, colature scure, muschio solo sulle facce in alto.
-- **Terreno:** lastre irregolari, fughe con erba secca, detriti ai bordi.
+- **Forma:** cerchio di 48 m, con la grande colonna spezzata al centro.
+- **Confine:** una barriera naturale di montagne tutto intorno. La parete parte sul bordo del cerchio ed è quasi a piombo fino a 5-10 m: si capisce a colpo d'occhio che non si passa. Più indietro sale in cime, con quattro valichi bassi che lasciano vedere cielo e orizzonte.
+- **Sole libero:** le montagne dal lato del sole restano basse, così la luce arriva a terra.
+- **Ripari:** 12, a coppie opposte rispetto al centro. Pochi e distanziati: lo spazio aperto prevale, senza aprire nuove linee di tiro fra i punti di partenza.
+- **Architettura:** colonne scanalate rotte, muri a conci, due rampe con balaustra, statue giganti di maghi incappucciati e colonne sopra la parete, torri lontane nei valichi, bracieri di bronzo.
+- **Pietra:** blocchi separati con giunti veri, spigoli scheggiati, colature scure. La roccia delle montagne è più grigia e grezza della pietra lavorata.
+- **Terreno:** lastre ad anelli, qualche lastra mancante, schegge ai piedi dei ripari e della parete, mai più alte di 20 cm.
 - **Leggibilità:** la zona di gioco è più pulita del bordo. Ripari e alture hanno spigoli chiari contro il pavimento.
-- **Sfondo:** torri e montagne nella foschia, sempre più chiare e meno contrastate dei combattenti.
-- **Movimento:** stoffe, polvere e braci si muovono piano. Mai niente che sembri un avversario.
-- **Collisioni:** la nuova arena veste i collider esistenti. Un riparo visibile coincide con quello vero; una decorazione non sembra mai un riparo.
+- **Sfondo:** cime e torri nella foschia, sempre più chiare e meno contrastate dei combattenti.
+- **Movimento:** polvere e braci si muovono piano. Mai niente che sembri un avversario.
+- **Collisioni:** la roccia visibile e il confine del gioco coincidono. Un riparo visibile coincide con quello vero; una decorazione non sembra mai un riparo.
 
 L'area di addestramento usa lo stesso kit: un cortile del tempio, più semplice.
 
