@@ -64,7 +64,7 @@ Transform:
   m_GameObject: {fileID: 102}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 4.6, z: 0}
+  m_LocalPosition: {x: 0, y: 3.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -113,14 +113,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.1
-  startScale: {x: 0.8, y: 0.05, z: 0.8}
-  overshoot: 0
-  holdSeconds: 0.26
-  shrinkSeconds: 0.3
-  endScale: {x: 1.1, y: 1, z: 1.1}
+  growSeconds: 0.12
+  startScale: {x: 0.6, y: 0.05, z: 0.6}
+  overshoot: 0.04
+  holdSeconds: 0.3
+  shrinkSeconds: 0.38
+  endScale: {x: 1.15, y: 1, z: 1.15}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: 0, z: 0}
+  degreesPerSecond: {x: 0, y: -420, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &107
@@ -236,7 +236,7 @@ Transform:
   m_GameObject: {fileID: 112}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 4.6, z: 0}
+  m_LocalPosition: {x: 0, y: 3.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -260,10 +260,10 @@ MonoBehaviour:
   count: 24
   lifeSeconds: 0.3
   sizeMeters: {x: 0.5, y: 1.3}
-  metersPerSecond: 17
+  metersPerSecond: 13
   gravity: 0
   coneDegrees: 2
-  radius: 0.2
+  radius: 0.42
   leavesTrail: 0
   followsMotion: 1
 --- !u!1 &115
@@ -375,6 +375,6 @@ MonoBehaviour:
   metersPerSecond: 12
   gravity: 0.3
   coneDegrees: 3
-  radius: 0.2
+  radius: 0.42
   leavesTrail: 0
   followsMotion: 0
