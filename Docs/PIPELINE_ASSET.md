@@ -15,7 +15,7 @@ L'aspetto di ogni asset segue le [regole di stile](STILE.md).
 | `VFX` | Effetti e proiettili | `VFX` |
 | `POR` | Ritratti | `Portraits` |
 | `ICN` | Icone | `Icons` |
-| `VID` | Video anteprima del Roster | `Previews` |
+| `VID` | Video anteprima del Roster | `Assets/StreamingAssets/Previews`, fuori da `Art` |
 | `TEX` | Texture | accanto al modello |
 | `SFX` | Effetti sonori | `Audio/SFX`, fuori da `Art` |
 | `MUS` | Musica | `Audio/Music`, fuori da `Art` |

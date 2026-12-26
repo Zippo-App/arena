@@ -6,6 +6,7 @@
         <ui:Button name="play-button" text="Gioca" class="menu-button" />
         <ui:Button name="training-button" text="Addestramento" class="menu-button" />
         <ui:Button name="roster-button" text="Roster" class="menu-button" />
+        <ui:Button name="friends-button" text="Amici" class="menu-button" />
         <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
         <ui:Label name="notice" class="notice" />
         <ui:Button name="exit-button" text="Esci dal gioco" class="secondary-button exit-button" />

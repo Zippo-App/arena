@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: aria.deviatore
   displayName: Deviatore
-  dataVersion: 1
+  dataVersion: 2
   input: 4
-  description: "Una bolla d'aria intorno a te che per 1,5 secondi rimanda indietro i proiettili di MS e MD nemici."
+  description: "Nessun danno. Una bolla d'aria di 1,5 m di raggio intorno a te, che per 1,5 s rimanda indietro i proiettili di MS e MD nemici."
   windupSeconds: 0.05
   recoverySeconds: 0.25
   delivery: 3
@@ -72,4 +72,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 9acd2e6639cb555a83c714cee8ca4b5c, type: 3}
-  preview: {fileID: 32900000, guid: 99ca174a7b1eb824a8e79a76292455df, type: 3}
+  previewFile: VID_Aria_Deviatore.mp4

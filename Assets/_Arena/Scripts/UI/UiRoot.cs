@@ -10,12 +10,15 @@ namespace Arena.UI
     public sealed class UiRoot : IDisposable
     {
         private readonly HomeScreen _home;
-        private readonly UpdateScreen _update;
         private readonly RosterScreen _roster;
         private readonly SettingsScreen _settingsScreen;
         private readonly LobbyScreen _lobby;
         private readonly LoadingScreen _loading;
         private readonly MatchScreen _match;
+        private readonly FriendsPanel _friends;
+        private readonly OverlayScreen _overlay;
+        private readonly ISettingsService _settings;
+        private readonly IFriendsService _friendsService;
         private readonly KeyCode _menuKey;
         private readonly PanelSettings _panel;
         private readonly GameObject _document;
@@ -23,13 +26,15 @@ namespace Arena.UI
         private readonly IDisposable[] _subscriptions;
         private UiScreen _visible;
         private UiScreen _openedSettings;
+        private UiScreen _openedRoster;
 
-        /// <param name="updates">Null when the game does not update itself: the home screen opens at once.</param>
         public UiRoot(
             UiAssets assets, GameCatalog catalog, ILobbyService lobby, ITrainingService training,
-            ISettingsService settings, IUpdateControls updates, IEventBus events, Camera camera, Action quitGame)
+            ISettingsService settings, IFriendsService friends, IEventBus events, Camera camera, Action quitGame)
         {
             _menuKey = catalog.Controls.Menu;
+            _settings = settings;
+            _friendsService = friends;
             _panel = ScriptableObject.CreateInstance<PanelSettings>();
             _panel.themeStyleSheet = assets.Theme;
             _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -47,13 +52,16 @@ namespace Arena.UI
             VisualElement root = document.rootVisualElement;
             _root = root;
             root.styleSheets.Add(assets.Styles);
-            _home = new HomeScreen(assets.Home, root, catalog, lobby, training, OpenRoster, OpenSettings, quitGame);
-            _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster);
+            _home = new HomeScreen(assets.Home, root, catalog, lobby, training, () => OpenRoster(), OpenFriends, OpenSettings, quitGame);
+            _roster = new RosterScreen(assets.Roster, root, catalog, CloseRoster, TryInTraining);
             _settingsScreen = new SettingsScreen(assets.Settings, root, catalog.Settings, settings, CloseSettings);
-            _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby);
+            _lobby = new LobbyScreen(assets.Lobby, root, catalog, lobby, OpenFriends);
             _loading = new LoadingScreen(assets.Loading, root, catalog);
-            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings);
-            if (updates != null) _update = new UpdateScreen(assets.Update, root, updates.Skip);
+            _match = new MatchScreen(assets.Match, root, catalog, lobby, training, settings, events, camera, OpenSettings, OpenRoster);
+            // The last ones are drawn over the others.
+            _friends = new FriendsPanel(assets.Friends, root, friends, lobby);
+            _overlay = new OverlayScreen(assets.Overlay, root, AnswerInvite);
+            ShowStatistics();
             ListenToButtons(root, events);
 
             _subscriptions = new[]
@@ -61,8 +69,10 @@ namespace Arena.UI
                 events.Subscribe<LobbyChanged>(OnLobbyChanged),
                 events.Subscribe<LobbyCommandRejected>(OnCommandRejected),
                 events.Subscribe<SettingChanged>(OnSettingChanged),
-                events.Subscribe<UpdateProgressed>(progress => _update.Refresh(progress)),
-                events.Subscribe<UpdateFinished>(OnUpdateFinished),
+                events.Subscribe<FriendsChanged>(_ => _friends.Refresh()),
+                events.Subscribe<FriendsAnswered>(answered => _friends.ShowResult(answered.Result)),
+                events.Subscribe<InviteChanged>(change => _overlay.ShowInvite(change.FriendName)),
+                events.Subscribe<PcStatisticsMeasured>(_overlay.Refresh),
                 events.Subscribe<MatchStarted>(OnMatchStarted),
                 events.Subscribe<HitShown>(_match.OnHit),
                 events.Subscribe<GestureShown>(_match.OnGesture),
@@ -81,7 +91,7 @@ namespace Arena.UI
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
                 events.Subscribe<MatchEnded>(_match.OnMatchEnded)
             };
-            Show(_update != null ? (UiScreen)_update : _home);
+            Show(_home);
         }
 
         public void Tick()
@@ -120,22 +130,41 @@ namespace Arena.UI
             return button != null && button.enabledInHierarchy;
         }
 
-        private void OnUpdateFinished(UpdateFinished finished)
+        private void OpenFriends() => _friends.Open();
+
+        private void AnswerInvite(bool accept)
         {
-            _home.ShowNotice(UpdateScreen.Describe(finished.Outcome, Application.version));
+            _friendsService.AnswerInvite(accept);
+            if (!accept) return;
+            _friends.Close();
+            // Entering takes some seconds, and only the home screen can tell if it fails.
+            if (_visible == _roster) _roster.Close();
             Show(_home);
+            _home.ShowNotice("Entro nella lobby del tuo amico...");
         }
 
-        private void OpenRoster()
+        private void ShowStatistics() =>
+            _overlay.ShowStatistics(_settings.GetOption(SettingIds.Statistics) == SettingOptions.StatisticsOn);
+
+        /// <summary>From the Home, or from the menu of the training area.</summary>
+        private void OpenRoster(string characterId = null)
         {
-            _roster.Open();
+            _openedRoster = _visible;
+            _roster.Open(characterId);
             Show(_roster);
         }
 
         private void CloseRoster()
         {
             _roster.Close();
-            Show(_home);
+            Show(_openedRoster);
+        }
+
+        private void TryInTraining(string characterId)
+        {
+            CloseRoster();
+            if (_visible == _match) _match.TryCharacter(characterId);
+            else _home.EnterTraining(characterId);
         }
 
         private void OpenSettings()
@@ -150,6 +179,7 @@ namespace Arena.UI
         {
             _settingsScreen.Refresh(change.SettingId);
             _match.RefreshCrosshair();
+            if (change.SettingId == SettingIds.Statistics) ShowStatistics();
         }
 
         private void OnLobbyChanged(LobbyChanged change)
@@ -196,6 +226,7 @@ namespace Arena.UI
         private void Show(UiScreen screen)
         {
             if (_visible == screen) return;
+            _friends.Close();
             // A button that keeps the focus would react to keys pressed during the match.
             _root.focusController?.focusedElement?.Blur();
             _visible?.SetVisible(false);

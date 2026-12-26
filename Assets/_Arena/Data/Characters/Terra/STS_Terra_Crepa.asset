@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: terra.crepa
   displayName: Crepa
-  dataVersion: 3
-  description: "Resta a terra per 2 secondi. Chi la calpesta \xE8 rallentato e subisce pi\xF9 danni."
+  dataVersion: 4
+  description: "Un segno a terra di 2 m di raggio che dura 2 s. Il nemico che ci sta sopra subisce l'8% di danni in pi\xF9 ed \xE8 pi\xF9 lento del 10%."
   durationSeconds: 0.25
   maxStacks: 1
   groundSeconds: 2
@@ -25,3 +25,4 @@ MonoBehaviour:
   slowPercent: 10
   icon: {fileID: 0}
   vfxPrefab: {fileID: 100, guid: 7fa9e7145e11991a890f8a493c5d9a3c, type: 3}
+  previewFile: VID_Terra_Crepa.mp4

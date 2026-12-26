@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.TrainingData
   id: training.default
   displayName: Addestramento
-  dataVersion: 1
+  dataVersion: 2
   arena: {fileID: 11400000, guid: 683393b57a3c733253f153ffb8795e39, type: 2}
   startingCharacter: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
   dummyPrefab: {fileID: 100, guid: 457903258f09de57a91817ea09728290, type: 3}
@@ -23,26 +23,37 @@ MonoBehaviour:
     character: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
     patrolMeters: 0
     patrolSpeed: 0.5
+    secondsBetweenShots: 0
   - displayName: Manichino mobile
     character: {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}
     patrolMeters: 3
     patrolSpeed: 0.45
+    secondsBetweenShots: 0
   - displayName: Manichino 20 m
     character: {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}
     patrolMeters: 0
     patrolSpeed: 0.5
+    secondsBetweenShots: 0
   - displayName: Manichino coppia 1
     character: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
     patrolMeters: 0
     patrolSpeed: 0.5
+    secondsBetweenShots: 0
   - displayName: Manichino coppia 2
     character: {fileID: 11400000, guid: 1090d61d3d01713a38ad89793025be3b, type: 2}
     patrolMeters: 0
     patrolSpeed: 0.5
+    secondsBetweenShots: 0
   - displayName: Manichino 28 m
     character: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
     patrolMeters: 0
     patrolSpeed: 0.5
+    secondsBetweenShots: 0
+  - displayName: Manichino che spara
+    character: {fileID: 11400000, guid: 857697235929958a863206b31f66c871, type: 2}
+    patrolMeters: 0
+    patrolSpeed: 0.5
+    secondsBetweenShots: 1
   recoverySeconds: 4
   respawnSeconds: 2
   comboHistory: 4

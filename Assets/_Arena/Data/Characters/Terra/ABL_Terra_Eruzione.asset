@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.eruzione
   displayName: Eruzione
-  dataVersion: 3
+  dataVersion: 4
   input: 3
-  description: "Il terreno esplode sotto il mirino: solleva i nemici e lascia a terra 1 Crepa."
+  description: "140 danni. Dopo 0,4 s il terreno esplode dove miri, fino a 28 m, in un raggio di 3 m. Solleva i nemici di 2 m e lascia a terra 1 Crepa per 2 s."
   windupSeconds: 0.15
   recoverySeconds: 0.4
   delivery: 3
@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: e290be9ee8b1b83fb0deced9594a1694, type: 3}
-  preview: {fileID: 32900000, guid: 9addb4dd5268c41c88e9d9ee3398f149, type: 3}
+  previewFile: VID_Terra_Eruzione.mp4

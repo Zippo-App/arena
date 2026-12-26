@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: fuoco.schivata
   displayName: Schivata
-  dataVersion: 3
+  dataVersion: 4
   input: 0
-  description: "Scatto rapido nella direzione di movimento. Lascia per 2 secondi una scia di fuoco: chi la calpesta prende 1 Bruciatura."
+  description: "Nessun danno diretto. Scatto di 5 m nella direzione di movimento. Lascia per 2 s una scia di fuoco: chi la calpesta prende 1 Bruciatura, 8 danni al secondo per 3 s."
   windupSeconds: 0
   recoverySeconds: 0.3
   delivery: 1
@@ -59,4 +59,4 @@ MonoBehaviour:
   - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
   - {fileID: 100, guid: 5daa4d8f4edd79238f169b717853829a, type: 3}
   icon: {fileID: 21300000, guid: b8af35da3efaaff3ad44a01a8e2cf45c, type: 3}
-  preview: {fileID: 32900000, guid: 14300c3bac227ed5f5f2e24203b18647, type: 3}
+  previewFile: VID_Fuoco_Schivata.mp4

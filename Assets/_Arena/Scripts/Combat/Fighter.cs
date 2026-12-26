@@ -27,6 +27,8 @@ namespace Arena.Combat
         private readonly MoveSequence _moves;
         private int _currentAttackId;
         private float _cancelSecondsLeft;
+        private bool _keepsUltimate;
+        private float _minHealth;
 
         public Fighter(
             MatchPlayer player, bool isLocal, CharacterData character,
@@ -73,6 +75,7 @@ namespace Arena.Combat
         public float MaxFatigue => _fatigueRules.MaxFatigue;
         public bool IsInBurnout => _fatigue.IsInBurnout;
         public float UltimatePercent { get; private set; }
+        public float DodgeSurchargeLeft => _fatigue.DodgeSurchargeLeft;
         public IReadOnlyList<CombatInput> ComboHits => _combo.Hits;
         public string CancellableComboId { get; private set; }
         public IReadOnlyList<StatusStacks> Statuses => _statuses.Stacks;
@@ -96,7 +99,7 @@ namespace Arena.Combat
         {
             if (!IsAlive || damage <= 0f) return 0f;
             float taken = damage * _statuses.DamageTakenMultiplier;
-            Health = Math.Max(0f, Health - taken);
+            Health = Math.Max(_minHealth, Health - taken);
             _fatigue.OnDamageTaken();
             return taken;
         }
@@ -125,8 +128,28 @@ namespace Arena.Combat
         /// <summary>Only for training. The maximum starts Burnout, any other value ends it.</summary>
         public void SetFatigue(float value) => ChangeFatigue(() => _fatigue.Set(value));
 
+        /// <summary>Only for training: damage never eliminates this fighter.</summary>
+        public void Survive() => _minHealth = 1f;
+
         /// <summary>Only for training.</summary>
-        public void FillUltimate() => UltimatePercent = FullCharge;
+        public void Set(TrainingAid aid, bool on)
+        {
+            switch (aid)
+            {
+                case TrainingAid.FreeMoves:
+                    _fatigue.IsFree = on;
+                    break;
+                case TrainingAid.UltimateReady:
+                    _keepsUltimate = on;
+                    if (on) UltimatePercent = FullCharge;
+                    break;
+                case TrainingAid.InstantCombo:
+                    _combo.IsInstant = on;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(aid), aid, null);
+            }
+        }
 
         public void Tick(float deltaSeconds)
         {
@@ -152,7 +175,7 @@ namespace Arena.Combat
             if (!ComboTracker.Follows(input)) CloseCancelWindow();
 
             _currentAttackId = ComboTracker.Follows(input) ? _combo.RegisterAttack(input) : NoComboAttack;
-            if (input == CombatInput.Ultimate) UltimatePercent = 0f;
+            if (input == CombatInput.Ultimate && !_keepsUltimate) UltimatePercent = 0f;
 
             if (cancelledCombo == null)
             {
@@ -186,8 +209,7 @@ namespace Arena.Combat
 
         private void OnComboMissed(bool wasHeavyFinisher)
         {
-            if (wasHeavyFinisher) _fatigue.AddWhiffPenalty();
-            _events.Publish(new ComboMissed(PlayerId, wasHeavyFinisher ? _fatigueRules.HeavyFinisherWhiffPenalty : 0f));
+            _events.Publish(new ComboMissed(PlayerId, wasHeavyFinisher ? _fatigue.AddWhiffPenalty() : 0f));
         }
 
         private void Charge(float percent) => UltimatePercent = Math.Min(FullCharge, UltimatePercent + percent);

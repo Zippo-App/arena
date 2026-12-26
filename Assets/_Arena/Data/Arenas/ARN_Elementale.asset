@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ARN_Elementale
   m_EditorClassIdentifier: Arena.Data::Arena.Data.ArenaData
   id: arena.elementale
-  displayName: Arena Elementale
+  displayName: "Citt\xE0 Abbandonata"
   dataVersion: 1
   purpose: 0
   sceneName: ARN_Elementale

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.risacca
   displayName: Risacca
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Un'onda larga 3 m avanza e poi arretra, trascinando verso di te i nemici che incontra. Applica 1 Bagnato."
+  description: "110 danni. Un'onda larga 3 m avanza per 10 m e poi arretra, trascinando verso di te i nemici che incontra. Applica 1 Bagnato per 6 s."
   windupSeconds: 0.25
   recoverySeconds: 0.4
   delivery: 6
@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: cc3e8dccbd1f74ca83499477a0777136, type: 3}
-  preview: {fileID: 32900000, guid: d5ad3f8077db68007425c817fd33d842, type: 3}
+  previewFile: VID_Acqua_Risacca.mp4

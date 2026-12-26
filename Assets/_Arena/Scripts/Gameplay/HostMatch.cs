@@ -121,7 +121,7 @@ namespace Arena.Gameplay
         protected override void OnFrameEnd()
         {
             if (HasEnded) return;
-            foreach (FighterBody body in Bodies) TickAir(body, Time.deltaTime);
+            TickAir();
             List<int> teams = Bodies.Where(body => body.Fighter.IsAlive).Select(body => body.Fighter.Team).Distinct().ToList();
             if (teams.Count <= 1) Setup.Events.Publish(new MatchEnded(teams.Count == 1 ? teams[0] : MatchEnded.NoTeam));
         }
@@ -209,6 +209,11 @@ namespace Arena.Gameplay
         /// also after an ordinary jump. Only who was lifted by an ability comes down more slowly.
         /// It goes to everybody with the other values, so guests see it too.
         /// </summary>
+        protected void TickAir()
+        {
+            foreach (FighterBody body in Bodies) TickAir(body, Time.deltaTime);
+        }
+
         private void TickAir(FighterBody body, float deltaSeconds)
         {
             bool isAirborne = body.Fighter.IsAlive && body.IsAirborne;

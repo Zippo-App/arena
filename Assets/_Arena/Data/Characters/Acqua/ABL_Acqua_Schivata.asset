@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.schivata
   displayName: Schivata
-  dataVersion: 1
+  dataVersion: 2
   input: 0
-  description: "Scatto fluido di 5,5 m nella direzione di movimento. Lascia per 3 secondi una scia d'acqua che applica 1 Bagnato a chi la attraversa."
+  description: "Nessun danno. Scatto di 5,5 m nella direzione di movimento. Lascia per 3 s una scia d'acqua che applica 1 Bagnato a chi la attraversa."
   windupSeconds: 0
   recoverySeconds: 0.25
   delivery: 1
@@ -90,4 +90,4 @@ MonoBehaviour:
   - {fileID: 100, guid: f03ebd078b09c53762587c66ef8c335b, type: 3}
   - {fileID: 100, guid: f03ebd078b09c53762587c66ef8c335b, type: 3}
   icon: {fileID: 21300000, guid: da81eb4873331847612512718636ce96, type: 3}
-  preview: {fileID: 32900000, guid: 84a960213d282b0711c5a37523ade0d5, type: 3}
+  previewFile: VID_Acqua_Schivata.mp4

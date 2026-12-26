@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.faglia_tettonica
   displayName: Faglia Tettonica
-  dataVersion: 3
+  dataVersion: 4
   input: 5
-  description: "Due pareti lunghe 10 metri emergono a 6 metri dal mirino, una per lato. Dopo 1,5 secondi si schiantano una contro l'altra."
+  description: "300 danni. Due pareti lunghe 10 m emergono dove miri, fino a 28 m, ognuna a 6 m dal mirino. Dopo 1,5 s si schiantano una contro l'altra."
   windupSeconds: 0.5
   recoverySeconds: 0.6
   delivery: 3
@@ -53,4 +53,4 @@ MonoBehaviour:
   preloadPrefabs:
   - {fileID: 100, guid: 1e3c0a4000897b5405ba9597a7f8daa7, type: 3}
   icon: {fileID: 21300000, guid: c3f2bb9fda06bb783d82c346ce8672b4, type: 3}
-  preview: {fileID: 32900000, guid: a32460d9757d3035cfeae2823c85bd26, type: 3}
+  previewFile: VID_Terra_FagliaTettonica.mp4

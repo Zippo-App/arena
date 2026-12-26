@@ -3,8 +3,8 @@
 ## Contenuto
 
 - **Area di addestramento:** un hangar senza tetto nella stessa città dell'arena, chiuso su ogni lato e separato dalle mappe PvP
-- **Accesso diretto** da **Home > Addestramento**, senza lobby e senza scelta del personaggio
-- **Sei manichini** con la Vita di Terra o di Fuoco
+- **Accesso diretto** da **Home > Addestramento** con Terra, oppure dal **Roster** con **Prova in Addestramento** e il personaggio scelto
+- **Sette manichini** con la Vita di Terra o di Fuoco. Uno spara
 - **Menu ESC** con i controlli di prova
 - **Combo Check** sempre a schermo, in alto a destra
 - **Build Windows** con un solo comando dal menu di Unity
@@ -18,23 +18,29 @@
 | 20 m | Distanza media |
 | Mobile, 16 m | Si sposta di 3 m a destra e a sinistra: serve per anticipare la mira |
 | Coppia, circa 22 m | Due bersagli vicini, per le abilità ad area |
+| Che spara, in fondo a destra | Ogni secondo usa l'attacco leggero di Terra verso l'albero. Mettendosi in mezzo si provano difese, cure e proiettili rimandati |
 
 - Sul pavimento le linee segnano 12, 16, 20, 24 e 28 m dal punto di partenza.
 - Dopo 4 secondi senza colpi un manichino torna intero. Se viene eliminato si ribalta e si rialza dopo 2 secondi.
 - Se una spinta lo allontana, torna al suo posto da solo.
-- I manichini non attaccano.
+- Il giocatore può essere colpito ma non eliminato, e dopo 4 secondi senza colpi torna intero.
 
 ## Menu ESC
 
 | Comando | Effetto |
 |---|---|
-| Terra, Fuoco | Cambia personaggio sul posto. Fatica, Q e combo ripartono da zero e i colpi in volo spariscono |
-| Fatica | Da 0 a 100. A 100 parte il Burnout, come in partita |
+| Riprendi | Chiude il menu |
+| Roster | Apre il Roster. **Prova in Addestramento** torna nell'area con il personaggio scelto |
+| Terra, Fuoco, Aria, Acqua | Cambia personaggio sul posto. Fatica, Q e combo ripartono da zero e i colpi in volo spariscono |
 | Avvia Burnout | Burnout normale di 3 secondi |
 | Azzera Fatica | Fatica a 0 e fine immediata del Burnout |
-| Carica Q | Ultimate pronta |
-| Ripara manichini | Tutti interi e in piedi |
+| Senza Fatica | Nessuna mossa costa Fatica |
+| Q sempre pronta | L'Ultimate resta carica anche dopo averla usata |
+| Combo valida al 1° colpo | Ogni colpo a segno apre la chiusura con E. MS apre MS-MS-MS, MD apre MD-MD-MS, MD e poi MS apre MD-MS-MS |
 | Combo Check | Mostra o nasconde il riquadro |
+| Impostazioni, Esci alla Home | Come nelle partite |
+
+Le tre voci di prova restano accese cambiando personaggio e si spengono uscendo dall'area.
 
 Mentre il menu è aperto il tempo scorre, come nelle partite: il Burnout si consuma e la Fatica recupera.
 
@@ -77,7 +83,6 @@ Al primo avvio Windows può mostrare un avviso, perché il gioco non è firmato.
 
 ## Limiti attuali
 
-- Il personaggio iniziale è sempre Terra.
 - L'area non ha suoni, come il resto del gioco.
 
 ## Definition of Done
@@ -92,8 +97,9 @@ Nell'editor, da `Boot.unity`:
 - [ ] Il manichino mobile si sposta e quelli spinti tornano al loro posto
 - [ ] Non si esce dall'area
 - [ ] Dal menu ESC si passa da Terra a Fuoco e viceversa restando sul posto
-- [ ] La Fatica si imposta a mano, a 100 parte il Burnout e **Azzera Fatica** lo ferma
-- [ ] **Carica Q** permette di usare subito l'Ultimate
+- [ ] **Avvia Burnout** lo fa partire e **Azzera Fatica** lo ferma
+- [ ] **Senza Fatica**, **Q sempre pronta** e **Combo valida al 1° colpo** si accendono, si spengono e restano cambiando personaggio
+- [ ] Il manichino in fondo a destra spara ogni secondo verso l'albero
 - [ ] Combo Check segue 1°, 2° e 3° colpo, l'E-cancel e il finale MD a vuoto
 - [ ] **Esci alla Home** torna al menu, e da lì una partita normale parte come prima
 

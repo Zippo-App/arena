@@ -10,6 +10,8 @@
 | `Assets/_Arena/Data` | Gli asset con i valori di gioco |
 | `Assets/_Arena/Art`, `Audio`, `Prefabs`, `Scenes`, `UI` | Contenuti |
 | `Assets/_Arena/Tests` | Test automatici |
+| `Assets/StreamingAssets/Previews` | Video del Roster, copiati nella build come file separati |
+| `Launcher` | Programma che aggiorna e apre il gioco. Fuori da Unity: lo compila **Arena > Crea build Windows** |
 | `ArtSource` | Sorgenti Meshy e Blender, fuori da `Assets` così Unity non li importa |
 | `Tools` | Script Blender e registro Meshy |
 
@@ -20,7 +22,6 @@ Ogni modulo è un assembly separato, quindi una dipendenza vietata non compila.
 ```
 Arena.Core  <-  Arena.Online                                       <-  Arena.App
 Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena.App
-                            <-  Arena.Updates                      <-  Arena.App
                             <-  Arena.Combat  <-  Arena.Gameplay       <-  Arena.App
                             <-  Arena.Visuals, Arena.Audio         <-  Arena.App
                             <-  Arena.Editor
@@ -29,14 +30,13 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | Modulo | Compito |
 |---|---|
 | `Arena.UI` | Schermate UI Toolkit. Layout in `Assets/_Arena/UI/*.uxml`, stile in `Arena.uss` |
-| `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento |
-| `Arena.Online` | Connessione tramite Unity Relay. È l'unico modulo che usa i pacchetti di rete di Unity |
+| `Arena.Lobby` | Regole della stanza, blind pick, barriera di caricamento, amici e inviti |
+| `Arena.Online` | Connessione tramite Unity Relay e lista di Unity Friends. È l'unico modulo che usa i pacchetti di rete di Unity |
 | `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
 | `Arena.Combat` | Regole di un combattente: Fatica, combo, Burnout, tempi delle mosse. Senza fisica |
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
-| `Arena.Visuals` | Luci, cielo, foschia, polvere, qualità grafica e ritmo dei fotogrammi |
+| `Arena.Visuals` | Luci, cielo, foschia, polvere, qualità grafica, ritmo dei fotogrammi e statistiche del PC |
 | `Arena.Audio` | Musica ed effetti sonori |
-| `Arena.Updates` | Aggiorna il gioco all'avvio, prima della Home. Solo nella build Windows |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
 
 - I moduli dipendono solo da `Core` e `Data`. L'unica eccezione è `Gameplay`, che usa le regole di `Combat`.
@@ -51,6 +51,7 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. Dentro, `HostSession` applica le regole e `GuestSession` invia le richieste a chi ospita.
 
 - **Trasporto:** lobby e match usano `INetworkLink` e `IRoomConnector`, senza conoscere Unity Relay. Per cambiare servizio si scrive un altro `IRoomConnector` e si cambia una riga in `GameApp`. I test usano una rete simulata in memoria.
+- **Amici:** `FriendsService` tiene lista e inviti e parla con il servizio solo tramite `IFriendsBackend`, implementato da `UnityFriends`. Un invito contiene il codice stanza, quindi si entra dalla stessa strada di chi lo scrive.
 - **Chi decide:** nel match chi ospita (`HostMatch`) stabilisce colpi, danni, Fatica e combo. Un ospite (`GuestMatch`) muove subito il proprio personaggio e chi ospita ne controlla la velocità con `MovementBudget`.
 - **Ritardo:** gli altri personaggi si vedono con un piccolo ritardo costante, gestito da `PoseBuffer`, così il movimento resta fluido.
 - **Versioni:** entra solo chi ha la stessa `RoomProtocol.Version` e la stessa `dataVersion` di `CAT_Game`. La prima va aumentata quando cambiano i messaggi, la seconda quando cambiano i dati.
@@ -97,7 +98,8 @@ Gli eventi di `ShowEvents.cs` dicono dove appare un effetto, un impatto o un pas
 ### Addestramento
 
 - `TrainingSession` apre l'area senza passare dalla lobby e avvia `TrainingMatch`, che eredita da `HostMatch`: colpi, danni e combo sono quelli di una partita.
-- Cambia solo ciò che serve: i manichini usano `DummyController`, si rialzano e nessuno vince.
+- Cambia solo ciò che serve: i manichini usano `DummyController`, si rialzano e nessuno vince. Il giocatore non può essere eliminato.
+- `TrainingAid` elenca le regole che il menu può sospendere. `TrainingMatch` le ricorda e le applica di nuovo quando cambia il personaggio.
 - Il menu conosce solo `ITrainingControls`, che riceve con `MatchStarted`. Nelle partite normali è nullo e i controlli di prova non compaiono, quindi online non si possono usare.
 - `ComboCheck` ascolta gli eventi del combattente e non ripete le regole.
 

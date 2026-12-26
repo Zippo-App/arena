@@ -1,7 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement class="roster">
         <ui:VisualElement name="portrait" class="roster-picture" />
-        <ui:ScrollView name="moves" class="roster-moves" horizontal-scroller-visibility="Hidden" />
+        <ui:VisualElement class="roster-column">
+            <ui:ScrollView name="moves" class="roster-moves" horizontal-scroller-visibility="Hidden" />
+            <ui:Button name="try-button" text="Prova in Addestramento" class="secondary-button roster-try" />
+        </ui:VisualElement>
         <ui:VisualElement class="roster-preview">
             <ui:VisualElement class="video-frame">
                 <ui:VisualElement name="video" class="video">
@@ -9,7 +12,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="move-title" class="move-title" />
-            <ui:Label name="move-details" class="move-details" />
             <ui:Label name="move-description" class="move-description" />
         </ui:VisualElement>
     </ui:VisualElement>

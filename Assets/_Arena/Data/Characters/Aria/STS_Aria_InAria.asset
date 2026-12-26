@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: aria.in_aria
   displayName: Corrente
-  dataVersion: 1
-  description: "Chi \xE8 sollevato o in volo \xE8 In Aria, e lo \xE8 anche Aria. Un nemico sollevato da un'abilit\xE0 scende a terra pi\xF9 lento del 40%."
+  dataVersion: 2
+  description: "Chi \xE8 sollevato o in volo \xE8 In Aria finch\xE9 non tocca terra, e lo \xE8 anche Aria. Un nemico sollevato da un'abilit\xE0 scende pi\xF9 lento del 40%. Su chi \xE8 In Aria, Turbolenza fa 115 danni invece di 80."
   durationSeconds: 0.15
   maxStacks: 1
   groundSeconds: 0
@@ -27,3 +27,4 @@ MonoBehaviour:
   fallSlowPercent: 40
   icon: {fileID: 0}
   vfxPrefab: {fileID: 100, guid: e2bbc01b0484eb99ff4370c782f19db4, type: 3}
+  previewFile: VID_Aria_InAria.mp4

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.legame_idrico
   displayName: Legame Idrico
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Un getto che, se colpisce, ti lega al nemico con un raggio d'acqua per 1,5 secondi: 35 danni ogni mezzo secondo."
+  description: "35 danni ogni 0,5 s, 105 in totale. Un getto fino a 24 m che, se colpisce, ti lega al nemico con un raggio d'acqua per 1,5 s."
   windupSeconds: 0.15
   recoverySeconds: 0.35
   delivery: 2
@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: a2f8e3e3c255527fb1cfe2d47cb427c8, type: 3}
-  preview: {fileID: 32900000, guid: faa3913cb4f9e2afa1c891d56428067a, type: 3}
+  previewFile: VID_Acqua_LegameIdrico.mp4

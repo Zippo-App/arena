@@ -8,6 +8,7 @@
         "Unity.Networking.Transport",
         "Unity.Services.Authentication",
         "Unity.Services.Core",
+        "Unity.Services.Friends",
         "Unity.Services.Multiplayer"
     ],
     "autoReferenced": false

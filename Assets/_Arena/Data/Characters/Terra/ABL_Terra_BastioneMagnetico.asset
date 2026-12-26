@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.bastione_magnetico
   displayName: Bastione Magnetico
-  dataVersion: 3
+  dataVersion: 4
   input: 4
-  description: "Alza davanti a s\xE9 un muro largo 5 metri, che resta come riparo per 4 secondi. Con MD si pu\xF2 scagliare."
+  description: "Nessun danno. Alza 2,5 m davanti a te un muro largo 5 m e alto 2,6 m, che ripara per 4 s. Con MD lo scagli: 110 danni e spinta di 4 m."
   windupSeconds: 0.1
   recoverySeconds: 0.3
   delivery: 3
@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 100, guid: f6416b20bb8307595f5267e780981cdb, type: 3}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 219f518e29ef273d9503a10c6514aef0, type: 3}
-  preview: {fileID: 32900000, guid: 9be53e15f8f5c03d9d6764f882362041, type: 3}
+  previewFile: VID_Terra_BastioneMagnetico.mp4

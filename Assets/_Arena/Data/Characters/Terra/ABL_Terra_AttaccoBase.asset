@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: terra.attacco_base
   displayName: Attacco Base
-  dataVersion: 2
+  dataVersion: 3
   input: 1
-  description: "Scaglia una pietra. Tre a segno di fila aprono la chiusura con E."
+  description: "35 danni. Scaglia una pietra fino a 28 m. Tre a segno di fila aprono la chiusura con E."
   windupSeconds: 0.12
   recoverySeconds: 0.33
   delivery: 2
@@ -47,4 +47,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: dbce060849f2454cc144955721292ead, type: 3}
-  preview: {fileID: 32900000, guid: 1ebcc2d30df572a72a4780b9f15312e4, type: 3}
+  previewFile: VID_Terra_AttaccoBase.mp4

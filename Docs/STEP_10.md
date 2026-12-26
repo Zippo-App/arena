@@ -40,7 +40,7 @@ Versione 0.9.2, su `main`.
 ## Cose da sapere
 
 - Host e ospiti devono usare entrambi questa versione: il protocollo della stanza è il 5 e il gioco rifiuta le versioni diverse.
-- Se cambi l'aspetto o i tempi di un'abilità, il suo video in `Art/Previews` va rifatto. Basta sostituire il file con lo stesso nome.
+- Se cambi l'aspetto o i tempi di un'abilità, il suo video in `Assets/StreamingAssets/Previews` va rifatto. Basta sostituire il file con lo stesso nome.
 
 ## Dove si trova
 

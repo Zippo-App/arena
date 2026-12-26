@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.StatusEffectData
   id: acqua.bagnato
   displayName: Bagnato
-  dataVersion: 1
-  description: "Fino a 3 accumuli per 6 secondi. Da soli non fanno danno: Cascata li consuma tutti e infligge 35 danni in pi\xF9 per ognuno."
+  dataVersion: 2
+  description: "Dura 6 s e si accumula fino a 3 volte. Da solo non fa danno: Cascata consuma tutti i Bagnato e aggiunge 35 danni per ognuno, fino a 105."
   durationSeconds: 6
   maxStacks: 3
   groundSeconds: 0
@@ -28,3 +28,4 @@ MonoBehaviour:
   fallSlowPercent: 0
   icon: {fileID: 0}
   vfxPrefab: {fileID: 100, guid: 753f5013760525e5bf87db119aef7ada, type: 3}
+  previewFile: VID_Acqua_Bagnato.mp4

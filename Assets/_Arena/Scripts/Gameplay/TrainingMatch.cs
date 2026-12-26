@@ -14,10 +14,10 @@ namespace Arena.Gameplay
     {
         /// <summary>When the last hit was taken.</summary>
         private readonly Dictionary<string, float> _lastHits = new Dictionary<string, float>();
+        private readonly HashSet<TrainingAid> _aids = new HashSet<TrainingAid>();
 
         protected override ITrainingControls Training => this;
         private FighterBody Local => Bodies.First(body => body.Fighter.IsLocal);
-        private IEnumerable<FighterBody> Dummies => Bodies.Where(body => !body.Fighter.IsLocal);
 
         public void SelectCharacter(string characterId)
         {
@@ -30,25 +30,33 @@ namespace Arena.Gameplay
             var player = new MatchPlayer(
                 current.Fighter.PlayerId, current.Fighter.DisplayName, characterId, current.Fighter.Team, 0, 0f, 0f);
             FighterBody body = ReplaceLocal(current, new SpawnedPlayer(player, PlayerControl.Local, model));
+            foreach (TrainingAid aid in _aids) FighterOf(body).Set(aid, true);
             Setup.Events.Publish(new LocalFighterChanged(body.Fighter));
         }
 
-        public void SetFatigue(float value) => FighterOf(Local).SetFatigue(value);
+        public void StartBurnout() => FighterOf(Local).SetFatigue(Setup.Catalog.Fatigue.MaxFatigue);
 
-        public void StartBurnout() => SetFatigue(Setup.Catalog.Fatigue.MaxFatigue);
+        public void ResetFatigue() => FighterOf(Local).SetFatigue(0f);
 
-        public void EndBurnout() => SetFatigue(0f);
+        public bool IsOn(TrainingAid aid) => _aids.Contains(aid);
 
-        public void FillUltimate() => FighterOf(Local).FillUltimate();
-
-        public void RestoreDummies()
+        public void Set(TrainingAid aid, bool on)
         {
-            foreach (FighterBody dummy in Dummies) Restore(dummy);
+            if (on) _aids.Add(aid);
+            else _aids.Remove(aid);
+            FighterOf(Local).Set(aid, on);
         }
 
         /// <summary>The players are the local one and then the dummies, in the order of the data.</summary>
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player) =>
-            new DummyController(body.Transform, Setup.Catalog.Training.Dummies[IndexOf(body) - 1]);
+            new DummyController(body, Setup.Catalog.Training.Dummies[IndexOf(body) - 1]);
+
+        /// <summary>A dummy shoots, and a player who is eliminated could not go on.</summary>
+        protected override void OnAdded(FighterBody body)
+        {
+            base.OnAdded(body);
+            if (body.Fighter.IsLocal) FighterOf(body).Survive();
+        }
 
         protected override void OnBegin()
         {
@@ -56,24 +64,26 @@ namespace Arena.Gameplay
             Listen(Setup.Events.Subscribe<HitLanded>(hit => _lastHits[hit.TargetId] = Clock));
         }
 
-        /// <summary>There is no winner here.</summary>
+        /// <summary>There is no winner here. Who is left alone for a while is whole again, also the player.</summary>
         protected override void OnFrameEnd()
         {
+            TickAir();
             TrainingData rules = Setup.Catalog.Training;
-            foreach (FighterBody dummy in Dummies)
+            foreach (FighterBody body in Bodies)
             {
-                if (!_lastHits.TryGetValue(dummy.Fighter.PlayerId, out float lastHit)) continue;
-                float wait = dummy.Fighter.IsAlive ? rules.RecoverySeconds : rules.RespawnSeconds;
-                if (Clock - lastHit >= wait) Restore(dummy);
+                if (!_lastHits.TryGetValue(body.Fighter.PlayerId, out float lastHit)) continue;
+                float wait = body.Fighter.IsAlive ? rules.RecoverySeconds : rules.RespawnSeconds;
+                if (Clock - lastHit >= wait) Restore(body);
             }
         }
 
-        private void Restore(FighterBody dummy)
+        private void Restore(FighterBody body)
         {
-            _lastHits.Remove(dummy.Fighter.PlayerId);
-            bool wasAlive = dummy.Fighter.IsAlive;
-            FighterOf(dummy).Restore();
-            if (!wasAlive) dummy.Return(((DummyController)dummy.Controller).Home);
+            _lastHits.Remove(body.Fighter.PlayerId);
+            bool wasAlive = body.Fighter.IsAlive;
+            FighterOf(body).Restore();
+            // Only the dummies can be eliminated.
+            if (!wasAlive) body.Return(((DummyController)body.Controller).Home);
         }
     }
 }

@@ -107,7 +107,8 @@ namespace Arena.UI
 
         public MatchScreen(
             VisualTreeAsset layout, VisualElement parent, GameCatalog catalog,
-            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Camera camera, Action openSettings)
+            ILobbyService lobby, ITrainingService training, ISettingsService settings, IEventBus events, Camera camera, Action openSettings,
+            Action<string> openRoster)
             : base(layout, parent)
         {
             _catalog = catalog;
@@ -136,7 +137,7 @@ namespace Arena.UI
             _result = Get<VisualElement>("result");
             _resultTitle = Get<Label>("result-title");
             Get<VisualElement>("aim").Add(_crosshair);
-            _training = new TrainingPanel(Root, catalog);
+            _training = new TrainingPanel(Root, catalog, openRoster);
 
             Get<Button>("resume-button").clicked += () => SetMenuOpen(false);
             Get<Button>("settings-button").clicked += openSettings;
@@ -152,6 +153,13 @@ namespace Arena.UI
         }
 
         public ComboCheck ComboCheck => _training.ComboCheck;
+
+        /// <summary>Only in the training area: closes the menu and goes on with this character.</summary>
+        public void TryCharacter(string characterId)
+        {
+            _training.SelectCharacter(characterId);
+            SetMenuOpen(false);
+        }
 
         /// <summary>The training controls are null in normal matches.</summary>
         public void Begin(IReadOnlyList<IFighterView> fighters, IFighterPlaces places, ITrainingControls training)

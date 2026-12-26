@@ -61,7 +61,7 @@ namespace Arena.Gameplay
 
         public static void WriteState(PacketWriter writer, IFighterView fighter, GameCatalog catalog)
         {
-            writer.Float(fighter.Health).Float(fighter.Fatigue).Float(fighter.UltimatePercent).Bool(fighter.IsInBurnout);
+            writer.Float(fighter.Health).Float(fighter.Fatigue).Float(fighter.DodgeSurchargeLeft).Float(fighter.UltimatePercent).Bool(fighter.IsInBurnout);
             writer.Byte(fighter.ComboHits.Count);
             foreach (CombatInput hit in fighter.ComboHits) writer.Byte((int)hit);
             writer.Byte(IndexOf(fighter.CancellableComboId, catalog.Combos));
@@ -75,6 +75,7 @@ namespace Arena.Gameplay
         {
             float health = reader.Float();
             float fatigue = reader.Float();
+            float dodgeSurcharge = reader.Float();
             float ultimate = reader.Float();
             bool burnout = reader.Bool();
             var hits = new CombatInput[reader.Byte()];
@@ -85,7 +86,7 @@ namespace Arena.Gameplay
             var statuses = new StatusStacks[reader.Byte()];
             for (int index = 0; index < statuses.Length; index++)
                 statuses[index] = new StatusStacks(ItemAt(catalog.Statuses, reader.Byte()).Id, reader.Byte());
-            return new FighterState(health, fatigue, ultimate, burnout, hits, comboId, statuses);
+            return new FighterState(health, fatigue, dodgeSurcharge, ultimate, burnout, hits, comboId, statuses);
         }
 
         public static T ItemAt<T>(IReadOnlyList<T> items, int index) =>

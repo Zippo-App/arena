@@ -24,10 +24,12 @@ namespace Arena.Visuals
         private readonly UniversalRenderPipelineAsset _pipeline;
         private readonly Action _restorePipeline;
         private readonly SlownessMeter _slowness = new SlownessMeter();
+        private readonly VSyncCheck _vSync = new VSyncCheck();
         private int _index;
         private int _screenLines;
         private bool _wasInMatch;
         private FramePacing _pacing;
+        private bool _waitsForMonitor = true;
 
         public QualitySettingsApplier(QualityData data, ISettingsService settings, IEventBus events, Action<GraphicsLevel> onChanged)
         {
@@ -51,6 +53,7 @@ namespace Arena.Visuals
 
         public void Tick(float deltaSeconds, bool isInMatch)
         {
+            CheckVSync(deltaSeconds);
             Pace(isInMatch, false);
             if (Screen.height != _screenLines) ApplyScale();
 
@@ -122,12 +125,21 @@ namespace Arena.Visuals
             if (_pipeline != null) _pipeline.renderScale = Level.RenderScale(_screenLines);
         }
 
+        private void CheckVSync(float deltaSeconds)
+        {
+            float refreshRate = RefreshRate();
+            if (_pacing.VSyncs == 0 || refreshRate < 1f || !_vSync.IsIgnored(deltaSeconds, refreshRate / _pacing.VSyncs)) return;
+            _waitsForMonitor = false;
+            Debug.Log("[Arena] Il monitor non limita i fotogrammi: il limite lo tiene il gioco.");
+        }
+
         private void Pace(bool isInMatch, bool isFirst)
         {
             FramePacing pacing = FramePacing.For(
-                _settings.GetOption(SettingIds.FrameLimit), RefreshRate(), Application.isFocused, isInMatch);
+                _settings.GetOption(SettingIds.FrameLimit), RefreshRate(), Application.isFocused, isInMatch, _waitsForMonitor);
             if (!isFirst && pacing.Equals(_pacing)) return;
             _pacing = pacing;
+            _vSync.Restart();
             QualitySettings.vSyncCount = pacing.VSyncs;
             Application.targetFrameRate = pacing.TargetFps;
             OnDemandRendering.renderFrameInterval = pacing.FramesPerDrawing;

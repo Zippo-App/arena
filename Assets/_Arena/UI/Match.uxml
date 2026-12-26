@@ -34,31 +34,29 @@
         <ui:VisualElement name="combo-check-history" class="combo-check-history" />
     </ui:VisualElement>
     <ui:VisualElement name="menu" class="overlay">
-        <ui:VisualElement name="training-tools" class="dialog training-tools">
-            <ui:Label text="Prove" class="section-title" />
-            <ui:Label text="Personaggio" class="training-label" />
-            <ui:VisualElement name="training-characters" class="training-row" />
-            <ui:VisualElement class="training-heading">
-                <ui:Label text="Fatica" class="training-label" />
-                <ui:Label name="training-fatigue-value" class="training-value" />
-            </ui:VisualElement>
-            <ui:Slider name="training-fatigue" class="setting-slider training-slider" />
-            <ui:VisualElement class="training-row">
-                <ui:Button name="burnout-button" text="Avvia Burnout" class="secondary-button training-button" />
-                <ui:Button name="burnout-reset-button" text="Azzera Fatica" class="secondary-button training-button" />
-            </ui:VisualElement>
-            <ui:Label text="Ultimate e manichini" class="training-label" />
-            <ui:VisualElement class="training-row">
-                <ui:Button name="ultimate-button" text="Carica Q" class="secondary-button training-button" />
-                <ui:Button name="dummies-button" text="Ripara manichini" class="secondary-button training-button" />
-            </ui:VisualElement>
-            <ui:VisualElement class="training-row">
-                <ui:Button name="combo-check-button" class="secondary-button training-button" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement class="dialog">
+        <ui:VisualElement name="menu-window" class="dialog">
             <ui:Label name="menu-title" class="section-title" />
             <ui:Button name="resume-button" text="Riprendi" class="menu-button" />
+            <ui:VisualElement name="training-tools">
+                <ui:VisualElement class="training-row">
+                    <ui:Button name="training-roster-button" text="Roster" class="secondary-button training-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="training-characters" class="training-row" />
+                <ui:VisualElement class="training-row">
+                    <ui:Button name="burnout-button" text="Avvia Burnout" class="secondary-button training-button" />
+                    <ui:Button name="fatigue-reset-button" text="Azzera Fatica" class="secondary-button training-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="training-row">
+                    <ui:Button name="fatigue-cost-button" class="secondary-button training-button" />
+                    <ui:Button name="ultimate-button" class="secondary-button training-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="training-row">
+                    <ui:Button name="instant-combo-button" class="secondary-button training-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="training-row">
+                    <ui:Button name="combo-check-button" class="secondary-button training-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Button name="settings-button" text="Impostazioni" class="menu-button" />
             <ui:Button name="lobby-button" class="menu-button" />
             <ui:Button name="quit-button" text="Esci alla Home" class="menu-button" />

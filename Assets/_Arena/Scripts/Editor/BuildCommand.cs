@@ -12,14 +12,23 @@ using Debug = UnityEngine.Debug;
 namespace Arena.EditorTools
 {
     /// <summary>
-    /// Creates the Windows game and a zip ready for a GitHub release. From the command line:
+    /// Creates the Windows game, the launcher that updates and opens it, and a zip ready for a GitHub release. From the command line:
     /// Unity -batchmode -quit -projectPath . -executeMethod Arena.EditorTools.BuildCommand.BuildFromCommandLine
     /// </summary>
     public static class BuildCommand
     {
         private const string BuildsFolder = "Builds";
-        private const string GameFolder = BuildsFolder + "/Windows";
+        private const string ReleaseFolder = BuildsFolder + "/Windows";
+        /// <summary>The launcher looks for the game and its version here: see Launcher/Updater.cs.</summary>
+        private const string GameFolder = ReleaseFolder + "/Gioco";
         private const string GameFile = "Arena2.0.exe";
+        private const string VersionFile = GameFolder + "/versione.txt";
+        private const string LauncherSources = "Launcher";
+        private const string LauncherFile = ReleaseFolder + "/Arena2.0.exe";
+        /// <summary>The game up to version 0.9.4 updates itself only to a zip with this folder next to the .exe.</summary>
+        private const string FormerDataFolder = ReleaseFolder + "/Arena2.0_Data";
+        /// <summary>The C# compiler that every Windows has.</summary>
+        private const string CompilerPath = @"Microsoft.NET\Framework64\v4.0.30319\csc.exe";
         /// <summary>Unity gives this name to the folders with debug data, which are not part of the game.</summary>
         private const string DebugFolderMark = "DoNotShip";
 
@@ -49,7 +58,7 @@ namespace Arena.EditorTools
             if (!data.IsValid) return null;
 
             // Files of an older build would end up in the zip.
-            if (Directory.Exists(GameFolder)) Directory.Delete(GameFolder, true);
+            if (Directory.Exists(ReleaseFolder)) Directory.Delete(ReleaseFolder, true);
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
@@ -64,15 +73,58 @@ namespace Arena.EditorTools
                 return null;
             }
 
+            File.WriteAllText(VersionFile, PlayerSettings.bundleVersion);
+            Directory.CreateDirectory(FormerDataFolder);
+            File.WriteAllText(FormerDataFolder + "/LEGGIMI.txt", "Il gioco è nella cartella Gioco. Si apre con Arena2.0.exe.");
+            if (!TryCompileLauncher()) return null;
+
             string minutes = $"{report.summary.totalTime.TotalMinutes:0.0} minuti";
             string zip = $"{BuildsFolder}/Arena2.0-v{PlayerSettings.bundleVersion}-Windows.zip";
-            if (!TryCompress(GameFolder, zip))
+            if (!TryCompress(ReleaseFolder, zip))
             {
-                Debug.LogWarning($"[Arena] Build pronta in {minutes}, ma senza zip: comprimi a mano la cartella {GameFolder}.");
-                return $"{GameFolder}/{GameFile}";
+                Debug.LogWarning($"[Arena] Build pronta in {minutes}, ma senza zip: comprimi a mano la cartella {ReleaseFolder}.");
+                return LauncherFile;
             }
             Debug.Log($"[Arena] Build pronta in {minutes}: {zip}, {new FileInfo(zip).Length / 1048576} MB.");
             return zip;
+        }
+
+        /// <summary>The launcher is a separate program, so it can replace the files of the game before opening it.</summary>
+        private static bool TryCompileLauncher()
+        {
+            string compiler = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), CompilerPath);
+            if (!File.Exists(compiler))
+            {
+                Debug.LogError($"[Arena] Launcher non creato: manca {compiler}.");
+                return false;
+            }
+
+            string sources = string.Join(" ", Directory.GetFiles(LauncherSources, "*.cs").Select(path => $"\"{Path.GetFullPath(path)}\""));
+            var start = new ProcessStartInfo(
+                compiler,
+                "/nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 /langversion:5 " +
+                "/reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll " +
+                $"\"/win32manifest:{Path.GetFullPath(LauncherSources + "/launcher.manifest")}\" \"/out:{Path.GetFullPath(LauncherFile)}\" {sources}")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true
+            };
+            try
+            {
+                using (Process process = Process.Start(start))
+                {
+                    string output = process.StandardOutput.ReadToEnd();
+                    process.WaitForExit();
+                    if (process.ExitCode == 0) return true;
+                    Debug.LogError($"[Arena] Launcher non creato: {output}");
+                }
+            }
+            catch (Win32Exception exception)
+            {
+                Debug.LogError($"[Arena] Launcher non creato: {exception.Message}");
+            }
+            return false;
         }
 
         /// <summary>
@@ -88,12 +140,10 @@ namespace Arena.EditorTools
                 File.Delete(zip);
                 File.Delete(unfinished);
                 // Listed one by one: with "." every path would start with "./", which Windows Explorer can refuse.
-                string names = string.Join(" ", new DirectoryInfo(folder).GetFileSystemInfos()
-                    .Where(item => !item.Name.Contains(DebugFolderMark))
-                    .Select(item => $"\"{item.Name}\""));
+                string names = string.Join(" ", new DirectoryInfo(folder).GetFileSystemInfos().Select(item => $"\"{item.Name}\""));
                 var start = new ProcessStartInfo(
                     Path.Combine(Environment.SystemDirectory, "tar.exe"),
-                    $"-a -c -f \"{Path.GetFullPath(unfinished)}\" -C \"{Path.GetFullPath(folder)}\" {names}")
+                    $"-a -c -f \"{Path.GetFullPath(unfinished)}\" --exclude \"*{DebugFolderMark}*\" -C \"{Path.GetFullPath(folder)}\" {names}")
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true

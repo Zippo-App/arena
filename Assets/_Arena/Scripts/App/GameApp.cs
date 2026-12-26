@@ -11,7 +11,6 @@ using Arena.Lobby;
 using Arena.Online;
 using Arena.Settings;
 using Arena.UI;
-using Arena.Updates;
 using Arena.Visuals;
 using UnityEngine;
 
@@ -42,13 +41,16 @@ namespace Arena.App
         private QualitySettingsApplier _quality;
         private ArenaData _shownArena;
         private UiRoot _ui;
-        private UpdateService _updates;
+        private UnityFriends _friendsBackend;
+        private FriendsService _friends;
+        private PcStatistics _statistics;
         private ArenaSceneLoader _arena;
         private MatchAssets _assets;
         private MatchSpawner _spawner;
         private MatchRunner _match;
         private MenuStage _stage;
         private IDisposable _lobbySubscription;
+        private IDisposable _friendsSubscription;
         private LobbyPhase _phase = LobbyPhase.Gathering;
         private int _loadNumber;
 
@@ -64,32 +66,26 @@ namespace Arena.App
             _sounds = new AudioDirector(catalog.Sounds, _settings, _events);
             _look = new ArenaLook(menuCamera.GetComponent<Camera>());
             _quality = new QualitySettingsApplier(catalog.Quality, _settings, _events, _ => RefreshLook());
-            _lobby = new LobbyService(catalog, _events, new RelayConnector(), new System.Random());
+            var account = new OnlineAccount();
+            _lobby = new LobbyService(catalog, _events, new RelayConnector(account), new System.Random());
             _arena = new ArenaSceneLoader(ShowLook);
             _assets = new MatchAssets(gameplayAssets);
             _spawner = new MatchSpawner(catalog, gameplayAssets, _assets);
             _stage = new MenuStage(catalog, gameplayAssets, menuCamera.Stage);
             var training = new TrainingSession(
-                catalog.Training, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
-            _updates = CreateUpdates();
-            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _updates, _events, menuCamera.GetComponent<Camera>(), Quit);
+                catalog, _arena, _assets, _spawner, _events, StartCoroutine, BeginTraining, EndTraining);
+            _friendsBackend = new UnityFriends(account);
+            _friends = new FriendsService(_lobby, _friendsBackend, _events);
+            _statistics = new PcStatistics(
+                _settings, _events, Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor
+                    ? (ITemperatures)new WindowsTemperatures() : new NoTemperatures());
+            _ui = new UiRoot(uiAssets, catalog, _lobby, training, _settings, _friends, _events, menuCamera.GetComponent<Camera>(), Quit);
             _lobbySubscription = _events.Subscribe<LobbyChanged>(OnLobbyChanged);
+            _friendsSubscription = _events.Subscribe<FriendsChanged>(
+                change => _lobby.PlayerName = PlayerName.ShortOf(change.Snapshot.PlayerName));
         }
 
-        private void Start()
-        {
-            ShowBackdrop();
-            if (_updates != null) StartCoroutine(_updates.Run());
-        }
-
-        /// <summary>Only the finished Windows game replaces itself: in the editor there is nothing to update.</summary>
-        private UpdateService CreateUpdates()
-        {
-            if (!catalog.Updates.IsEnabled || Application.platform != RuntimePlatform.WindowsPlayer) return null;
-            return new UpdateService(
-                catalog.Updates, Application.version, Environment.GetCommandLineArgs(),
-                new WebReleaseSource(catalog.Updates), new WindowsUpdateInstaller(Application.dataPath), _events, Quit);
-        }
+        private void Start() => ShowBackdrop();
 
         /// <summary>The menus are drawn over an arena.</summary>
         private void ShowBackdrop()
@@ -115,14 +111,19 @@ namespace Arena.App
         private void Update()
         {
             _lobby.Tick(Time.unscaledDeltaTime);
+            _friends.Tick(Time.unscaledDeltaTime);
             _ui.Tick();
             _sounds.Tick(Time.unscaledDeltaTime);
             _quality.Tick(Time.unscaledDeltaTime, _match != null);
+            _statistics.Tick(Time.unscaledDeltaTime, _match != null);
         }
 
         private void OnDestroy()
         {
             _lobbySubscription?.Dispose();
+            _friendsSubscription?.Dispose();
+            _friends?.Dispose();
+            _friendsBackend?.Dispose();
             _ui?.Dispose();
             _lobby?.Dispose();
             _display?.Dispose();

@@ -202,8 +202,56 @@ namespace Arena.Tests
         public void TrainingCharge_MakesTheUltimateReady()
         {
             Fighter fighter = Create();
-            fighter.FillUltimate();
+            fighter.Set(TrainingAid.UltimateReady, true);
             Assert.IsTrue(fighter.TryUse(CombatInput.Ultimate));
+            Assert.AreEqual(100f, fighter.UltimatePercent);
+
+            fighter.Set(TrainingAid.UltimateReady, false);
+            Run(fighter, 3f);
+            fighter.TryUse(CombatInput.Ultimate);
+            Assert.Less(fighter.UltimatePercent, 100f);
+        }
+
+        [Test]
+        public void TrainingWithoutFatigue_NothingCosts()
+        {
+            Fighter fighter = Create();
+            fighter.Set(TrainingAid.FreeMoves, true);
+            foreach (CombatInput input in new[] { CombatInput.Dodge, CombatInput.Dodge, CombatInput.Heavy, CombatInput.Signature, CombatInput.Utility })
+            {
+                Assert.IsTrue(fighter.TryUse(input));
+                Run(fighter, 2f);
+            }
+            Assert.AreEqual(0f, fighter.Fatigue);
+            Assert.AreEqual(0f, fighter.DodgeSurchargeLeft);
+        }
+
+        [Test]
+        public void TrainingCombo_OneHitOpensEachVariantOfE()
+        {
+            Fighter fighter = Create();
+            fighter.Set(TrainingAid.InstantCombo, true);
+
+            Attack(fighter, CombatInput.Light, true);
+            Assert.AreEqual("combo.ms_ms_ms", fighter.CancellableComboId);
+            Attack(fighter, CombatInput.Heavy, true);
+            Assert.AreEqual("combo.md_md_ms", fighter.CancellableComboId);
+            Attack(fighter, CombatInput.Light, true);
+            Assert.AreEqual("combo.md_ms_ms", fighter.CancellableComboId);
+
+            Assert.IsTrue(fighter.TryUse(CombatInput.Signature));
+            Assert.IsNull(fighter.CancellableComboId);
+        }
+
+        [Test]
+        public void TrainingPlayer_IsNeverEliminated()
+        {
+            Fighter fighter = Create();
+            fighter.Survive();
+            fighter.TakeDamage(fighter.MaxHealth * 2f);
+            Assert.IsTrue(fighter.IsAlive);
+            fighter.Restore();
+            Assert.AreEqual(fighter.MaxHealth, fighter.Health);
         }
 
         [Test]

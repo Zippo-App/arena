@@ -143,6 +143,15 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void InstantCombo_IsValidAtTheFirstHit()
+        {
+            _fighter.Set(TrainingAid.InstantCombo, true);
+            Attack(CombatInput.Light, true);
+            Assert.AreEqual(ComboOutcome.Valid, _check.Latest.Outcome);
+            Assert.AreEqual(CancelOutcome.Available, _check.Latest.Cancel);
+        }
+
+        [Test]
         public void OnlyTheLatestAttemptsAreKept()
         {
             for (int combo = 0; combo < 5; combo++) LandLightCombo();

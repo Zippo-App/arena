@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.AbilityData
   id: acqua.cascata
   displayName: Cascata
-  dataVersion: 1
+  dataVersion: 2
   input: 3
-  description: "Una colonna d'acqua cade dove miri e consuma tutti i Bagnato del bersaglio: 70 danni, pi\xF9 35 per ognuno. Alla fine applica 1 Bagnato."
+  description: "70 danni, pi\xF9 35 per ogni Bagnato che consuma: 175 con 3. Dopo 0,5 s una colonna d'acqua cade dove miri, fino a 24 m, in un raggio di 2,5 m. Alla fine applica 1 Bagnato."
   windupSeconds: 0.2
   recoverySeconds: 0.4
   delivery: 3
@@ -82,4 +82,4 @@ MonoBehaviour:
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 893b86218a37e9eb765829c8790342b2, type: 3}
-  preview: {fileID: 32900000, guid: 849c8f4987d96162511a034b3e7e986c, type: 3}
+  previewFile: VID_Acqua_Cascata.mp4
