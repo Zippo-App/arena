@@ -69,6 +69,7 @@ MonoBehaviour:
   chargePrefab: {fileID: 0}
   effectPrefab: {fileID: 100, guid: 4b5d7beacbd5f76df7792ff2495a15cd, type: 3}
   impactPrefab: {fileID: 100, guid: 3a1ae222d20c0e7385579e4f2a02a99e, type: 3}
+  slamPrefab: {fileID: 100, guid: f76f8516fadd16c38591fd89ba1b0a52, type: 3}
   lingeringPrefab: {fileID: 0}
   preloadPrefabs: []
   icon: {fileID: 21300000, guid: 3b2de6a7914fbdea0c6a36c238b1a836, type: 3}

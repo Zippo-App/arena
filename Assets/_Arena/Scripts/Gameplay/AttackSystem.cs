@@ -100,6 +100,8 @@ namespace Arena.Gameplay
 
             // Area.
             public bool HasStruck;
+            /// <summary>It has slammed somebody who was in the air.</summary>
+            public bool HasSlammed;
             public float SecondsLeft;
             public float SecondsToTick;
             /// <summary>The last strike, when the area is over.</summary>
@@ -130,6 +132,7 @@ namespace Arena.Gameplay
         private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly GameplayAssets _assets;
         private readonly EffectPool _effects;
+        private readonly HitRuleset _hits;
         private readonly Transform _parent;
         private readonly Func<FighterBody, CharacterData> _characterOf;
         private readonly Action<AttackHit> _onHit;
@@ -146,11 +149,12 @@ namespace Arena.Gameplay
         private readonly RaycastHit[] _castResults = new RaycastHit[32];
 
         public AttackSystem(
-            IReadOnlyList<FighterBody> bodies, GameplayAssets assets, EffectPool effects, Transform parent,
+            IReadOnlyList<FighterBody> bodies, GameplayAssets assets, HitRuleset hits, EffectPool effects, Transform parent,
             Func<FighterBody, CharacterData> characterOf, Action<AttackHit> onHit, Action<GroundContact> onStepped, Action<EffectView> onShown)
         {
             _bodies = bodies;
             _assets = assets;
+            _hits = hits;
             _effects = effects;
             _parent = parent;
             _characterOf = characterOf;
@@ -691,19 +695,41 @@ namespace Arena.Gameplay
         {
             Vector3 direction = attack.Direction;
             direction.y = 0f;
-            Hit(attack, target, attack.Ability.Damage, direction.normalized, false, attack.Ability.Target.StatusStacks);
+            Hit(attack, target, attack.Ability.Damage, direction.normalized, false, attack.Ability.Target.StatusStacks, IsOnHead(attack, target));
         }
 
-        private void Hit(Attack attack, FighterBody target, float damage, Vector3 direction, bool isTick, int statusStacks)
+        /// <summary>
+        /// The height at which the line of the shot enters the body. It is the point under the crosshair,
+        /// so the size of the projectile does not count.
+        /// </summary>
+        private bool IsOnHead(Attack attack, FighterBody target)
+        {
+            Vector3 toTarget = target.Transform.position - attack.Position;
+            var flat = new Vector2(attack.Direction.x, attack.Direction.z);
+            float height = -toTarget.y;
+            if (flat.sqrMagnitude > 0.0001f)
+            {
+                float toAxis = Vector2.Dot(new Vector2(toTarget.x, toTarget.z), flat) / flat.sqrMagnitude;
+                height += attack.Direction.y * Mathf.Max(0f, toAxis - target.BodyRadius / flat.magnitude);
+            }
+            return height >= _hits.HeadHeightMeters;
+        }
+
+        private void Hit(Attack attack, FighterBody target, float damage, Vector3 direction, bool isTick, int statusStacks, bool isHeadShot = false)
         {
             // A status that stays on the ground is not given by the hit itself.
             if (attack.Status != null && attack.Status.IsOnGround) statusStacks = 0;
             HitMotion motion = MotionOf(attack, target, isTick);
             // Only what lifts leaves the status of who flies: not the pull before the explosion, not the slam.
             if (attack.Status != null && attack.Status.MarksAirborne && motion != HitMotion.Push) statusStacks = 0;
-            if (motion == HitMotion.Slam) damage = attack.Ability.Target.AirborneDamage;
+            if (motion == HitMotion.Slam)
+            {
+                damage = attack.Ability.Target.AirborneDamage;
+                attack.HasSlammed = true;
+            }
             _onHit(new AttackHit(
-                attack.Owner, target, attack.Ability, damage, direction, isTick, attack.Status, statusStacks, motion, attack.Position));
+                attack.Owner, target, attack.Ability, damage, direction, isTick, attack.Status, statusStacks, motion, attack.Position,
+                isHeadShot: isHeadShot));
         }
 
         private static HitMotion MotionOf(Attack attack, FighterBody target, bool isTick)
@@ -982,7 +1008,7 @@ namespace Arena.Gameplay
 
         private void ShowImpact(Attack attack, Vector3 scale)
         {
-            GameObject prefab = attack.Ability.ImpactPrefab;
+            GameObject prefab = attack.HasSlammed ? attack.Ability.SlamPrefab : attack.Ability.ImpactPrefab;
             if (prefab == null) return;
             var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds };
             _impacts.Add(impact);

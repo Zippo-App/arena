@@ -1,7 +1,7 @@
 """Makes the model and the textures of Aria on the body shared by every character.
 
-    blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/aria.py -- ArtSource/Blender/CHR_Aria_v001.blend
-    blender -b ArtSource/Blender/CHR_Aria_v001.blend -P Tools/Blender/arena_pipeline.py -- export
+    blender -b ArtSource/Blender/CHR_Fuoco_v001.blend -P Tools/Blender/aria.py -- ArtSource/Blender/CHR_Aria_v002.blend
+    blender -b ArtSource/Blender/CHR_Aria_v002.blend -P Tools/Blender/arena_pipeline.py -- export
 
 Only the body, its skeleton and its weights come from that file. The hat, the mask, the scarf, the turbine and the
 fins are made here. White, grey and ochre. Reserved for other elements: blue (water), yellow

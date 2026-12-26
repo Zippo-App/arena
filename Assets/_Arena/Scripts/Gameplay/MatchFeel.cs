@@ -149,7 +149,7 @@ namespace Arena.Gameplay
             target.Animation?.React(direction.normalized, feel, FlashStrength);
             if (target.Fighter.IsLocal) _camera.Shake(feel.ShakeTaken);
             else if (attacker != null && attacker.Fighter.IsLocal) _camera.Shake(feel.ShakeDealt);
-            _setup.Events.Publish(new HitShown(hit.AttackerId, hit.TargetId, hit.Damage, PointOf(target.Chest), PointOf(from)));
+            _setup.Events.Publish(new HitShown(hit.AttackerId, hit.TargetId, hit.Damage, hit.IsHeadShot, PointOf(target.Chest), PointOf(from)));
         }
 
         private void OnStep(FighterBody body, StepKind kind, float fallSpeed)

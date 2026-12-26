@@ -70,10 +70,12 @@ namespace Arena.UI
                 events.Subscribe<CountdownChanged>(_match.OnCountdown),
                 events.Subscribe<LocalFighterChanged>(_match.OnLocalFighterChanged),
                 events.Subscribe<ComboStarted>(_match.ComboCheck.OnStarted),
+                events.Subscribe<ComboContinued>(_match.ComboCheck.OnContinued),
                 events.Subscribe<ComboCompleted>(_match.ComboCheck.OnCompleted),
                 events.Subscribe<ComboMissed>(_match.ComboCheck.OnMissed),
                 events.Subscribe<SignatureCancelUsed>(_match.ComboCheck.OnCancelled),
                 events.Subscribe<TrainingEnded>(OnTrainingEnded),
+                events.Subscribe<ComboContinued>(_match.OnComboContinued),
                 events.Subscribe<ComboCompleted>(_match.OnComboCompleted),
                 events.Subscribe<ComboMissed>(_match.OnComboMissed),
                 events.Subscribe<FighterEliminated>(_match.OnEliminated),
@@ -180,7 +182,7 @@ namespace Arena.UI
 
         private void OnMatchStarted(MatchStarted started)
         {
-            _match.Begin(started.Fighters, started.Training);
+            _match.Begin(started.Fighters, started.Places, started.Training);
             Show(_match);
         }
 

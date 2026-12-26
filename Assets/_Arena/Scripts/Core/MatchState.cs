@@ -29,14 +29,16 @@ namespace Arena.Core
     /// <summary>Published once per match, after every player has passed the loading barrier.</summary>
     public readonly struct MatchStarted : IGameEvent
     {
-        public MatchStarted(IReadOnlyList<IFighterView> fighters, ITrainingControls training = null)
+        public MatchStarted(IReadOnlyList<IFighterView> fighters, IFighterPlaces places, ITrainingControls training)
         {
+            Places = places;
             Fighters = fighters;
             Training = training;
         }
 
         /// <summary>Live views: their values change during the match.</summary>
         public IReadOnlyList<IFighterView> Fighters { get; }
+        public IFighterPlaces Places { get; }
         /// <summary>Null in normal matches.</summary>
         public ITrainingControls Training { get; }
     }

@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="overhead" class="layer" picking-mode="Ignore" />
     <ui:VisualElement name="numbers" class="layer" picking-mode="Ignore" />
     <ui:VisualElement name="hurt" class="layer hurt" picking-mode="Ignore" />
     <ui:VisualElement name="aim" class="aim" picking-mode="Ignore">
@@ -23,10 +24,6 @@
             <ui:VisualElement name="health-loss" class="hud-fill loss-fill" />
             <ui:VisualElement name="health-fill" class="hud-fill health-fill" />
             <ui:Label name="health-text" class="hud-text" />
-        </ui:VisualElement>
-        <ui:VisualElement class="hud-bar hud-small">
-            <ui:VisualElement name="ultimate-fill" class="hud-fill ultimate-fill" />
-            <ui:Label name="ultimate-text" class="hud-text" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="combo-check" class="combo-check" picking-mode="Ignore">

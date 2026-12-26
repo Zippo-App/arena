@@ -41,6 +41,7 @@ namespace Arena.Combat
             _fatigue = new FatigueMeter(fatigueRules, player.Fatigue);
             _combo = new ComboTracker(comboRules);
             _combo.Started += () => _events.Publish(new ComboStarted(PlayerId));
+            _combo.Continued += () => _events.Publish(new ComboContinued(PlayerId, _fatigue.RecoverFromConsecutiveHit()));
             _combo.Completed += OnComboCompleted;
             _combo.Missed += OnComboMissed;
 
@@ -174,12 +175,13 @@ namespace Arena.Combat
 
         private void CloseCancelWindow() => CancellableComboId = null;
 
-        private void OnComboCompleted(ComboDefinition combo)
+        private void OnComboCompleted(ComboDefinition combo, bool isFirst)
         {
-            _fatigue.RecoverFromCombo();
+            // Later in a streak the last hit has already recovered its part.
+            float recovered = isFirst ? _fatigue.RecoverFromCombo() : 0f;
             CancellableComboId = combo.SignatureCancellable ? combo.Id : null;
             _cancelSecondsLeft = _comboRules.SignatureCancelWindowSeconds;
-            _events.Publish(new ComboCompleted(PlayerId, combo.Id));
+            _events.Publish(new ComboCompleted(PlayerId, combo.Id, recovered));
         }
 
         private void OnComboMissed(bool wasHeavyFinisher)

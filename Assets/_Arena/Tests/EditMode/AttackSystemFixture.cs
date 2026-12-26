@@ -64,9 +64,9 @@ namespace Arena.Tests
             // Far from everything that an open scene can contain.
             Owner = CreateBody("a", 0, Character(ownerId), new Vector3(1000f, 0f, 0f));
             Enemy = CreateBody("b", 1, Character(enemyId), new Vector3(1000f, 0f, meters));
-            var effects = new EffectPool((prefab, parent) => Create("Effect"), null);
+            var effects = new EffectPool((prefab, parent) => Create(prefab.name), null);
             Attacks = new AttackSystem(
-                _bodies, assets, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, Shown.Add);
+                _bodies, assets, _catalog.Hits, effects, Create("Match").transform, Player, Hits.Add, Contacts.Add, Shown.Add);
         }
 
         /// <summary>Somebody else in the match, after <see cref="Place"/>.</summary>

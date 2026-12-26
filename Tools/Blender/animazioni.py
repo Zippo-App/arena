@@ -12,9 +12,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+from mani import calm_wrists, extra_bones  # noqa: E402
 from movimento import (  # noqa: E402
     FPS, Clip, blend, close_loop, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot, read_glb, slide, stride,
     turn_hips, yaw)
+from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 LIBRARY = REPO / "ArtSource/Meshy/ANM_Libreria_v001.npz"
@@ -180,6 +182,8 @@ def all_clips():
     yield "Comune_Dodge", roll()
     yield "Comune_AirForward", in_air("Regular_Jump", 17, 33)
     yield "Comune_AirBack", in_air("Back_Jump", 6, 17)
+    for name, make in (("SitGround", sit_on_ground), ("SitEdge", sit_on_edge), ("Walk", walk)):
+        yield "Comune_" + name, make(source("Block1"))
     for character, style in STYLES.items():
         name, first, last = style["idle"]
         idle = flat(close_loop(source(name).sample(np.arange(first, last + 1))))
@@ -221,9 +225,12 @@ def export(names):
     for name, clip in all_clips():
         if names and name not in names:
             continue
+        clip = calm_wrists(clip)
         _, world = clip.world()
         change = qmul(world, qinv(clip.rest_world()))
-        change = qmul(qmul(np.broadcast_to(to_blender, change.shape), change), qinv(to_blender))
+        turn_axes = lambda q: qmul(qmul(np.broadcast_to(to_blender, q.shape), q), qinv(to_blender))
+        change = turn_axes(change)
+        added = {bone: turn_axes(q) for bone, q in extra_bones(name, clip).items()}
         hips = qrot(to_blender, clip.T[:, 0])
 
         rig.animation_data_clear()
@@ -232,9 +239,9 @@ def export(names):
         scene.frame_start, scene.frame_end = 0, clip.count - 1
         pose_of = {}
         for bone in bones:
-            index = clip.names.index(bone.name)
+            moved = added[bone.name] if bone.name in added else change[:, clip.names.index(bone.name)]
             rest = order(bone.matrix_local.to_quaternion())
-            pose = qmul(change[:, index], np.broadcast_to(rest, change[:, index].shape))
+            pose = qmul(moved, np.broadcast_to(rest, moved.shape))
             if bone.name == "mixamorig:HeadTop_End":
                 parent = pose_of[bone.parent.name]
                 pose = qmul(parent, pose_of["mixamorig:Hips"])

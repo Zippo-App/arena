@@ -67,5 +67,8 @@ MonoBehaviour:
   impactLightSeconds: 0.45
   strideMeters: 1.56
   hardLandingSpeed: 5
+  enemyShader: {fileID: 4800000, guid: 3367a6ddea954a444392db323802f6fe, type: 3}
+  enemyOutlineColor: {r: 0.95, g: 0.13, b: 0.09, a: 1}
+  enemyOutlineWidth: 0.0018
   endTimeScale: 0.3
   endSlowSeconds: 1.4

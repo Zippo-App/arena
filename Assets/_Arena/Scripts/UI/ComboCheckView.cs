@@ -60,10 +60,11 @@ namespace Arena.UI
         private string DescribeResult(ComboAttempt attempt)
         {
             int landed = attempt.Hits.Count;
+            string recovered = attempt.FatigueRecovered > 0f ? $": Fatica -{attempt.FatigueRecovered:0}" : "";
             switch (attempt.Outcome)
             {
                 case ComboOutcome.Valid:
-                    return $"Valida, {landed} su {_hits.Count}: Fatica -{_catalog.Fatigue.ComboCompletionRecovery:0}";
+                    return $"Valida, {landed} su {_hits.Count}{recovered}";
                 case ComboOutcome.Missed when attempt.FatiguePenalty > 0f:
                     return $"Finale a vuoto: Fatica +{attempt.FatiguePenalty:0}";
                 case ComboOutcome.Missed:
@@ -73,7 +74,7 @@ namespace Arena.UI
                 case ComboOutcome.NotACombo:
                     return "Sequenza che non è una combo";
                 default:
-                    return landed == 1 ? "Avviata al 1° colpo" : $"In corso, {landed} su {_hits.Count}";
+                    return (landed == 1 ? "Avviata al 1° colpo" : $"In corso, {landed} su {_hits.Count}") + recovered;
             }
         }
 

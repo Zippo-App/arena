@@ -1,19 +1,28 @@
 using Arena.Data;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Arena.UI
 {
     public static class Portrait
     {
-        /// <summary>The character's picture, or its initial on the element colour while the picture is missing.</summary>
-        public static VisualElement Create(CharacterData character, string className)
+        /// <summary>The whole figure, for the large frames.</summary>
+        public static VisualElement Create(CharacterData character, string className) =>
+            Create(character, character.Portrait, className);
+
+        /// <summary>Only the face, for the small frames.</summary>
+        public static VisualElement CreateCloseUp(CharacterData character, string className) =>
+            Create(character, character.CloseUp, className);
+
+        /// <summary>The picture, or the character's initial on the element colour while the picture is missing.</summary>
+        private static VisualElement Create(CharacterData character, Sprite picture, string className)
         {
             var portrait = new VisualElement();
             portrait.AddToClassList("portrait");
             portrait.AddToClassList(className);
-            if (character.Portrait != null)
+            if (picture != null)
             {
-                portrait.style.backgroundImage = new StyleBackground(character.Portrait);
+                portrait.style.backgroundImage = new StyleBackground(picture);
                 return portrait;
             }
 

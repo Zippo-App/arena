@@ -121,7 +121,7 @@ namespace Arena.Audio
             bool isTaken = hit.TargetId == _local.PlayerId;
             bool isDealt = hit.AttackerId == _local.PlayerId;
             if (isTaken) _cues.Play(_data.HitTaken);
-            else if (isDealt) _cues.Play(_data.HitDealt(hit.Damage));
+            else if (isDealt) _cues.Play(_data.HitDealt(hit.Damage, hit.IsHeadShot));
             if (isTaken || isDealt) _heat = Mathf.Min(1f, _heat + IntensityPerHit);
         }
 

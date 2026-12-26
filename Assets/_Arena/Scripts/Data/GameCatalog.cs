@@ -15,6 +15,7 @@ namespace Arena.Data
         [SerializeField] private FatigueRuleset fatigue;
         [SerializeField] private ComboRuleset combos;
         [SerializeField] private UltimateRuleset ultimate;
+        [SerializeField] private HitRuleset hits;
         [SerializeField] private MovementRuleset movement;
         [SerializeField] private ControlsData controls;
         [SerializeField] private CameraData gameCamera;
@@ -32,6 +33,7 @@ namespace Arena.Data
         public FatigueRuleset Fatigue => fatigue;
         public ComboRuleset Combos => combos;
         public UltimateRuleset Ultimate => ultimate;
+        public HitRuleset Hits => hits;
         public MovementRuleset Movement => movement;
         public ControlsData Controls => controls;
         public CameraData GameCamera => gameCamera;
@@ -63,6 +65,7 @@ namespace Arena.Data
             report.Require(fatigue != null, name, "regole Fatica mancanti");
             report.Require(combos != null, name, "regole Combo mancanti");
             report.Require(ultimate != null, name, "regole Ultimate mancanti");
+            report.Require(hits != null, name, "regole Colpi mancanti");
             report.Require(movement != null, name, "regole Movimento mancanti");
             report.Require(controls != null, name, "comandi mancanti");
             report.Require(gameCamera != null, name, "camera di gioco mancante");

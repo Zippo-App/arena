@@ -20,7 +20,7 @@ namespace Arena.UI
 
         public static string Of(ComboDefinition combo, AbilityData cancel, ComboRuleset combos, FatigueRuleset fatigue)
         {
-            string text = $"Valida solo con {combos.HitsRequired} colpi a segno su {combo.Inputs.Count}. Recupera {fatigue.ComboCompletionRecovery:0} Fatica.";
+            string text = $"Valida solo con {combos.HitsRequired} colpi a segno su {combo.Inputs.Count}. Recupera {fatigue.ComboCompletionRecovery:0} Fatica, poi {fatigue.ConsecutiveHitRecovery:0} per ogni altro colpo consecutivo.";
             if (combo.Inputs.Last() == CombatInput.Heavy)
                 text += $" Se il finale va a vuoto: Fatica +{fatigue.HeavyFinisherWhiffPenalty:0} oltre al costo del colpo.";
             text += $"\nPoi premi E entro {combos.SignatureCancelWindowSeconds:0.#} s per usare {cancel.DisplayName}.";

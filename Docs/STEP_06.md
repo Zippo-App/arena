@@ -45,6 +45,7 @@ Mentre il menu è aperto il tempo scorre, come nelle partite: il Burnout si cons
 | 1° colpo | Il primo riquadro si accende e compare "Avviata al 1° colpo" |
 | 2 su 3 | "In corso, 2 su 3" |
 | 3 su 3 | "Valida, 3 su 3: Fatica -15" |
+| Colpi successivi, senza interruzioni | Aggiunge "Fatica -5" a ogni colpo |
 | E-cancel | "Premi E ora" con il nome della variante, poi "Chiusa con E" oppure "E non usata in tempo". Con un finale MD ricorda che E non è permessa |
 | Colpo a vuoto | Il riquadro rosso dice quale colpo ha mancato. Per un finale MD mostra anche "Fatica +16" |
 

@@ -230,6 +230,16 @@ namespace Arena.Gameplay
                 ? Quaternion.AngleAxis(360f * Mathf.SmoothStep(0f, 1f, 1f - _flipSecondsLeft / FlipSeconds), _flipAxis)
                 : Quaternion.identity;
 
+        /// <summary>Repeats a clip instead of standing still, for the characters behind the menus.</summary>
+        public void Loop(AnimationClip clip)
+        {
+            Playable idle = _base.GetInput(Idle);
+            _graph.Disconnect(_base, Idle);
+            idle.Destroy();
+            _graph.Connect(AnimationClipPlayable.Create(_graph, clip), 0, _base, Idle);
+            _base.SetInputWeight(Idle, 1f);
+        }
+
         public void Celebrate() => Begin(ActionKind.Victory, motion.Victory, 1f);
 
         public void Die(float metersAboveGround)

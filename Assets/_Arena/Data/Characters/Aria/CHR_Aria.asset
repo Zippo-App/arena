@@ -36,3 +36,4 @@ MonoBehaviour:
   structureThrow: {fileID: 0}
   modelPrefab: {fileID: 100, guid: fdfb7450e5d78388a394f9bde43e48eb, type: 3}
   portrait: {fileID: 21300000, guid: 738be09cdaea6a2ef02a529445c127b6, type: 3}
+  closeUp: {fileID: 21300000, guid: 12bfdb5931957093f70f3a0660b23ac8, type: 3}

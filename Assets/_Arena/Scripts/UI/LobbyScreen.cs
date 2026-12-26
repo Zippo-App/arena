@@ -171,7 +171,7 @@ namespace Arena.UI
                 RefreshCharacters(_lobby.Current.LocalPlayer);
             });
             button.AddToClassList("character-card");
-            button.Add(Portrait.Create(character, "character-portrait"));
+            button.Add(Portrait.CreateCloseUp(character, "character-portrait"));
             CreateLabel("character-name", button, character.DisplayName);
             CreateLabel("character-health", button, $"{character.MaxHealth:0} HP");
             _characters.Add(button);

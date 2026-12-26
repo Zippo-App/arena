@@ -274,6 +274,8 @@ namespace Arena.Data
         [SerializeField] private GameObject effectPrefab;
         [Tooltip("Compare per un momento quando il colpo arriva.")]
         [SerializeField] private GameObject impactPrefab;
+        [Tooltip("Al posto del precedente quando schianta a terra chi è In Aria. Facoltativo.")]
+        [SerializeField] private GameObject slamPrefab;
         [Tooltip("Quello che resta a terra. Se manca resta il segnale dell'area.")]
         [SerializeField] private GameObject lingeringPrefab;
         [Tooltip("Effetti e proiettili da caricare prima che il match inizi.")]
@@ -320,6 +322,8 @@ namespace Arena.Data
         public GameObject ChargePrefab => chargePrefab;
         public GameObject EffectPrefab => effectPrefab;
         public GameObject ImpactPrefab => impactPrefab;
+        /// <summary>What is seen instead of the impact when it slams somebody to the ground.</summary>
+        public GameObject SlamPrefab => slamPrefab != null ? slamPrefab : impactPrefab;
         public GameObject LingeringPrefab => lingeringPrefab;
         /// <summary>Everything that has to be ready before the match starts.</summary>
         public IEnumerable<GameObject> AllPrefabs
@@ -327,6 +331,7 @@ namespace Arena.Data
             get
             {
                 if (impactPrefab != null) yield return impactPrefab;
+                if (slamPrefab != null) yield return slamPrefab;
                 if (lingeringPrefab != null) yield return lingeringPrefab;
                 if (chargePrefab != null) yield return chargePrefab;
                 if (trail.Prefab != null) yield return trail.Prefab;

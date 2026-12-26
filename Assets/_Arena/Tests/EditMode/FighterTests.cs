@@ -72,6 +72,28 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void HitsAfterACombo_RecoverFiveEach_AlsoWhenTheyMakeAnotherCombo()
+        {
+            Fighter fighter = Create(fatigue: 90f);
+            var recovered = new List<float>();
+            _events.Subscribe<ComboContinued>(hit => recovered.Add(hit.FatigueRecovered));
+            _events.Subscribe<ComboCompleted>(combo => recovered.Add(combo.FatigueRecovered));
+            var drops = new List<float>();
+            for (int hit = 0; hit < 7; hit++)
+            {
+                fighter.TryUse(CombatInput.Light);
+                while (_releases.Count <= hit) fighter.Tick(Frame);
+                float before = fighter.Fatigue;
+                fighter.ResolveAttack(_releases.Last().ComboAttackId, true);
+                drops.Add((float)System.Math.Round(before - fighter.Fatigue, 2));
+                while (fighter.IsBusy) fighter.Tick(Frame);
+            }
+
+            CollectionAssert.AreEqual(new[] { 0f, 0f, 15f, 5f, 5f, 5f, 5f }, drops);
+            CollectionAssert.AreEqual(new[] { 15f, 5f, 5f, 5f, 0f, 5f }, recovered);
+        }
+
+        [Test]
         public void AttackingAgain_KeepsTheTimeToCloseTheComboWithE()
         {
             Fighter fighter = Create();

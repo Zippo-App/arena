@@ -12,7 +12,7 @@ Water is a closed shape. uv.x is where there is foam, alpha where it flows to: 0
   blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
   blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 
-The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v002.blend and VFX_FormeAcqua_v001.blend.
+The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v004.blend and VFX_FormeAcqua_v001.blend.
 """
 import math
 import os
@@ -35,7 +35,7 @@ LEAVES = ((.70, .46, .18), (.50, .35, .17), (.52, .49, .44))
 # Water is blue and turquoise, never grey, so it cannot be taken for air.
 WATER, AQUA, DEEP = (.10, .52, .92), (.14, .74, .94), (.05, .30, .74)
 SOLID, SMOKE, BURN, LIQUID, SKIN, AIR = 0.0, .5, 1.0, 1.7, 1.9, 2.0
-OWN_FILES = {'FormeAria': {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'},
+OWN_FILES = {'FormeAria': {'AirBolt', 'AirBlade', 'AirCone', 'AirRing', 'Updraft', 'Downdraft', 'Tornado', 'AirBubble', 'Whirl', 'AirBlast', 'BurstAir', 'AirAnklet', 'AirGather', 'AirDash', 'Wisp', 'Leaf', 'Puff'},
              'FormeAcqua': {'WaterBolt', 'WaterBurst', 'WaterCrown', 'WaterWhip', 'WaterRing', 'WaterColumn', 'WaterWhirl', 'WaterWave', 'WaterSurge', 'WaterRope', 'WaterBubble', 'WaterGather', 'WaterTrail', 'WaterDrips', 'Drop', 'Foam'}}
 
 
@@ -589,18 +589,27 @@ for i in range(6):                                          # and a breath of ai
     band(m, q, place, .16, (WIND, GUST)[i % 2], 2, facing, 8)
 m.build('AirRing')
 
-m, q = Shape(), random.Random(85)                           # current that rises, metres in height
-for i in range(7):                                          # the wall
+# The two currents of Turbolenza: a jet that rises in the middle, and a wide wall of wind that turns and comes down.
+m, q = Shape(), random.Random(85)                           # the wall, metres in height: from 0 down to the ground, 3.9 m below
+low = -3.9
+for i in range(7):
     h = q.uniform(2.7, 3.9)
-    place, facing = turning(i * TURN / 7, q.uniform(.45, .7), lambda t: .46 - .16 * t + .10 * t * t, lambda t: h * t ** .9)
-    band(m, q, place, .42, (WIND, GUST)[i % 2], 5, facing, 16)
-for i in range(5):                                          # the jet in the middle
+    place, facing = turning(i * TURN / 7, q.uniform(.45, .7), lambda t: .46 - .16 * t + .10 * t * t, lambda t: low + h * t ** .9)
+    band(m, q, lambda t: place(1 - t), .42, (WIND, GUST)[i % 2], 5, lambda t: facing(1 - t), 16)
+dust(m, q, 11, .43, .075, .30, low + .10)
+for i in range(6):
+    a, r = q.uniform(0, TURN), q.uniform(.3, .45)
+    leaf(m, q, (math.cos(a) * r, math.sin(a) * r, low + q.uniform(.4, 3.2)), .13)
+m.build('Downdraft')
+
+m, q = Shape(), random.Random(88)                           # the jet, metres in height
+for i in range(5):
     h = q.uniform(3.2, 4.3)
     place, facing = turning(i * TURN / 5 + .3, .55, lambda t: .17 - .08 * t, lambda t: h * t)
     band(m, q, place, .26, WIND, 6, facing, 12)
-dust(m, q, 11, .43, .075, .30)
-for i in range(11):
-    a, r = q.uniform(0, TURN), q.uniform(.15, .45)
+dust(m, q, 9, .24, .075, .30)
+for i in range(6):
+    a, r = q.uniform(0, TURN), q.uniform(.12, .28)
     leaf(m, q, (math.cos(a) * r, math.sin(a) * r, q.uniform(.4, 3.2)), .13)
 m.build('Updraft')
 

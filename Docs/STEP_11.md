@@ -19,7 +19,7 @@ Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto 
 
 ## Come abbiamo letto il kit
 
-- **Sollevano** Turbolenza, Tornado, Fionda Barometrica e l'esplosione dell'Occhio del Ciclone. Anche un nemico che salta o cade è In Aria, quindi Turbolenza lo schianta. La discesa lenta vale solo per chi è stato sollevato da un'abilità.
+- **Sollevano** Turbolenza, Tornado, Fionda Barometrica e l'esplosione dell'Occhio del Ciclone. Anche un nemico che salta o cade è In Aria, quindi Turbolenza lo schianta: se il bersaglio è a terra si vede il getto centrale che sale, se è In Aria la parete di vento che gira e scende. Se nel raggio c'è almeno un nemico In Aria si vede quella che scende. La discesa lenta vale solo per chi è stato sollevato da un'abilità.
 - **Danni del Tornado**: Faglia Tettonica fa 300, Meteora 340 se si resta nel fuoco. Con 8 colpi da 40 il Tornado arriva a 320, ma solo a chi non ne esce.
 - **Proiettili semplici** sono quelli di MS e MD. Le abilità speciali e le strutture scagliate da Terra attraversano la bolla.
 - L'Occhio del Ciclone attira solo chi era dentro quando è comparso. L'esplosione colpisce chiunque sia nel raggio.
@@ -74,7 +74,7 @@ Anche giallo, viola e verde sono riservati a elementi futuri: la tabella dei col
 | Cono e altezza delle aree | `GroundShape` |
 | Schianto, attrazione, doppio salto | `FighterBody` |
 | Aspetto | `Tools/Blender/aria.py`, `CHR_Aria_v001.blend` |
-| Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_FormeAria_v002.blend` |
+| Forme degli effetti | `Tools/Blender/effetti.py`, `VFX_FormeAria_v004.blend` |
 | Scia dello scatto | `GroundMarks`, campo **Follows Dash** della scia |
 | Fili che seguono il moto | `EffectParticles`, campo **Follows Motion** |
 | Suoni e icone | `Tools/Audio/suoni.py`, `Tools/UI/icone.py` |

@@ -47,7 +47,8 @@ namespace Arena.Gameplay
             SignatureCancelUsed = 4,
             BurnoutChanged = 5,
             FighterEliminated = 6,
-            MatchEnded = 7
+            MatchEnded = 7,
+            ComboContinued = 8
         }
 
         public static PacketWriter Begin(MatchMessage message) => new PacketWriter().Byte((int)message);
@@ -97,11 +98,13 @@ namespace Arena.Gameplay
             return new[]
             {
                 events.Subscribe<HitLanded>(hit =>
-                    send(Begin(EventKind.HitLanded).Text(hit.AttackerId).Text(hit.TargetId).Float(hit.Damage).ToArray())),
+                    send(Begin(EventKind.HitLanded).Text(hit.AttackerId).Text(hit.TargetId).Float(hit.Damage).Bool(hit.IsHeadShot).ToArray())),
                 events.Subscribe<ComboStarted>(combo =>
                     send(Begin(EventKind.ComboStarted).Text(combo.PlayerId).ToArray())),
                 events.Subscribe<ComboCompleted>(combo =>
-                    send(Begin(EventKind.ComboCompleted).Text(combo.PlayerId).Text(combo.ComboId).ToArray())),
+                    send(Begin(EventKind.ComboCompleted).Text(combo.PlayerId).Text(combo.ComboId).Float(combo.FatigueRecovered).ToArray())),
+                events.Subscribe<ComboContinued>(combo =>
+                    send(Begin(EventKind.ComboContinued).Text(combo.PlayerId).Float(combo.FatigueRecovered).ToArray())),
                 events.Subscribe<ComboMissed>(combo =>
                     send(Begin(EventKind.ComboMissed).Text(combo.PlayerId).Float(combo.FatiguePenalty).ToArray())),
                 events.Subscribe<SignatureCancelUsed>(cancel =>
@@ -122,13 +125,16 @@ namespace Arena.Gameplay
             switch (kind)
             {
                 case EventKind.HitLanded:
-                    events.Publish(new HitLanded(reader.Text(), reader.Text(), reader.Float()));
+                    events.Publish(new HitLanded(reader.Text(), reader.Text(), reader.Float(), reader.Bool()));
                     break;
                 case EventKind.ComboStarted:
                     events.Publish(new ComboStarted(reader.Text()));
                     break;
                 case EventKind.ComboCompleted:
-                    events.Publish(new ComboCompleted(reader.Text(), reader.Text()));
+                    events.Publish(new ComboCompleted(reader.Text(), reader.Text(), reader.Float()));
+                    break;
+                case EventKind.ComboContinued:
+                    events.Publish(new ComboContinued(reader.Text(), reader.Float()));
                     break;
                 case EventKind.ComboMissed:
                     events.Publish(new ComboMissed(reader.Text(), reader.Float()));

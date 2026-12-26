@@ -18,6 +18,13 @@ namespace Arena.Core
         public float Z { get; }
     }
 
+    /// <summary>Where the fighters are on the screen of this machine.</summary>
+    public interface IFighterPlaces
+    {
+        /// <summary>Just over the head. False when nobody could see it: under the ground, eliminated or behind something.</summary>
+        bool TryGetOverhead(IFighterView fighter, out WorldPoint point);
+    }
+
     public enum EffectMoment
     {
         /// <summary>It leaves the fighter, or its signal appears on the ground.</summary>
@@ -60,11 +67,12 @@ namespace Arena.Core
     /// <summary>A hit with the place where it landed and the place it came from.</summary>
     public readonly struct HitShown : IGameEvent
     {
-        public HitShown(string attackerId, string targetId, float damage, WorldPoint point, WorldPoint from)
+        public HitShown(string attackerId, string targetId, float damage, bool isHeadShot, WorldPoint point, WorldPoint from)
         {
             AttackerId = attackerId;
             TargetId = targetId;
             Damage = damage;
+            IsHeadShot = isHeadShot;
             Point = point;
             From = from;
         }
@@ -72,6 +80,7 @@ namespace Arena.Core
         public string AttackerId { get; }
         public string TargetId { get; }
         public float Damage { get; }
+        public bool IsHeadShot { get; }
         public WorldPoint Point { get; }
         public WorldPoint From { get; }
     }

@@ -44,10 +44,11 @@ namespace Arena.Combat
 
         public void AddWhiffPenalty() => Add(_rules.HeavyFinisherWhiffPenalty);
 
-        public void RecoverFromCombo()
-        {
-            if (!IsInBurnout) Value = Math.Max(0f, Value - _rules.ComboCompletionRecovery);
-        }
+        /// <summary>Returns what the hit is worth: nothing during Burnout.</summary>
+        public float RecoverFromCombo() => Recover(_rules.ComboCompletionRecovery);
+
+        /// <summary>For each hit that follows a valid combo without a pause.</summary>
+        public float RecoverFromConsecutiveHit() => Recover(_rules.ConsecutiveHitRecovery);
 
         public void OnDamageTaken()
         {
@@ -77,6 +78,13 @@ namespace Arena.Combat
             // Only the part of this frame after the delay counts, whatever the frame rate.
             float recovering = _secondsSinceInterruption - Math.Max(secondsBefore, _rules.PassiveRecoveryDelaySeconds);
             if (recovering > 0f) Value = Math.Max(0f, Value - recovering * _rules.PassiveRecoveryPerSecond);
+        }
+
+        private float Recover(float fatigue)
+        {
+            if (IsInBurnout) return 0f;
+            Value = Math.Max(0f, Value - fatigue);
+            return fatigue;
         }
 
         private void SpendAs(CombatInput input, float cost)

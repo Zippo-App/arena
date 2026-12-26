@@ -1,4 +1,4 @@
-"""What the characters made on the shared body have in common: aria.py and acqua.py.
+"""What the characters made on the shared body have in common: terra.py, fuoco.py, aria.py and acqua.py.
 
 The body, its skeleton and its weights come from CHR_Fuoco_v001.blend. Each character adds its own parts, that follow the
 bones, and paints two textures: one for the body and one, split in cells, for the parts.
@@ -16,6 +16,8 @@ import bmesh  # after bpy, which provides it
 import numpy as np
 from mathutils import Vector
 from PIL import Image, ImageDraw
+
+from scheletro import improve
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / "ArtSource/Meshy/CHR_Base_v001.glb"
@@ -71,6 +73,9 @@ class Parts:
         faces = [[k * n + i, k * n + (i + 1) % n, (k + 1) % len(rings) * n + (i + 1) % n, (k + 1) % len(rings) * n + i] for k in range(count) for i in range(n)]
         if caps and not closed:
             faces += [list(range(n))[::-1], [(len(rings) - 1) * n + i for i in range(n)]]
+        # Whatever the order of the rings, the faces look outside.
+        if (caps or closed) and sum(Vector(points[f[0]]).dot(Vector(points[f[i]]).cross(Vector(points[f[i + 1]]))) for f in faces for i in range(1, len(f) - 1)) < 0:
+            faces = [f[::-1] for f in faces]
         self.add(points, faces, cell, bones)
 
     def sheet(self, grid, thickness, cell, bones, under=None, uvs=None):
@@ -93,6 +98,49 @@ class Parts:
         n = len(border)
         self.add([front[i] for i in border] + [back[i] for i in border], [[(i + 1) % n, i, n + i, n + (i + 1) % n] for i in range(n)], cell if under is None else under, bones,
                  [place[i] for i in border] * 2)
+
+
+    def pipe(self, points, radius, cell, bones, steps=14, sides=7):
+        rings = []
+        for k in range(steps + 1):
+            t = k / steps
+            d = (along(points, t + .02) - along(points, t - .02)).normalized()
+            s = d.orthogonal().normalized() if abs(d.x) > .9 else d.cross(Vector((1, 0, 0))).normalized()
+            u = d.cross(s)
+            # Ridges, like a real hose.
+            r = radius * (1.16 if k % 2 else 1)
+            rings.append([along(points, t) + (s * math.cos(a) + u * math.sin(a)) * r for a in (i * TURN / sides for i in range(sides))])
+        self.tube(rings, cell, bones)
+
+    def plate(self, outline, out, depth, cell, bones, inset=.16, sink=.012, ridge=()):
+        """A convex plate of armor with cut borders. Out is where it looks, ridge other points on its top."""
+        outline, out = [Vector(p) for p in outline], Vector(out).normalized()
+        middle = sum(outline, Vector()) / len(outline)
+        self.hull([p - out * sink for p in outline] + [p + out * depth * .35 for p in outline]
+                  + [p.lerp(middle, inset) + out * depth for p in outline] + [Vector(p) for p in ridge], cell, bones)
+
+    def blade(self, points, wide, thin, cells, bones, across=(1, 0, 0), steps=8, full=.30):
+        """A flame, a horn or a fin along a curve: it grows, then it ends in a point. Cells from the root to the tip."""
+        rings = []
+        for k in range(steps + 1):
+            t = k / steps
+            p, d = along(points, t), (along(points, t + .03) - along(points, t - .03)).normalized()
+            side = (Vector(across) - d * d.dot(Vector(across))).normalized()
+            high = d.cross(side)
+            size = (.72 + .28 * t / full if t < full else ((1 - t) / (1 - full)) ** .75) + .02
+            rings.append([p + high * wide * size, p + side * thin * size, p - high * wide * size, p - side * thin * size])
+        cuts = [round(steps * k / len(cells)) for k in range(len(cells) + 1)]
+        for a, b, cell in zip(cuts, cuts[1:], cells):
+            self.tube(rings[a:b + 1], cell, bones)
+
+
+def along(points, t):
+    """A soft curve through some points."""
+    t = max(0, min(1, t)) * (len(points) - 1)
+    i = min(int(t), len(points) - 2)
+    t -= i
+    a, b, c, d = (Vector(points[max(0, min(len(points) - 1, k))]) for k in (i - 1, i, i + 1, i + 2))
+    return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * .5
 
 
 def circle(center, radius, n, axis="z", turn=0.0, squash=1.0):
@@ -196,6 +244,25 @@ def attach(parts):
     return body, kit
 
 
+def wear_helmet(name, kit, atlas, light):
+    """Adds the sculpted helmet of the first version of a character. Its texture takes the four free cells at the lower right."""
+    with bpy.data.libraries.load(str(REPO / f"ArtSource/Blender/PRP_Elmo{name}_v001.blend")) as (_, wanted):
+        wanted.objects, wanted.images = ["Helmet"], ["Helmet_BaseColor", "Helmet_Emission"]
+    helmet, half = wanted.objects[0], SIZE // 2
+    bpy.context.scene.collection.objects.link(helmet)
+    for target, image in zip((atlas, light), wanted.images):
+        pixels = np.empty(half * half * 4, np.float32)
+        image.pixels.foreach_get(pixels)
+        target[half:, half:] = pixels.reshape(half, half, 4)[::-1, :, :3]
+    for corner in helmet.data.uv_layers[0].data:
+        corner.uv = (.5 + corner.uv.x / 2, corner.uv.y / 2)
+    bpy.ops.object.select_all(action="DESELECT")
+    helmet.select_set(True)
+    kit.select_set(True)
+    bpy.context.view_layer.objects.active = kit
+    bpy.ops.object.join()
+
+
 def save(pixels, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(pixels, 0, 1) * 255 + .5).astype(np.uint8)).save(folder / name)
@@ -207,6 +274,7 @@ def finish(character, body, kit, pictures, lights, out):
     folder = REPO / f"Assets/_Arena/Art/Characters/{character}"
     for name, pixels in lights.items():
         save(pixels, folder, f"CHR_{character}_{name}_Emission.png")
+    improve(body, kit)
     faces, materials = len(kit.data.polygons), []
     for name, pixels in pictures.items():
         material = bpy.data.materials.new(f"MAT_{character}_{name}")

@@ -25,6 +25,8 @@ namespace Arena.UI
             public VisualElement Icon;
             public VisualElement Charge;
             public Label Name;
+            /// <summary>How much of the Ultimate is ready.</summary>
+            public Label Percent;
             public AbilityData Shown;
             public float PressedSecondsLeft;
         }
@@ -75,7 +77,9 @@ namespace Arena.UI
                 slot.Root.EnableInClassList("ability-ready", !isBlocked && (isCancel || isThrow || (isUltimate && isCharged)));
                 slot.Root.EnableInClassList("ability-blocked", isBlocked || !isCharged);
                 slot.Name.text = isCancel || isThrow ? slot.Shown.DisplayName : "";
-                if (isUltimate) slot.Charge.style.height = Length.Percent(Mathf.Clamp01(fighter.UltimatePercent / 100f) * 100f);
+                if (!isUltimate) continue;
+                slot.Charge.style.height = Length.Percent(Mathf.Clamp01(fighter.UltimatePercent / 100f) * 100f);
+                slot.Percent.text = isCharged ? "" : $"{Mathf.FloorToInt(fighter.UltimatePercent)}%";
             }
         }
 
@@ -95,6 +99,7 @@ namespace Arena.UI
                 Root = root,
                 Charge = Add(new VisualElement(), "ability-charge", root),
                 Icon = Add(new VisualElement(), "ability-icon", root),
+                Percent = Add(new Label(), "ability-percent", root),
                 Name = Add(new Label(), "ability-name", root)
             };
             Add(new Label(InputNames.Of(input)), "ability-key", root);

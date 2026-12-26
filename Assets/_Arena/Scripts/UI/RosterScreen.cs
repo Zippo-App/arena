@@ -45,7 +45,7 @@ namespace Arena.UI
             {
                 var button = new Button(() => Select(character));
                 button.AddToClassList("selector-card");
-                button.Add(Portrait.Create(character, "selector-portrait"));
+                button.Add(Portrait.CreateCloseUp(character, "selector-portrait"));
                 CreateLabel("selector-name", button, character.DisplayName);
                 selector.Add(button);
                 _selector.Add(character, button);

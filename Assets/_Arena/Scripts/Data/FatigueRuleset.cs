@@ -43,6 +43,8 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float heavyFinisherWhiffPenalty = 16;
         [Tooltip("Fatica recuperata quando la combo è valida.")]
         [SerializeField, Min(0)] private float comboCompletionRecovery = 15;
+        [Tooltip("Fatica recuperata da ogni colpo a segno dopo una combo valida, finché la serie non si interrompe.")]
+        [SerializeField, Min(0)] private float consecutiveHitRecovery = 5;
 
         [Header("Recupero passivo")]
         [SerializeField, Min(0)] private float passiveRecoveryPerSecond = 1;
@@ -63,6 +65,7 @@ namespace Arena.Data
         public float DodgeRepeatCostMultiplier => dodgeRepeatCostMultiplier;
         public float HeavyFinisherWhiffPenalty => heavyFinisherWhiffPenalty;
         public float ComboCompletionRecovery => comboCompletionRecovery;
+        public float ConsecutiveHitRecovery => consecutiveHitRecovery;
         public float PassiveRecoveryPerSecond => passiveRecoveryPerSecond;
         public float PassiveRecoveryDelaySeconds => passiveRecoveryDelaySeconds;
         public IReadOnlyList<CombatInput> InputsInterruptingRecovery => inputsInterruptingRecovery;
