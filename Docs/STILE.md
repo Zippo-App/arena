@@ -93,6 +93,7 @@ Ogni elemento ha il suo colore, su personaggio, effetti, icone e ritratto. Nessu
 ## Livello minimo di qualità
 
 La versione 0.8.0 è il riferimento: un contenuto nuovo non può essere più povero.
+Vale con la qualità Alta. I livelli più bassi tolgono dettagli per i PC lenti, ma personaggi, contorni dei personaggi e aree delle abilità restano leggibili.
 
 - **Personaggi:** corsa in 8 direzioni con il busto sul mirino, un gesto diverso per ogni abilità e per ogni colpo delle combo, reazioni ed eliminazioni nella direzione del colpo
 - **Arene:** dettagli da vicino e da lontano, luce al sole sul terreno, qualcosa che si muove in ogni inquadratura

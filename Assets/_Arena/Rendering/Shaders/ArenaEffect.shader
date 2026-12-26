@@ -78,6 +78,7 @@ Shader "Arena/Effect"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _ARENA_PLAIN
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArenaLighting.hlsl"
@@ -119,8 +120,10 @@ Shader "Arena/Effect"
                 half3 result = lerp(worn * light, color * _Glow, input.color.a);
 
                 // Light in the cracks, thin like the lines on the armor.
-                float crack = ArenaCracks(input.metersOS * 1.5 + 3.0);
                 half open = input.uvAndFog.x * smoothstep(0.40, 0.62, ArenaClouds(input.metersOS * 0.9 + 11.0)) * (1.0 - input.color.a);
+                UNITY_BRANCH
+                if (open <= 0.0) return result;
+                float crack = ArenaCracks(input.metersOS * 1.5 + 3.0);
                 half glows = step(crack, 0.040 * open);
                 half border = step(crack, 0.090 * open);
                 result = lerp(result, _OutlineColor.rgb, border);

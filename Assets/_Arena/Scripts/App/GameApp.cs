@@ -108,7 +108,8 @@ namespace Arena.App
         /// <summary>Also called when the graphics level changes.</summary>
         private void RefreshLook()
         {
-            if (_shownArena != null) _look.Show(_shownArena.Look, _quality.Level.AirParticles);
+            // While another arena loads there is no scene: the look is shown as soon as it is ready.
+            if (_shownArena != null && _arena.Current.IsValid()) _look.Show(_shownArena.Look, _quality.Level, _arena.Current);
         }
 
         private void Update()
@@ -116,6 +117,7 @@ namespace Arena.App
             _lobby.Tick(Time.unscaledDeltaTime);
             _ui.Tick();
             _sounds.Tick(Time.unscaledDeltaTime);
+            _quality.Tick(Time.unscaledDeltaTime, _match != null);
         }
 
         private void OnDestroy()

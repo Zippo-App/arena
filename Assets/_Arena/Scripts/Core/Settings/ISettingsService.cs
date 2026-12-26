@@ -14,8 +14,8 @@ namespace Arena.Core
         public const string MasterVolume = "audio.master";
         public const string MusicVolume = "audio.music";
         public const string EffectsVolume = "audio.sfx";
-        public const string Quality = "display.quality";
-        public const string FrameLimit = "display.frame_limit";
+        public const string Quality = "display.graphics";
+        public const string FrameLimit = "display.fps";
         public const string CameraShake = "camera.shake";
         public const string Flashes = "hud.flashes";
     }
@@ -24,6 +24,8 @@ namespace Arena.Core
     public static class SettingOptions
     {
         public const string ReducedFlashes = "reduced";
+        /// <summary>The game chooses the graphics level and lowers it when a match is slow.</summary>
+        public const string AutomaticQuality = "auto";
     }
 
     public readonly struct SettingChoice

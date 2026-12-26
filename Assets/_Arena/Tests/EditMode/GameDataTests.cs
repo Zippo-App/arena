@@ -162,7 +162,9 @@ namespace Arena.Tests
         public void GraphicsLevels_AreTheOptionsOfTheSetting()
         {
             Assert.IsTrue(_catalog.Settings.TryGetSetting(SettingIds.Quality, out SettingDefinition setting));
-            CollectionAssert.AreEquivalent(setting.Options.Select(option => option.Id), _catalog.Quality.Levels.Select(level => level.Id));
+            CollectionAssert.AreEquivalent(
+                setting.Options.Select(option => option.Id),
+                _catalog.Quality.Levels.Select(level => level.Id).Append(SettingOptions.AutomaticQuality));
         }
 
         [TestCase(SettingIds.FrameLimit)]

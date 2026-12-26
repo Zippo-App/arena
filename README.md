@@ -2,7 +2,7 @@
 
 Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28 m. Solo build desktop native: WebGL non è supportato.
 
-**Stato:** versione 0.9.3, descritta nello [Step 13](Docs/STEP_13.md). I sei step sono completi, più luci, suoni e impatto dello [Step 7](Docs/STEP_07.md), animazioni e arena dello [Step 8](Docs/STEP_08.md), aggiornamento all'avvio dello [Step 9](Docs/STEP_09.md) e nuove abilità dello [Step 10](Docs/STEP_10.md). Terra e Fuoco sono completi, [Aria](Docs/STEP_11.md) e [Acqua](Docs/STEP_12.md) sono giocabili, con animazioni provvisorie. Si gioca online con il codice stanza, contro avversari simulati o nell'area di addestramento.
+**Stato:** versione 0.9.3, descritta nello [Step 13](Docs/STEP_13.md), con le prestazioni dello [Step 14](Docs/STEP_14.md). I sei step sono completi, più luci, suoni e impatto dello [Step 7](Docs/STEP_07.md), animazioni e arena dello [Step 8](Docs/STEP_08.md), aggiornamento all'avvio dello [Step 9](Docs/STEP_09.md) e nuove abilità dello [Step 10](Docs/STEP_10.md). Terra e Fuoco sono completi, [Aria](Docs/STEP_11.md) e [Acqua](Docs/STEP_12.md) sono giocabili, con animazioni provvisorie. Si gioca online con il codice stanza, contro avversari simulati o nell'area di addestramento.
 
 ## Requisiti
 
@@ -41,3 +41,5 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 10](Docs/STEP_10.md): nuove abilità di Terra e Fuoco, video del Roster
 - [Step 11](Docs/STEP_11.md): Aria
 - [Step 12](Docs/STEP_12.md): Acqua
+- [Step 13](Docs/STEP_13.md): versione 0.9.3
+- [Step 14](Docs/STEP_14.md): prestazioni e livelli di qualità

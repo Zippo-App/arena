@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Arena.Core;
 using Arena.Data;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Arena.Visuals
@@ -17,6 +19,9 @@ namespace Arena.Visuals
         private static readonly int Bounce = Shader.PropertyToID("_ArenaBounce");
         private static readonly int CloudShadow = Shader.PropertyToID("_ArenaCloudShadow");
 
+        /// <summary>The outline of Arena/Flat, by the tag of its pass.</summary>
+        private const string OutlinePass = "SRPDefaultUnlit";
+
         private readonly Camera _camera;
         private readonly GameObject _root;
         private readonly VolumeProfile _profile;
@@ -25,9 +30,12 @@ namespace Arena.Visuals
         private readonly SplitToning _tones;
         private readonly Vignette _vignette;
         private readonly AirEffects _air;
+        /// <summary>They are assets of the project, so their outline is put back at the end.</summary>
+        private readonly HashSet<Material> _withoutOutline = new HashSet<Material>();
 
         public ArenaLook(Camera camera)
         {
+            NoiseTexture.Publish();
             _camera = camera;
             camera.clearFlags = CameraClearFlags.Skybox;
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
@@ -48,14 +56,17 @@ namespace Arena.Visuals
             _air = new AirEffects(_root.transform, camera.transform);
         }
 
-        public void Show(LookData look, float airAmount)
+        public void Show(LookData look, GraphicsLevel level, Scene arena)
         {
+            foreach (GameObject root in arena.GetRootGameObjects()) Simplify(root, level);
+
             Vector4 bounce = look.BounceColor.linear;
             bounce.w = 1f;
             // As vectors, so that Unity does not convert them again.
             Shader.SetGlobalVector(Bounce, bounce);
             Shader.SetGlobalVector(CloudShadow, new Vector4(look.CloudShadowStrength, look.CloudShadowThreshold));
 
+            _bloom.active = level.Bloom;
             _bloom.threshold.value = look.BloomThreshold;
             _bloom.intensity.value = look.BloomIntensity;
             _bloom.scatter.value = look.BloomScatter;
@@ -65,7 +76,24 @@ namespace Arena.Visuals
             _tones.shadows.value = look.ShadowTone;
             _tones.highlights.value = look.HighlightTone;
             _vignette.intensity.value = look.Vignette;
-            _air.Show(look, airAmount);
+            _air.Show(look, level.AirParticles);
+        }
+
+        private void Simplify(GameObject root, GraphicsLevel level)
+        {
+            foreach (Light light in root.GetComponentsInChildren<Light>())
+            {
+                if (light.type != LightType.Directional) continue;
+                light.shadows = level.ShadowMeters <= 0f ? LightShadows.None : level.SoftShadows ? LightShadows.Soft : LightShadows.Hard;
+            }
+
+            foreach (MeshRenderer part in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                Material material = part.sharedMaterial;
+                if (material == null) continue;
+                bool changes = level.SceneryOutline ? _withoutOutline.Remove(material) : _withoutOutline.Add(material);
+                if (changes) material.SetShaderPassEnabled(OutlinePass, level.SceneryOutline);
+            }
         }
 
         public void Dispose()
@@ -73,6 +101,7 @@ namespace Arena.Visuals
             // The editor keeps global values after leaving Play mode.
             Shader.SetGlobalVector(Bounce, Vector4.zero);
             Shader.SetGlobalVector(CloudShadow, Vector4.zero);
+            foreach (Material material in _withoutOutline) material.SetShaderPassEnabled(OutlinePass, true);
             _air.Dispose();
             Object.Destroy(_root);
             Object.Destroy(_profile);

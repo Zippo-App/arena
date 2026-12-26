@@ -2,6 +2,17 @@
 #define ARENA_STYLE_INCLUDED
 
 // Marks shared by everything that is not a character, to look like the armor of the characters.
+// Include it after the Core.hlsl of URP.
+// With _ARENA_PLAIN, on the low graphics levels, only the large marks are left.
+
+// Random values made once by Arena.Data.NoiseField. Computing them here, eight for each noise and about ten
+// noises for each pixel, was most of the work of the graphics card.
+// r: value of a cell, g: value of the same cell one layer above, ba: two more values of the cell.
+TEXTURE2D(_ArenaNoise);
+SAMPLER(sampler_ArenaNoise);
+#define ARENA_NOISE_CELLS 256.0
+// How far the next layer is in the texture. The same numbers are in NoiseField.
+#define ARENA_NOISE_LAYER float2(37.0, 239.0)
 
 float ArenaHash(float3 p)
 {
@@ -14,11 +25,11 @@ float ArenaNoise(float3 p)
     float3 i = floor(p);
     float3 f = frac(p);
     f = f * f * (3.0 - 2.0 * f);
-    return lerp(
-        lerp(lerp(ArenaHash(i), ArenaHash(i + float3(1, 0, 0)), f.x),
-             lerp(ArenaHash(i + float3(0, 1, 0)), ArenaHash(i + float3(1, 1, 0)), f.x), f.y),
-        lerp(lerp(ArenaHash(i + float3(0, 0, 1)), ArenaHash(i + float3(1, 0, 1)), f.x),
-             lerp(ArenaHash(i + float3(0, 1, 1)), ArenaHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+    // The filter of the texture blends four corners of two layers at once. Far cells are brought near, to keep the decimals.
+    float2 cell = i.xy + ARENA_NOISE_LAYER * i.z;
+    cell -= floor(cell / ARENA_NOISE_CELLS) * ARENA_NOISE_CELLS;
+    float2 layers = SAMPLE_TEXTURE2D_LOD(_ArenaNoise, sampler_ArenaNoise, (cell + f.xy + 0.5) / ARENA_NOISE_CELLS, 0).rg;
+    return lerp(layers.x, layers.y, f.z);
 }
 
 float ArenaClouds(float3 p)
@@ -38,8 +49,9 @@ float ArenaCracks(float3 p)
     for (int z = -1; z <= 1; z++)
     {
         float3 offset = float3(x, y, z);
-        float3 c = cell + offset;
-        float3 d = offset + float3(ArenaHash(c), ArenaHash(c + 17.3), ArenaHash(c + 41.7)) - f;
+        int3 at = int3(cell + offset);
+        // The mask also brings negative cells inside the texture.
+        float3 d = offset + LOAD_TEXTURE2D(_ArenaNoise, (at.xy + int2(ARENA_NOISE_LAYER) * at.z) & 255).rba - f;
         float square = dot(d, d);
         second = min(second, max(nearest, square));
         nearest = min(nearest, square);
@@ -50,6 +62,12 @@ float ArenaCracks(float3 p)
 /// Grime, chipped paint and scratches with hard borders. Position in meters. Fades out far away, where it would flicker.
 half3 ArenaWear(half3 color, float3 position, float distanceToCamera, half amount)
 {
+    UNITY_BRANCH
+    if (amount <= 0.0) return color;
+#if defined(_ARENA_PLAIN)
+    float stain = ArenaClouds(position * float3(0.9, 0.55, 0.9));
+    return color * (1.0 - (step(0.60, stain) + step(0.71, stain)) * 0.16 * amount);
+#else
     float near = saturate(1.0 - distanceToCamera / 45.0);
     float grime = ArenaClouds(position * float3(0.9, 0.55, 0.9));
     float grain = ArenaClouds(position * 6.0);
@@ -65,10 +83,12 @@ half3 ArenaWear(half3 color, float3 position, float distanceToCamera, half amoun
 
     // Sand of the concrete, only within a few steps.
     float close = saturate(1.0 - distanceToCamera / 9.0);
-    dark += step(0.70, ArenaNoise(position * 34.0)) * 0.16 * close;
+    UNITY_BRANCH
+    if (close > 0.0) dark += step(0.70, ArenaNoise(position * 34.0)) * 0.16 * close;
 
     half k = amount * (0.35 + 0.65 * near);
     return lerp(color * (1.0 - dark * k), half3(0.72, 0.80, 0.77), light * k);
+#endif
 }
 
 /// Clouds of the sky over the arena, 0 clear and 1 covered. The same shape moves on the ground as a shadow.
@@ -176,11 +196,17 @@ half3 ArenaSky(float3 direction, float3 toSun, float seconds, half3 horizon, hal
     float2 plane = direction.xz / (up + 0.16);
     float3 p = float3(plane * 1.05 + seconds * float2(0.008, 0.0045), seconds * 0.004);
     float shape = ArenaNoise(p) * 0.52 + ArenaNoise(p * 2.3 + 5.0) * 0.27 + ArenaNoise(p * 5.1 + 9.0) * 0.14 + ArenaNoise(p * 11.0 + 3.0) * 0.07;
+    half cover = smoothstep(0.535, 0.550, shape) * smoothstep(0.02, 0.14, direction.y);
+    UNITY_BRANCH
+    if (cover <= 0.0) return sky + light;
+#if defined(_ARENA_PLAIN)
+    half lit = 1.0;
+#else
     // The same clouds moved towards the sun tell which border is lit.
     float3 q = p + float3(toSun.xz * 0.16, 0.0);
     float behind = ArenaNoise(q) * 0.52 + ArenaNoise(q * 2.3 + 5.0) * 0.27 + ArenaNoise(q * 5.1 + 9.0) * 0.14 + ArenaNoise(q * 11.0 + 3.0) * 0.07;
-    half cover = smoothstep(0.535, 0.550, shape) * smoothstep(0.02, 0.14, direction.y);
     half lit = smoothstep(-0.005, 0.015, shape - behind + 0.02);
+#endif
     half core = smoothstep(0.63, 0.645, shape);
     half3 cloud = lerp(cloudShade, cloudLit, lit * (1.0 - core * 0.55)) + sunColor * pow(towards, 5.0) * 0.20;
     // Clouds fade into the haze far away.

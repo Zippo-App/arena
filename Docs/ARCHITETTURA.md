@@ -34,7 +34,7 @@ Arena.Core  <-  Arena.Data  <-  Arena.UI, Arena.Lobby, Arena.Settings  <-  Arena
 | `Arena.Settings` | Valori delle impostazioni, controllo e salvataggio |
 | `Arena.Combat` | Regole di un combattente: Fatica, combo, Burnout, tempi delle mosse. Senza fisica |
 | `Arena.Gameplay` | Il match nel mondo: movimento, camera, proiettili, aree, avversari simulati |
-| `Arena.Visuals` | Luci, cielo, foschia, polvere e qualità grafica |
+| `Arena.Visuals` | Luci, cielo, foschia, polvere, qualità grafica e ritmo dei fotogrammi |
 | `Arena.Audio` | Musica ed effetti sonori |
 | `Arena.Updates` | Aggiorna il gioco all'avvio, prima della Home. Solo nella build Windows |
 | `Arena.App` | Crea e collega gli altri moduli, carica le scene, posiziona i giocatori |
@@ -116,7 +116,7 @@ I valori stanno in `RUL_Fatigue`, `RUL_Combo`, `RUL_Ultimate`, `RUL_Movement`, n
 |---|---|
 | `LOK_<Arena>` | Sole, ombre, foschia, nuvole e polvere di un'arena. Si collega in `look` |
 | `FEL_Default` | Scosse della camera, fermo sul colpo, lampi, numeri dei danni |
-| `QLT_Default` | I livelli di qualità grafica |
+| `QLT_Default` | I livelli di qualità grafica, dal più leggero al più ricco. Vedi lo [Step 14](STEP_14.md) |
 | `SND_Default` | Musica e suoni di ogni abilità, passo ed evento |
 
 Il fermo sul colpo blocca per un istante solo l'animazione di chi viene colpito: comandi, regole e rete non si fermano. Il tempo rallenta soltanto a partita già decisa.
