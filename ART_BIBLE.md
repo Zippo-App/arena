@@ -97,6 +97,15 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 - La testa colpibile parte da 1,45 m: collo e mento stanno lì.
 - Le mani, durante il lancio, arrivano vicino al punto di uscita dei colpi: 0,35 m a destra, 1,30 m in alto, 0,40 m in avanti.
 - Ossa con nomi `mixamorig:` e oggetto `Rig`. Le ossa in più per stoffa e dita si aggiungono, non sostituiscono.
+- Il nuovo scheletro ha cinque dita con tre ossa ciascuna e un osso di torsione per avambraccio, braccio e coscia. Oggi le quattro dita lunghe si muovono insieme.
+
+### Mani e gambe
+
+- **Palmo:** guarda la materia che comanda. Fuoco e Acqua tengono il palmo in alto, con la fiamma o l'acqua appoggiata sopra, e lo girano in avanti quando lanciano. L'Aria spinge con i palmi in basso. La Terra solleva e afferra.
+- **Dita:** ogni dito ha una piega diversa, crescente dall'indice al mignolo. Mai dita tutte dritte, parallele o piegate allo stesso modo.
+- **Polso:** la rotazione si divide fra avambraccio e mano. Il polso non si strozza e non si piega oltre 70 gradi.
+- **Ginocchio:** si piega nella direzione della punta del piede. Mai verso l'interno, mai del tutto teso.
+- **Piede:** a terra poggia con tutta la pianta o con l'avampiede. In volo la punta scende.
 
 ## Arena
 
