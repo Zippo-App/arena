@@ -59,10 +59,11 @@ La saturazione HSV dei neutri non supera il 50%. Gli stendardi sono l'unica ecce
 | Fuoco | Rosso arancio | 255, 92, 20 | Fiamma, scintille, braci | Bruno carbone |
 | Acqua | Blu e azzurro | 40, 140, 255 | Acqua trasparente, gocce, schiuma | Ardesia |
 | Aria | Bianco freddo | 225, 250, 246 | Foschia a spirale, polvere, foglie | Lino chiaro |
-| Terra | Ambra e ocra | 240, 160, 50 | Roccia spaccata con vene accese, detriti | Oliva bruna |
+| Terra | Ambra e ocra | 240, 160, 50 | Roccia grezza e pesante, massi e detriti; crepe accese rare e sottili | Oliva bruna |
 
 - Giallo, viola e verde restano riservati a Fulmine, Ombra e Veleno.
 - Fuoco e Terra sono entrambi caldi: li distingue la materia. Il Fuoco non ha mai parti solide, la Terra non ha mai fiamme.
+- La Terra è roccia, non magma: i massi restano scuri e opachi. L'ambra compare solo in poche crepe sottili e mai come superficie accesa.
 - I colori di squadra e di nemico restano quelli del gioco e stanno solo in interfaccia e indicatori.
 
 ## Personaggi
@@ -127,7 +128,7 @@ Tutto usa il flusso PBR metallico di URP.
 - **Mappe:** `_BaseColor`, `_Normal`, `_Mask` (metallico, occlusione, dettaglio, levigatezza) ed `_Emission` solo dove serve.
 - **Colore di base senza luci né ombre dipinte.** Tra 30 e 240 per canale nei non metalli.
 - **Densità:** 1024 px/m sui personaggi, 512 px/m sulle parti di arena vicine, con texture di dettaglio ripetute.
-- **Emissione:** solo gemme, vene, fiamme ed effetti.
+- **Emissione:** solo gemme, fiamme, effetti e le poche crepe sottili della Terra.
 - Gli shader nuovi mantengono i parametri che il gioco usa già: `_Flash`, `_Dissolve`, `_Highlight`.
 
 ## Luce e immagine
