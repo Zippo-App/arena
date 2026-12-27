@@ -10,7 +10,7 @@ Tre strumenti gratuiti, licenza MIT. Ognuno copre un passaggio della [pipeline d
 
 ## Effekseer
 
-Il plugin è già collegato al renderer del gioco: `URP_Desktop_Renderer` contiene la funzione *Effekseer*. Le impostazioni sono in `Assets/_Arena/Rendering/Resources/EffekseerSettings.asset`. Il disegno passa da Unity (`RendererType: 1`), che funziona sia con DirectX 11 sia con DirectX 12.
+Il plugin è già collegato al renderer del gioco: `URP_Desktop_Renderer` contiene la funzione *Effekseer*. Le impostazioni sono in `Assets/_Arena/Rendering/Resources/EffekseerSettings.asset`. Il plugin richiede il modulo `com.unity.modules.xr`, anche se il gioco non usa la realtà virtuale. Il disegno passa da Unity (`RendererType: 1`), che funziona sia con DirectX 11 sia con DirectX 12.
 
 1. Scarica l'editor: [Effekseer1.80.8Win.zip](https://github.com/effekseer/Effekseer/releases/download/1808/Effekseer1.80.8Win.zip). Estrailo e apri `Tool/Effekseer.exe`. La versione deve essere la stessa del plugin.
 2. Apri un esempio dalla cartella `Sample`, modificalo o parti da zero.
