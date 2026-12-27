@@ -74,7 +74,7 @@ blender -b --factory-startup -P Tools/Texture/material_maker.py -- --source ArtS
 Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca sempre. Su Windows si blocca spesso anche con il profilo Blender: lo script riprova 3 volte, e se non basta si esporta a mano con i passaggi qui sopra. Su Linux è più affidabile. Lì non serve Blender, basta il Python preparato da `Tools/strumenti.py`:
 
 ```bash
-xvfb-run -a <Python per le texture> Tools/Texture/material_maker.py --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <MATERIAL_MAKER>
+xvfb-run -a <Python con Blender> Tools/Texture/material_maker.py --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <MATERIAL_MAKER>
 ```
 
 | Mappa | Contenuto | Casella nel materiale URP/Lit |
