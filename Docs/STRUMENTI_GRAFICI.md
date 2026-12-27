@@ -8,6 +8,14 @@ Tre strumenti gratuiti, licenza MIT. Ognuno copre un passaggio della [pipeline d
 | meshoptimizer 1.3 (`gltfpack`) | Togliere triangoli ai modelli `.glb` | `Tools/Meshy/alleggerisci.py`, si scarica da solo |
 | Material Maker 1.8 | Creare texture di pietra, metallo, legno | Programma da scaricare, poi `Tools/Texture/material_maker.py` |
 
+Per prepararli tutti insieme, su Windows o Linux:
+
+```bash
+python Tools/strumenti.py
+```
+
+Scarica le versioni ufficiali fuori dal progetto, ne controlla l'impronta e stampa i percorsi da passare a `--program`.
+
 ## Effekseer
 
 Il plugin è già collegato al renderer del gioco: `URP_Desktop_Renderer` contiene la funzione *Effekseer*. Le impostazioni sono in `Assets/_Arena/Rendering/Resources/EffekseerSettings.asset`. Il plugin richiede il modulo `com.unity.modules.xr`, anche se il gioco non usa la realtà virtuale. Il disegno passa da Unity (`RendererType: 1`), che funziona sia con DirectX 11 sia con DirectX 12.
@@ -63,7 +71,11 @@ Non serve su ciò che è già dentro i limiti di `pipeline_config.json`. Gli FBX
 blender -b --factory-startup -P Tools/Texture/material_maker.py -- --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <cartella>/material_maker.exe
 ```
 
-Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca sempre. Su Windows si blocca spesso anche con il profilo Blender: lo script riprova 3 volte, e se non basta si esporta a mano con i passaggi qui sopra. Su Linux è più affidabile.
+Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca sempre. Su Windows si blocca spesso anche con il profilo Blender: lo script riprova 3 volte, e se non basta si esporta a mano con i passaggi qui sopra. Su Linux è più affidabile. Lì non serve Blender, basta il Python preparato da `Tools/strumenti.py`:
+
+```bash
+xvfb-run -a <Python per le texture> Tools/Texture/material_maker.py --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <MATERIAL_MAKER>
+```
 
 | Mappa | Contenuto | Casella nel materiale URP/Lit |
 |---|---|---|

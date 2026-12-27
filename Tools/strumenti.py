@@ -1,0 +1,109 @@
+"""Gets the graphics tools ready on this computer and prints where they are.
+
+  python Tools/strumenti.py
+
+It downloads the official releases once, checks their fingerprint and keeps them outside the
+repository. On Windows it gets gltfpack, Material Maker and Effekseer. On Linux it gets gltfpack,
+Material Maker and a Python with the libraries that Tools/Texture/material_maker.py needs; the
+Effekseer editor exists only for Windows, so there the files are only unpacked, for the samples.
+"""
+
+import hashlib
+import platform
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+import venv
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Meshy"))
+from alleggerisci import LightenError, find_gltfpack  # noqa: E402
+
+MATERIAL_MAKER = "https://github.com/RodZill4/material-maker/releases/download/1.8/"
+EFFEKSEER = "https://github.com/effekseer/Effekseer/releases/download/1808/Effekseer1.80.8Win.zip"
+EFFEKSEER_SHA = "99a61cd6dae02a63a2025e615e73f0c8f63683e9c141539bc0ab25b6f0b64c45"
+# System: archive, SHA-256 of the archive, program inside it.
+MATERIAL_MAKER_BUILDS = {
+    "Windows": ("material_maker_1_8_windows.zip",
+                "4dc604a09b8f2143f429aaba42e0829a83137c4e8b0d91b79d610c542c5ee9ff",
+                "material_maker_1_8_windows/material_maker.exe"),
+    "Linux": ("material_maker_1_8_linux.tar.gz",
+              "8e8eb7050e75086cfafeb4ddc0b09c4fe117f529693e611d6fccca1651e913b3",
+              "material_maker_1_8_linux/material_maker.x86_64"),
+}
+
+
+class ToolError(Exception):
+    pass
+
+
+def install(base, name, url, expected, program):
+    """Unpacks an archive in base/name. The folder appears only when it is complete."""
+    folder = base / name
+    if (folder / program).is_file():
+        return folder / program
+    print(f"[Arena] Scarico {url}")
+    with tempfile.TemporaryDirectory(dir=base) as temporary:
+        archive = Path(temporary) / url.rsplit("/", 1)[1]
+        with urllib.request.urlopen(url, timeout=60) as response, archive.open("wb") as output:
+            shutil.copyfileobj(response, output)
+        with archive.open("rb") as data:
+            if hashlib.file_digest(data, "sha256").hexdigest() != expected:
+                raise ToolError(f"{archive.name} non è il file atteso: non lo uso")
+        unpacked = Path(temporary) / "contenuto"
+        if archive.suffix == ".zip":
+            with zipfile.ZipFile(archive) as content:
+                content.extractall(unpacked)
+        else:
+            with tarfile.open(archive) as content:
+                content.extractall(unpacked, filter="data")
+        if not (unpacked / program).is_file():
+            raise ToolError(f"{archive.name} non contiene {program}")
+        if folder.exists():
+            shutil.rmtree(folder)
+        unpacked.rename(folder)
+    return folder / program
+
+
+def texture_python(base):
+    """On Windows the Python of Blender already has these libraries."""
+    folder = base / "python-texture"
+    python = folder / "bin" / "python"
+    ready = python.is_file() and subprocess.run(
+        [str(python), "-c", "import numpy, OpenImageIO"], stderr=subprocess.DEVNULL).returncode == 0
+    if not ready:
+        venv.create(folder, with_pip=True, clear=True)
+        subprocess.run([str(python), "-m", "pip", "install", "-q", "numpy==2.5.1", "openimageio==3.2.3.0"], check=True)
+    return python
+
+
+def main():
+    system = platform.system()
+    if system not in MATERIAL_MAKER_BUILDS:
+        raise ToolError(f"Sistema non previsto: {system}")
+    gltfpack = find_gltfpack()
+    base = gltfpack.parents[1]
+    archive, expected, program = MATERIAL_MAKER_BUILDS[system]
+    found = {
+        "gltfpack": gltfpack,
+        "MATERIAL_MAKER": install(base, "material-maker-1.8", MATERIAL_MAKER + archive, expected, program),
+        "EFFEKSEER": install(base, "effekseer-1.80.8", EFFEKSEER, EFFEKSEER_SHA,
+                             "Effekseer1.80.8Win/Tool/bin/Effekseer.exe"),
+    }
+    if system == "Linux":
+        found["Python per le texture"] = texture_python(base)
+    print("[Arena] Strumenti pronti:")
+    for name, path in found.items():
+        print(f"  {name} = {path}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ToolError, LightenError, OSError, subprocess.CalledProcessError) as error:
+        print(f"[Arena] ERRORE: {error}", file=sys.stderr)
+        sys.exit(1)
