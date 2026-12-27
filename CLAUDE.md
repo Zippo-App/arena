@@ -18,8 +18,13 @@ Scarica ciò che manca e stampa i percorsi da usare. Su Windows il comando è `p
 | Togliere triangoli a un `.glb` | `Tools/Meshy/alleggerisci.py` | Sì |
 | Leggere un effetto particellare | `Tools/Effekseer/effetti.py list` | Sì |
 | Cambiare un effetto particellare | `Tools/Effekseer/effetti.py set` | No, l'editor esiste solo per Windows |
+| Controllare le animazioni con dati misurati | skill `blender-motion-state-inspection`, `Tools/Blender/misura_animazioni.py` | Sì |
 | Vedere il risultato nel gioco | Unity | No |
 
 - I `.glb` e le immagini sono in Git LFS: se un file risulta di poche righe, `git lfs pull -I <percorso>`.
 - Le prove si fanno in una copia del progetto. Nel gioco entra solo ciò che è stato chiesto.
 - Il codice degli strumenti si può leggere e cambiare: i repository sono [Effekseer](https://github.com/effekseer/Effekseer), [meshoptimizer](https://github.com/zeux/meshoptimizer) e [Material Maker](https://github.com/RodZill4/material-maker). Il plugin di Effekseer per Unity è già in `Packages/org.effekseer.effekseerforunity`.
+
+## Idee nuove
+
+Per un'abilità, una modalità o un altro cambiamento grande ancora da definire si usa la skill `grill-me`: domande con una risposta consigliata, prima di costruire. Per correzioni e richieste già chiare si lavora subito.

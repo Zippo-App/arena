@@ -58,6 +58,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
 - **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
 - **Clip dei personaggi.** Si generano tutte con `Tools/Blender/animazioni.py`, dai movimenti in `ArtSource/Meshy/ANM_Libreria_v001.npz`. L'osso `HeadTop_End` non muove la pelle: contiene la rotazione dei fianchi, che serve a tenere il busto verso il mirino. Quali clip usa un personaggio si sceglie in `MOT_<Nome>`.
+- **Controllo delle clip.** `Tools/Blender/misura_animazioni.py` misura piedi, direzione e ossa di ogni `.fbx` e segnala i fotogrammi da guardare.
 - **Materiali.** Shader `Arena/Toon`: colori piatti, ombra netta, contorno scuro e luce sul bordo
 
 ### Aggiungere un elemento
