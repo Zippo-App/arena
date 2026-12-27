@@ -27,6 +27,15 @@ namespace Arena.Gameplay
         private const float DropHeight = 1f;
         /// <summary>At the height of the target, or lower, even a slope down would only lead away.</summary>
         private const float KeptDropHeight = 0.3f;
+        private const float MinDropHeight = 0.15f;
+        /// <summary>As far as a dodge can go.</summary>
+        private const float DodgeMeters = 4f;
+        /// <summary>What stops the legs can be too low for the chest.</summary>
+        private const float KneeMeters = 0.6f;
+        private const float KneeRadius = 0.2f;
+        /// <summary>Who has gone nowhere for this long tries something else.</summary>
+        private const float StuckSeconds = 1f;
+        private const float StuckMeters = 0.5f;
         private const float SecondsBetweenWays = 0.3f;
         private const int GroundPointsPerFrame = 150;
         /// <summary>Not the next point but one further, or every corner of the squares would be followed.</summary>
@@ -48,6 +57,9 @@ namespace Arena.Gameplay
         private float _wayAge = float.PositiveInfinity;
         private bool _isChangingFloor;
         private float _allowedDrop = DropHeight;
+        private Vector3 _lastProgress;
+        private float _secondsWithoutProgress;
+        private float _freeingSecondsLeft;
         private IReadOnlyList<CombatInput> _sequence;
         private int _nextInput;
         private float _pauseSecondsLeft;
@@ -82,6 +94,8 @@ namespace Arena.Gameplay
             _sequence = null;
             _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
             _isChangingFloor = false;
+            _lastProgress = position;
+            _secondsWithoutProgress = _freeingSecondsLeft = 0f;
             ForgetWay();
         }
 
@@ -108,10 +122,11 @@ namespace Arena.Gameplay
             // Who jumps has not changed floor.
             Vector3 targetGround = target.Transform.position + Vector3.down * target.MetersAboveGround();
             float climb = targetGround.y - _body.Transform.position.y;
-            _allowedDrop = climb > -KeptDropHeight ? KeptDropHeight : DropHeight;
+            _allowedDrop = Mathf.Clamp(KeptDropHeight - climb, MinDropHeight, DropHeight);
             Move(toTarget, seesTarget, isOnOtherFloor, deltaSeconds);
             _isChangingFloor = Mathf.Abs(climb) > (_isChangingFloor ? WayEndsHeight : WayBeginsHeight);
-            if (_isChangingFloor || !seesTarget) FollowWay(targetGround, deltaSeconds);
+            NoticeWhenStuck(deltaSeconds);
+            if (_isChangingFloor || !seesTarget || _freeingSecondsLeft > 0f) FollowWay(targetGround, deltaSeconds);
             else ForgetWay();
             _pauseSecondsLeft -= deltaSeconds;
             if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack(toTarget.magnitude);
@@ -124,7 +139,7 @@ namespace Arena.Gameplay
             {
                 _strafeSecondsLeft = RandomIn(_data.StrafeSeconds);
                 _strafeSide = Random.value < 0.5f ? -1f : 1f;
-                if (!IsCautious && Random.value < _data.DodgeChance) _body.Fighter.TryUse(CombatInput.Dodge);
+                if (!IsCautious && Random.value < _data.DodgeChance && CanDodge()) _body.Fighter.TryUse(CombatInput.Dodge);
             }
 
             float distance = toTarget.magnitude;
@@ -137,6 +152,36 @@ namespace Arena.Gameplay
             Vector3 forward = toTarget / distance;
             Vector3 side = Vector3.Cross(Vector3.up, forward) * _strafeSide;
             MoveDirection = AroundObstacles((forward * approach + side).normalized, LookAheadMeters);
+        }
+
+        /// <summary>A jump, and for a moment the way to the target: both leave a corner where every step is closed.</summary>
+        private void NoticeWhenStuck(float deltaSeconds)
+        {
+            WantsToJump = false;
+            _freeingSecondsLeft -= deltaSeconds;
+            Vector3 place = _body.Transform.position;
+            // A move that is under way slows the body, and says nothing about the ground.
+            if (!_body.Fighter.IsBusy) _secondsWithoutProgress += deltaSeconds;
+            if (FlatDistance(place, _lastProgress) > StuckMeters)
+            {
+                _lastProgress = place;
+                _secondsWithoutProgress = 0f;
+            }
+            if (_secondsWithoutProgress < StuckSeconds) return;
+            _secondsWithoutProgress = 0f;
+            _freeingSecondsLeft = StuckSeconds;
+            WantsToJump = true;
+        }
+
+        /// <summary>False when the dodge would end off the floor of the target.</summary>
+        private bool CanDodge()
+        {
+            for (float meters = DropAheadMeters; meters <= DodgeMeters; meters += DropAheadMeters)
+            {
+                if (IsWall(MoveDirection, meters)) return true;
+                if (IsDrop(MoveDirection, meters)) return false;
+            }
+            return true;
         }
 
         /// <summary>When the target is on another floor, or hidden, the way there replaces the straight line.</summary>
@@ -174,18 +219,22 @@ namespace Arena.Gameplay
             {
                 // The side of the strafe comes first, so the bot goes around instead of shaking in place.
                 Vector3 detour = Quaternion.Euler(0f, degrees * _strafeSide, 0f) * direction;
-                if (!IsWall(detour, meters) && !(isOnGround && IsDrop(detour))) return detour;
+                if (!IsWall(detour, meters) && !(isOnGround && IsDrop(detour, DropAheadMeters))) return detour;
             }
-            return isOnGround && IsDrop(direction) ? Vector3.zero : direction;
+            return isOnGround && IsDrop(direction, DropAheadMeters) ? Vector3.zero : direction;
         }
 
         /// <summary>A slope in front is not in the way.</summary>
         private bool IsWall(Vector3 direction, float meters) =>
-            Physics.SphereCast(_body.Chest, LookAheadRadius, direction, out RaycastHit hit, meters) && hit.normal.y < WalkableNormal;
+            IsWall(_body.Chest, LookAheadRadius, direction, meters)
+            || IsWall(_body.Transform.position + Vector3.up * KneeMeters, KneeRadius, direction, meters);
+
+        private static bool IsWall(Vector3 from, float radius, Vector3 direction, float meters) =>
+            Physics.SphereCast(from, radius, direction, out RaycastHit hit, meters) && hit.normal.y < WalkableNormal;
 
         /// <summary>Nobody walks off a floor by mistake: to go down there is a way.</summary>
-        private bool IsDrop(Vector3 direction) =>
-            !Physics.Raycast(_body.Transform.position + Vector3.up * 0.5f + direction * DropAheadMeters, Vector3.down, 0.5f + _allowedDrop);
+        private bool IsDrop(Vector3 direction, float meters) =>
+            !Physics.Raycast(_body.Transform.position + Vector3.up * 0.5f + direction * meters, Vector3.down, 0.5f + _allowedDrop);
 
         private void Attack(float distance)
         {

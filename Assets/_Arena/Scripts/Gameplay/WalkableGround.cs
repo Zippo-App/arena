@@ -15,8 +15,11 @@ namespace Arena.Gameplay
         private const float HeadMeters = 1.8f;
         /// <summary>Between two points: steeper than this is not a slope that can be walked.</summary>
         private const float MaxRisePerMeter = 0.75f;
-        /// <summary>Half way between two points the ground is where a slope would have it, or there is a ledge.</summary>
-        private const float LedgeMeters = 0.2f;
+        /// <summary>
+        /// Half way between two points the ground is where a slope would have it, or there is a ledge.
+        /// A step twice as high passes: a fighter still walks over it.
+        /// </summary>
+        private const float LedgeMeters = 0.12f;
         private const float SearchMeters = 1f;
         private const float MaxStartDrop = 20f;
         private const int MaxPoints = 20000;
@@ -194,7 +197,7 @@ namespace Arena.Gameplay
                     {
                         Vector3 offset = _points[point] - place;
                         // Another floor is never near.
-                        offset.y *= 4f;
+                        offset.y *= 10f;
                         if (offset.sqrMagnitude >= nearestDistance) continue;
                         nearest = point;
                         nearestDistance = offset.sqrMagnitude;
