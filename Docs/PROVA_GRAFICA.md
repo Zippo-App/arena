@@ -37,15 +37,15 @@ Per tornare indietro: `git switch main`.
 | Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**, rifatta da zero: pianta, modelli, texture e cielo nuovi |
 | Pianta | Cerchio di 48 m | Cerchio di 60 m, identico dai due lati opposti |
 | Ripari | 18 | Quattro coppie opposte (colonne cadute, muri ad angolo, monconi, obelischi) e un colosso caduto al centro |
-| Alture | Due strade a 3,4 m | Due terrazze a 2,4 m, con tre rampe ciascuna, e due colline a 1,7 m |
+| Alture | Due strade a 3,4 m | Due terrazze a 2,4 m davanti a portali scavati nella montagna, con tre rampe ciascuna, e due colline a 1,7 m |
 | Confine | Mura della città | Parete di roccia e montagne alte fino a 108 m |
 | Luce | Sole alto | Sole a 27 gradi, cielo al tramonto, foschia calda |
 
-Abilità, statistiche e animazioni non cambiano. Nel codice cambia solo il salto: parte anche nei brevi distacchi dal suolo in discesa. Collider e sei punti di partenza sono nuovi e seguono la nuova pianta. Restano uguali l'identificativo dell'arena e il nome della scena.
+Abilità e statistiche non cambiano. Le animazioni hanno gli stessi tempi e gesti: cambiano solo le gambe, con la suola a terra e il ginocchio che piega dritto. Nel codice cambia solo il salto: parte anche nei brevi distacchi dal suolo in discesa. Collider e sei punti di partenza sono nuovi e seguono la nuova pianta. Restano uguali l'identificativo dell'arena e il nome della scena.
 
 ## Limiti della prova
 
-- Le animazioni sono quelle di oggi. Lo stile acrobatico arriva nella Fase 3.
+- I gesti sono quelli di oggi. Lo stile acrobatico arriva nella Fase 3.
 - Gli effetti delle abilità sono ancora quelli stilizzati.
 - Il lampo quando un personaggio viene colpito e il contorno dei nemici non si vedono: dipendono dal vecchio shader.
 - La veste segue le ossa e non è simulata. Nelle pose estreme la gamba può attraversarla.
