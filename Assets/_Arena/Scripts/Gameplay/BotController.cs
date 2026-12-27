@@ -36,6 +36,10 @@ namespace Arena.Gameplay
         /// <summary>Who has gone nowhere for this long tries something else.</summary>
         private const float StuckSeconds = 1f;
         private const float StuckMeters = 0.5f;
+        /// <summary>Within these the bot is standing on the head of the target.</summary>
+        private const float OnTopMeters = 1f;
+        private const float OnTopHeight = 1.2f;
+        private const float OverheadHeight = 2.6f;
         private const float SecondsBetweenWays = 0.3f;
         private const int GroundPointsPerFrame = 150;
         /// <summary>Not the next point but one further, or every corner of the squares would be followed.</summary>
@@ -128,6 +132,7 @@ namespace Arena.Gameplay
             NoticeWhenStuck(deltaSeconds);
             if (_isChangingFloor || !seesTarget || _freeingSecondsLeft > 0f) FollowWay(targetGround, deltaSeconds);
             else ForgetWay();
+            if (IsOnTopOf(target)) StepDown(target);
             _pauseSecondsLeft -= deltaSeconds;
             if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack(toTarget.magnitude);
         }
@@ -152,6 +157,22 @@ namespace Arena.Gameplay
             Vector3 forward = toTarget / distance;
             Vector3 side = Vector3.Cross(Vector3.up, forward) * _strafeSide;
             MoveDirection = AroundObstacles((forward * approach + side).normalized, LookAheadMeters);
+        }
+
+        private bool IsOnTopOf(FighterBody target)
+        {
+            float height = _body.Transform.position.y - target.Transform.position.y;
+            return height > OnTopHeight && height < OverheadHeight
+                && FlatDistance(_body.Transform.position, target.Transform.position) < OnTopMeters;
+        }
+
+        /// <summary>A head is not a floor. Every side is a drop, so this looks at nothing else.</summary>
+        private void StepDown(FighterBody target)
+        {
+            Vector3 away = _body.Transform.position - target.Transform.position;
+            away.y = 0f;
+            MoveDirection = away.sqrMagnitude > 0.0001f ? away.normalized : _body.Transform.right * _strafeSide;
+            WantsToJump = false;
         }
 
         /// <summary>A jump, and for a moment the way to the target: both leave a corner where every step is closed.</summary>

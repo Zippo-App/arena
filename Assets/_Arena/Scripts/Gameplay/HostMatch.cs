@@ -127,7 +127,8 @@ namespace Arena.Gameplay
 
             TickController(body, deltaSeconds);
             if (!IsWaiting) FighterOf(body).Tick(deltaSeconds);
-            body.Tick(deltaSeconds);
+            // Damage over time can have eliminated it just now.
+            if (body.Fighter.IsAlive) body.Tick(deltaSeconds);
         }
 
         /// <summary>After all the attacks of the frame, so fighters who fall together are treated the same.</summary>

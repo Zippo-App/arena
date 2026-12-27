@@ -76,6 +76,19 @@ namespace Arena.Tests
             Assert.Less(seconds, 15f, "il BOT non è sceso");
         }
 
+        [Test]
+        public void Bot_DoesNotStayOnTheHeadOfTheTarget()
+        {
+            BotController bot = CreateBot();
+            Owner.Teleport(OnTheFloor + Vector3.up * 1.9f);
+            Physics.SyncTransforms();
+
+            float seconds = 0f;
+            while (Owner.Transform.position.y > FloorMeters + 0.3f && seconds < 3f) seconds += Step(bot);
+
+            Assert.Less(seconds, 3f, "il BOT è rimasto sulla testa");
+        }
+
         private float Step(BotController bot)
         {
             bot.Tick(Frame);
