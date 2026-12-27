@@ -121,7 +121,8 @@ namespace Arena.EditorTools
             {
                 importer.textureType = TextureImporterType.NormalMap;
             }
-            else if (fileName.EndsWith("_Metallic") || fileName.EndsWith("_Roughness") || fileName.EndsWith("_Mask"))
+            else if (fileName.EndsWith("_Metallic") || fileName.EndsWith("_Roughness") || fileName.EndsWith("_Mask")
+                || fileName.EndsWith("_Occlusion") || fileName.EndsWith("_Height"))
             {
                 importer.sRGBTexture = false;
             }
