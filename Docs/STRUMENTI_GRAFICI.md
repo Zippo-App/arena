@@ -57,4 +57,4 @@ Non serve su ciò che è già dentro i limiti di `pipeline_config.json`. Gli FBX
 | `_Emission` | Parti che brillano | Emission Map |
 | `_Height` | Profondità | Height Map |
 
-Gli shader `Arena/Toon` e `Arena/Flat` usano colori nei vertici: queste texture servono solo ai materiali che leggono immagini.
+`Arena/Toon` legge solo `_BaseColor` e `_Emission`. `Arena/Flat` e `Arena/Effect` usano i colori nei vertici e non leggono queste immagini.
