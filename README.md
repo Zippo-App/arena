@@ -29,6 +29,7 @@ git clone https://github.com/Zippo-App/arena.git
 - [Art Bible](ART_BIBLE.md): la nuova direzione artistica, realistica, che guida ogni nuova grafica
 - [Regole di stile](Docs/STILE.md): lo stile della versione attuale, in via di sostituzione
 - [Pipeline degli asset](Docs/PIPELINE_ASSET.md): Meshy, Blender, Unity, nomi e versioni
+- [Strumenti grafici](Docs/STRUMENTI_GRAFICI.md): Effekseer, meshoptimizer e Material Maker
 - [Step 1](Docs/STEP_01.md): cosa contiene, come verificarlo, valori da confermare
 - [Step 2](Docs/STEP_02.md): menu, lobby, blind pick e caricamento
 - [Step 3](Docs/STEP_03.md): Roster e Impostazioni

@@ -20,7 +20,7 @@ L'aspetto di ogni asset nuovo segue l'[Art Bible](../ART_BIBLE.md).
 | `SFX` | Effetti sonori | `Audio/SFX`, fuori da `Art` |
 | `MUS` | Musica | `Audio/Music`, fuori da `Art` |
 
-Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Roughness`, `_Mask`, `_Emission`.
+Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Roughness`, `_Mask`, `_Occlusion`, `_Height`, `_Emission`.
 
 ## Versioni
 
@@ -31,6 +31,8 @@ Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Rough
 
 1. **Meshy.** Genera il modello e salvalo in `ArtSource/Meshy/` come `CHR_Terra_v001.glb`.
 2. **Registro.** Aggiungi una voce in `Tools/Meshy/generations.json`.
+   Se il modello ha troppi triangoli, prima di Blender si alleggerisce con [meshoptimizer](STRUMENTI_GRAFICI.md#meshoptimizer).
+
 3. **Blender, importazione.** Porta il modello all'altezza corretta, mette l'origine a terra tra i piedi e crea un `.blend` con la versione successiva:
 
    ```bash
@@ -56,6 +58,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
 - **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
 - **Clip dei personaggi.** Si generano tutte con `Tools/Blender/animazioni.py`, dai movimenti in `ArtSource/Meshy/ANM_Libreria_v001.npz`. L'osso `HeadTop_End` non muove la pelle: contiene la rotazione dei fianchi, che serve a tenere il busto verso il mirino. Quali clip usa un personaggio si sceglie in `MOT_<Nome>`.
+- **Controllo delle clip.** `Tools/Blender/misura_animazioni.py` misura piedi, direzione e ossa di ogni `.fbx` e segnala i fotogrammi da guardare.
 - **Materiali.** Shader `Arena/Toon`: colori piatti, ombra netta, contorno scuro e luce sul bordo
 
 ### Aggiungere un elemento
