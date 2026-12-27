@@ -20,7 +20,7 @@ L'aspetto di ogni asset segue le [regole di stile](STILE.md).
 | `SFX` | Effetti sonori | `Audio/SFX`, fuori da `Art` |
 | `MUS` | Musica | `Audio/Music`, fuori da `Art` |
 
-Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Roughness`, `_Mask`, `_Emission`.
+Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Roughness`, `_Mask`, `_Occlusion`, `_Height`, `_Emission`.
 
 ## Versioni
 
@@ -31,6 +31,8 @@ Le texture finiscono con la mappa: `_BaseColor`, `_Normal`, `_Metallic`, `_Rough
 
 1. **Meshy.** Genera il modello e salvalo in `ArtSource/Meshy/` come `CHR_Terra_v001.glb`.
 2. **Registro.** Aggiungi una voce in `Tools/Meshy/generations.json`.
+   Se il modello ha troppi triangoli, prima di Blender si alleggerisce con [meshoptimizer](STRUMENTI_GRAFICI.md#meshoptimizer).
+
 3. **Blender, importazione.** Porta il modello all'altezza corretta, mette l'origine a terra tra i piedi e crea un `.blend` con la versione successiva:
 
    ```bash
