@@ -58,7 +58,7 @@ MonoBehaviour:
   - id: high
     msaaSamples: 4
     maxLines: 0
-    shadowMeters: 60
+    shadowMeters: 85
     shadowTexels: 4096
     shadowCascades: 2
     softShadows: 1
