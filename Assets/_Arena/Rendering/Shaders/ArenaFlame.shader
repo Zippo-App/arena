@@ -70,8 +70,8 @@ Shader "Arena/Flame"
                 half slow = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, float2(uv.x * 0.42 + seed, uv.y * 0.36 - rise * 0.55 + seed)).r;
                 half quick = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, float2(uv.x * 0.95 - seed, uv.y * 0.70 - rise)).r;
                 half side = abs(uv.x - 0.5h) * 2.0h;
-                half heat = 1.12h - side * 1.2h - uv.y * 1.05h + (slow * 0.6h + quick * 0.4h - 0.5h) * 2.2h * (0.25h + uv.y);
-                half alpha = saturate(heat * 2.6h) * smoothstep(0.0h, 0.08h, uv.y) * smoothstep(1.0h, 0.78h, uv.y) * smoothstep(1.0h, 0.82h, side);
+                half heat = 1.12h - side * 1.2h - uv.y * 1.25h + (slow * 0.6h + quick * 0.4h - 0.5h) * 1.7h * (0.25h + uv.y);
+                half alpha = saturate(heat * 2.6h) * smoothstep(0.0h, 0.08h, uv.y) * smoothstep(0.98h, 0.45h, uv.y + (quick - 0.5h) * 0.25h) * smoothstep(1.0h, 0.82h, side);
                 // A card seen from its side is a line: it fades and leaves the others.
                 half facing = abs(dot(normalize(input.normalWS), GetWorldSpaceNormalizeViewDir(input.positionWS)));
                 alpha *= smoothstep(0.05h, 0.55h, facing);

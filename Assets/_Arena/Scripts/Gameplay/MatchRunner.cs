@@ -353,7 +353,8 @@ namespace Arena.Gameplay
             {
                 if (!body.Fighter.IsAlive) continue;
                 TickBody(body, deltaSeconds);
-                body.Animate(deltaSeconds);
+                // Who has just been eliminated falls: another pose would make them stand again.
+                if (body.Fighter.IsAlive) body.Animate(deltaSeconds);
             }
 
             // Bodies moved by the network do not go through the CharacterController.

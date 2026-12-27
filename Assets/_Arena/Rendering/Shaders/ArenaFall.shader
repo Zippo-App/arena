@@ -3,8 +3,8 @@ Shader "Arena/Fall"
 {
     Properties
     {
-        _Thin ("Acqua sottile", Color) = (0.42, 0.52, 0.54, 1)
-        _White ("Acqua bianca", Color) = (0.90, 0.94, 0.95, 1)
+        _Thin ("Acqua sottile", Color) = (0.20, 0.30, 0.33, 1)
+        _White ("Acqua bianca", Color) = (1, 1, 1, 1)
         [NoScaleOffset] _NoiseMap ("Rumore", 2D) = "gray" {}
         _Speed ("Velocità, metri al secondo", Range(0, 12)) = 5.5
         _Mist ("Densità della nebbia", Range(0, 1)) = 0.34
@@ -71,7 +71,7 @@ Shader "Arena/Fall"
             half4 Fragment(Varyings input) : SV_Target
             {
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                half3 light = SampleSH(half3(0, 1, 0)) + sun.color * sun.shadowAttenuation * 0.5h;
+                half3 light = SampleSH(half3(0, 1, 0)) * 1.35h + sun.color * sun.shadowAttenuation * 0.5h;
                 float2 uv = input.data.xy;
                 half alpha;
                 half3 color;
@@ -87,7 +87,7 @@ Shader "Arena/Fall"
                     float down = uv.y - _Time.y * _Speed;
                     half wide = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, float2(uv.x * 0.42, down * 0.055)).r;
                     half fine = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, float2(uv.x * 1.15 + 0.37, down * 0.12)).r;
-                    half body = saturate((wide * 0.55h + fine * 0.45h - 0.28h) * 2.3h);
+                    half body = saturate((wide * 0.55h + fine * 0.45h - 0.34h) * 3.4h);
                     half border = min(input.data.z, 1.0 - input.data.z) * 2.0;
                     alpha = saturate(0.40h + body * 0.75h) * smoothstep(0.0h, 0.45h, border + (fine - 0.5h) * 0.5h);
                     color = lerp(_Thin.rgb, _White.rgb, body);
