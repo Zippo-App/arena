@@ -15,7 +15,22 @@ namespace Arena.Gameplay
     {
         /// <summary>Above this difference the target is on another floor.</summary>
         private const float FloorHeight = 2f;
+        /// <summary>Above this difference the bot looks for a way, and follows it until almost at the same height.</summary>
+        private const float WayBeginsHeight = 1.2f;
+        private const float WayEndsHeight = 0.4f;
         private const float LookAheadMeters = 1.5f;
+        /// <summary>On a known way the walls are already avoided: only what has just appeared matters.</summary>
+        private const float LookAheadOnTheWayMeters = 0.6f;
+        /// <summary>Vertical part of the normal: what is flatter than this is a slope, not a wall.</summary>
+        private const float WalkableNormal = 0.7f;
+        private const float DropAheadMeters = 1f;
+        private const float DropHeight = 1f;
+        /// <summary>At the height of the target, or lower, even a slope down would only lead away.</summary>
+        private const float KeptDropHeight = 0.3f;
+        private const float SecondsBetweenWays = 0.3f;
+        private const int GroundPointsPerFrame = 150;
+        /// <summary>Not the next point but one further, or every corner of the squares would be followed.</summary>
+        private const int WayPointsAhead = 2;
         private const float LookAheadRadius = 0.3f;
         /// <summary>Directions to try, nearest first, when something is in the way.</summary>
         private static readonly float[] DetourDegrees = { 0f, 40f, -40f, 80f, -80f, 120f, -120f };
@@ -28,6 +43,11 @@ namespace Arena.Gameplay
         /// <summary>Zero when the heavy attack goes as far as the arena.</summary>
         private readonly float _heavyReach;
         private readonly Vector2 _engagementRange;
+        private readonly WalkableGround _ground;
+        private readonly List<Vector3> _way = new List<Vector3>();
+        private float _wayAge = float.PositiveInfinity;
+        private bool _isChangingFloor;
+        private float _allowedDrop = DropHeight;
         private IReadOnlyList<CombatInput> _sequence;
         private int _nextInput;
         private float _pauseSecondsLeft;
@@ -37,12 +57,13 @@ namespace Arena.Gameplay
 
         public BotController(
             FighterBody body, IReadOnlyList<FighterBody> bodies, CharacterData character, BotData data,
-            IReadOnlyList<ComboDefinition> combos, Vector2 engagementRange)
+            IReadOnlyList<ComboDefinition> combos, Vector2 engagementRange, WalkableGround ground)
         {
             _body = body;
             _bodies = bodies;
             _data = data;
             _combos = combos;
+            _ground = ground;
             _utility = character.GetAbility(CombatInput.Utility);
             AbilityData heavy = character.GetAbility(CombatInput.Heavy);
             _heavyReach = heavy.Shape == AreaShape.Cone ? heavy.RangeMeters : 0f;
@@ -60,10 +81,13 @@ namespace Arena.Gameplay
             base.Restart(position, yaw);
             _sequence = null;
             _pauseSecondsLeft = RandomIn(_data.PauseSeconds);
+            _isChangingFloor = false;
+            ForgetWay();
         }
 
         public override void Tick(float deltaSeconds)
         {
+            if (!_ground.IsComplete) _ground.Grow(_body.Transform.position, GroundPointsPerFrame);
             FighterBody target = NearestEnemy();
             if (target == null)
             {
@@ -81,7 +105,14 @@ namespace Arena.Gameplay
             AimPoint = target.Chest + _aimError;
             bool seesTarget = Sees(target);
 
+            // Who jumps has not changed floor.
+            Vector3 targetGround = target.Transform.position + Vector3.down * target.MetersAboveGround();
+            float climb = targetGround.y - _body.Transform.position.y;
+            _allowedDrop = climb > -KeptDropHeight ? KeptDropHeight : DropHeight;
             Move(toTarget, seesTarget, isOnOtherFloor, deltaSeconds);
+            _isChangingFloor = Mathf.Abs(climb) > (_isChangingFloor ? WayEndsHeight : WayBeginsHeight);
+            if (_isChangingFloor || !seesTarget) FollowWay(targetGround, deltaSeconds);
+            else ForgetWay();
             _pauseSecondsLeft -= deltaSeconds;
             if (seesTarget && _pauseSecondsLeft <= 0f && !_body.Fighter.IsBusy) Attack(toTarget.magnitude);
         }
@@ -105,19 +136,56 @@ namespace Arena.Gameplay
                 : 0f;
             Vector3 forward = toTarget / distance;
             Vector3 side = Vector3.Cross(Vector3.up, forward) * _strafeSide;
-            MoveDirection = AroundObstacles((forward * approach + side).normalized);
+            MoveDirection = AroundObstacles((forward * approach + side).normalized, LookAheadMeters);
         }
 
-        private Vector3 AroundObstacles(Vector3 direction)
+        /// <summary>When the target is on another floor, or hidden, the way there replaces the straight line.</summary>
+        private void FollowWay(Vector3 targetGround, float deltaSeconds)
         {
+            Vector3 place = _body.Transform.position;
+            _allowedDrop = DropHeight;
+            _wayAge += deltaSeconds;
+            if (_wayAge >= SecondsBetweenWays)
+            {
+                _wayAge = 0f;
+                _ground.TryFindWay(place, targetGround, _way);
+            }
+            // The points that have been reached, or passed.
+            while (_way.Count > 1 && FlatDistance(place, _way[1]) <= FlatDistance(_way[0], _way[1])) _way.RemoveAt(0);
+            if (_way.Count == 0) return;
+
+            Vector3 next = _way[Mathf.Min(WayPointsAhead, _way.Count) - 1] - place;
+            next.y = 0f;
+            if (next.sqrMagnitude > 0.01f) MoveDirection = AroundObstacles(next.normalized, LookAheadOnTheWayMeters);
+        }
+
+        private void ForgetWay()
+        {
+            _way.Clear();
+            _wayAge = float.PositiveInfinity;
+        }
+
+        private static float FlatDistance(Vector3 from, Vector3 to) => new Vector2(to.x - from.x, to.z - from.z).magnitude;
+
+        private Vector3 AroundObstacles(Vector3 direction, float meters)
+        {
+            bool isOnGround = !_body.IsAirborne;
             foreach (float degrees in DetourDegrees)
             {
                 // The side of the strafe comes first, so the bot goes around instead of shaking in place.
                 Vector3 detour = Quaternion.Euler(0f, degrees * _strafeSide, 0f) * direction;
-                if (!Physics.SphereCast(_body.Chest, LookAheadRadius, detour, out _, LookAheadMeters)) return detour;
+                if (!IsWall(detour, meters) && !(isOnGround && IsDrop(detour))) return detour;
             }
-            return direction;
+            return isOnGround && IsDrop(direction) ? Vector3.zero : direction;
         }
+
+        /// <summary>A slope in front is not in the way.</summary>
+        private bool IsWall(Vector3 direction, float meters) =>
+            Physics.SphereCast(_body.Chest, LookAheadRadius, direction, out RaycastHit hit, meters) && hit.normal.y < WalkableNormal;
+
+        /// <summary>Nobody walks off a floor by mistake: to go down there is a way.</summary>
+        private bool IsDrop(Vector3 direction) =>
+            !Physics.Raycast(_body.Transform.position + Vector3.up * 0.5f + direction * DropAheadMeters, Vector3.down, 0.5f + _allowedDrop);
 
         private void Attack(float distance)
         {

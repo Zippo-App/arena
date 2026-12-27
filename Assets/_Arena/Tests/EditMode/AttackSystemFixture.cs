@@ -94,10 +94,10 @@ namespace Arena.Tests
         }
 
         /// <summary>Solid ground under the two fighters, or a wall.</summary>
-        protected void Build(Vector3 center, Vector3 size)
+        protected void Build(Vector3 center, Vector3 size, Quaternion rotation = default)
         {
             GameObject item = Create("Block");
-            item.transform.position = center;
+            item.transform.SetPositionAndRotation(center, rotation == default ? Quaternion.identity : rotation);
             item.AddComponent<BoxCollider>().size = size;
             Physics.SyncTransforms();
         }

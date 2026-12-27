@@ -342,6 +342,20 @@ def align_knees(clip):
     return clip
 
 
+def limit_ankle(clip, side, weight, comfortable=28., most=48.):
+    """Keeps a foot in line with its shin: past the comfortable angle it gives way, and never reaches the most."""
+    _, Q = clip.world()
+    rest = clip.rest_world()
+    shin, foot = clip.bone(side + "Leg"), clip.bone(side + "Foot")
+    at_rest = qmul(Q[:, shin], np.broadcast_to(qmul(qinv(rest[shin]), rest[foot]), Q[:, foot].shape))
+    dot = np.abs((at_rest * Q[:, foot]).sum(-1)).clip(0, 1)
+    angle = np.degrees(2 * np.arccos(dot))
+    room = most - comfortable
+    allowed = np.where(angle > comfortable, comfortable + room * np.tanh((angle - comfortable) / room), angle)
+    kept = np.where(angle > 1e-3, allowed / np.maximum(angle, 1e-3), 1.)
+    return slerp(at_rest, Q[:, foot], 1 - (1 - kept) * weight)
+
+
 def smooth_loop(values, frames):
     """For values where the last frame repeats the first."""
     body = values[:-1]
@@ -363,7 +377,8 @@ def plant_feet(clip, direction_degrees, speed, seconds, contact, reach, width=1.
     P, Q = clip.world()
     angle = np.radians(direction_degrees)
     forward = np.array([np.sin(angle), 0, np.cos(angle)])
-    center = P[:, 0] * np.array([1, 0, 1])
+    # The hips sway while they run, the ground does not.
+    center = P[:-1, 0].mean(0) * np.array([1, 0, 1])
     goals = []
     for side, start in (("Left", 0.), ("Right", .5)):
         ankle, toe, foot = P[:, clip.bone(side + "Foot")], P[:, clip.bone(side + "ToeBase")], Q[:, clip.bone(side + "Foot")]
@@ -387,22 +402,35 @@ def plant_feet(clip, direction_degrees, speed, seconds, contact, reach, width=1.
         hold = np.where(is_down, 1., np.maximum(1 - swing / .25, (swing - .75) / .25).clip(0, 1))[:, None]
         across = across * (1 - hold) + across[is_down].mean(0) * hold
         goal = center + across + along[:, None] * forward
-        goal = goal + ankle - toe
+        free = np.where(is_down, 0., ease(np.minimum(swing, 1 - swing) / .2))
+        goals.append((side, goal, smooth_loop(clearance, .8), foot, free))
+
+    def ankle_goal(side, goal, clearance):
+        P, _ = clip.world()
+        goal = goal + P[:, clip.bone(side + "Foot")] - P[:, clip.bone(side + "ToeBase")]
         # The sole, not the joint of the toes, is what stays on the ground.
-        goal[:, 1] = smooth_loop(clearance, .8) - sole(clip, side)
-        goals.append((side, goal, foot))
+        goal[:, 1] = clearance - sole(clip, side)
+        return goal
 
     # The hips go down when a leg would not get there.
     drop = np.zeros(frames + 1)
-    for side, goal, _ in goals:
+    for side, goal, clearance, *_ in goals:
+        goal = ankle_goal(side, goal, clearance)
         hip = P[:, clip.bone(side + "UpLeg")]
         leg = sum(np.linalg.norm(clip.T[:, clip.bone(side + name)], axis=-1) for name in ("Leg", "Foot")) * .985
         flat = np.linalg.norm((goal - hip)[:, [0, 2]], axis=-1)
         drop = np.maximum(drop, hip[:, 1] - goal[:, 1] - np.sqrt(np.maximum(leg ** 2 - flat ** 2, .05)))
-    near = np.max([np.roll(drop[:-1], k) for k in (-1, 0, 1)], 0)
+    near = np.max([np.roll(drop[:-1], k) for k in range(-3, 4)], 0)
     clip.T[:, 0, 1] -= np.maximum(smooth_loop(np.append(near, near[0]), 1.6), 0)
-    for side, goal, foot in goals:
-        move_ankle(clip, side, goal, foot)
+    for side, goal, clearance, foot, free in goals:
+        move_ankle(clip, side, ankle_goal(side, goal, clearance), foot)
+        # Turning the foot moves the ankle, and the shin with it: a few rounds settle.
+        for _ in range(4):
+            bone = clip.bone(side + "Foot")
+            turned = limit_ankle(clip, side, free)
+            shin = clip.world()[1][:, clip.parents[bone]]
+            clip.R[:, bone] = qnorm(qmul(qinv(shin), turned))
+            move_ankle(clip, side, ankle_goal(side, goal, clearance), turned)
     return clip
 
 
