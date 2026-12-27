@@ -84,6 +84,18 @@ namespace Arena.Tests
         }
 
         [Test]
+        public void Jump_DoesNotStartAfterADodgeInTheAir()
+        {
+            PlaceOnGround(10f);
+            Move(Owner, 0.1f);
+            Raise(Owner, 5f);
+            Move(Owner, 0.06f);
+            Owner.Dash(Ability("schivata"));
+
+            Assert.LessOrEqual(Jump(Owner), 0.001f);
+        }
+
+        [Test]
         public void Fall_IsSlowerByTheRule()
         {
             PlaceOnGround(10f);

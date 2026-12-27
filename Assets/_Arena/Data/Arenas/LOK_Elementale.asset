@@ -27,7 +27,7 @@ MonoBehaviour:
   shadowTone: {r: 0.47, g: 0.48, b: 0.53, a: 1}
   highlightTone: {r: 0.53, g: 0.51, b: 0.48, a: 1}
   vignette: 0.24
-  airMaterial: {fileID: 2100000, guid: 46f0d13f87ca6d4606968eef56219a67, type: 2}
+  airMaterial: {fileID: 2100000, guid: fa450f613a992c23d292b8ef00a9b566, type: 2}
   air:
   - count: 150
     color: {r: 1, g: 0.86, b: 0.6, a: 1}

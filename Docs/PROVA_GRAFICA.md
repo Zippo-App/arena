@@ -34,17 +34,17 @@ Per tornare indietro: `git switch main`.
 |---|---|---|
 | Quattro personaggi | Modelli stilizzati | Maghi incappucciati con pelle, stoffa, cuoio e metallo |
 | Materiali | `Arena/Toon`, `Arena/Flat` | `Universal Render Pipeline/Lit` con colore, normali e maschera |
-| Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**: resti di un tempio in una conca fra le montagne |
-| Ripari | 18 | 12: tolti due blocchi bassi, due muretti e due bracieri, a coppie opposte |
-| Ponti | Una rampa ciascuno, al centro | Due rampe ciascuno: la seconda sale di fianco, vicino alla parete |
-| Confine | Mura della città | Parete di roccia sullo stesso cerchio di 48 m |
-| Luce | Sole alto | Sole a 24 gradi, cielo fotografico, foschia calda |
+| Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**, rifatta da zero: pianta, modelli, texture e cielo nuovi |
+| Pianta | Cerchio di 48 m | Cerchio di 60 m, identico dai due lati opposti |
+| Ripari | 18 | Quattro coppie opposte (colonne cadute, muri ad angolo, monconi, obelischi) e un colosso caduto al centro |
+| Alture | Due strade a 3,4 m | Due terrazze a 2,4 m, con tre rampe ciascuna, e due colline a 1,7 m |
+| Confine | Mura della città | Parete di roccia e montagne alte fino a 108 m |
+| Luce | Sole alto | Sole a 27 gradi, cielo al tramonto, foschia calda |
 
-Codice, abilità, statistiche, animazioni, scheletro e punti di partenza non cambiano. Dei 103 collider, 10 erano dei ripari tolti e 2 balaustre sono più corte; 4 sono nuovi, per le due rampe laterali dei ponti. Gli altri 91 sono identici.
+Abilità, statistiche e animazioni non cambiano. Nel codice cambia solo il salto: parte anche nei brevi distacchi dal suolo in discesa. Collider e sei punti di partenza sono nuovi e seguono la nuova pianta. Restano uguali l'identificativo dell'arena e il nome della scena.
 
 ## Limiti della prova
 
-- La prima versione è stata provata in Unity 6000.7.1f1. L'arena con le montagne va ancora aperta nell'editor.
 - Le animazioni sono quelle di oggi. Lo stile acrobatico arriva nella Fase 3.
 - Gli effetti delle abilità sono ancora quelli stilizzati.
 - Il lampo quando un personaggio viene colpito e il contorno dei nemici non si vedono: dipendono dal vecchio shader.
@@ -54,4 +54,4 @@ Codice, abilità, statistiche, animazioni, scheletro e punti di partenza non cam
 
 ## Fonti
 
-Tutto CC0: MakeHuman per corpi, pelle e capelli; Texture Haven per pietra e terreno; CC0 Textures per bronzo e stoffa; HDRI Haven per il cielo.
+Tutto CC0: MakeHuman per corpi, pelle e capelli; Texture Haven per pietra e terreno; CC0 Textures per bronzo e stoffa. Il cielo dell'arena è calcolato.

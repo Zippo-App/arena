@@ -38,7 +38,7 @@ Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e co
 ## Arene
 
 - Neutre: nessuna zona appartiene a un elemento e nessun lato ha vantaggi.
-- Antiche rovine di un tempio, in una conca fra le montagne
+- Antiche rovine in un cerchio ampio, circondato da montagne alte
 - Bordo sempre chiuso da una barriera naturale di roccia, senza varchi né vuoti
 - Ripari, alture e strutture si leggono da lontano come tali
 - Ciò che non si può scalare deve sembrarlo: l'albero ha la chioma sopra i 12 m.

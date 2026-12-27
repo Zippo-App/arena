@@ -224,6 +224,7 @@ namespace Arena.Gameplay
                 : Controller.MoveDirection.sqrMagnitude > 0.01f ? Controller.MoveDirection.normalized
                 : Transform.forward;
             float jumpMeters = _jumpAfterDashMeters;
+            _secondsLeftToJump = 0f;
             MoveFast(direction, ability.DashMeters(jumpMeters > 0f), ability.MetersPerSecond);
             _isGliding = jumpMeters > 0f;
             _jumpAfterDashMeters = jumpMeters;
