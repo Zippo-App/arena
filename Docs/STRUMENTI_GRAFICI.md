@@ -17,6 +17,15 @@ Il plugin è già collegato al renderer del gioco: `URP_Desktop_Renderer` contie
 3. Salva il file `.efkefc` e le sue texture in `Assets/_Arena/Art/VFX/Effekseer/`, con nome `VFX_<Soggetto>`. Unity crea accanto un file `.asset`: è quello che si usa nel gioco.
 4. Per vederlo: oggetto vuoto nella scena, **Add Component > Effekseer Emitter**, assegna il file in **Effect Asset**, attiva **Play On Start** e premi **Play**. Se è minuscolo, alza **Scale** nel file `.asset`.
 
+**Senza aprire l'editor.** `Tools/Effekseer/effetti.py` legge e cambia i valori di un effetto, poi lo fa ricompilare a Effekseer. Il file di partenza resta com'è:
+
+```bash
+python Tools/Effekseer/effetti.py list VFX_Laser.efkefc --filter ColorAll
+python Tools/Effekseer/effetti.py set VFX_Laser.efkefc --output VFX_LaserFuoco.efkefc --program <cartella>/Tool/bin/Effekseer.exe LaserCore/DrawingValues/ColorAll/Fixed/R=255
+```
+
+Un effetto si giudica solo in movimento, in Unity: aprirsi senza errori non basta.
+
 Da codice si avvia con `EffekseerSystem.PlayEffect(effetto, posizione)`. L'assembly che lo usa deve avere `Effekseer` tra i riferimenti.
 
 Gli esempi di `Sample` hanno licenze proprie, scritte nei `readme.txt`: vanno lette prima di metterli nel gioco. Le [regole di stile](STILE.md) valgono anche per questi effetti.
@@ -47,6 +56,14 @@ Non serve su ciò che è già dentro i limiti di `pipeline_config.json`. Gli FBX
    ```bash
    python Tools/Texture/material_maker.py --source <cartella esportata> --name TEX_Pietra --target Arenas
    ```
+
+**Senza aprire il programma.** Un `.ptex` è testo JSON: nodi e parametri si cambiano lì. Lo stesso script lo esporta e porta le mappe nel gioco, con il Python di Blender:
+
+```bash
+blender -b --factory-startup -P Tools/Texture/material_maker.py -- --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <cartella>/material_maker.exe
+```
+
+Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca.
 
 | Mappa | Contenuto | Casella nel materiale URP/Lit |
 |---|---|---|
