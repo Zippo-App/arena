@@ -4,7 +4,7 @@
 
 It downloads the official releases once, checks their fingerprint and keeps them outside the
 repository. On Windows it gets gltfpack, Material Maker and Effekseer. On Linux it gets gltfpack,
-Material Maker and a Python with the libraries that Tools/Texture/material_maker.py needs; the
+Material Maker and a Python with Blender inside, for the scripts of Tools/Texture and Tools/Blender; the
 Effekseer editor exists only for Windows, so there the files are only unpacked, for the samples.
 """
 
@@ -26,6 +26,7 @@ from alleggerisci import LightenError, find_gltfpack  # noqa: E402
 MATERIAL_MAKER = "https://github.com/RodZill4/material-maker/releases/download/1.8/"
 EFFEKSEER = "https://github.com/effekseer/Effekseer/releases/download/1808/Effekseer1.80.8Win.zip"
 EFFEKSEER_SHA = "99a61cd6dae02a63a2025e615e73f0c8f63683e9c141539bc0ab25b6f0b64c45"
+BPY = "5.3.1"
 # System: archive, SHA-256 of the archive, program inside it.
 MATERIAL_MAKER_BUILDS = {
     "Windows": ("material_maker_1_8_windows.zip",
@@ -69,15 +70,18 @@ def install(base, name, url, expected, program):
     return folder / program
 
 
-def texture_python(base):
-    """On Windows the Python of Blender already has these libraries."""
-    folder = base / "python-texture"
+def blender_python(base):
+    """Blender as a Python library. On Windows the installed Blender does the same."""
+    folder = base / f"python-blender-{BPY}"
     python = folder / "bin" / "python"
     ready = python.is_file() and subprocess.run(
-        [str(python), "-c", "import numpy, OpenImageIO"], stderr=subprocess.DEVNULL).returncode == 0
+        [str(python), "-c", "import bpy, numpy, OpenImageIO"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     if not ready:
+        print(f"[Arena] Installo Blender {BPY} per Python")
         venv.create(folder, with_pip=True, clear=True)
-        subprocess.run([str(python), "-m", "pip", "install", "-q", "numpy==2.5.1", "openimageio==3.2.3.0"], check=True)
+        subprocess.run([str(python), "-m", "pip", "install", "-q", "--disable-pip-version-check",
+                        f"bpy=={BPY}", "numpy", "openimageio==3.2.3.0"], check=True)
     return python
 
 
@@ -95,7 +99,7 @@ def main():
                              "Effekseer1.80.8Win/Tool/bin/Effekseer.exe"),
     }
     if system == "Linux":
-        found["Python per le texture"] = texture_python(base)
+        found["Python con Blender"] = blender_python(base)
     print("[Arena] Strumenti pronti:")
     for name, path in found.items():
         print(f"  {name} = {path}")
