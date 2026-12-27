@@ -63,7 +63,7 @@ Non serve su ciò che è già dentro i limiti di `pipeline_config.json`. Gli FBX
 blender -b --factory-startup -P Tools/Texture/material_maker.py -- --source ArtSource/Textures/TEX_Pietra_v001.ptex --name TEX_Pietra --target Arenas --program <cartella>/material_maker.exe
 ```
 
-Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca.
+Usa il profilo Blender e converte le mappe, perché nella versione 1.8 l'export per Unity da riga di comando si blocca sempre. Su Windows si blocca spesso anche con il profilo Blender: lo script riprova 3 volte, e se non basta si esporta a mano con i passaggi qui sopra. Su Linux è più affidabile.
 
 | Mappa | Contenuto | Casella nel materiale URP/Lit |
 |---|---|---|

@@ -39,8 +39,8 @@ MAPS = {
     "emission": "Emission",
     "height": "Height",
 }
-# The Unity export crashes when Material Maker 1.8 runs without its window. The Blender one works
-# and has the same maps, one for each file.
+# Material Maker 1.8 often crashes when it exports without its window, with every profile. The Unity
+# one has never worked. The Blender one has the same maps, one for each file.
 EXPORT_PROFILE = "Blender"
 EXPORT_SECONDS = 180
 # The program can stay open after the last picture: no new data for this long means finished.
@@ -53,7 +53,7 @@ class TextureError(Exception):
 
 
 def export_material(program, material, folder, size):
-    """Runs Material Maker without its window. It sometimes crashes at the start, so it tries again."""
+    """Runs Material Maker without its window. It can crash at the start, so it tries again."""
     command = [str(program), "--export-material", "--target", EXPORT_PROFILE,
                "-o", folder.as_posix(), "--size", str(size), material.as_posix()]
     for _ in range(ATTEMPTS):
@@ -72,7 +72,9 @@ def export_material(program, material, folder, size):
             process.wait()
         if any(folder.glob("*_albedo.png")):
             return
-    raise TextureError(f"Material Maker non ha esportato {material.name}. Controlla che si apra nel programma")
+    raise TextureError(f"Material Maker non ha esportato {material.name}. "
+                       "Riprova, oppure aprilo nel programma: File > Export material > Unity > URP, "
+                       "poi passa la cartella esportata a --source")
 
 
 def pack_for_unity(material, folder):
