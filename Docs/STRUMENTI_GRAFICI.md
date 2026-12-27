@@ -1,0 +1,60 @@
+# Strumenti grafici: Effekseer, meshoptimizer, Material Maker
+
+Tre strumenti gratuiti, licenza MIT. Ognuno copre un passaggio della [pipeline degli asset](PIPELINE_ASSET.md).
+
+| Strumento | A cosa serve | Dove sta |
+|---|---|---|
+| Effekseer 1.80.8 | Disegnare effetti particellari per le abilità | Plugin in `Packages/org.effekseer.effekseerforunity`, editor da scaricare |
+| meshoptimizer 1.3 (`gltfpack`) | Togliere triangoli ai modelli `.glb` | `Tools/Meshy/alleggerisci.py`, si scarica da solo |
+| Material Maker 1.8 | Creare texture di pietra, metallo, legno | Programma da scaricare, poi `Tools/Texture/material_maker.py` |
+
+## Effekseer
+
+Il plugin è già collegato al renderer del gioco: `URP_Desktop_Renderer` contiene la funzione *Effekseer*. Le impostazioni sono in `Assets/_Arena/Rendering/Resources/EffekseerSettings.asset`. Il disegno passa da Unity (`RendererType: 1`), che funziona sia con DirectX 11 sia con DirectX 12.
+
+1. Scarica l'editor: [Effekseer1.80.8Win.zip](https://github.com/effekseer/Effekseer/releases/download/1808/Effekseer1.80.8Win.zip). Estrailo e apri `Tool/Effekseer.exe`. La versione deve essere la stessa del plugin.
+2. Apri un esempio dalla cartella `Sample`, modificalo o parti da zero.
+3. Salva il file `.efkefc` e le sue texture in `Assets/_Arena/Art/VFX/Effekseer/`, con nome `VFX_<Soggetto>`. Unity crea accanto un file `.asset`: è quello che si usa nel gioco.
+4. Per vederlo: oggetto vuoto nella scena, **Add Component > Effekseer Emitter**, assegna il file in **Effect Asset**, attiva **Play On Start** e premi **Play**. Se è minuscolo, alza **Scale** nel file `.asset`.
+
+Da codice si avvia con `EffekseerSystem.PlayEffect(effetto, posizione)`. L'assembly che lo usa deve avere `Effekseer` tra i riferimenti.
+
+Gli esempi di `Sample` hanno licenze proprie, scritte nei `readme.txt`: vanno lette prima di metterli nel gioco. Le [regole di stile](STILE.md) valgono anche per questi effetti.
+
+## meshoptimizer
+
+Si usa su un `.glb` prima dell'importazione in Blender:
+
+```bash
+python Tools/Meshy/alleggerisci.py --source ArtSource/Meshy/CHR_Terra_v001.glb --ratio 0.5
+```
+
+- `--ratio 0.5` tiene metà dei triangoli. `--error 0.01` è quanto può cambiare la forma: 1%.
+- Il risultato è la versione successiva, per esempio `CHR_Terra_v002.glb`. L'originale resta.
+- Se si perdono ossa o animazioni non salva nulla.
+- Senza Python installato si usa quello di Blender: il comando è in testa al file.
+
+Non serve su ciò che è già dentro i limiti di `pipeline_config.json`. Gli FBX in `Assets/` non si toccano: si riparte sempre dal `.glb`.
+
+## Material Maker
+
+1. Scarica [material_maker_1_8_windows.zip](https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_windows.zip), estrailo e apri `material_maker.exe`. Non si installa.
+2. Apri un materiale dalla cartella `examples` o creane uno.
+3. Salva il progetto `.ptex` in `ArtSource/Textures/`, con versione: `TEX_Pietra_v001.ptex`.
+4. **File > Export material > Unity > URP**, in una cartella fuori dal progetto.
+5. Porta le immagini nel gioco con i nomi giusti:
+
+   ```bash
+   python Tools/Texture/material_maker.py --source <cartella esportata> --name TEX_Pietra --target Arenas
+   ```
+
+| Mappa | Contenuto | Casella nel materiale URP/Lit |
+|---|---|---|
+| `_BaseColor` | Colore | Base Map |
+| `_Normal` | Rilievo | Normal Map |
+| `_Mask` | Metallo, e lucentezza nell'alfa | Metallic Map |
+| `_Occlusion` | Ombre negli incavi | Occlusion Map |
+| `_Emission` | Parti che brillano | Emission Map |
+| `_Height` | Profondità | Height Map |
+
+Gli shader `Arena/Toon` e `Arena/Flat` usano colori nei vertici: queste texture servono solo ai materiali che leggono immagini.

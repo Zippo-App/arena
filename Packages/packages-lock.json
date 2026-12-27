@@ -387,6 +387,12 @@
         "com.unity.modules.ui": "1.0.0",
         "com.unity.modules.unitywebrequest": "1.0.0"
       }
+    },
+    "org.effekseer.effekseerforunity": {
+      "version": "file:org.effekseer.effekseerforunity",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
     }
   }
 }

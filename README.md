@@ -28,6 +28,7 @@ git clone https://github.com/Zippo-App/arena.git
 - [Architettura](Docs/ARCHITETTURA.md): moduli, dati e come aggiungere contenuti
 - [Regole di stile](Docs/STILE.md): l'aspetto di ogni grafica del gioco
 - [Pipeline degli asset](Docs/PIPELINE_ASSET.md): Meshy, Blender, Unity, nomi e versioni
+- [Strumenti grafici](Docs/STRUMENTI_GRAFICI.md): Effekseer, meshoptimizer e Material Maker
 - [Step 1](Docs/STEP_01.md): cosa contiene, come verificarlo, valori da confermare
 - [Step 2](Docs/STEP_02.md): menu, lobby, blind pick e caricamento
 - [Step 3](Docs/STEP_03.md): Roster e Impostazioni
