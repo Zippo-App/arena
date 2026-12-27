@@ -22,6 +22,8 @@ namespace Arena.Tests
                 AimPoint = point;
             }
 
+            public void Jump(bool isPressed) => WantsToJump = isPressed;
+
             public override void Tick(float deltaSeconds)
             {
             }
@@ -110,6 +112,17 @@ namespace Arena.Tests
                 Physics.SyncTransforms();
                 Attacks.Tick(Frame);
             }
+        }
+
+        /// <summary>One frame with the jump pressed. Returns how much the body went up.</summary>
+        protected float Jump(FighterBody body)
+        {
+            var aim = (Aim)body.Controller;
+            float start = body.Transform.position.y;
+            aim.Jump(true);
+            Move(body, Frame);
+            aim.Jump(false);
+            return body.Transform.position.y - start;
         }
 
         private CharacterData Player(FighterBody body) => Character(body.Fighter.CharacterId);
