@@ -14,8 +14,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from mani import calm_wrists, extra_bones  # noqa: E402
 from movimento import (  # noqa: E402
-    FPS, Clip, blend, close_loop, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot, read_glb, slide, stride,
-    turn_hips, yaw)
+    FPS, Clip, align_knees, blend, close_loop, ground_feet, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot,
+    read_glb, slide, stride, turn_hips, yaw)
 from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -194,6 +194,13 @@ def all_clips():
             yield f"{character}_{direction}", clip
 
 
+def on_the_ground(name, clip):
+    """Soles on the ground and straight knees. Runs already have their feet planted, sitting and flying have none."""
+    if "_Run" not in name and "_Sit" not in name and "_Air" not in name:
+        clip = ground_feet(clip, not any(key in name for key in ("_Death", "_Dodge")))
+    return align_knees(clip)
+
+
 def file_of(name):
     return OUT / name.split("_")[0] / f"ANM_{name}.fbx"
 
@@ -225,7 +232,7 @@ def export(names):
     for name, clip in all_clips():
         if names and name not in names:
             continue
-        clip = calm_wrists(clip)
+        clip = calm_wrists(on_the_ground(name, clip))
         _, world = clip.world()
         change = qmul(world, qinv(clip.rest_world()))
         turn_axes = lambda q: qmul(qmul(np.broadcast_to(to_blender, q.shape), q), qinv(to_blender))

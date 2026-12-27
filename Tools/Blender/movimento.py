@@ -11,6 +11,8 @@ import numpy as np
 FPS = 30
 # Height of the skeleton in the game over the one of the library.
 SCALE = 1.03 / 1.088
+# The boot of the characters when the foot is flat: heights of ankle and toe joint, heel and tip from their joints.
+ANKLE_METERS, TOE_METERS, HEEL_METERS, TIP_METERS = .156, .06, .075, .085
 
 
 def qmul(a, b):
@@ -279,6 +281,67 @@ def move_ankle(clip, side, target, foot_rotation):
     clip.R[:, foot] = qnorm(qmul(qinv(new_shin), foot_rotation))
 
 
+def sole(clip, side):
+    """How far the lowest point of the sole is under the ankle, in every frame."""
+    _, Q = clip.world()
+    rest = clip.rest_world()
+    foot, toe = clip.bone(side + "Foot"), clip.bone(side + "ToeBase")
+    to_ball = qrot(rest[foot], clip.T[0, toe])
+    forward = to_ball * np.array([1, 0, 1])
+    forward /= np.linalg.norm(forward)
+    turned = lambda bone, v: qrot(qmul(Q[:, bone], qinv(np.broadcast_to(rest[bone], Q[:, bone].shape))),
+                                  np.tile(v, (clip.count, 1)))
+    down = np.array([0, 1., 0])
+    heel = turned(foot, forward * -HEEL_METERS - down * ANKLE_METERS)
+    ball = turned(foot, to_ball * np.array([1, 0, 1]) - down * ANKLE_METERS)
+    tip = turned(foot, to_ball) + turned(toe, forward * TIP_METERS - down * TOE_METERS)
+    return np.min([heel[:, 1], ball[:, 1], tip[:, 1]], 0)
+
+
+def ground_feet(clip, moves_hips=True):
+    """
+    Brings the soles on the ground. The hips move by the same amount in the whole clip, then each foot that
+    is nearly down is put down, and no foot stays under the ground.
+    """
+    clip = clip.copy()
+    heights = lambda: [clip.world()[0][:, clip.bone(side + "Foot"), 1] + sole(clip, side) for side in ("Left", "Right")]
+    if moves_hips:
+        clip.T[:, 0, 1] -= np.clip(np.median(np.min(heights(), 0)), -.08, .08)
+    for side, height in zip(("Left", "Right"), heights()):
+        change = -height * np.where(height > 0, 1 - ease((height - .015) / .03), 1.)
+        P, Q = clip.world()
+        foot = clip.bone(side + "Foot")
+        move_ankle(clip, side, P[:, foot] + change[:, None] * np.array([0, 1., 0]), Q[:, foot])
+    return clip
+
+
+def align_knees(clip):
+    """Rolls thigh and shin around themselves, so that the knee only bends like a hinge. No joint moves."""
+    clip = clip.copy()
+    rest = clip.rest_world()
+    for side in ("Left", "Right"):
+        P, Q = clip.world()
+        thigh, shin, foot = (clip.bone(side + name) for name in ("UpLeg", "Leg", "Foot"))
+        unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+        upper, lower = unit(P[:, shin] - P[:, thigh]), unit(P[:, foot] - P[:, shin])
+        hinge = unit(np.cross(upper, lower))
+        bend = np.degrees(np.arccos((upper * lower).sum(-1).clip(-1, 1)))
+        # A straight leg has no plane to follow.
+        weight = ease((bend - 12) / 28)
+        world = {}
+        for bone, along in ((thigh, upper), (shin, lower)):
+            across = qrot(qmul(Q[:, bone], qinv(np.broadcast_to(rest[bone], Q[:, bone].shape))),
+                          np.tile((1., 0, 0), (clip.count, 1)))
+            across = unit(across - along * (across * along).sum(-1, keepdims=True))
+            angle = np.arctan2((np.cross(across, hinge) * along).sum(-1), (across * hinge).sum(-1))
+            half = angle * weight / 2
+            world[bone] = qmul(np.concatenate([along * np.sin(half)[:, None], np.cos(half)[:, None]], -1), Q[:, bone])
+        clip.R[:, thigh] = qnorm(qmul(qinv(Q[:, clip.parents[thigh]]), world[thigh]))
+        clip.R[:, shin] = qnorm(qmul(qinv(world[thigh]), world[shin]))
+        clip.R[:, foot] = qnorm(qmul(qinv(world[shin]), Q[:, foot]))
+    return clip
+
+
 def smooth_loop(values, frames):
     """For values where the last frame repeats the first."""
     body = values[:-1]
@@ -320,13 +383,14 @@ def plant_feet(clip, direction_degrees, speed, seconds, contact, reach, width=1.
         leaving_error = length * -.5 + .02 - air[at(contact)]
         along = np.where(is_down, ground, air + leaving_error * (1 - ease(swing)) + landing_error * ease(swing))
 
-        floor = toe[:, 1].min()
-        height = np.where(is_down, floor, np.maximum(toe[:, 1], floor + .10 * np.sin(np.pi * swing)))
+        clearance = np.where(is_down, 0, np.maximum(toe[:, 1] - toe[:, 1].min(), .10 * np.sin(np.pi * swing)))
         hold = np.where(is_down, 1., np.maximum(1 - swing / .25, (swing - .75) / .25).clip(0, 1))[:, None]
         across = across * (1 - hold) + across[is_down].mean(0) * hold
         goal = center + across + along[:, None] * forward
-        goal[:, 1] = smooth_loop(height, .8)
-        goals.append((side, goal + ankle - toe, foot))
+        goal = goal + ankle - toe
+        # The sole, not the joint of the toes, is what stays on the ground.
+        goal[:, 1] = smooth_loop(clearance, .8) - sole(clip, side)
+        goals.append((side, goal, foot))
 
     # The hips go down when a leg would not get there.
     drop = np.zeros(frames + 1)
