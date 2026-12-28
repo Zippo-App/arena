@@ -10,7 +10,7 @@ Effekseer, meshoptimizer, Material Maker ed Earshot sono a disposizione: si apro
 python3 Tools/strumenti.py
 ```
 
-Scarica ciò che manca e stampa i percorsi da usare. Su Windows il comando è `python`. L'uso di ogni strumento è in [STRUMENTI_GRAFICI.md](Docs/STRUMENTI_GRAFICI.md).
+Scarica ciò che manca e stampa i percorsi da usare. Sul PC del proprietario non c'è un Python installato: si usa quello di Blender, `C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`. L'uso di ogni strumento è in [STRUMENTI_GRAFICI.md](Docs/STRUMENTI_GRAFICI.md).
 
 | Serve | Strumento | Su Linux, senza il PC |
 |---|---|---|
@@ -45,7 +45,7 @@ Anche Meshy, Tripo, Blender, Unity e GitHub sono sempre a disposizione: si scegl
   <Python con Blender> -c "import bpy, runpy, sys; sys.argv = ['blender', '--', 'export']; bpy.ops.wm.open_mainfile(filepath='ArtSource/Blender/CHR_Terra_v002.blend'); runpy.run_path('Tools/Blender/arena_pipeline.py', run_name='__main__')"
   ```
 
-- **Unity.** Si lavora in una copia (`git worktree`), mai nella cartella che il proprietario tiene aperta. Prima di avviarlo si controlla che non ci siano un gioco o un altro Unity in esecuzione. Non si chiudono programmi avviati da altri.
+- **Unity.** Si lavora in una copia (`git worktree`), mai nella cartella che il proprietario tiene aperta. Prima di avviarlo si controlla che non ci siano un gioco o un altro Unity in esecuzione. Non si chiudono programmi avviati da altri. Per comandare l'editor aperto (scene, console, Play, schermate) c'è Unity MCP: [come si usa](Docs/STRUMENTI_GRAFICI.md#unity-mcp).
 - **GitHub.** Ogni modifica passa da un branch e da una pull request. In `main` si unisce solo con il sì del proprietario.
 
 ## Plugin, skill e connettori
