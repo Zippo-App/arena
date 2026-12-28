@@ -29,8 +29,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Mist: 0.34
-    - _Speed: 5.5
+    - _Mist: 0.8
+    - _Speed: 1
     m_Colors:
     - _Thin: {r: 0.2, g: 0.3, b: 0.33, a: 1}
     - _White: {r: 1, g: 1, b: 1, a: 1}

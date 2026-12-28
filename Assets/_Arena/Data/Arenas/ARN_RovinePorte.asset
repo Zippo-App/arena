@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ARN_RovinePorte
   m_EditorClassIdentifier: Arena.Data::Arena.Data.ArenaData
   id: arena.seiporte
-  displayName: Rovine delle Sei Porte
+  displayName: Antiche Rovine
   dataVersion: 1
   purpose: 0
   sceneName: ARN_RovinePorte

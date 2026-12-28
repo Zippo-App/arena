@@ -919,17 +919,16 @@ Transform:
   - {fileID: 501806}
   - {fileID: 501810}
   - {fileID: 501814}
-  - {fileID: 501818}
-  - {fileID: 501821}
-  - {fileID: 501824}
-  - {fileID: 501827}
-  - {fileID: 501830}
-  - {fileID: 501833}
-  - {fileID: 501836}
-  - {fileID: 501839}
-  - {fileID: 501842}
-  - {fileID: 501845}
-  - {fileID: 501848}
+  - {fileID: 501817}
+  - {fileID: 501820}
+  - {fileID: 501823}
+  - {fileID: 501826}
+  - {fileID: 501829}
+  - {fileID: 501832}
+  - {fileID: 501835}
+  - {fileID: 501838}
+  - {fileID: 501841}
+  - {fileID: 501844}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &500000
@@ -28120,7 +28119,7 @@ GameObject:
   - component: {fileID: 501771}
   - component: {fileID: 501772}
   m_Layer: 0
-  m_Name: Cascata_4
+  m_Name: Fiamma_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28148,7 +28147,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501769}
-  m_Mesh: {fileID: -3441549274424821482, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -6144102238056391199, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501772
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28167,7 +28166,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6e0489bfa16284d7af1de309275b47e2, type: 2}
+  - {fileID: 2100000, guid: e4af56e497079b40aa77cf201ca7ced8, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -28183,7 +28182,7 @@ GameObject:
   - component: {fileID: 501775}
   - component: {fileID: 501776}
   m_Layer: 0
-  m_Name: Fiamma_1
+  m_Name: Fiamma_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28211,7 +28210,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501773}
-  m_Mesh: {fileID: -6144102238056391199, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -4522813392968479011, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501776
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28246,7 +28245,7 @@ GameObject:
   - component: {fileID: 501779}
   - component: {fileID: 501780}
   m_Layer: 0
-  m_Name: Fiamma_2
+  m_Name: Fiamma_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28274,7 +28273,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501777}
-  m_Mesh: {fileID: -4522813392968479011, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -276548847004122027, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501780
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28309,7 +28308,7 @@ GameObject:
   - component: {fileID: 501783}
   - component: {fileID: 501784}
   m_Layer: 0
-  m_Name: Fiamma_3
+  m_Name: Fiamma_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28337,7 +28336,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501781}
-  m_Mesh: {fileID: -276548847004122027, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -5365889285939574006, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501784
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28372,7 +28371,7 @@ GameObject:
   - component: {fileID: 501787}
   - component: {fileID: 501788}
   m_Layer: 0
-  m_Name: Fiamma_4
+  m_Name: Fiamma_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28400,7 +28399,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501785}
-  m_Mesh: {fileID: -5365889285939574006, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: 8249249492583333087, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501788
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28435,7 +28434,7 @@ GameObject:
   - component: {fileID: 501791}
   - component: {fileID: 501792}
   m_Layer: 0
-  m_Name: Fiamma_5
+  m_Name: Fiamma_6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28463,7 +28462,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501789}
-  m_Mesh: {fileID: 8249249492583333087, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: 3206075565699763755, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501792
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28498,7 +28497,7 @@ GameObject:
   - component: {fileID: 501795}
   - component: {fileID: 501796}
   m_Layer: 0
-  m_Name: Fiamma_6
+  m_Name: Fiamma_7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28526,7 +28525,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501793}
-  m_Mesh: {fileID: 3206075565699763755, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -1683922197116495609, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501796
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28561,7 +28560,7 @@ GameObject:
   - component: {fileID: 501799}
   - component: {fileID: 501800}
   m_Layer: 0
-  m_Name: Fiamma_7
+  m_Name: Fiamma_8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28589,7 +28588,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501797}
-  m_Mesh: {fileID: -1683922197116495609, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -5296924384279779514, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501800
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28624,7 +28623,7 @@ GameObject:
   - component: {fileID: 501803}
   - component: {fileID: 501804}
   m_Layer: 0
-  m_Name: Fiamma_8
+  m_Name: Fiamma_9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28652,7 +28651,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501801}
-  m_Mesh: {fileID: -5296924384279779514, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: -3235886721842457814, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501804
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28687,7 +28686,7 @@ GameObject:
   - component: {fileID: 501807}
   - component: {fileID: 501808}
   m_Layer: 0
-  m_Name: Fiamma_9
+  m_Name: Fiamma_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28715,7 +28714,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501805}
-  m_Mesh: {fileID: -3235886721842457814, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: 2630826739094233071, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501808
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28750,7 +28749,7 @@ GameObject:
   - component: {fileID: 501811}
   - component: {fileID: 501812}
   m_Layer: 0
-  m_Name: Fiamma_10
+  m_Name: Fiamma_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28778,7 +28777,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501809}
-  m_Mesh: {fileID: 2630826739094233071, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
+  m_Mesh: {fileID: 1011484129554981043, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
 --- !u!23 &501812
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28811,9 +28810,8 @@ GameObject:
   m_Component:
   - component: {fileID: 501814}
   - component: {fileID: 501815}
-  - component: {fileID: 501816}
   m_Layer: 0
-  m_Name: Fiamma_11
+  m_Name: Braciere_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28828,81 +28826,19 @@ Transform:
   m_GameObject: {fileID: 501813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 200001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &501815
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501813}
-  m_Mesh: {fileID: 1011484129554981043, guid: 4b1a9e718cc55399c744ba4ad710d452, type: 3}
---- !u!23 &501816
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501813}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: e4af56e497079b40aa77cf201ca7ced8, type: 2}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
---- !u!1 &501817
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 501818}
-  - component: {fileID: 501819}
-  m_Layer: 0
-  m_Name: Braciere_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &501818
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501817}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -5.46584, y: 4.6, z: 44.51569}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501819
+--- !u!108 &501815
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501817}
+  m_GameObject: {fileID: 501813}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -28922,7 +28858,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501820
+--- !u!1 &501816
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28930,8 +28866,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501821}
-  - component: {fileID: 501822}
+  - component: {fileID: 501817}
+  - component: {fileID: 501818}
   m_Layer: 0
   m_Name: Braciere_02
   m_TagString: Untagged
@@ -28939,13 +28875,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501821
+--- !u!4 &501817
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501820}
+  m_GameObject: {fileID: 501816}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -26.9914, y: 4.4, z: 35.8188}
@@ -28954,13 +28890,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501822
+--- !u!108 &501818
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501820}
+  m_GameObject: {fileID: 501816}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -28980,7 +28916,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501823
+--- !u!1 &501819
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28988,8 +28924,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501824}
-  - component: {fileID: 501825}
+  - component: {fileID: 501820}
+  - component: {fileID: 501821}
   m_Layer: 0
   m_Name: Braciere_03
   m_TagString: Untagged
@@ -28997,13 +28933,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501824
+--- !u!4 &501820
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501823}
+  m_GameObject: {fileID: 501819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 21.0558, y: 4.6, z: 39.6002}
@@ -29012,13 +28948,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501825
+--- !u!108 &501821
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501823}
+  m_GameObject: {fileID: 501819}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29038,7 +28974,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501826
+--- !u!1 &501822
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29046,8 +28982,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501827}
-  - component: {fileID: 501828}
+  - component: {fileID: 501823}
+  - component: {fileID: 501824}
   m_Layer: 0
   m_Name: Braciere_04
   m_TagString: Untagged
@@ -29055,13 +28991,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501827
+--- !u!4 &501823
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501826}
+  m_GameObject: {fileID: 501822}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 32.26239, y: 4.6, z: 31.15543}
@@ -29070,13 +29006,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501828
+--- !u!108 &501824
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501826}
+  m_GameObject: {fileID: 501822}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29096,7 +29032,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501829
+--- !u!1 &501825
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29104,8 +29040,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501830}
-  - component: {fileID: 501831}
+  - component: {fileID: 501826}
+  - component: {fileID: 501827}
   m_Layer: 0
   m_Name: Braciere_05
   m_TagString: Untagged
@@ -29113,13 +29049,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501830
+--- !u!4 &501826
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501829}
+  m_GameObject: {fileID: 501825}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 43.23968, y: 5, z: 11.91019}
@@ -29128,13 +29064,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501831
+--- !u!108 &501827
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501829}
+  m_GameObject: {fileID: 501825}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29154,7 +29090,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501832
+--- !u!1 &501828
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29162,8 +29098,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501833}
-  - component: {fileID: 501834}
+  - component: {fileID: 501829}
+  - component: {fileID: 501830}
   m_Layer: 0
   m_Name: Braciere_06
   m_TagString: Untagged
@@ -29171,13 +29107,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501833
+--- !u!4 &501829
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501832}
+  m_GameObject: {fileID: 501828}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 43.23968, y: 5, z: -11.91019}
@@ -29186,13 +29122,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501834
+--- !u!108 &501830
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501832}
+  m_GameObject: {fileID: 501828}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29212,7 +29148,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501835
+--- !u!1 &501831
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29220,8 +29156,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501836}
-  - component: {fileID: 501837}
+  - component: {fileID: 501832}
+  - component: {fileID: 501833}
   m_Layer: 0
   m_Name: Braciere_07
   m_TagString: Untagged
@@ -29229,13 +29165,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501836
+--- !u!4 &501832
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501835}
+  m_GameObject: {fileID: 501831}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 25.7249, y: 4.6, z: -36.73897}
@@ -29244,13 +29180,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501837
+--- !u!108 &501833
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501835}
+  m_GameObject: {fileID: 501831}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29270,7 +29206,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501838
+--- !u!1 &501834
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29278,8 +29214,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501839}
-  - component: {fileID: 501840}
+  - component: {fileID: 501835}
+  - component: {fileID: 501836}
   m_Layer: 0
   m_Name: Braciere_08
   m_TagString: Untagged
@@ -29287,13 +29223,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501839
+--- !u!4 &501835
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501838}
+  m_GameObject: {fileID: 501834}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -18.95443, y: 4.6, z: -40.6479}
@@ -29302,13 +29238,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501840
+--- !u!108 &501836
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501838}
+  m_GameObject: {fileID: 501834}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29328,7 +29264,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501841
+--- !u!1 &501837
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29336,8 +29272,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501842}
-  - component: {fileID: 501843}
+  - component: {fileID: 501838}
+  - component: {fileID: 501839}
   m_Layer: 0
   m_Name: Braciere_09
   m_TagString: Untagged
@@ -29345,13 +29281,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501842
+--- !u!4 &501838
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501841}
+  m_GameObject: {fileID: 501837}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -32.26239, y: 4.6, z: -31.15543}
@@ -29360,13 +29296,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501843
+--- !u!108 &501839
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501841}
+  m_GameObject: {fileID: 501837}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29386,7 +29322,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501844
+--- !u!1 &501840
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29394,8 +29330,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501845}
-  - component: {fileID: 501846}
+  - component: {fileID: 501841}
+  - component: {fileID: 501842}
   m_Layer: 0
   m_Name: Braciere_10
   m_TagString: Untagged
@@ -29403,13 +29339,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501845
+--- !u!4 &501841
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501844}
+  m_GameObject: {fileID: 501840}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -43.23968, y: 5, z: -11.91019}
@@ -29418,13 +29354,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501846
+--- !u!108 &501842
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501844}
+  m_GameObject: {fileID: 501840}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
@@ -29444,7 +29380,7 @@ Light:
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
---- !u!1 &501847
+--- !u!1 &501843
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -29452,8 +29388,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 501848}
-  - component: {fileID: 501849}
+  - component: {fileID: 501844}
+  - component: {fileID: 501845}
   m_Layer: 0
   m_Name: Braciere_11
   m_TagString: Untagged
@@ -29461,13 +29397,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &501848
+--- !u!4 &501844
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501847}
+  m_GameObject: {fileID: 501843}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -43.23968, y: 5, z: 11.91019}
@@ -29476,13 +29412,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &501849
+--- !u!108 &501845
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501847}
+  m_GameObject: {fileID: 501843}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
