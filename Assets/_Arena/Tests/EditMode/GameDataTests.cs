@@ -68,6 +68,16 @@ namespace Arena.Tests
             Assert.IsEmpty(report.Errors, string.Join("\n", report.Errors));
         }
 
+        [TestCase("mode.1v1", "arena.elementale")]
+        [TestCase("mode.2v2", "arena.elementale")]
+        [TestCase("mode.3v3", "arena.elementale")]
+        [TestCase("mode.ffa", "arena.seiporte")]
+        public void EveryMode_IsPlayedInItsOwnArena(string modeId, string arenaId)
+        {
+            Assert.IsTrue(_catalog.TryGetMode(modeId, out ModeData mode));
+            CollectionAssert.AreEqual(new[] { arenaId }, _catalog.Arenas.Where(arena => arena.Supports(mode)).Select(arena => arena.Id));
+        }
+
         [TestCase(CombatInput.Light, 0)]
         [TestCase(CombatInput.Heavy, 8)]
         [TestCase(CombatInput.Signature, 12)]

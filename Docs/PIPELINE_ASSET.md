@@ -75,7 +75,22 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`, acqua, stoffe, cavi e uccelli in `dettagli.py`.
 - **Blocchi:** l'export di un `ENV` taglia l'arena in quadrati da 12 m e li scrive anche nella scena `ARN` corrispondente. Nel `.blend` gli oggetti restano interi. Se ne occupa `Tools/Blender/blocchi.py`.
 - **Costo:** negli shader i segni casuali si leggono con `ArenaNoise`, dalla texture di `NoiseField`. Non vanno ricalcolati per ogni pixel.
-- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena `ARN_Elementale`. Spostando un riparo vanno cambiati entrambi. Le misure delle collisioni sono in `ArtSource/Blender/ENV_Elementale_v005.json`, scritto insieme al modello. Per `ARN_Addestramento` vale lo stesso.
+- L'arena si vede ma non ferma nessuno: i muri veri sono i collider della scena. Spostando un riparo vanno cambiati entrambi. Per `ARN_Addestramento` le misure sono nel `.json` scritto insieme al `.blend`.
+
+### Antiche Rovine
+
+| Mappa | Modello | Misure | Scena |
+|---|---|---|---|
+| Squadre | `ENV_Rovine_v001.blend` | `ENV_Rovine_v001.json` | `ARN_Elementale` |
+| Sei porte | `ENV_RovinePorte_v001.blend` | `ENV_RovinePorte_v001.json` | `ARN_RovinePorte` |
+
+- **Misure:** il `.json` contiene collider, punti di partenza e fiamme, nelle coordinate della scena.
+- **Oggetti `COL_*`:** sono le collisioni di colline, terreno, ponti e testa. Non si vedono.
+- **Materiali:** `ENV_Rovine_*`, comuni alle due mappe. Usano `Universal Render Pipeline/Lit`, tranne acqua (`Arena/River`), cascata (`Arena/Fall`) e fuoco (`Arena/Flame`).
+- **Modalità:** ogni `ARN_` elenca in `modes` quelle per cui è fatto. Vuoto vuol dire tutte.
+- **BOT:** la strada la trova `WalkableGround`, che legge i collider all'inizio della partita. Non c'è nulla da rigenerare.
+- **Dopo una modifica:** nessuna pietra sospesa, nessun punto in cui si resta incastrati, nessuna visuale diretta tra due partenze.
+- `ENV_Elementale` è l'arena precedente. Le scene non usano più il modello, ma i suoi materiali servono ancora ad `ARN_Addestramento`.
 
 ## Icone e suoni
 

@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: ARN_Elementale
   m_EditorClassIdentifier: Arena.Data::Arena.Data.ArenaData
   id: arena.elementale
-  displayName: "Citt\xE0 Abbandonata"
-  dataVersion: 1
+  displayName: Antiche Rovine
+  dataVersion: 2
   purpose: 0
   sceneName: ARN_Elementale
   maxPlayers: 6
+  modes:
+  - {fileID: 11400000, guid: 2641ca3de0721bd59285a770b66a9223, type: 2}
+  - {fileID: 11400000, guid: 95dc03aceb17621780cfe3cccafd1421, type: 2}
+  - {fileID: 11400000, guid: d4ffbd6cebc5339be979710d2da6beda, type: 2}
   engagementRangeMeters: {x: 12, y: 28}
   thumbnail: {fileID: 21300000, guid: c39395a4458643aab469ec6246be1262, type: 3}
   look: {fileID: 11400000, guid: a5c5855c9e170cbff91e7832ae81066d, type: 2}

@@ -6,7 +6,7 @@ Dove questo documento e [Docs/STILE.md](Docs/STILE.md) si contraddicono, vale qu
 
 ## In breve
 
-Maghi combattenti incappucciati, ognuno legato a un elemento, si sfidano al tramonto tra le rovine di un tempio antico. Tutto è realistico e consumato dal tempo. L'unico colore acceso è quello dell'elemento.
+Maghi combattenti incappucciati, ognuno legato a un elemento, si sfidano al tramonto tra antiche rovine, in un cerchio chiuso dalle montagne. Tutto è realistico e consumato dal tempo. L'unico colore acceso è quello dell'elemento.
 
 | Scelta | Decisione di Zippo |
 |---|---|
@@ -110,21 +110,28 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 
 ## Arena
 
-**Antiche Rovine**: i resti di un tempio dedicato ai quattro elementi, in una conca chiusa fra le montagne. Non appartiene a nessun elemento: è neutra e nessun lato è favorito.
+**Antiche Rovine**: un cerchio d'erba e pietra di 45 m di raggio, chiuso da montagne alte. Non appartiene a nessun elemento e nessun lato è favorito.
 
-- **Forma:** cerchio di 48 m, con la grande colonna spezzata al centro.
-- **Confine:** una barriera naturale di montagne tutto intorno. La parete parte sul bordo del cerchio ed è quasi a piombo fino a 5-10 m: si capisce a colpo d'occhio che non si passa. Più indietro sale in cime, con quattro valichi bassi che lasciano vedere cielo e orizzonte.
-- **Sole libero:** le montagne dal lato del sole restano basse, così la luce arriva a terra.
-- **Ripari:** 12, a coppie opposte rispetto al centro. Pochi e distanziati: lo spazio aperto prevale, senza aprire nuove linee di tiro fra i punti di partenza.
-- **Architettura:** colonne scanalate rotte, muri a conci, due ponti con balaustra e due rampe ciascuno, statue giganti di maghi incappucciati e colonne sopra la parete, torri lontane nei valichi, bracieri di bronzo.
-- **Pietra:** blocchi separati con giunti veri, spigoli scheggiati, colature scure. La roccia delle montagne è più grigia e grezza della pietra lavorata.
-- **Terreno:** lastre ad anelli, qualche lastra mancante, schegge ai piedi dei ripari e della parete, mai più alte di 20 cm.
-- **Leggibilità:** la zona di gioco è più pulita del bordo. Ripari e alture hanno spigoli chiari contro il pavimento.
-- **Sfondo:** cime e torri nella foschia, sempre più chiare e meno contrastate dei combattenti.
-- **Movimento:** polvere e braci si muovono piano. Mai niente che sembri un avversario.
-- **Collisioni:** la roccia visibile e il confine del gioco coincidono. Un riparo visibile coincide con quello vero; una decorazione non sembra mai un riparo.
+| Mappa | Modalità | Partenze |
+|---|---|---|
+| `ARN_Elementale` | 1v1, 2v2, 3v3 | Due grandi portali scavati nella montagna, uno di fronte all'altro |
+| `ARN_RovinePorte` | Tutti contro tutti | Sei porte più piccole lungo il bordo |
 
-L'area di addestramento usa lo stesso kit: un cortile del tempio, più semplice.
+In lobby si chiamano tutte e due "Antiche Rovine".
+
+- **Acqua:** una cascata entra da nord, il fiume gira in tondo attorno alla piazza centrale ed esce dal lato opposto. Arriva al massimo alle caviglie e si attraversa ovunque. Due ponti lo scavalcano.
+- **Centro:** una testa incappucciata, mezza sepolta, guarda la cascata.
+- **Ripari:** muri crollati di forme diverse, lontani dal centro e mai a contatto con la montagna. Non sono per forza simmetrici; i portali sì. Nessuna colonna, in piedi o caduta, dentro il cerchio.
+- **Visuali:** da una partenza non si vede un'altra partenza guardando dritto davanti a sé.
+- **Rovinato dal tempo:** blocchi separati con giunti veri, spigoli mangiati, corsi sfalsati, cime irregolari. Niente di perfetto.
+- **Nessuna struttura sospesa:** ogni pietra poggia sul terreno o su un'altra pietra. Ciò che crolla resta a terra in pezzi.
+- **Confine:** roccia naturale, senza varchi. Ciò che sta oltre il bordo, cioè colonnati, archi e tempietti sul ciglio, è solo sfondo.
+- **Bracieri:** pochi, in nicchie scavate nella roccia, dove mancano muri e colonne.
+- **Leggibilità:** la zona di gioco è più pulita del bordo. Ripari e alture hanno spigoli chiari contro il terreno.
+- **Movimento:** acqua, fiamme, polvere e foschia. Mai niente che sembri un avversario.
+- **Collisioni:** un riparo visibile coincide con quello vero; una decorazione non sembra mai un riparo.
+
+L'area di addestramento non è ancora stata rifatta: userà lo stesso kit, più semplice.
 
 ## Materiali
 
@@ -149,7 +156,7 @@ Tutto usa il flusso PBR metallico di URP.
 
 | Elemento | Direzione |
 |---|---|
-| Sole | Basso, 15-20° sull'orizzonte, laterale. Caldo, intorno a 3000 K |
+| Sole | Basso, 15-30° sull'orizzonte, laterale. Caldo, intorno a 3000 K |
 | Ombre | Lunghe e nitide vicino all'oggetto, riempite da un cielo azzurro violaceo |
 | Cielo | Tramonto con nuvole rosate, senza bruciare lo sfondo |
 | Foschia | Calda, solo in lontananza: a 28 m un personaggio resta nitido |
