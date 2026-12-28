@@ -316,9 +316,7 @@ def effects():
 
     yield from several('Acqua_Schivata', 2, lambda: mix((0, 1, pour(.45, 500, 1500, .3)), (.06, .7, splash(.7, .5))), peak=.55)
     yield from several('Acqua_Lancio', 3, lambda: mix((0, 1, pour(.18, 900, 1900, .15)), (0, .4, thump(230, 90, .05, .02, .4))), peak=.38)
-    yield from several('Acqua_LancioPesante', 2, lambda: mix((0, 1, splash(1.0, .40, .06)), (0, .6, pour(.35, 380, 1500, .3))), peak=.55)
     yield from several('Acqua_Impatto', 3, lambda: splash(.62, .26), peak=.42)
-    yield from several('Acqua_ImpattoPesante', 2, lambda: room(splash(1.3, .55), .3, .08), peak=.62)
     yield from several('Acqua_Frusta', 2, lambda: mix((0, .6, pour(.22, 420, 2400, .8)), (.09, .8, splash(.7, .30)), (.09, .5, band(noise(.05), 900, 5200) * fall(int(.05 * RATE), .03))), peak=.5)
     yield 'Acqua_Segnale', lambda: mix((0, 1, pour(.5, 320, 1300, .9)), (0, .6, bubbles(.45, 14, 500, 1500))), dict(peak=.5)
     yield from several('Acqua_Cascata', 2, lambda: room(mix((0, 1.1, splash(1.5, .65)), (0, .8, pour(.65, 1400, 340, .12))), .4, .1), peak=.68)
