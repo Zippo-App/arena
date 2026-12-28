@@ -1,12 +1,13 @@
-# Strumenti grafici: Effekseer, meshoptimizer, Material Maker
+# Strumenti grafici e audio: Effekseer, meshoptimizer, Material Maker, Earshot
 
-Tre strumenti gratuiti, licenza MIT. Ognuno copre un passaggio della [pipeline degli asset](PIPELINE_ASSET.md).
+Quattro strumenti gratuiti, licenza MIT. Ognuno copre un passaggio della [pipeline degli asset](PIPELINE_ASSET.md).
 
 | Strumento | A cosa serve | Dove sta |
 |---|---|---|
 | Effekseer 1.80.8 | Disegnare effetti particellari per le abilità | Plugin in `Packages/org.effekseer.effekseerforunity`, editor da scaricare |
 | meshoptimizer 1.3 (`gltfpack`) | Togliere triangoli ai modelli `.glb` | `Tools/Meshy/alleggerisci.py`, si scarica da solo |
 | Material Maker 1.8 | Creare texture di pietra, metallo, legno | Programma da scaricare, poi `Tools/Texture/material_maker.py` |
+| Earshot 1.0.0 | Creare effetti sonori da una richiesta in inglese | Lo prepara `Tools/strumenti.py` |
 
 Per prepararli tutti insieme, su Windows o Linux:
 
@@ -14,7 +15,7 @@ Per prepararli tutti insieme, su Windows o Linux:
 python Tools/strumenti.py
 ```
 
-Scarica le versioni ufficiali fuori dal progetto, ne controlla l'impronta e stampa i percorsi da passare a `--program`.
+Scarica le versioni ufficiali fuori dal progetto, ne controlla l'impronta e stampa i percorsi da usare. Prepara anche le guide di marketing della skill `marketing`.
 
 ## Effekseer
 
@@ -87,3 +88,19 @@ xvfb-run -a <Python con Blender> Tools/Texture/material_maker.py --source ArtSou
 | `_Height` | Profondità | Height Map |
 
 `Arena/Toon` legge solo `_BaseColor` e `_Emission`. `Arena/Flat` e `Arena/Effect` usano i colori nei vertici e non leggono queste immagini.
+
+## Earshot
+
+Serve per provare in fretta un suono nuovo. I suoni del gioco restano quelli di `Tools/Audio/suoni.py`. `<EARSHOT>` è il percorso stampato da `Tools/strumenti.py`:
+
+```bash
+<EARSHOT> make "a big whoosh of wind" --mono --n 3 -o prova/SFX_Aria_Raffica.wav
+<EARSHOT> sounds
+```
+
+- La richiesta si scrive in inglese. `sounds` elenca i 922 suoni che conosce.
+- Il programma dice quale suono ha scelto. Se scrive `the pick is a guess` o `not in this sound` non aveva quello richiesto e ha preso il più vicino: si cambiano le parole o si parte da un suono dell'elenco con `--sound`.
+- `--mono` serve sempre per gli effetti, perché Unity li posiziona nell'arena.
+- I suoni si possono usare nel gioco senza citare nessuno. Una parte nasce da registrazioni di pubblico dominio.
+- Le regole sul suono sono in [STILE.md](STILE.md), i nomi dei file in [PIPELINE_ASSET.md](PIPELINE_ASSET.md).
+- I comandi che ascoltano un file, come `describe` e `match`, non sono installati: chiedono altri 7 GB circa e due modelli da `huggingface.co`.
