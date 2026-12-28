@@ -90,7 +90,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Modalità:** ogni `ARN_` elenca in `modes` quelle per cui è fatto. Vuoto vuol dire tutte.
 - **BOT:** la strada la trova `WalkableGround`, che legge i collider all'inizio della partita. Non c'è nulla da rigenerare.
 - **Dopo una modifica:** nessuna pietra sospesa, nessun punto in cui si resta incastrati, nessuna visuale diretta tra due partenze.
-- `ENV_Elementale` è l'arena precedente. Le scene non usano più il modello, ma i suoi materiali servono ancora ad `ARN_Addestramento`.
+- `ENV_Elementale` è l'arena precedente. Il modello non è più in `Assets/`: resta il sorgente `ArtSource/Blender/ENV_Elementale_v005.blend`. I suoi materiali servono ancora ad `ARN_Addestramento`.
 
 ## Icone e suoni
 
