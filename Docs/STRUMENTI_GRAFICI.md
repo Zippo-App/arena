@@ -103,4 +103,12 @@ Serve per provare in fretta un suono nuovo. I suoni del gioco restano quelli di 
 - `--mono` serve sempre per gli effetti, perché Unity li posiziona nell'arena.
 - I suoni si possono usare nel gioco senza citare nessuno. Una parte nasce da registrazioni di pubblico dominio.
 - Le regole sul suono sono in [STILE.md](STILE.md), i nomi dei file in [PIPELINE_ASSET.md](PIPELINE_ASSET.md).
-- I comandi che ascoltano un file, come `describe` e `match`, non sono installati: chiedono altri 7 GB circa e due modelli da `huggingface.co`.
+
+**Ascoltare i suoni.** `python Tools/strumenti.py --ascolto` aggiunge ciò che serve, circa 7 GB:
+
+```bash
+<EARSHOT> describe Assets/_Arena/Audio/SFX/SFX_Acqua_Bolla_1.wav
+<EARSHOT> rank "a heavy stone impact" Assets/_Arena/Audio/SFX/*.wav --top 5
+```
+
+Il giudizio è un indizio: dice a cosa somiglia un suono, non se sta bene nel gioco.

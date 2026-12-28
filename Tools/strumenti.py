@@ -1,6 +1,7 @@
 """Gets the graphics tools ready on this computer and prints where they are.
 
   python Tools/strumenti.py
+  python Tools/strumenti.py --ascolto     also what Earshot needs to listen to sounds (about 7 GB)
 
 It downloads the official releases once, checks their fingerprint and keeps them outside the
 repository. On Windows and Linux it gets gltfpack, Material Maker, Effekseer, Earshot and the marketing
@@ -9,7 +10,10 @@ Tools/Blender; the Effekseer editor exists only for Windows, so there the files 
 the samples.
 """
 
+import argparse
 import hashlib
+import json
+import os
 import platform
 import shutil
 import subprocess
@@ -90,8 +94,8 @@ def checkout(base, name, repository, commit):
     return folder
 
 
-def earshot(base):
-    """Earshot in its own Python: it makes sound effects from a request in words."""
+def earshot(base, listen):
+    """Earshot in its own Python: it makes sound effects from a request in words, and judges them."""
     source = checkout(base, "earshot", *EARSHOT)
     folder = base / f"python-{source.name}"
     programs = folder / ("Scripts" if platform.system() == "Windows" else "bin")
@@ -104,6 +108,18 @@ def earshot(base):
         venv.create(folder, with_pip=True, clear=True)
         subprocess.run([str(programs / f"python{suffix}"), "-m", "pip", "install", "-qq",
                         "--disable-pip-version-check", str(source)], check=True)
+    if listen:
+        print("[Arena] Preparo l'ascolto di Earshot")
+        subprocess.run([str(programs / f"python{suffix}"), "-m", "pip", "install", "-qq",
+                        "--disable-pip-version-check", f"{source}[listen]"], check=True)
+        # The default download goes through other hosts, which the cloud sessions do not reach.
+        report = subprocess.run([str(program), "doctor", "--fetch", "--json"], check=True,
+                                stdout=subprocess.PIPE, encoding="utf-8",
+                                env={**os.environ, "HF_HUB_DISABLE_XET": "1", "PYTHONIOENCODING": "utf-8"})
+        # It ends without an error even when a download fails.
+        missing = [name for name, cached in json.loads(report.stdout)["models_cached"].items() if not cached]
+        if missing:
+            raise ToolError(f"modelli di Earshot non scaricati: {', '.join(missing)}")
     return program
 
 
@@ -123,6 +139,9 @@ def blender_python(base):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Prepara gli strumenti di Arena")
+    parser.add_argument("--ascolto", action="store_true", help="anche i modelli con cui Earshot ascolta")
+    options = parser.parse_args()
     system = platform.system()
     if system not in MATERIAL_MAKER_BUILDS:
         raise ToolError(f"Sistema non previsto: {system}")
@@ -134,7 +153,7 @@ def main():
         "MATERIAL_MAKER": install(base, "material-maker-1.8", MATERIAL_MAKER + archive, expected, program),
         "EFFEKSEER": install(base, "effekseer-1.80.8", EFFEKSEER, EFFEKSEER_SHA,
                              "Effekseer1.80.8Win/Tool/bin/Effekseer.exe"),
-        "EARSHOT": earshot(base),
+        "EARSHOT": earshot(base, options.ascolto),
         "MARKETING": checkout(base, "marketing", *MARKETING) / "skills",
     }
     if system == "Linux":
