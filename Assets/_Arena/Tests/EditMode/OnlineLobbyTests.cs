@@ -160,7 +160,7 @@ namespace Arena.Tests
         [Test]
         public void HostWhoLeaves_ClosesTheRoomForEveryone()
         {
-            HostRoom("mode.ffa");
+            HostRoom("mode.ffa", "arena.seiporte");
             Machine first = Join();
             Machine second = Join();
             _host.Lobby.Leave();
@@ -245,7 +245,7 @@ namespace Arena.Tests
         [Test]
         public void MalformedMessage_DisconnectsOnlyItsSender()
         {
-            HostRoom("mode.ffa");
+            HostRoom("mode.ffa", "arena.seiporte");
             Machine good = Join();
             INetworkLink stranger = _network.JoinAsync(LoopbackNetwork.Code, default).Result;
             stranger.Send(0, new byte[] { 99, 1, 2 }, true);
@@ -259,7 +259,7 @@ namespace Arena.Tests
         [Test]
         public void MatchMessages_ReachTheOtherSideWithTheirSender()
         {
-            HostRoom("mode.ffa");
+            HostRoom("mode.ffa", "arena.seiporte");
             Machine first = Join();
             Machine second = Join();
             string sender = null;
@@ -294,9 +294,9 @@ namespace Arena.Tests
             return machine;
         }
 
-        private void HostRoom(string modeId)
+        private void HostRoom(string modeId, string arenaId = "arena.elementale")
         {
-            _host.Lobby.CreateRoom(modeId, "arena.elementale", MatchFormat.Single);
+            _host.Lobby.CreateRoom(modeId, arenaId, MatchFormat.Single);
             Run(0.2f);
             Assert.AreEqual(RoomAccess.Open, _host.Room.Access);
         }

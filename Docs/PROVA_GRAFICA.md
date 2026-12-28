@@ -35,6 +35,7 @@ Per tornare indietro: `git switch main`.
 | Quattro personaggi | Modelli stilizzati | Maghi incappucciati con pelle, stoffa, cuoio e metallo |
 | Materiali | `Arena/Toon`, `Arena/Flat` | `Universal Render Pipeline/Lit` con colore, normali e maschera |
 | Arena | Città Abbandonata, fantascientifica | **Antiche Rovine**, rifatta da zero: pianta, modelli, texture e cielo nuovi |
+| Mappe | Una per tutte le modalità | `ARN_Elementale` per 1v1, 2v2 e 3v3, `ARN_RovinePorte` con sei ingressi per il tutti contro tutti |
 | Pianta | Cerchio di 48 m | Cerchio di 60 m, identico dai due lati opposti |
 | Ripari | 18 | Quattro coppie opposte (colonne cadute, muri ad angolo, monconi, obelischi) e un colosso caduto al centro |
 | Alture | Due strade a 3,4 m | Due terrazze a 2,4 m davanti a portali scavati nella montagna, con tre rampe ciascuna, e due colline a 1,7 m |

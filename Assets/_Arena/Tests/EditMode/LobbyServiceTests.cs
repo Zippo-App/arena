@@ -28,13 +28,13 @@ namespace Arena.Tests
             _lobby = new LobbyService(catalog, _events, new LoopbackNetwork { Failure = LobbyResult.OnlineUnavailable }, new Random(7));
         }
 
-        [TestCase("mode.1v1", 1)]
-        [TestCase("mode.2v2", 3)]
-        [TestCase("mode.3v3", 5)]
-        [TestCase("mode.ffa", 2)]
-        public void SimulatedPlayers_CompleteTheWholeFlow(string modeId, int invited)
+        [TestCase("mode.1v1", "arena.elementale", 1)]
+        [TestCase("mode.2v2", "arena.elementale", 3)]
+        [TestCase("mode.3v3", "arena.elementale", 5)]
+        [TestCase("mode.ffa", "arena.seiporte", 2)]
+        public void SimulatedPlayers_CompleteTheWholeFlow(string modeId, string arenaId, int invited)
         {
-            _lobby.CreateRoom(modeId, "arena.elementale", MatchFormat.Single);
+            _lobby.CreateRoom(modeId, arenaId, MatchFormat.Single);
             _lobby.Tick(Frame);
             _rejections.Clear();
             for (int count = 0; count < invited; count++) _lobby.AddSimulatedPlayer();
