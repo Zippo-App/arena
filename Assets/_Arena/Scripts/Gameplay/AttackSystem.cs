@@ -768,7 +768,7 @@ namespace Arena.Gameplay
             }
             if (toNearest.sqrMagnitude < 0.0001f) return;
             float turn = attack.Ability.HomingDegreesPerSecond * Mathf.Deg2Rad * deltaSeconds;
-            attack.Direction = Vector3.RotateTowards(attack.Direction, toNearest.normalized, turn, 0f);
+            attack.Direction = Vector3.RotateTowards(attack.Direction, toNearest.normalized, turn, 0f).normalized;
         }
 
         private bool Explode(Attack attack)
