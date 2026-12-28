@@ -48,7 +48,7 @@ Shader "Arena/Fall"
                 // from where the water lands. The mist: 0 to 1.
                 float2 uv : TEXCOORD0;
                 // x: 0 to 1 across the strand, 1 to 0 from the middle of the foam, or a seed for the mist.
-                // y: 0 strand, -1 foam, 1 + radius in meters for the mist.
+                // y: 0 to 0.5 how frayed the strand is, -1 foam, 1 + radius in meters for the mist.
                 float2 kind : TEXCOORD1;
             };
 
@@ -84,7 +84,7 @@ Shader "Arena/Fall"
                 return SAMPLE_TEXTURE2D_BIAS(_NoiseMap, sampler_NoiseMap, uv, -0.8).r;
             }
 
-            half4 Strand(float2 uv, float across)
+            half4 Strand(float2 uv, float across, half fray)
             {
                 // Seconds, not meters: the pattern stretches as the water picks up speed.
                 float fall = uv.y - _Time.y * _Speed;
@@ -95,7 +95,7 @@ Shader "Arena/Fall"
                 half water = strand * 0.45h + clump * 0.35h + fine * 0.2h;
                 half age = saturate(uv.y);
                 half border = saturate(min(across, 1.0 - across) * 2.0);
-                half cover = smoothstep(0.0h, 0.14h, water - lerp(0.29h, 0.42h, age) - (1.0h - border) * 0.42h);
+                half cover = smoothstep(0.0h, 0.14h, water - lerp(0.29h, 0.42h, age) - (1.0h - border) * 0.42h - fray);
                 half foam = smoothstep(0.40h, 0.62h, water + age * 0.07h);
                 half relief = 1.0h + (strand - Noise(float2(x * 0.9 + 0.02, fall * 0.16))) * 2.2h;
                 return half4(lerp(_Thin.rgb, _White.rgb, foam) * relief, cover * lerp(0.45h, 0.97h, foam));
@@ -109,8 +109,11 @@ Shader "Arena/Fall"
                 half first = Noise(uv * 0.38 - away * phase.x * 0.42);
                 half second = Noise(uv * 0.38 + 0.37 - away * phase.y * 0.42);
                 half churn = lerp(first, second, abs(phase.x * 2.0 - 1.0));
-                half alpha = smoothstep(0.56h, 0.80h, churn + inside * 0.34h) * smoothstep(0.0h, 0.3h, inside);
-                return half4(_White.rgb, alpha * 0.8h);
+                // Foam gathers in threads around the bubbles, and closes up only where the water strikes.
+                half threads = 1.0h - saturate(abs(churn - 0.5h) * 9.0h);
+                half grain = Noise(uv * 1.7 - away * phase.x * 0.25);
+                half alpha = smoothstep(0.55h, 0.95h, threads * 0.55h + grain * 0.55h + inside * inside * 0.5h) * smoothstep(0.0h, 0.35h, inside);
+                return half4(lerp(_Thin.rgb, _White.rgb, saturate(0.45h + grain * 0.9h)), alpha * 0.9h);
             }
 
             half4 Mist(float2 uv, float seed, float height)
@@ -128,7 +131,7 @@ Shader "Arena/Fall"
                 half3 light = SampleSH(half3(0, 1, 0)) * 1.6h + sun.color * sun.shadowAttenuation * 0.5h;
                 half4 water = input.data.w > 0.5 ? Mist(input.data.xy, input.data.z, input.positionWS.y)
                     : input.data.w < -0.5 ? Foam(input.data.xy, input.data.z)
-                    : Strand(input.data.xy, input.data.z);
+                    : Strand(input.data.xy, input.data.z, input.data.w);
                 water.rgb *= light * water.a;
                 return half4(MixFogColor(water.rgb, unity_FogColor.rgb * water.a, input.fog), water.a);
             }
