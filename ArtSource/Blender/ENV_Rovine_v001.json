@@ -1593,13 +1593,13 @@
    "name": "Colosso_Tappo",
    "kind": "box",
    "position": [
-    1.7,
     1.65,
-    2.07
+    1.35,
+    1.9
    ],
    "size": [
     0.8,
-    3.7,
+    3.0,
     1.2
    ],
    "rotation": [
