@@ -1,5 +1,7 @@
 # Regole di stile
 
+> Descrive la grafica attuale, in via di sostituzione. Per ogni grafica nuova vale [ART_BIBLE.md](../ART_BIBLE.md). Restano validi suono e interfaccia.
+
 Tutto ciò che si vede nel gioco deve sembrare fatto dalla stessa mano che ha fatto i personaggi: arena, effetti, interfaccia, ritratti, video e ogni contenuto futuro.
 
 ## In breve
@@ -36,8 +38,8 @@ Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e co
 ## Arene
 
 - Neutre: nessuna zona appartiene a un elemento e nessun lato ha vantaggi.
-- Città fantascientifica in rovina, ripresa dalla natura
-- Bordo sempre chiuso da strutture, senza varchi né vuoti
+- Antiche rovine in un cerchio ampio, circondato da montagne alte. La descrizione completa è nell'[Art Bible](../ART_BIBLE.md#arena)
+- Bordo sempre chiuso da roccia naturale, senza varchi né vuoti
 - Ripari, alture e strutture si leggono da lontano come tali
 - Ciò che non si può scalare deve sembrarlo: l'albero ha la chioma sopra i 12 m.
 - Qualcosa si muove sempre, piano: stoffe, cavi, acqua, uccelli. Mai qualcosa che sembri un avversario.

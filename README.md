@@ -26,7 +26,8 @@ git clone https://github.com/Zippo-App/arena.git
 ## Documentazione
 
 - [Architettura](Docs/ARCHITETTURA.md): moduli, dati e come aggiungere contenuti
-- [Regole di stile](Docs/STILE.md): l'aspetto di ogni grafica del gioco
+- [Art Bible](ART_BIBLE.md): la nuova direzione artistica, realistica, che guida ogni nuova grafica
+- [Regole di stile](Docs/STILE.md): lo stile della versione attuale, in via di sostituzione
 - [Pipeline degli asset](Docs/PIPELINE_ASSET.md): Meshy, Blender, Unity, nomi e versioni
 - [Strumenti grafici](Docs/STRUMENTI_GRAFICI.md): Effekseer, meshoptimizer, Material Maker ed Earshot
 - [Step 1](Docs/STEP_01.md): cosa contiene, come verificarlo, valori da confermare

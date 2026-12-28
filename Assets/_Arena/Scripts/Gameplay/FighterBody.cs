@@ -23,6 +23,8 @@ namespace Arena.Gameplay
         /// <summary>Higher than a step. Nearer to the ground it is running, not flying.</summary>
         private const float AirborneMeters = 0.4f;
         private const float SlamMetersPerSecond = 24f;
+        /// <summary>Running down a slope the body often leaves the ground for a moment. It can still jump for this long.</summary>
+        private const float JumpToleranceSeconds = 0.15f;
         private static readonly Vector3 MuzzleOffset = new Vector3(0.35f, 1.3f, 0.4f);
 
         private readonly CharacterController _collider;
@@ -31,6 +33,7 @@ namespace Arena.Gameplay
         private float _dashSecondsLeft;
         private float _verticalSpeed;
         private float _liftSpeed;
+        private float _secondsLeftToJump;
         private float _undergroundSeconds;
         private float _undergroundSecondsLeft;
         private AbilityData _leap;
@@ -132,11 +135,13 @@ namespace Arena.Gameplay
             Transform.rotation = Quaternion.Euler(0f, Controller.Yaw, 0f);
             if (_leap != null)
             {
+                _secondsLeftToJump = 0f;
                 TickLeap(deltaSeconds);
                 return;
             }
             if (_diveVelocity != Vector3.zero)
             {
+                _secondsLeftToJump = 0f;
                 if (_collider.Move(_diveVelocity * deltaSeconds) != CollisionFlags.None) EndDive();
                 return;
             }
@@ -189,6 +194,7 @@ namespace Arena.Gameplay
             {
                 float speed = _liftSpeed;
                 _liftSpeed = 0f;
+                _secondsLeftToJump = 0f;
                 return speed;
             }
             if (_collider.isGrounded)
@@ -197,8 +203,14 @@ namespace Arena.Gameplay
                 _fallMultiplier = 1f;
             }
             if (_isSlammed) return -SlamMetersPerSecond;
-            if (_collider.isGrounded)
-                return Controller.WantsToJump && !Fighter.IsStunned ? SpeedToReach(_movement.JumpHeightMeters) : GroundedSpeed;
+
+            _secondsLeftToJump = _collider.isGrounded ? JumpToleranceSeconds : _secondsLeftToJump - deltaSeconds;
+            if (_secondsLeftToJump > 0f && Controller.WantsToJump && !Fighter.IsStunned)
+            {
+                _secondsLeftToJump = 0f;
+                return SpeedToReach(_movement.JumpHeightMeters);
+            }
+            if (_collider.isGrounded) return GroundedSpeed;
 
             bool hitsCeiling = _verticalSpeed > 0f && (_collider.collisionFlags & CollisionFlags.Above) != 0;
             return (hitsCeiling ? 0f : _verticalSpeed) - _movement.Gravity * deltaSeconds;
@@ -212,6 +224,7 @@ namespace Arena.Gameplay
                 : Controller.MoveDirection.sqrMagnitude > 0.01f ? Controller.MoveDirection.normalized
                 : Transform.forward;
             float jumpMeters = _jumpAfterDashMeters;
+            _secondsLeftToJump = 0f;
             MoveFast(direction, ability.DashMeters(jumpMeters > 0f), ability.MetersPerSecond);
             _isGliding = jumpMeters > 0f;
             _jumpAfterDashMeters = jumpMeters;
@@ -344,6 +357,7 @@ namespace Arena.Gameplay
         {
             _dashSecondsLeft = 0f;
             _liftSpeed = 0f;
+            _secondsLeftToJump = 0f;
             _undergroundSecondsLeft = 0f;
             _pullSecondsLeft = 0f;
             _isSlammed = false;

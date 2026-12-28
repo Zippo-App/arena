@@ -53,6 +53,8 @@ namespace Arena.Gameplay
         /// <summary>Players who left the room: they do not come back in the next round.</summary>
         private readonly HashSet<string> _absent = new HashSet<string>();
         private readonly MatchScore _score = new MatchScore();
+        /// <summary>Read once, and shared by the simulated opponents.</summary>
+        private readonly WalkableGround _ground = new WalkableGround();
         private float _nextRoundTime;
 
         public override void KeepOnly(ICollection<string> playerIds)
@@ -77,7 +79,8 @@ namespace Arena.Gameplay
         protected override FighterController CreateController(FighterBody body, SpawnedPlayer player)
         {
             if (player.Control == PlayerControl.Simulated)
-                return new BotController(body, Bodies, CharacterOf(body), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters);
+                return new BotController(
+                    body, Bodies, CharacterOf(body), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters, _ground);
 
             var controller = new NetworkController(GuestDelaySeconds, body.Transform);
             _guests.Add(body.Fighter.PlayerId, new Guest
@@ -124,7 +127,8 @@ namespace Arena.Gameplay
 
             TickController(body, deltaSeconds);
             if (!IsWaiting) FighterOf(body).Tick(deltaSeconds);
-            body.Tick(deltaSeconds);
+            // Damage over time can have eliminated it just now.
+            if (body.Fighter.IsAlive) body.Tick(deltaSeconds);
         }
 
         /// <summary>After all the attacks of the frame, so fighters who fall together are treated the same.</summary>

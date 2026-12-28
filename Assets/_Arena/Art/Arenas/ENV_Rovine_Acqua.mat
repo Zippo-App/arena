@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ENV_Rovine_Acqua
+  m_Shader: {fileID: 4800000, guid: 371f2df8007b688716beb3859cc0d64c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseMap:
+        m_Texture: {fileID: 2800000, guid: 5bbee87b411b7debd5032f8a7e907e8e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WaveMap:
+        m_Texture: {fileID: 2800000, guid: d95ccabbfe3723144ad9f42c7fd442d5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _FlowSpeed: 1.1
+    - _Mirror: 0.75
+    - _WaveMeters: 2.4
+    - _WaveStrength: 0.55
+    m_Colors:
+    - _Deep: {r: 0.07, g: 0.15, b: 0.15, a: 1}
+    - _Foam: {r: 0.86, g: 0.9, b: 0.9, a: 1}
+    - _Shallow: {r: 0.3, g: 0.36, b: 0.3, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

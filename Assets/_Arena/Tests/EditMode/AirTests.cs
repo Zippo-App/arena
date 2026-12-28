@@ -58,6 +58,43 @@ namespace Arena.Tests
             Assert.AreEqual(expected, Enemy.IsAirborne);
         }
 
+        /// <summary>Running down a slope the body leaves the ground for a moment, many times.</summary>
+        [TestCase(0.06f, true)]
+        [TestCase(0.3f, false)]
+        public void Jump_StartsOnlyShortlyAfterTheGround(float seconds, bool expected)
+        {
+            PlaceOnGround(10f);
+            Move(Owner, 0.1f);
+            Raise(Owner, 5f);
+            Move(Owner, seconds);
+
+            Assert.AreEqual(expected, Jump(Owner) > 0f);
+        }
+
+        [Test]
+        public void Jump_StartsOnlyOnce()
+        {
+            PlaceOnGround(10f);
+            Move(Owner, 0.1f);
+            float first = Jump(Owner);
+            float second = Jump(Owner);
+
+            Assert.Greater(first, 0f);
+            Assert.Less(second, first - 0.001f);
+        }
+
+        [Test]
+        public void Jump_DoesNotStartAfterADodgeInTheAir()
+        {
+            PlaceOnGround(10f);
+            Move(Owner, 0.1f);
+            Raise(Owner, 5f);
+            Move(Owner, 0.06f);
+            Owner.Dash(Ability("schivata"));
+
+            Assert.LessOrEqual(Jump(Owner), 0.001f);
+        }
+
         [Test]
         public void Fall_IsSlowerByTheRule()
         {
