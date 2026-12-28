@@ -84,20 +84,26 @@ Shader "Arena/Fall"
                 return SAMPLE_TEXTURE2D_BIAS(_NoiseMap, sampler_NoiseMap, uv, -0.8).r;
             }
 
+            // The noise without its large dark areas: they would dry up a whole strand at a time.
+            half EvenNoise(float2 uv, half evenness)
+            {
+                return Noise(uv) - (SAMPLE_TEXTURE2D_LOD(_NoiseMap, sampler_NoiseMap, uv, 5).r - 0.5h) * evenness;
+            }
+
             half4 Strand(float2 uv, float across, half fray)
             {
                 // Seconds, not meters: the pattern stretches as the water picks up speed.
                 float fall = uv.y - _Time.y * _Speed;
                 float x = uv.x + (Noise(float2(uv.x * 0.35, fall * 0.25)) - 0.5) * 0.45;
-                half strand = Noise(float2(x * 0.9, fall * 0.16));
-                half clump = Noise(float2(x * 0.25 + 0.3, fall * 0.45));
+                half strand = EvenNoise(float2(x * 0.9, fall * 0.16), 1.0h);
+                half clump = EvenNoise(float2(x * 0.25 + 0.3, fall * 0.45), 0.8h);
                 half fine = Noise(float2(x * 2.3 + 0.6, fall * 0.5));
                 half water = strand * 0.45h + clump * 0.35h + fine * 0.2h;
                 half age = saturate(uv.y);
                 half border = saturate(min(across, 1.0 - across) * 2.0);
-                half cover = smoothstep(0.0h, 0.14h, water - lerp(0.29h, 0.42h, age) - (1.0h - border) * 0.42h - fray);
-                half foam = smoothstep(0.40h, 0.62h, water + age * 0.07h);
-                half relief = 1.0h + (strand - Noise(float2(x * 0.9 + 0.02, fall * 0.16))) * 2.2h;
+                half cover = smoothstep(0.0h, 0.14h, water - lerp(0.19h, 0.32h, age) - (1.0h - border) * 0.30h - fray);
+                half foam = smoothstep(0.34h, 0.56h, water + age * 0.07h);
+                half relief = 1.0h + (strand - EvenNoise(float2(x * 0.9 + 0.02, fall * 0.16), 1.0h)) * 2.2h;
                 return half4(lerp(_Thin.rgb, _White.rgb, foam) * relief, cover * lerp(0.45h, 0.97h, foam));
             }
 
