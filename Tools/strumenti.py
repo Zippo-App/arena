@@ -3,9 +3,10 @@
   python Tools/strumenti.py
 
 It downloads the official releases once, checks their fingerprint and keeps them outside the
-repository. On Windows it gets gltfpack, Material Maker and Effekseer. On Linux it gets gltfpack,
-Material Maker and a Python with Blender inside, for the scripts of Tools/Texture and Tools/Blender; the
-Effekseer editor exists only for Windows, so there the files are only unpacked, for the samples.
+repository. On Windows and Linux it gets gltfpack, Material Maker, Effekseer, Earshot and the marketing
+guides. On Linux it adds a Python with Blender inside, for the scripts of Tools/Texture and
+Tools/Blender; the Effekseer editor exists only for Windows, so there the files are only unpacked, for
+the samples.
 """
 
 import hashlib
@@ -27,6 +28,9 @@ MATERIAL_MAKER = "https://github.com/RodZill4/material-maker/releases/download/1
 EFFEKSEER = "https://github.com/effekseer/Effekseer/releases/download/1808/Effekseer1.80.8Win.zip"
 EFFEKSEER_SHA = "99a61cd6dae02a63a2025e615e73f0c8f63683e9c141539bc0ab25b6f0b64c45"
 BPY = "5.3.1"
+# Repositories without releases to download: address and full commit. Git checks the content by itself.
+EARSHOT = ("https://github.com/Leonxlnx/earshot", "613c86743cc912c1dbbbf7a8c54ac472184b5b05")
+MARKETING = ("https://github.com/coreyhaines31/marketingskills", "52e78c716af775e50b80f72025413872aa0b09b5")
 # System: archive, SHA-256 of the archive, program inside it.
 MATERIAL_MAKER_BUILDS = {
     "Windows": ("material_maker_1_8_windows.zip",
@@ -70,6 +74,39 @@ def install(base, name, url, expected, program):
     return folder / program
 
 
+def checkout(base, name, repository, commit):
+    """Copies one commit of a repository in base/name-commit. The folder appears only when it is complete."""
+    folder = base / f"{name}-{commit[:7]}"
+    if folder.is_dir():
+        return folder
+    print(f"[Arena] Scarico {repository}")
+    with tempfile.TemporaryDirectory(dir=base) as temporary:
+        copy = Path(temporary) / name
+        for command in (["init", "-q", str(copy)],
+                        ["-C", str(copy), "fetch", "-q", "--depth", "1", repository, commit],
+                        ["-C", str(copy), "-c", "advice.detachedHead=false", "checkout", "-q", commit]):
+            subprocess.run(["git", *command], check=True)
+        copy.rename(folder)
+    return folder
+
+
+def earshot(base):
+    """Earshot in its own Python: it makes sound effects from a request in words."""
+    source = checkout(base, "earshot", *EARSHOT)
+    folder = base / f"python-{source.name}"
+    programs = folder / ("Scripts" if platform.system() == "Windows" else "bin")
+    suffix = ".exe" if platform.system() == "Windows" else ""
+    program = programs / f"earshot{suffix}"
+    ready = program.is_file() and subprocess.run(
+        [str(program), "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if not ready:
+        print("[Arena] Installo Earshot")
+        venv.create(folder, with_pip=True, clear=True)
+        subprocess.run([str(programs / f"python{suffix}"), "-m", "pip", "install", "-qq",
+                        "--disable-pip-version-check", str(source)], check=True)
+    return program
+
+
 def blender_python(base):
     """Blender as a Python library. On Windows the installed Blender does the same."""
     folder = base / f"python-blender-{BPY}"
@@ -97,6 +134,8 @@ def main():
         "MATERIAL_MAKER": install(base, "material-maker-1.8", MATERIAL_MAKER + archive, expected, program),
         "EFFEKSEER": install(base, "effekseer-1.80.8", EFFEKSEER, EFFEKSEER_SHA,
                              "Effekseer1.80.8Win/Tool/bin/Effekseer.exe"),
+        "EARSHOT": earshot(base),
+        "MARKETING": checkout(base, "marketing", *MARKETING) / "skills",
     }
     if system == "Linux":
         found["Python con Blender"] = blender_python(base)

@@ -3,12 +3,11 @@ name: blender-motion-state-inspection
 description: Inspects Blender characters, rigs, poses, animation retargeting, ground contact, facing direction, or model-vs-motion alignment where screenshots alone are not enough.
 metadata:
   origin: ECC
-tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
 # Blender Motion State Inspection
 
-From [ECC](https://github.com/affaan-m/ECC) at commit `88e768f`, MIT License. The section "In Arena" is ours.
+From [ECC](https://github.com/affaan-m/ECC) at commit `88e768f`, MIT License, shortened. The section "In Arena" is ours.
 
 ## In Arena
 
@@ -18,7 +17,7 @@ Start from the measures, then look at the frames they point to:
 python Tools/Blender/misura_animazioni.py Assets/_Arena/Art/Characters/Terra
 ```
 
-- On the PC it runs inside Blender. On Linux without Blender, `pip install bpy` in a virtual environment is enough. Both commands are at the top of the file.
+- On the PC it runs inside Blender. On Linux it runs with the "Python con Blender" of `Tools/strumenti.py`.
 - It reads the `.fbx` clips: foot height, slipping during the contact, facing, sudden turns, stretched bones, crossed feet, cycles that do not close. It changes nothing.
 - The characters look at -Y in Blender. Clips stay in place: the game moves the body.
 - A limit that is passed says where to look. Falls, sitting poses and jumps pass some of them on purpose.
@@ -85,82 +84,6 @@ First extract structured Blender state, then use viewport screenshots or renders
    - Separate confirmed failures from visual suspicions.
    - Attach screenshots only after the structured state explains what to look for.
 
-## Recommended Report Shape
-
-```markdown
-## Blender Motion Inspection
-
-### Scene Inventory
-- Character candidates:
-- Armatures:
-- Helper/proxy objects:
-- Cameras/lights:
-
-### Orientation
-- World up:
-- Character forward:
-- Root heading:
-- Mirrored/backwards risk:
-
-### Baseline Integrity
-- Clean mesh bounds:
-- Animated mesh bounds:
-- Materials/skin preserved:
-- Suspicious non-character meshes:
-
-### Frame Findings
-| Frame | Finding | Evidence |
-| --- | --- | --- |
-| 1 | Clean baseline pose | hips/spine/feet aligned |
-| 96 | Foot penetrates floor | left_foot min_z = -0.04 |
-
-### Verdict
-- Pass/fail:
-- Required fix:
-- Render readiness:
-```
-
-## Examples
-
-### Walk Cycle With Foot Sliding
-
-Scenario: a retargeted character appears to skate during a walk cycle, but the front camera angle makes the foot contact hard to judge.
-
-Apply the workflow:
-- Inventory the scene: character mesh `HeroBody`, armature `HeroRig`, ground plane `Floor`, no hidden proxy meshes.
-- Identify the skeleton: semantic feet are `foot.L` and `foot.R`; hips are `pelvis`; root bone is `root`.
-- Sample animation frames: inspect frames 1, 18, 24, 30, 42, and 48 around planted-foot moments.
-- Diagnose contact and motion issues: compare world-space foot locations during planted frames.
-
-Extracted facts:
-
-| Frame | Fact | Evidence |
-| --- | --- | --- |
-| 18 | Left foot is planted | `foot.L min_z = 0.004`, toe and heel both near floor |
-| 24 | Left foot slides while planted | `foot.L x = 0.21 -> 0.28` over six frames |
-| 30 | Pelvis keeps moving forward | `pelvis y = 1.14 -> 1.31` |
-
-Verdict: fail for render readiness. The motion needs foot-lock cleanup or retargeting constraint review; the body mesh does not need proportion changes.
-
-### Backwards Imported Character
-
-Scenario: a character looks correct in a still frame, but the animation moves opposite the expected travel direction.
-
-Apply the workflow:
-- Determine forward, up, and side axes: compare head, chest, feet, and root motion.
-- Sample animation frames: inspect frame 1 and the midpoint of the travel path.
-- Report facts before opinions: include the root heading and model-facing direction separately.
-
-Extracted facts:
-
-| Frame | Fact | Evidence |
-| --- | --- | --- |
-| 1 | Character face points toward world `-Y` | head/chest vector from `neck` to `head` resolves to `-Y` |
-| 72 | Root motion travels toward world `+Y` | `root y = 0.0 -> 2.8` |
-| 72 | Feet remain visually forward-facing opposite travel | toe bones point `-Y` while displacement is `+Y` |
-
-Verdict: likely backwards import or retargeting forward-axis mismatch. Fix the import/retarget axis mapping before editing animation curves.
-
 ## Practical Thresholds
 
 - Assume Blender's default meter-scale units unless the scene unit scale says otherwise.
@@ -175,8 +98,4 @@ Verdict: likely backwards import or retargeting forward-axis mismatch. Fix the i
 - Do not bake away the clean baseline before recording it.
 - Do not use one rendered camera angle as proof that a pose is correct.
 - Do not delete helper objects until you have recorded why they are not part of the character.
-- Do not assume an avatar faces +Y, -Y, +X, or -X without checking head, feet, torso, and root motion together.
-
-## Tooling Notes
-
-If a Blender state exporter is available, prefer JSON that includes meshes, armatures, pose bones, materials, contacts, bounding boxes, and sampled animation frames. If no exporter exists, run a small Blender Python script through Blender itself, for example `blender --background scene.blend --python collect_motion_state.py`, because `bpy` is not available in a normal system Python interpreter.
+- Do not assume an avatar from outside Arena faces +Y, -Y, +X, or -X without checking head, feet, torso, and root motion together.

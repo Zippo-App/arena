@@ -2,9 +2,9 @@
 
 Le regole del progetto sono nei documenti elencati in [README.md](README.md). Prima di toccare la grafica si leggono [STILE.md](Docs/STILE.md) e [PIPELINE_ASSET.md](Docs/PIPELINE_ASSET.md).
 
-## Strumenti grafici
+## Strumenti grafici e audio
 
-Effekseer, meshoptimizer e Material Maker sono a disposizione: si aprono, si usano e si modificano quando servono al lavoro, senza aspettare che vengano nominati.
+Effekseer, meshoptimizer, Material Maker ed Earshot sono a disposizione: si aprono, si usano e si modificano quando servono al lavoro, senza aspettare che vengano nominati.
 
 ```bash
 python3 Tools/strumenti.py
@@ -18,12 +18,13 @@ Scarica ciò che manca e stampa i percorsi da usare. Su Windows il comando è `p
 | Togliere triangoli a un `.glb` | `Tools/Meshy/alleggerisci.py` | Sì |
 | Leggere un effetto particellare | `Tools/Effekseer/effetti.py list` | Sì |
 | Cambiare un effetto particellare | `Tools/Effekseer/effetti.py set` | No, l'editor esiste solo per Windows |
+| Creare un effetto sonoro di prova | `EARSHOT` di `Tools/strumenti.py` | Sì |
 | Controllare le animazioni con dati misurati | skill `blender-motion-state-inspection`, `Tools/Blender/misura_animazioni.py` | Sì |
 | Vedere il risultato nel gioco | Unity | No |
 
 - I `.glb` e le immagini sono in Git LFS: se un file risulta di poche righe, `git lfs pull -I <percorso>`.
 - Le prove si fanno in una copia del progetto. Nel gioco entra solo ciò che è stato chiesto.
-- Il codice degli strumenti si può leggere e cambiare: i repository sono [Effekseer](https://github.com/effekseer/Effekseer), [meshoptimizer](https://github.com/zeux/meshoptimizer) e [Material Maker](https://github.com/RodZill4/material-maker). Il plugin di Effekseer per Unity è già in `Packages/org.effekseer.effekseerforunity`.
+- Il codice degli strumenti si può leggere e cambiare: i repository sono [Effekseer](https://github.com/effekseer/Effekseer), [meshoptimizer](https://github.com/zeux/meshoptimizer), [Material Maker](https://github.com/RodZill4/material-maker) e [Earshot](https://github.com/Leonxlnx/earshot). Il plugin di Effekseer per Unity è già in `Packages/org.effekseer.effekseerforunity`.
 
 ## Programmi e servizi
 
@@ -54,7 +55,9 @@ Tutto ciò che è installato sull'account si usa quando serve al lavoro richiest
 - **Plugin `gamedev`.** Per ogni lavoro sul gioco si carica prima la skill `router`, poi quella che indica. Per Arena servono soprattutto quelle di Unity, `game-visuals`, `game-feel`, `audio-design`, `shader-programming`, `game-ui-ux`, `performance-optimization` e `fps-shooter`.
 - **Skill per i file e i documenti.** Word, Excel, PowerPoint, PDF, documenti e pagine da condividere: si usano quando il risultato richiesto è quello.
 - **Browser e computer.** Il browser integrato per leggere pagine e video, Chrome e il controllo dello schermo solo quando il lavoro richiede il PC del proprietario.
-- **Skill di questo progetto.** Sono in `.claude/skills`.
+- **Pagine web da provare.** Playwright e Chromium sono già nelle conversazioni sul cloud: `require('playwright')` da Node.
+- **Skill di questo progetto.** Sono in `.claude/skills`. `humanizer` si usa sui testi destinati ad altri, come note di versione, pagine e post. `marketing` apre 53 guide per far conoscere il gioco.
+- **Controllo delle istruzioni.** Quando cambia il modello di Claude, o queste istruzioni non tornano più con il progetto, si usa la skill `claude-api` con `prompt-audit` su questo file e su `.claude/skills`.
 
 Avere uno strumento non vuol dire avere il permesso per tutto. Serve il sì del proprietario per acquisti, messaggi ad altri, pubblicazioni, eliminazioni definitive, nuove installazioni sull'account e unioni in `main`. Le regole di questo progetto valgono più di quelle di una skill.
 
