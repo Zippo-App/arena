@@ -81,6 +81,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 
 - **Icone delle abilità:** le disegna `Tools/UI/icone.py`. Ogni abilità ha la sua, collegata in `icon`.
 - **Suoni e musica:** li genera `Tools/Audio/suoni.py`, senza campioni di terzi. Più versioni dello stesso suono finiscono con `_1`, `_2`, `_3` e il gioco le alterna.
+- **Prove veloci di un suono:** Earshot, descritto in [STRUMENTI_GRAFICI.md](STRUMENTI_GRAFICI.md#earshot).
 - Un suono registrato si può mettere al posto di uno generato: stesso nome file, stesso `.meta`.
 
 ## Registro Meshy

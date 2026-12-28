@@ -9,7 +9,7 @@ Arena PvP 3D elementale, visuale over-the-shoulder, distanza di ingaggio 12–28
 - Unity **6000.7.1f1 LTS** con il modulo *Windows Build Support*
 - Git con **Git LFS**
 - Un progetto Unity Cloud collegato, solo per il gioco online: vedi [Step 4B](Docs/STEP_04B.md)
-- Blender 4.2 o successivo, solo per la pipeline degli asset
+- Blender 5.3 o successivo, solo per la pipeline degli asset
 
 ## Primo avvio
 
@@ -29,7 +29,7 @@ git clone https://github.com/Zippo-App/arena.git
 - [Art Bible](ART_BIBLE.md): la nuova direzione artistica, realistica, che guida ogni nuova grafica
 - [Regole di stile](Docs/STILE.md): lo stile della versione attuale, in via di sostituzione
 - [Pipeline degli asset](Docs/PIPELINE_ASSET.md): Meshy, Blender, Unity, nomi e versioni
-- [Strumenti grafici](Docs/STRUMENTI_GRAFICI.md): Effekseer, meshoptimizer e Material Maker
+- [Strumenti grafici](Docs/STRUMENTI_GRAFICI.md): Effekseer, meshoptimizer, Material Maker ed Earshot
 - [Step 1](Docs/STEP_01.md): cosa contiene, come verificarlo, valori da confermare
 - [Step 2](Docs/STEP_02.md): menu, lobby, blind pick e caricamento
 - [Step 3](Docs/STEP_03.md): Roster e Impostazioni
