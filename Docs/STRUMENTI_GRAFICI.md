@@ -112,3 +112,20 @@ Serve per provare in fretta un suono nuovo. I suoni del gioco restano quelli di 
 ```
 
 Il giudizio è un indizio: dice a cosa somiglia un suono, non se sta bene nel gioco.
+
+## Unity MCP
+
+[MCP for Unity](https://github.com/CoplayDev/unity-mcp) 10.4.0, licenza MIT, comanda l'editor di Unity: legge la console e la scena, apre le scene, avvia e ferma il gioco, fa schermate. Si usa solo in una copia del progetto e il pacchetto non va in `main`.
+
+1. Nella copia, aggiungi a `Packages/manifest.json`:
+
+   ```json
+   "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.4.0",
+   ```
+
+2. Imposta `DISABLE_TELEMETRY=true` prima di avviare Unity e il server, altrimenti il programma invia statistiche anonime.
+3. Avvia Unity con `-projectPath <copia> -executeMethod MCPForUnity.Editor.McpCiBoot.StartStdioForCi`: si collega senza premere nulla.
+4. Avvia il server con `mcp-for-unity --transport stdio`. Sul PC del proprietario è in `%LOCALAPPDATA%\ArenaTools\unity-mcp\Scripts`. Altrove si installa con `pip install mcpforunityserver==10.4.0`.
+
+- Ogni tanto risponde `No Unity Editor instances found` anche con Unity aperto. Dopo ogni comando si controlla il risultato e, se serve, si ripete: anche l'uscita da Play può fallire.
+- Prima di un commit si scartano le modifiche a `Packages/manifest.json`, `Packages/packages-lock.json` e `ProjectSettings/QualitySettings.asset`, che cambiano durante la prova.
