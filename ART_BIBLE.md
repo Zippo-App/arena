@@ -75,6 +75,7 @@ La saturazione HSV dei neutri non supera il 50%. Gli stendardi sono l'unica ecce
 Tutti indossano la stessa uniforme da mago combattente, adattata all'elemento:
 
 - **Cappuccio** profondo, unito a una **mantella** corta fino al gomito. Il viso si vede, in penombra.
+- **Taglio del cappuccio:** lana spessa in due pannelli, con uno spigolo in cima e un angolo dietro. Comincia da una cucitura alla base del collo, che scende fino alla spilla. La punta sta appena davanti alla fronte, 6-8 cm, e il bordo scende quasi dritto davanti alla guancia. Da fermo tiene questa forma spigolosa.
 - **Spilla** di bronzo con la gemma dell'elemento sullo sterno.
 - **Corpetto** di cuoio, tracolla, doppia cintura con fibbia, borse.
 - **Veste** divisa in tre teli dalla vita a metà polpaccio, aperta davanti e sui lati: le gambe devono poter calciare e saltare.
@@ -194,7 +195,7 @@ Il lato in ombra di un personaggio deve restare leggibile. Se il sole mette in s
 - **Busto e gambe separati:** si mira e si lancia mentre si corre.
 - **Transizioni** tra 0,08 e 0,20 s, con inerzia al posto della dissolvenza dove il gesto si interrompe.
 - **Stoffa:** ossa secondarie simulate per mantella, teli e cappuccio, con limiti perché non attraversi le gambe.
-- **Cappuccio:** ha una fisica vera. È cucito al collo, cade con il suo peso e poggia sulla testa: tra stoffa e capelli non resta mai spazio vuoto. Urta testa e spalle e reagisce a scatto, arresto, giro della testa e salto. L'orlo è più rigido e un fermaglio interno sulla cima evita che si sfili. Il bordo segue il viso con un po' di ritardo e non copre gli occhi.
+- **Cappuccio:** ha una fisica vera. È cucito al collo, cade con il suo peso e poggia sulla testa: tra stoffa e capelli non resta mai spazio vuoto. Urta testa e spalle e reagisce a scatto, arresto, giro della testa e salto. L'orlo è più rigido e un fermaglio interno sulla cima evita che si sfili. Il bordo segue il viso con un po' di ritardo e non copre gli occhi. Quando il mago si ferma, la lana torna alla sua forma.
 - **Sequenze necessarie:** quelle richieste oggi dal gioco, cioè attesa, corsa, salto, volo, atterraggio, schivata, attacchi, abilità, colpo subito, esultanza, eliminazione. L'animazione di stordimento richiede una piccola aggiunta al codice e si fa solo con il consenso di Zippo.
 
 ## Obiettivi tecnici
