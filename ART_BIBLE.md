@@ -96,7 +96,7 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 ### Vincoli tecnici dei personaggi
 
 - Altezza 1,80 m uguale per tutti, misurata in piedi dalla suola alla cima della testa. È la stessa della capsula di gioco, 1,80 m per 0,35 m di raggio, che non cambia.
-- Il cappuccio non conta nell'altezza, perché si muove: da fermo sporge circa 5 cm sopra la testa. È solo grafica, senza collider di gioco.
+- Il cappuccio non conta nell'altezza, perché si muove: da fermo poggia sulla testa e aggiunge circa 2 cm. È solo grafica, senza collider di gioco.
 - La testa colpibile parte da 1,45 m: collo e mento stanno lì.
 - Le mani, durante il lancio, arrivano vicino al punto di uscita dei colpi: 0,35 m a destra, 1,30 m in alto, 0,40 m in avanti.
 - Ossa con nomi `mixamorig:` e oggetto `Rig`. Le ossa in più per stoffa e dita si aggiungono, non sostituiscono.
@@ -194,7 +194,7 @@ Il lato in ombra di un personaggio deve restare leggibile. Se il sole mette in s
 - **Busto e gambe separati:** si mira e si lancia mentre si corre.
 - **Transizioni** tra 0,08 e 0,20 s, con inerzia al posto della dissolvenza dove il gesto si interrompe.
 - **Stoffa:** ossa secondarie simulate per mantella, teli e cappuccio, con limiti perché non attraversi le gambe.
-- **Cappuccio:** ha una fisica vera. È fermo al collo, urta testa e spalle e reagisce a scatto, arresto, giro della testa e salto. Il bordo segue il viso con un po' di ritardo: non si sfila e non copre gli occhi.
+- **Cappuccio:** ha una fisica vera. È cucito al collo, cade con il suo peso e poggia sulla testa: tra stoffa e capelli non resta mai spazio vuoto. Urta testa e spalle e reagisce a scatto, arresto, giro della testa e salto. L'orlo è più rigido e un fermaglio interno sulla cima evita che si sfili. Il bordo segue il viso con un po' di ritardo e non copre gli occhi.
 - **Sequenze necessarie:** quelle richieste oggi dal gioco, cioè attesa, corsa, salto, volo, atterraggio, schivata, attacchi, abilità, colpo subito, esultanza, eliminazione. L'animazione di stordimento richiede una piccola aggiunta al codice e si fa solo con il consenso di Zippo.
 
 ## Obiettivi tecnici
