@@ -21,7 +21,7 @@ Le regole per ogni grafica, di oggi e futura, sono in [STILE.md](STILE.md).
 
 ## Abilità
 
-| Tasto | Terra, 1150 vita | Fuoco, 950 vita |
+| Tasto | Terra, 1100 vita | Fuoco, 950 vita |
 |---|---|---|
 | E | Pilastro Tettonico: solleva, 1 Crepa, resta come riparo | Braciere Instabile: brucia chi è vicino, poi esplode |
 | E dopo MS MS MS | Eruzione: esplode il terreno sotto il mirino, 2 Crepe | Combustione: fa esplodere le Bruciature |

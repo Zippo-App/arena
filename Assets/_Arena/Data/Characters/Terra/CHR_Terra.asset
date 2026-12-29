@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
   id: terra
   displayName: Terra
-  dataVersion: 2
+  dataVersion: 3
   element: {fileID: 11400000, guid: fd7d41bf14d9d54306ad69068cdd11a5, type: 2}
-  maxHealth: 1150
+  maxHealth: 1100
   moveSpeed: 6
   statusEffect: {fileID: 11400000, guid: d74c216353ea6d833ca684bca296ca81, type: 2}
   abilities:

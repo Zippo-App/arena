@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
   id: acqua
   displayName: Acqua
-  dataVersion: 1
+  dataVersion: 2
   element: {fileID: 11400000, guid: fed758993969e3a2522442aa798aa672, type: 2}
-  maxHealth: 900
+  maxHealth: 1000
   moveSpeed: 6
   statusEffect: {fileID: 11400000, guid: baff7159bf97122fec3d196fd56f789f, type: 2}
   stunEffect: {fileID: 11400000, guid: a1eefe5a5d60fcd1481533d1e78ea75a, type: 2}

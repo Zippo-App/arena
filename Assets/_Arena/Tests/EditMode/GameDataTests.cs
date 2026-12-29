@@ -120,10 +120,10 @@ namespace Arena.Tests
                 Assert.AreEqual(combo.Inputs.Last() == CombatInput.Light, combo.SignatureCancellable, combo.Id);
         }
 
-        [TestCase("terra", 1150)]
+        [TestCase("terra", 1100)]
         [TestCase("fuoco", 950)]
-        [TestCase("aria", 900)]
-        [TestCase("acqua", 900)]
+        [TestCase("aria", 950)]
+        [TestCase("acqua", 1000)]
         public void Characters_MatchSpec(string id, float health)
         {
             Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));

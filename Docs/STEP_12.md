@@ -1,6 +1,6 @@
 # Step 12: Acqua
 
-Quarto personaggio, 900 HP. È un palombaro: casco tondo mezzo pieno d'acqua, cresta che si rompe come un'onda, bombole sulla schiena e tubi fino alle mani.
+Quarto personaggio, 1000 HP. È un palombaro: casco tondo mezzo pieno d'acqua, cresta che si rompe come un'onda, bombole sulla schiena e tubi fino alle mani.
 
 ## Abilità
 
