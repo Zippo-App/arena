@@ -27,13 +27,13 @@ namespace Arena.Gameplay
         private const float ArmHangDegrees = 31f, ForearmHangDegrees = 46f;
         /// <summary>The robe is cut open at the front: each side goes with its leg, or a step would leave it behind the thigh.</summary>
         private const float RobeFollowsLeg = 0.6f, RobeHalfWidth = 0.1f;
-        /// <summary>The mantle rests on the arms from here outwards.</summary>
-        private const float MantleFollowsArm = 0.5f, ShoulderFrom = 0.1f, ShoulderWidth = 0.15f;
+        /// <summary>The mantle goes with the arm where it rests on it, up to this far from the bone. Its front and back do not.</summary>
+        private const float MantleFollowsArm = 0.65f, OnTheArmMeters = 0.1f, OffTheArmMeters = 0.2f;
         /// <summary>Part of the movement of the fighter that the cloth feels.</summary>
         private const float FeltMovement = 0.3f;
         /// <summary>More than this in one frame is not a movement: the fighter was put somewhere else.</summary>
         private const float TeleportMeters = 1.5f;
-        private const float FloorClearance = 0.015f;
+        private const float FloorClearance = 0.05f;
 
         private readonly Transform _fighter;
         private readonly Transform[] _bones;
@@ -91,8 +91,8 @@ namespace Arena.Gameplay
                 (Joint("Hips"), Joint("Spine1"), 0.2f), (Joint("Spine1"), Joint("Neck"), 0.2f),
                 (Joint("Head"), Joint("HeadTop_End"), 0.2f),
                 (Joint("LeftShoulder"), Joint("LeftArm"), 0.09f), (Joint("RightShoulder"), Joint("RightArm"), 0.09f),
-                (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.13f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.13f),
-                (Joint("LeftLeg"), Joint("LeftFoot"), 0.105f), (Joint("RightLeg"), Joint("RightFoot"), 0.105f),
+                (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.15f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.15f),
+                (Joint("LeftLeg"), Joint("LeftFoot"), 0.12f), (Joint("RightLeg"), Joint("RightFoot"), 0.12f),
                 (Joint("LeftArm"), Joint("LeftForeArm"), 0.085f), (Joint("RightArm"), Joint("RightForeArm"), 0.085f),
                 (Joint("LeftForeArm"), Joint("LeftHand"), 0.08f), (Joint("RightForeArm"), Joint("RightHand"), 0.08f)
             };
@@ -121,7 +121,8 @@ namespace Arena.Gameplay
                 points[i].Limb = _anchors.Length + (isRobe ? 0 : 2) + (leftwards > 0f ? 0 : 1);
                 points[i].LimbShare = isRobe
                     ? RobeFollowsLeg * Mathf.Clamp01(Mathf.Abs(leftwards) / RobeHalfWidth)
-                    : MantleFollowsArm * Mathf.Clamp01((Mathf.Abs(leftwards) - ShoulderFrom) / ShoulderWidth);
+                    : MantleFollowsArm * Mathf.InverseLerp(OffTheArmMeters, OnTheArmMeters,
+                        DistanceTo(restBody[restBody.Length - (leftwards > 0f ? 4 : 3)], rest));
                 if (points[i].IsFixed) points[i].LimbShare = 0f;
             }
 
@@ -182,7 +183,7 @@ namespace Arena.Gameplay
             // Shape, shape at the hem, bend, weight, drag, slack at the hem, how deep it sinks.
             // The hood is stiff wool that rests on the head and is late when the head turns.
             if (name.StartsWith("Hood", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.18f, 0.16f, 0.5f, 0.35f, 5f, 0.05f, 0.004f);
-            if (name.StartsWith("Mantle", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.07f, 0.03f, 0.25f, 0.8f, 3f, 0.22f);
+            if (name.StartsWith("Mantle", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.07f, 0.03f, 0.25f, 0.8f, 3f, 0.2f);
             if (name.StartsWith("Robe", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.06f, 0.012f, 0.2f, 0.9f, 2.5f, 0.55f);
             if (name.StartsWith("Flap", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.08f, 0.03f, 0.4f, 1f, 2.5f, 0.3f);
             throw new ArgumentException("Pezzo di stoffa sconosciuto: " + name);
@@ -192,6 +193,12 @@ namespace Arena.Gameplay
         {
             float radians = degrees * Mathf.Deg2Rad;
             return along * Mathf.Cos(radians) + Vector3.down * (along.magnitude * Mathf.Sin(radians));
+        }
+
+        private static float DistanceTo(ClothSolver.Capsule limb, Vector3 point)
+        {
+            Vector3 along = limb.To - limb.From, from = limb.From;
+            return Vector3.Distance(point, from + along * Mathf.Clamp01(Vector3.Dot(point - from, along) / along.sqrMagnitude));
         }
 
         /// <summary>The last four parts of the body are the arms, then the forearms.</summary>

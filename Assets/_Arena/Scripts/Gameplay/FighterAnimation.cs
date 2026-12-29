@@ -22,6 +22,8 @@ namespace Arena.Gameplay
         private const string HeadBone = "mixamorig:Head";
         /// <summary>Written by Tools/Blender/animazioni.py, see <see cref="SpinePose"/>.</summary>
         private const string MarkerBone = "mixamorig:HeadTop_End";
+        private static readonly string[] FeetBones =
+            { "mixamorig:LeftFoot", "mixamorig:RightFoot", "mixamorig:LeftToeBase", "mixamorig:RightToeBase" };
 
         private const float ActionBlendSeconds = 0.07f;
         private const float ActionReturnSeconds = 0.22f;
@@ -90,6 +92,9 @@ namespace Arena.Gameplay
         private Transform[] _spineBones;
         private SpinePose _spine;
         private CharacterCloth _cloth;
+        private Transform _hips;
+        private Transform[] _feet;
+        private float[] _feetHeights;
         private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
@@ -157,6 +162,9 @@ namespace Arena.Gameplay
             }
 
             _flash = new HitFlash(parts);
+            _hips = Find(HipsBone);
+            _feet = Array.ConvertAll(FeetBones, Find);
+            _feetHeights = Array.ConvertAll(_feet, foot => transform.InverseTransformPoint(foot.position).y);
             _spineBones = Array.ConvertAll(spineBones, Find);
             _spine = new SpinePose(transform, Find(HipsBone), Find(MarkerBone), Find(HeadBone), _spineBones);
             _locomotion = new LocomotionBlend(motion.RunMetersPerSecond, motion.CycleSeconds);
@@ -286,7 +294,21 @@ namespace Arena.Gameplay
         private void LateUpdate()
         {
             _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
+            KeepFeetAboveGround();
             _cloth?.Tick(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Halfway between two clips, for example from a roll to standing, the legs can be longer than the body is high.
+        /// Only the picture moves: the body of the game stays where it is.
+        /// </summary>
+        private void KeepFeetAboveGround()
+        {
+            if (_airWeight > 0f || _depthMeters > 0f || _flipSecondsLeft > 0f || _isDead) return;
+            float depth = 0f;
+            for (int index = 0; index < _feet.Length; index++)
+                depth = Mathf.Max(depth, _feetHeights[index] - transform.InverseTransformPoint(_feet[index].position).y);
+            _hips.position += transform.up * (depth * transform.lossyScale.y);
         }
 
         private void Recover(float deltaSeconds)

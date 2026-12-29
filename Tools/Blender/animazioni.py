@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from mani import calm_wrists, extra_bones  # noqa: E402
 from movimento import (  # noqa: E402
-    FPS, Clip, align_knees, blend, close_loop, ground_feet, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot,
+    FPS, Clip, align_knees, blend, close_loop, ground_feet, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot, sole,
     read_glb, slide, stride, turn_hips, yaw)
 from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
@@ -199,7 +199,7 @@ def all_clips():
 
 # Thickness of the body around its joints, in meters, clothes included.
 BODY = {"Hips": .15, "Spine1": .15, "Spine2": .15, "Head": .13, "LeftArm": .09, "RightArm": .09, "LeftForeArm": .06,
-        "RightForeArm": .06, "LeftHand": .045, "RightHand": .045, "LeftLeg": .075, "RightLeg": .075}
+        "RightForeArm": .06, "LeftHand": .085, "RightHand": .085, "LeftLeg": .11, "RightLeg": .11}
 
 
 def out_of_the_ground(clip):
@@ -208,7 +208,10 @@ def out_of_the_ground(clip):
     depth = np.max([radius - P[:, clip.bone(bone), 1] for bone, radius in BODY.items()], 0)
     # The top of the head is a hand higher than its joint.
     top = P[:, clip.bone("Head")] + (P[:, clip.bone("HeadTop_End")] - P[:, clip.bone("Head")]) * .6
-    depth = np.maximum(depth, BODY["Head"] - top[:, 1]).clip(0)
+    depth = np.maximum(depth, BODY["Head"] - top[:, 1])
+    for side in ("Left", "Right"):
+        depth = np.maximum(depth, -P[:, clip.bone(side + "Foot"), 1] - sole(clip, side))
+    depth = depth.clip(0)
     # Softly, but never less than needed.
     wide = np.array([depth[max(0, i - 2):i + 3].max() for i in range(len(depth))])
     clip.T[:, 0, 1] += np.convolve(np.pad(wide, 2, "edge"), np.ones(5) / 5, "valid")

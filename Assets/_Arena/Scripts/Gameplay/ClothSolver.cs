@@ -91,6 +91,8 @@ namespace Arena.Gameplay
         private const float SeamSlackMeters = 0.05f;
         /// <summary>Wool does not grow longer than this.</summary>
         private const float MaxStretch = 1.08f;
+        private const float MaxWidthStretch = 1.2f;
+        private const int WidthIterations = 3;
         /// <summary>Cloth sewn farther than this from a part of the body never meets it: the hood and the knees.</summary>
         private const float NeverMeetsMeters = 0.45f;
         /// <summary>Cloth that rests on the body may sink this little into its own thickness.</summary>
@@ -298,6 +300,22 @@ namespace Arena.Gameplay
                 }
 
                 for (int i = 0; i < Knots.Length; i++) StayNear(i, Knots[i]);
+                // What moved the points last could have pulled them apart.
+                for (int iteration = 0; iteration < WidthIterations; iteration++)
+                {
+                    for (int i = 0; i < Knots.Length; i++) KeepWidth(i, Knots[i].After);
+                }
+            }
+
+            private void KeepWidth(int a, int b)
+            {
+                float freedomA = Knots[a].Freedom, freedomB = Knots[b].Freedom;
+                float3 between = Positions[b] - Positions[a];
+                float length = math.length(between), most = math.distance(Knots[a].Rest, Knots[b].Rest) * MaxWidthStretch;
+                if (length <= most || freedomA + freedomB == 0f) return;
+                float3 correction = between * ((length - most) / length / (freedomA + freedomB));
+                Positions[a] += correction * freedomA;
+                Positions[b] -= correction * freedomB;
             }
 
             private void Hold(Link link)
