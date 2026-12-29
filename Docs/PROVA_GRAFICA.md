@@ -50,10 +50,10 @@ I maghi non sono più studi: sono i concept approvati, alleggeriti per il gioco.
 
 | Parte | Valore |
 |---|---|
-| Triangoli da vicino | TRI |
+| Triangoli da vicino | Fuoco 63.900, Acqua 64.400, Aria 64.800, Terra 69.500 |
 | Triangoli da lontano | circa 30.000, 12.000 e 4.500 con la distanza |
 | Texture | 2 gruppi da 4K e uno da 2K per capelli e occhi, 3 materiali per mago |
-| Ossa | da OSSA: le stesse di prima, cinque dita, torsione di braccia e cosce, il resto per la stoffa |
+| Ossa | da 235 a 239: le stesse di prima, cinque dita, torsione di braccia e cosce, il resto per la stoffa |
 | Stoffa | `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste. Solo grafica: nessun collider |
 | Animazioni | Le stesse clip con gli stessi tempi, rifatte sulle proporzioni di ogni mago in `Characters/<Mago>/Scheletro2` |
 
