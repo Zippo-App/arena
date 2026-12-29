@@ -12,6 +12,8 @@ namespace Arena.Gameplay
     {
         private const float HeightMeters = 0.6f;
         private const float FlickerPerSecond = 13f;
+        /// <summary>No light closer than this to the middle of a character: they have no shadows, and would shine through the robe.</summary>
+        private const float ClothMeters = 0.8f, BodyMeters = 2f;
 
         private sealed class Glow
         {
@@ -29,11 +31,13 @@ namespace Arena.Gameplay
 
         private readonly FeelData _feel;
         private readonly Transform _camera;
+        private readonly IReadOnlyList<FighterBody> _bodies;
         private readonly Light[] _lights;
         private readonly List<Glow> _glows = new List<Glow>();
 
-        public EffectLights(FeelData feel, Transform parent, Transform camera)
+        public EffectLights(FeelData feel, Transform parent, Transform camera, IReadOnlyList<FighterBody> bodies)
         {
+            _bodies = bodies;
             _feel = feel;
             _camera = camera;
             _lights = new Light[feel.MaxLights];
@@ -92,10 +96,27 @@ namespace Arena.Gameplay
                 float left = 1f - glow.Seconds / glow.FadeSeconds;
                 strength = _feel.ImpactLightBoost * left * left;
             }
-            light.transform.position = glow.Position + Vector3.up * HeightMeters;
+            light.transform.position = OutsideBodies(glow.Position + Vector3.up * HeightMeters);
             light.color = glow.Color;
             light.range = glow.Range;
             light.intensity = _feel.LightIntensity * strength;
+        }
+
+        private Vector3 OutsideBodies(Vector3 position)
+        {
+            foreach (FighterBody body in _bodies)
+            {
+                Vector3 away = position - body.Transform.position;
+                if (away.y < 0f || away.y > BodyMeters) continue;
+                float height = away.y;
+                away.y = 0f;
+                float meters = away.magnitude;
+                if (meters >= ClothMeters) continue;
+                away = meters > 0.05f ? away / meters : body.Transform.forward;
+                position = body.Transform.position + away * ClothMeters + Vector3.up * height;
+            }
+
+            return position;
         }
 
         private float RangeOf(float sizeMeters) => Mathf.Clamp(sizeMeters * 2f, _feel.LightRange.x, _feel.LightRange.y);

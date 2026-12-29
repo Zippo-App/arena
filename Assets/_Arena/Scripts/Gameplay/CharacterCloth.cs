@@ -33,6 +33,8 @@ namespace Arena.Gameplay
         private const float FeltMovement = 0.3f;
         /// <summary>More than this in one frame is not a movement: the fighter was put somewhere else.</summary>
         private const float TeleportMeters = 1.5f;
+        /// <summary>In a run the forearms swing against the robe: at full strength they would throw it between the legs.</summary>
+        private const float ForearmRobePush = 0.1f;
         private const float FloorClearance = 0.05f;
 
         private readonly Transform _fighter;
@@ -44,6 +46,8 @@ namespace Arena.Gameplay
         private readonly (Transform from, Transform to, float radius)[] _body;
         private readonly ClothSolver _solver;
         private Vector3 _lastPosition;
+        private float _scale;
+        private bool _isMoving;
 
         /// <returns>Null when the model has no cloth.</returns>
         public static CharacterCloth Of(Transform fighter, Transform model)
@@ -99,6 +103,7 @@ namespace Arena.Gameplay
             ClothSolver.Capsule[] restBody = Array.ConvertAll(_body, part => new ClothSolver.Capsule
             {
                 From = Rest(part.from), To = Rest(part.to), Radius = part.radius,
+                RobePush = part.from.name.EndsWith("ForeArm", StringComparison.Ordinal) ? ForearmRobePush : 1f,
                 Limb = !part.from.name.EndsWith("Leg", StringComparison.Ordinal) ? 0
                     : _anchors.Length + (part.from.name.Contains("Left") ? 0 : 1)
             });
@@ -133,12 +138,15 @@ namespace Arena.Gameplay
 
         public void Dispose() => _solver.Dispose();
 
-        /// <summary>After the pose of the frame is complete.</summary>
-        public void Tick(float deltaSeconds)
+        /// <summary>Nobody sees it: the cloth stops, and starts again from its shape.</summary>
+        public void Rest() => _solver.Reset();
+
+        /// <summary>After the pose of the frame is complete. The cloth of all the characters moves at the same time.</summary>
+        public void Begin(float deltaSeconds)
         {
             // Behind the menus the characters are larger: the cloth is computed at its own size.
-            float scale = _fighter.lossyScale.y;
-            float toCloth = 1f / scale;
+            _scale = _fighter.lossyScale.y;
+            float toCloth = 1f / _scale;
             for (int i = 0; i < _anchors.Length; i++)
             {
                 Quaternion turn = _anchors[i].rotation * _inverseAnchorRests[i];
@@ -172,11 +180,19 @@ namespace Arena.Gameplay
             Vector3 moved = position - _lastPosition;
             _lastPosition = position;
             if (moved.sqrMagnitude > TeleportMeters * TeleportMeters) _solver.Reset();
-            _solver.Tick(deltaSeconds, floor + FloorClearance, moved * (1f - FeltMovement));
+            _solver.Begin(deltaSeconds, floor + FloorClearance, moved * (1f - FeltMovement));
+            _isMoving = true;
+        }
 
+        /// <summary>Puts the bones where the cloth is. Nothing between <see cref="Begin"/> and this can move the character.</summary>
+        public void Finish()
+        {
+            if (!_isMoving) return;
+            _isMoving = false;
+            _solver.Finish();
             for (int i = 0; i < _bones.Length; i++)
             {
-                _bones[i].SetPositionAndRotation((Vector3)_solver.Positions[i] * scale, (Quaternion)_solver.Turns[i] * _boneRests[i]);
+                _bones[i].SetPositionAndRotation((Vector3)_solver.Positions[i] * _scale, (Quaternion)_solver.Turns[i] * _boneRests[i]);
             }
         }
 

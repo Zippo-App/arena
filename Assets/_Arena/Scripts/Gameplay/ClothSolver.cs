@@ -60,6 +60,8 @@ namespace Arena.Gameplay
             public float Radius;
             /// <summary>The limb it belongs to, for a leg: the cloth that follows it never belongs behind it. Read when the cloth is made.</summary>
             public int Limb;
+            /// <summary>1 pushes the robe out at once, less lets it brush past: a hand that swings by the hip. Read when the cloth is made.</summary>
+            public float RobePush;
         }
 
         private struct Knot
@@ -106,13 +108,17 @@ namespace Arena.Gameplay
         /// <summary>In a run the legs go in and out of the slits of the robe: pulling the cloth over them would twist it.</summary>
         private const float RunningLegMetersPerSecond = 1.5f;
 
+        /// <summary>How much more than in the step before a point can move, in a step of 1/60 of a second.</summary>
+        private const float MostChangeMeters = 0.03f;
+
         private readonly Dictionary<string, int> _places = new Dictionary<string, int>();
         private NativeArray<Knot> _knots;
         private NativeArray<Link> _links;
         private NativeArray<Contact> _contacts;
         private NativeArray<int> _downwards;
-        private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets, _returns;
+        private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets, _returns, _moves;
         private NativeArray<Capsule> _lastBodies, _stepBodies;
+        private JobHandle _step;
         private bool _isReady;
 
         /// <summary>Written by the caller before every tick.</summary>
@@ -166,6 +172,7 @@ namespace Arena.Gameplay
             _downwards = Keep(downwards.ToArray());
             _anchorRests = Keep(anchorRests);
             _previous = Keep(new float3[points.Length]);
+            _moves = Keep(new float3[points.Length]);
             _targets = Keep(new float3[points.Length]);
             _lastTargets = Keep(new float3[points.Length]);
             _stepTargets = Keep(new float3[points.Length]);
@@ -179,6 +186,7 @@ namespace Arena.Gameplay
 
         public void Dispose()
         {
+            _step.Complete();
             _knots.Dispose();
             _links.Dispose();
             _contacts.Dispose();
@@ -186,6 +194,7 @@ namespace Arena.Gameplay
             _downwards.Dispose();
             _anchorRests.Dispose();
             _previous.Dispose();
+            _moves.Dispose();
             _targets.Dispose();
             _lastTargets.Dispose();
             _stepTargets.Dispose();
@@ -203,16 +212,26 @@ namespace Arena.Gameplay
         /// <param name="carried">Movement that the cloth follows without swinging, or a run would lift it like a flag.</param>
         public void Tick(float deltaSeconds, float floorHeight, float3 carried)
         {
-            new ClothStep
+            Begin(deltaSeconds, floorHeight, carried);
+            Finish();
+        }
+
+        /// <summary>Starts the tick on another thread. Until <see cref="Finish"/> nothing here can be read or written.</summary>
+        public void Begin(float deltaSeconds, float floorHeight, float3 carried)
+        {
+            _step = new ClothStep
             {
                 Knots = _knots, Links = _links, Contacts = _contacts, Downwards = _downwards, AnchorRests = _anchorRests,
                 Anchors = Anchors, Bodies = Bodies, LastBodies = _lastBodies, StepBodies = _stepBodies,
                 Positions = Positions, Previous = _previous, Targets = _targets, LastTargets = _lastTargets,
-                StepTargets = _stepTargets, Returns = _returns, Turns = Turns,
+                StepTargets = _stepTargets, Returns = _returns, Moves = _moves, Turns = Turns,
                 DeltaSeconds = deltaSeconds, FloorHeight = floorHeight, Carried = carried, StartsAgain = !_isReady
-            }.Run();
+            }.Schedule();
+            JobHandle.ScheduleBatchedJobs();
             _isReady = true;
         }
+
+        public void Finish() => _step.Complete();
 
         [BurstCompile]
         private struct ClothStep : IJob
@@ -225,7 +244,7 @@ namespace Arena.Gameplay
             [ReadOnly] public NativeArray<Anchor> Anchors;
             [ReadOnly] public NativeArray<Capsule> Bodies;
             public NativeArray<Capsule> LastBodies, StepBodies;
-            public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets, Returns;
+            public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets, Returns, Moves;
             [WriteOnly] public NativeArray<quaternion> Turns;
             public float DeltaSeconds, FloorHeight;
             public float3 Carried;
@@ -290,7 +309,8 @@ namespace Arena.Gameplay
                 {
                     Knot knot = Knots[i];
                     float3 position = Positions[i];
-                    float3 velocity = (position - Previous[i]) / seconds;
+                    Moves[i] = position - Previous[i];
+                    float3 velocity = Moves[i] / seconds;
                     Previous[i] = position;
                     if (knot.Freedom == 0f)
                     {
@@ -312,12 +332,27 @@ namespace Arena.Gameplay
                     for (int i = 0; i < Contacts.Length; i++) LeaveBody(i);
                 }
 
-                for (int i = 0; i < Knots.Length; i++) StayNear(i, Knots[i]);
+                float most = MostChangeMeters * sixtieths * sixtieths;
+                for (int i = 0; i < Knots.Length; i++)
+                {
+                    StayNear(i, Knots[i]);
+                    StaySmooth(i, most);
+                }
+                KeepLength();
                 // What moved the points last could have pulled them apart.
                 for (int iteration = 0; iteration < WidthIterations; iteration++)
                 {
                     for (int i = 0; i < Knots.Length; i++) KeepWidth(i, Knots[i].After);
                 }
+            }
+
+            /// <summary>A limb that swings through the cloth moves it over a few steps, never at once.</summary>
+            private void StaySmooth(int point, float most)
+            {
+                float3 change = Positions[point] - Previous[point] - Moves[point];
+                float length = math.length(change);
+                if (Knots[point].Freedom == 0f || length <= most) return;
+                Positions[point] -= change * (1f - most / length);
             }
 
             private void KeepWidth(int a, int b)
@@ -462,6 +497,7 @@ namespace Arena.Gameplay
         private static NativeArray<T> Keep<T>(T[] values) where T : struct => new NativeArray<T>(values, Allocator.Persistent);
 
         private static bool IsHood(string name) => name.StartsWith("Hood", StringComparison.Ordinal);
+        private static bool IsRobe(string name) => name.StartsWith("Robe", StringComparison.Ordinal);
         private static int RowOf(string name) => int.Parse(name.Substring(name.LastIndexOf('_') + 1));
 
         private int At(string piece, int column, int row) =>
@@ -549,7 +585,7 @@ namespace Arena.Gameplay
             (isOver ? overLegs : contacts).Add(new Contact
             {
                 Body = body, A = patch.x, B = patch.y, C = patch.z, D = patch.w,
-                Clearance = math.min(capsule.Radius, distance * RestShare), Push = math.min(2f, 1f / free)
+                Clearance = math.min(capsule.Radius, distance * RestShare), Push = math.min(2f, 1f / free) * (IsRobe(points[patch.x].Name) ? capsule.RobePush : 1f)
             });
         }
 

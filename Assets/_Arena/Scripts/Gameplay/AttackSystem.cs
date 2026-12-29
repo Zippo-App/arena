@@ -1030,12 +1030,24 @@ namespace Arena.Gameplay
         {
             GameObject prefab = attack.HasSlammed ? attack.Ability.SlamPrefab : attack.Ability.ImpactPrefab;
             if (prefab == null) return;
-            Vector3 position = attack.Position;
-            if (attack.Ability.Shape == AreaShape.Cone)
-                position.y += Mathf.Clamp(attack.Owner.VisibleMuzzle.y - position.y - ConeMeters, 0f, MaxConeRiseMeters);
-            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, position, scale), SecondsLeft = ImpactSeconds };
+            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, attack.Position, scale), SecondsLeft = ImpactSeconds };
+            if (attack.Ability.Shape == AreaShape.Cone) StartFromHand(attack, impact.Visual.transform);
             _impacts.Add(impact);
             Announce(attack, impact.Visual, EffectMoment.Impact, scale, true);
+        }
+
+        /// <summary>A cone is seen to leave the hand and to end where it really ends. What it hits does not change.</summary>
+        private static void StartFromHand(Attack attack, Transform visual)
+        {
+            Vector3 hand = PalmOffset(attack.Owner, attack.Position + Vector3.up * ConeMeters);
+            Vector3 start = attack.Position + hand;
+            start.y = attack.Position.y + Mathf.Clamp(hand.y, 0f, MaxConeRiseMeters);
+            Vector3 along = attack.Position + attack.Direction * attack.Ability.RangeMeters - start;
+            along.y = 0f;
+            Vector3 scale = visual.localScale;
+            scale.z *= along.magnitude / attack.Ability.RangeMeters;
+            visual.SetPositionAndRotation(start, Quaternion.LookRotation(along));
+            visual.localScale = scale;
         }
 
         private void Announce(Attack attack, GameObject visual, EffectMoment moment, Vector3 scale, bool isNew) =>

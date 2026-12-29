@@ -97,6 +97,7 @@ namespace Arena.Gameplay
         private Transform[] _spineBones;
         private SpinePose _spine;
         private CharacterCloth _cloth;
+        private Renderer[] _parts;
         private Transform _hips;
         private Transform[] _feet;
         private float[] _feetHeights;
@@ -178,6 +179,12 @@ namespace Arena.Gameplay
             _spine = new SpinePose(transform, Find(HipsBone), Find(MarkerBone), Find(HeadBone), _spineBones);
             _locomotion = new LocomotionBlend(motion.RunMetersPerSecond, motion.CycleSeconds);
             _cloth = CharacterCloth.Of(transform, _model);
+            if (_cloth != null)
+            {
+                _parts = parts;
+                gameObject.AddComponent<ClothFinish>().Cloth = _cloth;
+            }
+
             _yaw = transform.eulerAngles.y;
             BuildGraph(instance);
         }
@@ -316,7 +323,20 @@ namespace Arena.Gameplay
         {
             _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
             KeepFeetAboveGround(Time.deltaTime);
-            _cloth?.Tick(Time.deltaTime);
+            if (_cloth == null) return;
+            if (IsSeen()) _cloth.Begin(Time.deltaTime);
+            else _cloth.Rest();
+        }
+
+        /// <summary>By a camera, or by a light that makes its shadow.</summary>
+        private bool IsSeen()
+        {
+            foreach (Renderer part in _parts)
+            {
+                if (part.isVisible) return true;
+            }
+
+            return false;
         }
 
         /// <summary>
