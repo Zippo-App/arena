@@ -26,6 +26,7 @@ namespace Arena.Gameplay
             { "mixamorig:LeftFoot", "mixamorig:RightFoot", "mixamorig:LeftToeBase", "mixamorig:RightToeBase" };
 
         private const float ActionBlendSeconds = 0.07f;
+        private const float LiftMetersPerSecond = 1.2f;
         private const float ActionReturnSeconds = 0.22f;
         /// <summary>After the recovery the end of a gesture is still shown, if nothing else happens.</summary>
         private const float GestureTailSeconds = 0.45f;
@@ -95,6 +96,7 @@ namespace Arena.Gameplay
         private Transform _hips;
         private Transform[] _feet;
         private float[] _feetHeights;
+        private float _liftMeters;
         private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
@@ -294,21 +296,27 @@ namespace Arena.Gameplay
         private void LateUpdate()
         {
             _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
-            KeepFeetAboveGround();
+            KeepFeetAboveGround(Time.deltaTime);
             _cloth?.Tick(Time.deltaTime);
         }
 
         /// <summary>
         /// Halfway between two clips, for example from a roll to standing, the legs can be longer than the body is high.
-        /// Only the picture moves: the body of the game stays where it is.
+        /// Only the picture moves, and never at once: the body of the game stays where it is.
         /// </summary>
-        private void KeepFeetAboveGround()
+        private void KeepFeetAboveGround(float deltaSeconds)
         {
-            if (_airWeight > 0f || _depthMeters > 0f || _flipSecondsLeft > 0f || _isDead) return;
+            // The clips of the old skeleton stay as they are.
+            if (_cloth == null) return;
             float depth = 0f;
-            for (int index = 0; index < _feet.Length; index++)
-                depth = Mathf.Max(depth, _feetHeights[index] - transform.InverseTransformPoint(_feet[index].position).y);
-            _hips.position += transform.up * (depth * transform.lossyScale.y);
+            if (_airWeight <= 0f && _depthMeters <= 0f && _flipSecondsLeft <= 0f && !_isDead)
+            {
+                for (int index = 0; index < _feet.Length; index++)
+                    depth = Mathf.Max(depth, _feetHeights[index] - transform.InverseTransformPoint(_feet[index].position).y);
+            }
+
+            _liftMeters = Mathf.MoveTowards(_liftMeters, depth, LiftMetersPerSecond * deltaSeconds);
+            _hips.position += transform.up * (_liftMeters * transform.lossyScale.y);
         }
 
         private void Recover(float deltaSeconds)

@@ -91,8 +91,8 @@ namespace Arena.Gameplay
                 (Joint("Hips"), Joint("Spine1"), 0.2f), (Joint("Spine1"), Joint("Neck"), 0.2f),
                 (Joint("Head"), Joint("HeadTop_End"), 0.2f),
                 (Joint("LeftShoulder"), Joint("LeftArm"), 0.09f), (Joint("RightShoulder"), Joint("RightArm"), 0.09f),
-                (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.15f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.15f),
-                (Joint("LeftLeg"), Joint("LeftFoot"), 0.12f), (Joint("RightLeg"), Joint("RightFoot"), 0.12f),
+                (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.165f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.165f),
+                (Joint("LeftLeg"), Joint("LeftFoot"), 0.15f), (Joint("RightLeg"), Joint("RightFoot"), 0.15f),
                 (Joint("LeftArm"), Joint("LeftForeArm"), 0.085f), (Joint("RightArm"), Joint("RightForeArm"), 0.085f),
                 (Joint("LeftForeArm"), Joint("LeftHand"), 0.08f), (Joint("RightForeArm"), Joint("RightHand"), 0.08f)
             };
