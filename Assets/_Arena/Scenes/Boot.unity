@@ -177,15 +177,15 @@ MonoBehaviour:
   swaySeconds: 22
   fieldOfView: 35
   stage:
-  - position: {x: 0.93, y: 0, z: -10.81}
+  - position: {x: 0.93, y: 0, z: -9.95}
     yaw: 190
     scale: 1.4
     clip: {fileID: -623603649343465320, guid: e32532fd729a9ab36832efb6b81c4026, type: 3}
-  - position: {x: 5.05, y: 2.83, z: -12.86}
+  - position: {x: 4.5, y: 0, z: -10.2}
     yaw: 206
     scale: 1
-    clip: {fileID: -623603649343465320, guid: 4d63d3fb9af584f2993002dba8c72624, type: 3}
-  - position: {x: 3, y: 0, z: -4.6}
+    clip: {fileID: 0}
+  - position: {x: 3, y: 0.35, z: -4.6}
     yaw: 188
     scale: 1
     clip: {fileID: -623603649343465320, guid: f446988eadc5c4dd4ac129d6e4183738, type: 3}
