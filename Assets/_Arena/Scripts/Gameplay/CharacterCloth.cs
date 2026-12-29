@@ -95,6 +95,8 @@ namespace Arena.Gameplay
                 (Joint("Hips"), Joint("Spine1"), 0.2f), (Joint("Spine1"), Joint("Neck"), 0.2f),
                 (Joint("Head"), Joint("HeadTop_End"), 0.2f),
                 (Joint("LeftShoulder"), Joint("LeftArm"), 0.09f), (Joint("RightShoulder"), Joint("RightArm"), 0.09f),
+                // The side of the chest, up to the armpit: with an arm raised the mantle would fall behind it.
+                (Joint("Spine1"), Joint("LeftArm"), 0.16f), (Joint("Spine1"), Joint("RightArm"), 0.16f),
                 (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.165f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.165f),
                 (Joint("LeftLeg"), Joint("LeftFoot"), 0.15f), (Joint("RightLeg"), Joint("RightFoot"), 0.15f),
                 (Joint("LeftArm"), Joint("LeftForeArm"), 0.1f), (Joint("RightArm"), Joint("RightForeArm"), 0.1f),
