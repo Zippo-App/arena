@@ -21,7 +21,7 @@ namespace Arena.UI
 
     public enum CancelOutcome
     {
-        /// <summary>The combo is not valid, or it does not allow E.</summary>
+        /// <summary>The combo is not valid.</summary>
         None,
         Available,
         Used,
@@ -36,7 +36,6 @@ namespace Arena.UI
         public CancelOutcome Cancel { get; internal set; }
         /// <summary>Null until the combo is valid.</summary>
         public string ComboId { get; internal set; }
-        public float FatiguePenalty { get; internal set; }
         /// <summary>By the last hit.</summary>
         public float FatigueRecovered { get; internal set; }
     }
@@ -47,14 +46,14 @@ namespace Arena.UI
     /// </summary>
     public sealed class ComboCheck
     {
-        private readonly ComboRuleset _rules;
+        private readonly GameCatalog _catalog;
         private readonly int _capacity;
         private readonly List<ComboAttempt> _attempts = new List<ComboAttempt>();
         private IFighterView _fighter;
 
-        public ComboCheck(ComboRuleset rules, int capacity)
+        public ComboCheck(GameCatalog catalog, int capacity)
         {
-            _rules = rules;
+            _catalog = catalog;
             _capacity = capacity;
         }
 
@@ -79,29 +78,26 @@ namespace Arena.UI
             if (_attempts.Count > _capacity) _attempts.RemoveAt(_capacity);
         }
 
-        public void OnContinued(ComboContinued continued)
+        public void OnRecovered(FatigueRecovered recovered)
         {
-            if (IsFollowed(continued.PlayerId) && Running != null) Running.FatigueRecovered = continued.FatigueRecovered;
+            if (IsFollowed(recovered.PlayerId) && Running != null) Running.FatigueRecovered = recovered.Amount;
         }
 
         public void OnCompleted(ComboCompleted completed)
         {
             if (!IsFollowed(completed.PlayerId) || Running == null) return;
-            ComboDefinition combo = _rules.Combos.First(candidate => candidate.Id == completed.ComboId);
+            _catalog.TryGetCharacter(_fighter.CharacterId, out CharacterData character);
+            ComboDefinition combo = character.Combos.First(candidate => candidate.Id == completed.ComboId);
             ComboAttempt attempt = Running;
             attempt.Outcome = ComboOutcome.Valid;
             attempt.ComboId = combo.Id;
-            if (completed.FatigueRecovered > 0f) attempt.FatigueRecovered = completed.FatigueRecovered;
             attempt.Hits = combo.Inputs;
-            attempt.Cancel = combo.SignatureCancellable ? CancelOutcome.Available : CancelOutcome.None;
+            attempt.Cancel = CancelOutcome.Available;
         }
 
         public void OnMissed(ComboMissed missed)
         {
-            if (!IsFollowed(missed.PlayerId) || Running == null) return;
-            ComboAttempt attempt = Running;
-            attempt.Outcome = ComboOutcome.Missed;
-            attempt.FatiguePenalty = missed.FatiguePenalty;
+            if (IsFollowed(missed.PlayerId) && Running != null) Running.Outcome = ComboOutcome.Missed;
         }
 
         public void OnCancelled(SignatureCancelUsed cancelled)

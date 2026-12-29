@@ -52,7 +52,7 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void CompletedLightCombo_RecoversFatigueAndCanBeClosedWithE()
+        public void CompletedCombo_CanBeClosedWithE()
         {
             Fighter fighter = Create(fatigue: 50f);
             var cancels = new List<SignatureCancelUsed>();
@@ -62,26 +62,25 @@ namespace Arena.Tests
             Assert.IsNotNull(fighter.CancellableComboId);
             string combo = fighter.CancellableComboId;
             float before = fighter.Fatigue;
-            Assert.Less(before, 36f);
             Assert.IsTrue(fighter.IsBusy, "E deve saltare il recupero dell'ultimo colpo");
             Assert.IsTrue(fighter.TryUse(CombatInput.Signature));
             Assert.AreEqual(before + _catalog.Fatigue.SignatureCancelCost, fighter.Fatigue, 0.01f);
             Assert.AreEqual(combo, cancels.Single().ComboId);
             Run(fighter, 1f);
-            Assert.AreSame(_character.GetSignatureCancel(combo), _releases.Last().Ability);
+            Assert.AreSame(_character.GetComboAbility(combo), _releases.Last().Ability);
         }
 
-        [Test]
-        public void HitsAfterACombo_RecoverFiveEach_AlsoWhenTheyMakeAnotherCombo()
+        [TestCase(CombatInput.Light)]
+        [TestCase(CombatInput.Heavy)]
+        public void HitsInARow_RecoverFatigue_WhateverTheyAre(CombatInput input)
         {
-            Fighter fighter = Create(fatigue: 90f);
+            Fighter fighter = Create(fatigue: 60f);
             var recovered = new List<float>();
-            _events.Subscribe<ComboContinued>(hit => recovered.Add(hit.FatigueRecovered));
-            _events.Subscribe<ComboCompleted>(combo => recovered.Add(combo.FatigueRecovered));
+            _events.Subscribe<FatigueRecovered>(hit => recovered.Add(hit.Amount));
             var drops = new List<float>();
             for (int hit = 0; hit < 7; hit++)
             {
-                fighter.TryUse(CombatInput.Light);
+                fighter.TryUse(input);
                 while (_releases.Count <= hit) fighter.Tick(Frame);
                 float before = fighter.Fatigue;
                 fighter.ResolveAttack(_releases.Last().ComboAttackId, true);
@@ -90,7 +89,7 @@ namespace Arena.Tests
             }
 
             CollectionAssert.AreEqual(new[] { 0f, 0f, 15f, 5f, 5f, 5f, 5f }, drops);
-            CollectionAssert.AreEqual(new[] { 15f, 5f, 5f, 5f, 0f, 5f }, recovered);
+            CollectionAssert.AreEqual(new[] { 15f, 5f, 5f, 5f, 5f }, recovered);
         }
 
         [Test]
@@ -107,26 +106,27 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void HeavyFinisherCombo_CannotBeCancelled()
+        public void HeavyFinisher_IsNotACombo_ButRecoversFatigue()
         {
-            Fighter fighter = Create();
+            Fighter fighter = Create(fatigue: 50f);
             Attack(fighter, CombatInput.Light, true);
             Attack(fighter, CombatInput.Light, true);
             Attack(fighter, CombatInput.Heavy, true);
             Assert.IsNull(fighter.CancellableComboId);
+            Assert.Less(fighter.Fatigue, 50f + 8f - 14f);
         }
 
         [Test]
-        public void MissedHeavyFinisher_CostsTwentyFourInTotal()
+        public void MissedCombo_CostsOnlyItsAttacks()
         {
             Fighter fighter = Create();
-            var missed = new List<ComboMissed>();
-            _events.Subscribe<ComboMissed>(missed.Add);
+            int missed = 0;
+            _events.Subscribe<ComboMissed>(_ => missed++);
             Attack(fighter, CombatInput.Light, true);
             Attack(fighter, CombatInput.Light, true);
             Attack(fighter, CombatInput.Heavy, false);
-            Assert.AreEqual(24f, fighter.Fatigue, 0.01f);
-            Assert.AreEqual(16f, missed.Single().FatiguePenalty);
+            Assert.AreEqual(8f, fighter.Fatigue, 0.01f);
+            Assert.AreEqual(1, missed);
         }
 
         [Test]

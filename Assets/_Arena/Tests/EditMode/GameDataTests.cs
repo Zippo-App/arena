@@ -62,7 +62,7 @@ namespace Arena.Tests
                 character.Element.Validate(report);
                 character.StatusEffect.Validate(report);
                 foreach (AbilityData ability in character.Abilities) ability.Validate(report);
-                foreach (SignatureCancelVariant variant in character.SignatureCancels) variant.Ability.Validate(report);
+                foreach (ComboDefinition combo in character.Combos) combo.Ability.Validate(report);
             }
 
             Assert.IsEmpty(report.Errors, string.Join("\n", report.Errors));
@@ -96,39 +96,39 @@ namespace Arena.Tests
             Assert.AreEqual(100, rules.MaxFatigue);
             Assert.AreEqual(5, rules.DodgeRepeatWindowSeconds);
             Assert.AreEqual(2, rules.DodgeRepeatCostMultiplier);
-            Assert.AreEqual(16, rules.HeavyFinisherWhiffPenalty);
-            Assert.AreEqual(15, rules.ComboCompletionRecovery);
-            Assert.AreEqual(1, rules.PassiveRecoveryPerSecond);
-            Assert.AreEqual(3, rules.PassiveRecoveryDelaySeconds);
+            Assert.AreEqual(3, rules.HitsInARowRequired);
+            Assert.AreEqual(15, rules.HitsInARowRecovery);
+            Assert.AreEqual(5, rules.ConsecutiveHitRecovery);
+            Assert.AreEqual(2, rules.PassiveRecoveryPerSecond);
+            Assert.AreEqual(2, rules.PassiveRecoveryDelaySeconds);
             Assert.IsTrue(rules.DamageTakenInterruptsRecovery);
             CollectionAssert.AreEquivalent(
-                new[] { CombatInput.Heavy, CombatInput.Signature, CombatInput.Utility, CombatInput.Dodge },
+                new[] { CombatInput.Heavy, CombatInput.Signature, CombatInput.Utility },
                 rules.InputsInterruptingRecovery);
             Assert.AreEqual(3, rules.BurnoutDurationSeconds);
             Assert.AreEqual(BurnoutRecovery.DrainOverDuration, rules.BurnoutRecovery);
             CollectionAssert.AreEqual(new[] { CombatInput.Light }, rules.InputsAllowedInBurnout);
         }
 
-        [Test]
-        public void Combos_AreSixAndOnlyLightFinishersAreCancellable()
+        [TestCase("terra")]
+        [TestCase("fuoco")]
+        [TestCase("aria")]
+        [TestCase("acqua")]
+        public void EveryCharacter_HasThreeCombosOfItsOwn(string id)
         {
             Assert.AreEqual(3, _catalog.Combos.HitsRequired);
-            CollectionAssert.AreEquivalent(
-                new[] { "MS-MS-MS", "MD-MD-MS", "MD-MS-MS", "MS-MS-MD", "MS-MD-MD", "MD-MD-MD" },
-                _catalog.Combos.Combos.Select(Notation));
-            foreach (ComboDefinition combo in _catalog.Combos.Combos)
-                Assert.AreEqual(combo.Inputs.Last() == CombatInput.Light, combo.SignatureCancellable, combo.Id);
+            Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
+            CollectionAssert.AreEquivalent(new[] { "MS-MS-MS", "MD-MD-MS", "MD-MS-MS" }, character.Combos.Select(Notation));
         }
 
-        [TestCase("terra", 1150)]
+        [TestCase("terra", 1100)]
         [TestCase("fuoco", 950)]
-        [TestCase("aria", 900)]
-        [TestCase("acqua", 900)]
+        [TestCase("aria", 950)]
+        [TestCase("acqua", 1000)]
         public void Characters_MatchSpec(string id, float health)
         {
             Assert.IsTrue(_catalog.TryGetCharacter(id, out CharacterData character));
             Assert.AreEqual(health, character.MaxHealth);
-            Assert.AreEqual(3, character.SignatureCancels.Count);
         }
 
         [TestCase("terra", CombatInput.Light, 35)]
@@ -205,7 +205,7 @@ namespace Arena.Tests
             {
                 FileAssert.Exists(character.StatusEffect.PreviewPath, character.StatusEffect.name);
                 Assert.IsTrue(videos.Add(character.StatusEffect.PreviewPath), character.StatusEffect.name + ": video già usato");
-                foreach (AbilityData ability in character.Abilities.Concat(character.SignatureCancels.Select(variant => variant.Ability)))
+                foreach (AbilityData ability in character.Abilities.Concat(character.Combos.Select(combo => combo.Ability)))
                 {
                     FileAssert.Exists(ability.PreviewPath, ability.name);
                     Assert.IsTrue(videos.Add(ability.PreviewPath), ability.name + ": video già usato");

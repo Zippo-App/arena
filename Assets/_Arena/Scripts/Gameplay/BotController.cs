@@ -73,12 +73,12 @@ namespace Arena.Gameplay
 
         public BotController(
             FighterBody body, IReadOnlyList<FighterBody> bodies, CharacterData character, BotData data,
-            IReadOnlyList<ComboDefinition> combos, Vector2 engagementRange, WalkableGround ground)
+            Vector2 engagementRange, WalkableGround ground)
         {
             _body = body;
             _bodies = bodies;
             _data = data;
-            _combos = combos;
+            _combos = character.Combos;
             _ground = ground;
             _utility = character.GetAbility(CombatInput.Utility);
             AbilityData heavy = character.GetAbility(CombatInput.Heavy);

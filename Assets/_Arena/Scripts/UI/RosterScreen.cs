@@ -81,13 +81,9 @@ namespace Arena.UI
             foreach (AbilityData ability in character.Abilities.OrderBy(ability => ability.Input))
                 AddMove(InputNames.Of(ability.Input), ability.DisplayName, () => ShowAbility(ability));
 
-            // Only the combos that change E: they are the ones with an ability to show.
-            CreateLabel("section-title", _moves, "Combo chiuse con E");
-            foreach (ComboDefinition combo in _catalog.Combos.Combos.Where(combo => combo.SignatureCancellable))
-            {
-                AbilityData cancel = character.GetSignatureCancel(combo.Id);
-                AddMove(KeysOf(combo), cancel.DisplayName, () => ShowCombo(combo, cancel));
-            }
+            CreateLabel("section-title", _moves, "Combo");
+            foreach (ComboDefinition combo in character.Combos)
+                AddMove(KeysOf(combo), combo.Ability.DisplayName, () => ShowCombo(combo));
         }
 
         private void AddMove(string keys, string label, Action show)
@@ -117,11 +113,11 @@ namespace Arena.UI
                 ability.Description + rules, ability.PreviewPath);
         }
 
-        private void ShowCombo(ComboDefinition combo, AbilityData cancel)
+        private void ShowCombo(ComboDefinition combo)
         {
             Show(
-                KeysOf(combo), cancel.DisplayName, MoveDetails.CancelCost(_catalog.Fatigue),
-                cancel.Description + MoveDetails.RulesOf(_catalog.Combos, _catalog.Fatigue), cancel.PreviewPath);
+                KeysOf(combo), combo.Ability.DisplayName, MoveDetails.CancelCost(_catalog.Fatigue),
+                combo.Ability.Description + MoveDetails.RulesOf(_catalog.Combos), combo.Ability.PreviewPath);
         }
 
         private void Show(string keys, string moveName, string cost, string description, string videoPath)

@@ -1,6 +1,6 @@
 # Step 11: Aria
 
-Terzo personaggio, 900 HP. Ha un aspetto tutto suo, con il cappello largo fatto di pale di ventilatore, ed effetti di vento.
+Terzo personaggio, 950 HP. Ha un aspetto tutto suo, con il cappello largo fatto di pale di ventilatore, ed effetti di vento.
 
 ## Abilità
 

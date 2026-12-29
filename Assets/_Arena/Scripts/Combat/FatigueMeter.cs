@@ -47,19 +47,14 @@ namespace Arena.Combat
 
         public void SpendSignatureCancel() => SpendAs(CombatInput.Signature, IsFree ? 0f : _rules.SignatureCancelCost);
 
-        /// <summary>Returns what the miss costs.</summary>
-        public float AddWhiffPenalty()
+        /// <summary>For each MS or MD that lands, with how many have landed in a row. Returns what it is worth: nothing during Burnout.</summary>
+        public float RecoverFromHit(int hitsInARow)
         {
-            float penalty = IsFree ? 0f : _rules.HeavyFinisherWhiffPenalty;
-            Add(penalty);
-            return penalty;
+            if (IsInBurnout || hitsInARow < _rules.HitsInARowRequired) return 0f;
+            float recovered = hitsInARow == _rules.HitsInARowRequired ? _rules.HitsInARowRecovery : _rules.ConsecutiveHitRecovery;
+            Value = Math.Max(0f, Value - recovered);
+            return recovered;
         }
-
-        /// <summary>Returns what the hit is worth: nothing during Burnout.</summary>
-        public float RecoverFromCombo() => Recover(_rules.ComboCompletionRecovery);
-
-        /// <summary>For each hit that follows a valid combo without a pause.</summary>
-        public float RecoverFromConsecutiveHit() => Recover(_rules.ConsecutiveHitRecovery);
 
         public void OnDamageTaken()
         {
@@ -89,13 +84,6 @@ namespace Arena.Combat
             // Only the part of this frame after the delay counts, whatever the frame rate.
             float recovering = _secondsSinceInterruption - Math.Max(secondsBefore, _rules.PassiveRecoveryDelaySeconds);
             if (recovering > 0f) Value = Math.Max(0f, Value - recovering * _rules.PassiveRecoveryPerSecond);
-        }
-
-        private float Recover(float fatigue)
-        {
-            if (IsInBurnout) return 0f;
-            Value = Math.Max(0f, Value - fatigue);
-            return fatigue;
         }
 
         private void SpendAs(CombatInput input, float cost)

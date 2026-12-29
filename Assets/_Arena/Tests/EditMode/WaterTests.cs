@@ -233,7 +233,7 @@ namespace Arena.Tests
 
             fighter.Heal(50f);
 
-            Assert.AreEqual(900f, fighter.Health);
+            Assert.AreEqual(1000f, fighter.Health);
         }
 
         [TestCase(6f, 0f, true)]

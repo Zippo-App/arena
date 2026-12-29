@@ -71,7 +71,7 @@ namespace Arena.UI
 
                 bool isThrow = slot.Input == CombatInput.Heavy && _structureIsAimed && _character.StructureThrow != null;
 
-                Show(slot, isCancel ? _character.GetSignatureCancel(fighter.CancellableComboId)
+                Show(slot, isCancel ? _character.GetComboAbility(fighter.CancellableComboId)
                     : isThrow ? _character.StructureThrow
                     : _character.GetAbility(slot.Input));
                 slot.PressedSecondsLeft -= deltaSeconds;

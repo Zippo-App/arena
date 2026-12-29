@@ -51,10 +51,10 @@ Mentre il menu è aperto il tempo scorre, come nelle partite: il Burnout si cons
 |---|---|
 | 1° colpo | Il primo riquadro si accende e compare "Avviata al 1° colpo" |
 | 2 su 3 | "In corso, 2 su 3" |
-| 3 su 3 | "Valida, 3 su 3: Fatica -15" |
-| Colpi successivi, senza interruzioni | Aggiunge "Fatica -5" a ogni colpo |
-| E-cancel | "Premi E ora" con il nome della variante, poi "Chiusa con E" oppure "E non usata in tempo". Con un finale MD ricorda che E non è permessa |
-| Colpo a vuoto | Il riquadro rosso dice quale colpo ha mancato. Per un finale MD mostra anche "Fatica +16" |
+| 3 su 3 | "Valida, 3 su 3: Fatica -15", oppure "Fatica -5" se la serie era già cominciata |
+| Colpi di fila, anche senza combo | Aggiunge "Fatica -15" al terzo e "Fatica -5" a ogni altro |
+| E-cancel | "Premi E ora" con il nome della variante, poi "Chiusa con E" oppure "E non usata in tempo" |
+| Colpo a vuoto | Il riquadro rosso dice quale colpo ha mancato |
 
 Riconosce anche le combo interrotte per troppo tempo e le sequenze che non sono combo. Sotto restano gli ultimi tre tentativi. Legge gli stessi eventi della partita, quindi verifica le regole vere e non una copia.
 
@@ -101,7 +101,7 @@ Nell'editor, da `Boot.unity`:
 - [ ] **Avvia Burnout** lo fa partire e **Azzera Fatica** lo ferma
 - [ ] **Senza Fatica**, **Q sempre pronta** e **Combo valida al 1° colpo** si accendono, si spengono e restano cambiando personaggio
 - [ ] Il manichino in fondo a destra spara ogni secondo verso l'albero
-- [ ] Combo Check segue 1°, 2° e 3° colpo, l'E-cancel e il finale MD a vuoto
+- [ ] Combo Check segue 1°, 2° e 3° colpo, l'E-cancel e i colpi a vuoto
 - [ ] **Esci alla Home** torna al menu, e da lì una partita normale parte come prima
 
 Nella build:

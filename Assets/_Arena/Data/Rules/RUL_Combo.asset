@@ -14,33 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.ComboRuleset
   id: combo.default
   displayName: Combo
-  dataVersion: 1
+  dataVersion: 2
   hitsRequired: 3
   maxSecondsBetweenAttacks: 1.5
   signatureCancelWindowSeconds: 1
   inputBufferSeconds: 0.3
-  combos:
-  - id: combo.ms_ms_ms
-    displayName: MS-MS-MS
-    inputs: 010000000100000001000000
-    signatureCancellable: 1
-  - id: combo.md_md_ms
-    displayName: MD-MD-MS
-    inputs: 020000000200000001000000
-    signatureCancellable: 1
-  - id: combo.md_ms_ms
-    displayName: MD-MS-MS
-    inputs: 020000000100000001000000
-    signatureCancellable: 1
-  - id: combo.ms_ms_md
-    displayName: MS-MS-MD
-    inputs: 010000000100000002000000
-    signatureCancellable: 0
-  - id: combo.ms_md_md
-    displayName: MS-MD-MD
-    inputs: 010000000200000002000000
-    signatureCancellable: 0
-  - id: combo.md_md_md
-    displayName: MD-MD-MD
-    inputs: 020000000200000002000000
-    signatureCancellable: 0

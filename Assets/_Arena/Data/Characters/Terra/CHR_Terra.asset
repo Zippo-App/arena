@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
   id: terra
   displayName: Terra
-  dataVersion: 2
+  dataVersion: 3
   element: {fileID: 11400000, guid: fd7d41bf14d9d54306ad69068cdd11a5, type: 2}
-  maxHealth: 1150
+  maxHealth: 1100
   moveSpeed: 6
   statusEffect: {fileID: 11400000, guid: d74c216353ea6d833ca684bca296ca81, type: 2}
   abilities:
@@ -26,12 +26,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e638472ea1b9203610fd0bd90d1fd03, type: 2}
   - {fileID: 11400000, guid: b999df672cd60886674a14a42c71a737, type: 2}
   - {fileID: 11400000, guid: 8dc30e8498453aaf3b168b0c0db000ec, type: 2}
-  signatureCancels:
-  - comboId: combo.ms_ms_ms
+  combos:
+  - id: combo.ms_ms_ms
+    displayName: MS-MS-MS
+    inputs: 010000000100000001000000
     ability: {fileID: 11400000, guid: 04eb21d258d62c2ea166566d8e558132, type: 2}
-  - comboId: combo.md_md_ms
+  - id: combo.md_md_ms
+    displayName: MD-MD-MS
+    inputs: 020000000200000001000000
     ability: {fileID: 11400000, guid: 4be72b7997fbcaf56c5d8e104f95f5fc, type: 2}
-  - comboId: combo.md_ms_ms
+  - id: combo.md_ms_ms
+    displayName: MD-MS-MS
+    inputs: 020000000100000001000000
     ability: {fileID: 11400000, guid: b9c78b7e9cd5524c47c9b070f6e7d0e5, type: 2}
   structureThrow: {fileID: 11400000, guid: 14482b4616ef84b7b1e02a6e9705bae8, type: 2}
   modelPrefab: {fileID: 100, guid: a5d73976c5b08cff6ddd45f8f588815e, type: 3}

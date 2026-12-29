@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
   id: acqua
   displayName: Acqua
-  dataVersion: 1
+  dataVersion: 2
   element: {fileID: 11400000, guid: fed758993969e3a2522442aa798aa672, type: 2}
-  maxHealth: 900
+  maxHealth: 1000
   moveSpeed: 6
   statusEffect: {fileID: 11400000, guid: baff7159bf97122fec3d196fd56f789f, type: 2}
   stunEffect: {fileID: 11400000, guid: a1eefe5a5d60fcd1481533d1e78ea75a, type: 2}
@@ -27,12 +27,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d88dccfedeeca715329d50a01f64eb3, type: 2}
   - {fileID: 11400000, guid: 550aab05d2a0d08a4cba60f73d02a84b, type: 2}
   - {fileID: 11400000, guid: be0862b7cbde5df66b6979fcb9769449, type: 2}
-  signatureCancels:
-  - comboId: combo.ms_ms_ms
+  combos:
+  - id: combo.ms_ms_ms
+    displayName: MS-MS-MS
+    inputs: 010000000100000001000000
     ability: {fileID: 11400000, guid: ed6076aaca8aa35bda2a33f97adc8ee2, type: 2}
-  - comboId: combo.md_md_ms
+  - id: combo.md_md_ms
+    displayName: MD-MD-MS
+    inputs: 020000000200000001000000
     ability: {fileID: 11400000, guid: dd5d13fb0318c1a6e1fbf62914c9b8d9, type: 2}
-  - comboId: combo.md_ms_ms
+  - id: combo.md_ms_ms
+    displayName: MD-MS-MS
+    inputs: 020000000100000001000000
     ability: {fileID: 11400000, guid: f281a3ea32b0e9aae8312ea0a679d3de, type: 2}
   structureThrow: {fileID: 0}
   modelPrefab: {fileID: 100, guid: 37bc1a2674213c2a2ad31d270afcb3b7, type: 3}

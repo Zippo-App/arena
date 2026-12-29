@@ -305,21 +305,17 @@ namespace Arena.UI
 
         public void OnComboCompleted(ComboCompleted completed)
         {
-            if (completed.PlayerId != _local.PlayerId) return;
-            _combosCompleted++;
-            if (completed.FatigueRecovered > 0f) ShowMessage($"Combo valida: Fatica -{completed.FatigueRecovered:0}");
+            if (completed.PlayerId == _local.PlayerId) _combosCompleted++;
         }
 
-        public void OnComboContinued(ComboContinued continued)
+        public void OnFatigueRecovered(FatigueRecovered recovered)
         {
-            if (continued.PlayerId != _local.PlayerId || continued.FatigueRecovered <= 0f) return;
-            ShowMessage($"Colpo consecutivo: Fatica -{continued.FatigueRecovered:0}");
+            if (recovered.PlayerId == _local.PlayerId) ShowMessage($"Colpi di fila: Fatica -{recovered.Amount:0}");
         }
 
         public void OnComboMissed(ComboMissed missed)
         {
-            if (missed.PlayerId != _local.PlayerId) return;
-            ShowMessage(missed.FatiguePenalty > 0f ? $"Finale a vuoto: Fatica +{missed.FatiguePenalty:0}" : "Combo interrotta");
+            if (missed.PlayerId == _local.PlayerId) ShowMessage("Combo interrotta");
         }
 
         public void OnEliminated(FighterEliminated eliminated)

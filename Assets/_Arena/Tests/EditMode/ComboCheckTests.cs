@@ -31,10 +31,10 @@ namespace Arena.Tests
                 _releases++;
             };
 
-            _check = new ComboCheck(catalog.Combos, 3);
+            _check = new ComboCheck(catalog, 3);
             _check.Follow(_fighter);
             events.Subscribe<ComboStarted>(_check.OnStarted);
-            events.Subscribe<ComboContinued>(_check.OnContinued);
+            events.Subscribe<FatigueRecovered>(_check.OnRecovered);
             events.Subscribe<ComboCompleted>(_check.OnCompleted);
             events.Subscribe<ComboMissed>(_check.OnMissed);
             events.Subscribe<SignatureCancelUsed>(_check.OnCancelled);
@@ -94,34 +94,23 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void HeavyFinisher_IsValidButHasNoCancel()
+        public void HeavyFinisher_IsNotACombo_ButShowsItsRecovery()
         {
             Attack(CombatInput.Light, true);
             Attack(CombatInput.Light, true);
             Attack(CombatInput.Heavy, true);
-            Assert.AreEqual(ComboOutcome.Valid, _check.Latest.Outcome);
-            Assert.AreEqual(CancelOutcome.None, _check.Latest.Cancel);
+            Assert.AreEqual(ComboOutcome.NotACombo, _check.Attempts[1].Outcome);
+            Assert.AreEqual(ComboOutcome.Running, _check.Latest.Outcome);
+            Assert.AreEqual(15f, _check.Latest.FatigueRecovered);
         }
 
         [Test]
-        public void MissedHeavyFinisher_ShowsThePenalty()
-        {
-            Attack(CombatInput.Light, true);
-            Attack(CombatInput.Light, true);
-            Attack(CombatInput.Heavy, false);
-            Assert.AreEqual(ComboOutcome.Missed, _check.Latest.Outcome);
-            Assert.AreEqual(2, _check.Latest.Hits.Count);
-            Assert.AreEqual(16f, _check.Latest.FatiguePenalty);
-        }
-
-        [Test]
-        public void MissedSecondHit_BreaksTheComboWithoutPenalty()
+        public void MissedSecondHit_BreaksTheCombo()
         {
             Attack(CombatInput.Light, true);
             Attack(CombatInput.Light, false);
             Assert.AreEqual(ComboOutcome.Missed, _check.Latest.Outcome);
             Assert.AreEqual(1, _check.Latest.Hits.Count);
-            Assert.AreEqual(0f, _check.Latest.FatiguePenalty);
         }
 
         [Test]
@@ -137,7 +126,6 @@ namespace Arena.Tests
         {
             Attack(CombatInput.Light, true);
             Attack(CombatInput.Heavy, true);
-            Attack(CombatInput.Light, true);
             Assert.AreEqual(ComboOutcome.Running, _check.Latest.Outcome);
             Assert.AreEqual(ComboOutcome.NotACombo, _check.Attempts[1].Outcome);
         }
