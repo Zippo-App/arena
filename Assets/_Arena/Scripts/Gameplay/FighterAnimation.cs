@@ -89,6 +89,7 @@ namespace Arena.Gameplay
         private Transform _model;
         private Transform[] _spineBones;
         private SpinePose _spine;
+        private CharacterCloth _cloth;
         private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
@@ -147,13 +148,19 @@ namespace Arena.Gameplay
             {
                 part.sharedMaterials = materials;
                 // The bounds of the standing pose would hide the model during wide gestures.
-                if (part is SkinnedMeshRenderer skin) skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
+                if (part is SkinnedMeshRenderer skin)
+                {
+                    skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
+                    // Cloth between four bones would break into steps with the two of the lower quality levels.
+                    skin.quality = SkinQuality.Bone4;
+                }
             }
 
             _flash = new HitFlash(parts);
             _spineBones = Array.ConvertAll(spineBones, Find);
             _spine = new SpinePose(transform, Find(HipsBone), Find(MarkerBone), Find(HeadBone), _spineBones);
             _locomotion = new LocomotionBlend(motion.RunMetersPerSecond, motion.CycleSeconds);
+            _cloth = CharacterCloth.Of(transform, _model);
             _yaw = transform.eulerAngles.y;
             BuildGraph(instance);
         }
@@ -275,7 +282,11 @@ namespace Arena.Gameplay
         }
 
         /// <summary>After the clips.</summary>
-        private void LateUpdate() => _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
+        private void LateUpdate()
+        {
+            _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
+            _cloth?.Tick(Time.deltaTime);
+        }
 
         private void Recover(float deltaSeconds)
         {

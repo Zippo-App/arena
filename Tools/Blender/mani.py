@@ -18,6 +18,10 @@ SHARE = .55
 # An arm does not go much over these. What is over is reduced, not cut.
 ROLL, BEND = 75., 42.
 
+# The skeleton with five fingers: how much each finger bends compared to the numbers above, and its three joints.
+FINGERS = {"Index": .82, "Middle": .95, "Ring": 1.08, "Pinky": 1.2}
+JOINTS = (1., .62, .38)
+
 # For each clip, moments from 0 to 1 and poses: of both hands, or of the left and then of the right one.
 # The hit of an attack is at .40.
 CAST = ((0, "half"), (.22, "claw"), (.38, "open"), (.62, "open"), (1, "rest"))
@@ -98,6 +102,44 @@ def curl(track, count):
     return poses[after - 1] * (1 - weight) + poses[after] * weight
 
 
+def without_roll(clip, bone, child):
+    """World change of a bone without the turn around its own length: what follows it does not wring near the joint."""
+    P, Q = clip.world()
+    rest = clip.rest_world()
+    turned = lambda i: qmul(Q[:, i], qinv(rest[i]))
+    here, parent = clip.bone(bone), clip.parents[clip.bone(bone)]
+    along = clip.rest_position(child) - clip.rest_position(bone)
+    along = along / np.linalg.norm(along)
+    relative = qmul(qinv(turned(parent)), turned(here))
+    roll = qnorm(np.concatenate([along * (relative[:, :3] * along).sum(-1, keepdims=True), relative[:, 3:] + 1e-9], -1))
+    return qmul(turned(parent), qmul(relative, qinv(roll)))
+
+
+def five_fingers(clip, side, sign, hand, bends):
+    """The same numbers of the hand, shared among five fingers with three joints each."""
+    first, second, across, near = bends
+    up = np.array([0, 1., 0])
+    result = {}
+    # A fist closes all together, an open hand has every finger on its own.
+    alone = np.clip(1 - first / 90, 0, 1)
+    for finger, more in FINGERS.items():
+        along = clip.fingers[side + "Hand" + finger + "2"] - clip.fingers[side + "Hand" + finger + "1"]
+        axis = np.cross(up, along)
+        axis /= np.linalg.norm(axis)
+        share = 1 + (more - 1) * alone
+        degrees = first * share
+        for joint in (1, 2, 3):
+            if joint > 1:
+                degrees = degrees + second * JOINTS[joint - 1] * share * 1.15
+            result[f"{side}Hand{finger}{joint}"] = qmul(hand, axis_angle(np.tile(axis, (clip.count, 1)), degrees))
+    around = lambda axis, degrees: axis_angle(np.tile(np.asarray(axis, float), (clip.count, 1)), degrees)
+    for joint, more in ((1, 0.), (2, .22), (3, .5)):
+        closed = np.clip(first, 0, 90) * more
+        result[f"{side}HandThumb{joint}"] = qmul(hand, qmul(around((0, 1, 0), (across + closed) * sign),
+                                                            around((0, 0, 1), -near * sign)))
+    return result
+
+
 def extra_bones(name, clip):
     """World change from the T pose of the bones that the library does not have. Axes of glTF."""
     _, Q = clip.world()
@@ -118,4 +160,8 @@ def extra_bones(name, clip):
         result[side + "HandMiddle4"] = qmul(hand, around(fold, -first * sign))
         result[side + "Fingers"] = qmul(hand, around(fold, -(first + second) * sign))
         result[side + "Thumb"] = qmul(hand, qmul(around((0, 1, 0), across * sign), around((0, 0, 1), -near * sign)))
+        if clip.fingers:
+            result.update(five_fingers(clip, side, sign, hand, (first, second, across, near)))
+            result[side + "ArmTwist"] = without_roll(clip, side + "Arm", side + "ForeArm")
+            result[side + "UpLegTwist"] = without_roll(clip, side + "UpLeg", side + "Leg")
     return {"mixamorig:" + bone: qnorm(change) for bone, change in result.items()}

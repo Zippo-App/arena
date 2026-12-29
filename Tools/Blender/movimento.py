@@ -71,6 +71,9 @@ def ease(t):
 class Clip:
     """Local positions T [frame, bone, 3] and rotations R [frame, bone, 4]. Parents come before children."""
 
+    # Where the joints of the fingers are in the T pose, for the skeleton that has them. The same for every clip.
+    fingers = {}
+
     def __init__(self, names, parents, T, R, rest):
         self.names, self.parents, self.T, self.R, self.rest = names, parents, T, R, rest
 
@@ -93,6 +96,15 @@ class Clip:
                 P[:, bone] = P[:, parent] + qrot(Q[:, parent], self.T[:, bone])
                 Q[:, bone] = qmul(Q[:, parent], self.R[:, bone])
         return P, Q
+
+    def rest_position(self, name):
+        """Where a joint is in the T pose."""
+        point, bone = np.zeros(3), self.bone(name)
+        Q = self.rest_world()
+        while self.parents[bone] >= 0:
+            point = point + qrot(Q[self.parents[bone]], self.T[0, bone])
+            bone = self.parents[bone]
+        return point
 
     def rest_world(self):
         """World rotations of the T pose."""

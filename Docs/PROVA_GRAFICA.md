@@ -44,14 +44,28 @@ Per tornare indietro: `git switch main`.
 
 Abilità e statistiche non cambiano. Le animazioni hanno gli stessi tempi e gesti: cambiano solo le gambe, con la suola a terra e il ginocchio che piega dritto. Nel codice cambia solo il salto: parte anche nei brevi distacchi dal suolo in discesa. Collider e sei punti di partenza sono nuovi e seguono la nuova pianta. Restano uguali l'identificativo dell'arena e il nome della scena.
 
+## Fuoco: primo modello da gioco
+
+Il mago del Fuoco non è più uno studio: è il concept approvato, alleggerito per il gioco.
+
+| Parte | Valore |
+|---|---|
+| Triangoli | 65.192 da vicino, poi 30.000, 12.000 e 4.500 con la distanza |
+| Texture | 2 gruppi da 4K e uno da 2K per capelli e occhi, 3 materiali |
+| Ossa | 235: le stesse di prima, cinque dita, torsione di braccia e cosce, 167 per la stoffa |
+| Stoffa | `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste. Solo grafica: nessun collider |
+| Animazioni | Le stesse 33 clip con gli stessi tempi, rifatte sullo scheletro nuovo in `Characters/Fuoco/Scheletro2` |
+
+Il file di partenza è `ArtSource/Blender/CHR_Fuoco_v004.blend`. Dietro i menu Fuoco usa ancora le tre clip comuni del vecchio scheletro, quindi lì la posa non è quella giusta: si sistema quando anche gli altri tre maghi passano allo scheletro nuovo.
+
 ## Limiti della prova
 
 - I gesti sono quelli di oggi. Lo stile acrobatico arriva nella Fase 3.
 - Gli effetti delle abilità sono ancora quelli stilizzati.
 - Il lampo quando un personaggio viene colpito e il contorno dei nemici non si vedono: dipendono dal vecchio shader.
-- La veste segue le ossa e non è simulata. Nelle pose estreme la gamba può attraversarla.
+- Acqua, Aria e Terra hanno ancora la veste che segue le ossa. Nelle pose estreme la gamba può attraversarla.
 - L'arena di addestramento e i ritratti dei personaggi non cambiano.
-- I maghi hanno circa 73.000 triangoli ciascuno, più del doppio del limite attuale di 30.000. Non sono ottimizzati.
+- Acqua, Aria e Terra hanno circa 73.000 triangoli ciascuno, più del doppio del limite attuale di 30.000. Non sono ottimizzati.
 
 ## Fonti
 

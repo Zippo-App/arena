@@ -6,6 +6,7 @@
 The library holds the animations downloaded from Meshy, bones only. Every clip of the game is defined here:
 where it begins, where it hits and where it ends in its source. Every character has the same skeleton.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -20,11 +21,13 @@ from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 LIBRARY = REPO / "ArtSource/Meshy/ANM_Libreria_v001.npz"
-OUT = REPO / "Assets/_Arena/Art/Characters"
+OUT = Path(os.environ.get("ARENA_CLIPS", REPO / "Assets/_Arena/Art/Characters"))
 
 # The same numbers of GestureTiming.cs: the hit is at 40% of the clip, then the clip plays 1.4 times faster.
 HIT_POINT, FOLLOW_THROUGH = .4, 1.4
 RUN_SPEED, RUN_FRAMES = 6., 32
+# Height of the hips in the first skeleton, the one of the library.
+HIPS_METERS = 1.03
 
 # Source, first frame, hit, last frame. Then: seconds after the hit, turn of the whole body in degrees, mirror.
 GESTURES = {
@@ -201,6 +204,43 @@ def on_the_ground(name, clip):
     return align_knees(clip)
 
 
+def use_skeleton(rig):
+    """
+    Gives the library the proportions of the new skeleton, the one with five fingers. The turns stay the same:
+    the joints move, and the feet are planted again on the longer legs.
+    """
+    import movimento
+    import pose
+
+    bones = rig.data.bones
+    if "mixamorig:LeftHandIndex1" not in bones:
+        return
+    # From Z up to Y up.
+    at = lambda name: np.array(bones[name].head_local)[[0, 2, 1]] * (1, 1, -1)
+    source("Block1")
+    clip = _library["Block1"]
+    rest, tall = clip.rest_world(), at("mixamorig:Hips")[1] / HIPS_METERS
+    offsets = np.array([qrot(qinv(rest[parent]), at(name) - at(clip.names[parent])) if parent >= 0 else np.zeros(3)
+                        for name, parent in zip(clip.names, clip.parents)])
+    length = lambda T: sum(np.linalg.norm(T[clip.bone("Left" + bone)]) for bone in ("Leg", "Foot"))
+    pose.LEGS = length(offsets) / length(clip.T[0])
+    for item in _library.values():
+        item.T[:, 1:] = offsets[1:]
+        item.T[:, 0] *= tall
+        item.rest = (item.T[0], item.rest[1])
+    Clip.fingers = {name.split(":")[1]: at(name) for name in bones.keys() if "Hand" in name and name[-1].isdigit()}
+    ankle, toe = at("mixamorig:LeftFoot"), at("mixamorig:LeftToeBase")
+    movimento.ANKLE_METERS, movimento.TOE_METERS = ankle[1], toe[1]
+    # The most detailed one, if there are lighter versions for the distance.
+    mesh = max((item for item in rig.children if item.type == "MESH"), key=lambda item: len(item.data.vertices))
+    points = np.array([v.co[:] for v in mesh.data.vertices])[:, [0, 2, 1]] * (1, 1, -1)
+    forward = (toe - ankle) * (1, 0, 1)
+    forward /= np.linalg.norm(forward)
+    sole = points[(points[:, 1] < .03) & (points[:, 0] > .02)]
+    movimento.HEEL_METERS = -((sole - ankle) @ forward).min() * .92
+    movimento.TIP_METERS = ((sole - toe) @ forward).max() * .85
+
+
 def file_of(name):
     return OUT / name.split("_")[0] / f"ANM_{name}.fbx"
 
@@ -222,6 +262,13 @@ def export(names):
     scene = bpy.context.scene
     scene.render.fps = FPS
     rig = bpy.data.objects["Rig"]
+    use_skeleton(rig)
+    # The cloth is moved by the game: its bones do not go in the clips.
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for bone in [b for b in rig.data.edit_bones if b.name.startswith("Cloth_")]:
+        rig.data.edit_bones.remove(bone)
+    bpy.ops.object.mode_set(mode="OBJECT")
     bones = rig.data.bones
     # From Y up to Z up.
     to_blender = np.array([np.sqrt(.5), 0, 0, np.sqrt(.5)])
