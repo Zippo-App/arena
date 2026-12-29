@@ -14,14 +14,14 @@ namespace Arena.Tests
 
         private static float3 RestOf(int i) => new float3(i / 4 * 0.1f, 2f - i % 4 * 0.1f, 0f);
 
-        private static ClothSolver Curtain(float bodyZ, int limb = 0)
+        private static ClothSolver Curtain(float bodyZ, int limb = 0, string piece = "Mantle")
         {
             var points = new ClothSolver.Point[Count];
             for (int i = 0; i < Count; i++)
             {
                 points[i] = new ClothSolver.Point
                 {
-                    Name = $"Mantle_{i / 4}_{i % 4}", Rest = RestOf(i), IsFixed = i % 4 == 0, Limb = limb,
+                    Name = $"{piece}_{i / 4}_{i % 4}", Rest = RestOf(i), IsFixed = i % 4 == 0, Limb = limb,
                     Fabric = new ClothSolver.Fabric(0.02f, 0.01f, 0.2f, 1f, 3f, 0.6f)
                 };
             }
@@ -87,6 +87,27 @@ namespace Arena.Tests
                     if (p % 4 > 0) Assert.Less(math.distance(solver.Positions[p], solver.Positions[p - 1]), 0.115f);
                 }
             }
+        }
+
+        [TestCase("Hood")]
+        [TestCase("Mantle")]
+        [TestCase("RobeL")]
+        public void TurningBackWithUnevenFrames_DoesNotLeaveItBehind(string piece)
+        {
+            using ClothSolver solver = Curtain(-1f, 0, piece);
+            float x = 0f, farthest = 0f;
+            for (int i = 0; i < 1000; i++)
+            {
+                float seconds = i % 20 == 0 ? 0.016f : 0.001f;
+                float3 moved = new float3(i / 200 % 2 == 0 ? 6f * seconds : -6f * seconds, 0f, 0f);
+                x += moved.x;
+                Carry(solver, new float3(x, 0f, 0f));
+                solver.Bodies[0] = BodyAt(-1f);
+                solver.Tick(seconds, 0f, moved * 0.7f);
+                farthest = math.max(farthest, math.distance(solver.Positions[Hem], RestOf(Hem) + new float3(x, 0f, 0f)));
+            }
+
+            Assert.Less(farthest, 0.25f);
         }
     }
 }

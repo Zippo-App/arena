@@ -70,6 +70,7 @@ namespace Arena.Gameplay
             public quaternion InverseRestFrame;
             public int Before, After, Above, Below;
             public int Anchor, Limb;
+            public bool IsRobe;
             public float LimbShare, Freedom, Shape, Slack, Weight, Drag, Sink, Outside, LengthToAbove;
         }
 
@@ -118,6 +119,7 @@ namespace Arena.Gameplay
         private NativeArray<int> _downwards;
         private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets, _returns, _moves;
         private NativeArray<Capsule> _lastBodies, _stepBodies;
+        private NativeArray<float> _lastSeconds;
         private JobHandle _step;
         private bool _isReady;
 
@@ -172,6 +174,7 @@ namespace Arena.Gameplay
             _downwards = Keep(downwards.ToArray());
             _anchorRests = Keep(anchorRests);
             _previous = Keep(new float3[points.Length]);
+            _lastSeconds = Keep(new[] { StepSeconds });
             _moves = Keep(new float3[points.Length]);
             _targets = Keep(new float3[points.Length]);
             _lastTargets = Keep(new float3[points.Length]);
@@ -195,6 +198,7 @@ namespace Arena.Gameplay
             _anchorRests.Dispose();
             _previous.Dispose();
             _moves.Dispose();
+            _lastSeconds.Dispose();
             _targets.Dispose();
             _lastTargets.Dispose();
             _stepTargets.Dispose();
@@ -224,7 +228,7 @@ namespace Arena.Gameplay
                 Knots = _knots, Links = _links, Contacts = _contacts, Downwards = _downwards, AnchorRests = _anchorRests,
                 Anchors = Anchors, Bodies = Bodies, LastBodies = _lastBodies, StepBodies = _stepBodies,
                 Positions = Positions, Previous = _previous, Targets = _targets, LastTargets = _lastTargets,
-                StepTargets = _stepTargets, Returns = _returns, Moves = _moves, Turns = Turns,
+                StepTargets = _stepTargets, Returns = _returns, Moves = _moves, LastSeconds = _lastSeconds, Turns = Turns,
                 DeltaSeconds = deltaSeconds, FloorHeight = floorHeight, Carried = carried, StartsAgain = !_isReady
             }.Schedule();
             JobHandle.ScheduleBatchedJobs();
@@ -246,6 +250,7 @@ namespace Arena.Gameplay
             public NativeArray<Capsule> LastBodies, StepBodies;
             public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets, Returns, Moves;
             [WriteOnly] public NativeArray<quaternion> Turns;
+            public NativeArray<float> LastSeconds;
             public float DeltaSeconds, FloorHeight;
             public float3 Carried;
             public bool StartsAgain;
@@ -256,6 +261,7 @@ namespace Arena.Gameplay
                 {
                     Knot knot = Knots[i];
                     Targets[i] = math.lerp(CarriedBy(knot.Anchor, knot.Rest), CarriedBy(knot.Limb, knot.Rest), knot.LimbShare);
+                    if (StartsAgain) LastSeconds[0] = StepSeconds;
                     if (StartsAgain) Positions[i] = Previous[i] = LastTargets[i] = Targets[i];
                     else
                     {
@@ -309,8 +315,9 @@ namespace Arena.Gameplay
                 {
                     Knot knot = Knots[i];
                     float3 position = Positions[i];
-                    Moves[i] = position - Previous[i];
-                    float3 velocity = Moves[i] / seconds;
+                    // The frames do not last the same: what goes on is the speed.
+                    float3 velocity = (position - Previous[i]) / LastSeconds[0];
+                    Moves[i] = velocity * seconds;
                     Previous[i] = position;
                     if (knot.Freedom == 0f)
                     {
@@ -324,21 +331,22 @@ namespace Arena.Gameplay
                     Positions[i] = math.lerp(position + velocity * seconds, StepTargets[i], pull);
                 }
 
+                LastSeconds[0] = seconds;
                 FindCrossed();
                 for (int iteration = 0; iteration < Iterations; iteration++)
                 {
                     for (int i = 0; i < Links.Length; i++) Hold(Links[i]);
-                    KeepLength();
+                    KeepLength(false);
                     for (int i = 0; i < Contacts.Length; i++) LeaveBody(i);
                 }
 
                 float most = MostChangeMeters * sixtieths * sixtieths;
                 for (int i = 0; i < Knots.Length; i++)
                 {
+                    if (Knots[i].IsRobe) StaySmooth(i, most);
                     StayNear(i, Knots[i]);
-                    StaySmooth(i, most);
                 }
-                KeepLength();
+                KeepLength(true);
                 // What moved the points last could have pulled them apart.
                 for (int iteration = 0; iteration < WidthIterations; iteration++)
                 {
@@ -378,12 +386,13 @@ namespace Arena.Gameplay
             }
 
             /// <summary>From the seam to the hem, so that nothing hangs longer than it was cut.</summary>
-            private void KeepLength()
+            private void KeepLength(bool onlyRobe)
             {
                 for (int i = 0; i < Downwards.Length; i++)
                 {
                     int point = Downwards[i];
                     Knot knot = Knots[point];
+                    if (onlyRobe && !knot.IsRobe) continue;
                     float3 above = Positions[knot.Above];
                     float3 between = Positions[point] - above;
                     float length = math.length(between), most = knot.LengthToAbove * MaxStretch;
@@ -546,7 +555,7 @@ namespace Arena.Gameplay
                 Rest = point.Rest, Anchor = point.Anchor, Limb = point.Limb, LimbShare = point.LimbShare,
                 Before = Neighbour(-1, 0), After = after, Above = above, Below = below,
                 LengthToAbove = math.distance(point.Rest, points[above].Rest),
-                Freedom = point.IsFixed ? 0f : 1f,
+                Freedom = point.IsFixed ? 0f : 1f, IsRobe = IsRobe(point.Name),
                 Shape = math.lerp(point.Fabric.Shape, point.Fabric.ShapeAtHem, down),
                 Slack = point.Fabric.SlackAtHem * math.lerp(0.35f, 1f, down),
                 Weight = point.Fabric.Weight, Drag = point.Fabric.Drag, Sink = point.Fabric.SinkMeters
