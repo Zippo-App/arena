@@ -91,6 +91,7 @@ namespace Arena.UI
         {
             string result = attempt.Outcome == ComboOutcome.Valid
                 ? attempt.Cancel == CancelOutcome.Used ? $"valida, E: {CancelName(attempt)}" : "valida"
+                : attempt.Outcome == ComboOutcome.NotACombo ? "non è una combo"
                 : "interrotta";
             return $"{InputNames.Of(attempt.Hits)}  {result}";
         }
