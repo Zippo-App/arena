@@ -54,17 +54,21 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 
 ## Personaggi
 
-- **Un solo corpo.** Tutti usano il corpo e lo scheletro di `CHR_Base_v001.glb` e `CHR_Scheletro_v001.glb`, alti 1,80 m. Per elemento cambiano elmo, zaino, avambracci, colori.
+- **Quattro maghi.** I sorgenti sono `ArtSource/Blender/CHR_<Mago>_v004.blend`. Sono alti 1,80 m senza cappuccio, uguali per collider e regole. Limite: 80.000 triangoli da vicino, 4 livelli di dettaglio, 3 materiali, due gruppi di texture 4K.
+- **Scheletro.** Le ossa `mixamorig:` di prima, più cinque dita, torsione di braccia e cosce e ossa `Cloth_*` per la stoffa.
+- **Stoffa.** `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste dopo le animazioni. È solo grafica: nessun collider, nessun effetto sui colpi. Quando una gamba quasi ferma finisce davanti alla veste, la stoffa le torna sopra.
 - **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
 - **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
+- **Clip per mago.** Sono in `Characters/<Mago>/Scheletro2`, rifatte sulle sue proporzioni con gli stessi tempi e gesti. Le clip dietro i menu sono in `menu`, in fondo a `MOT_<Mago>`: il gioco sceglie quella con lo stesso nome della clip comune.
+- **Effetti dalle mani.** Con `startsFromPalms` in `MOT_<Mago>` un proiettile si vede uscire dal palmo più avanti e raggiunge la sua traiettoria entro 3 m. Mira e colpi partono sempre da `Muzzle`. La Terra lo tiene spento: comanda la roccia, non la crea.
 - **Clip dei personaggi.** Si generano tutte con `Tools/Blender/animazioni.py`, dai movimenti in `ArtSource/Meshy/ANM_Libreria_v001.npz`. L'osso `HeadTop_End` non muove la pelle: contiene la rotazione dei fianchi, che serve a tenere il busto verso il mirino. Quali clip usa un personaggio si sceglie in `MOT_<Nome>`.
 - **Controllo delle clip.** `Tools/Blender/misura_animazioni.py` misura piedi, direzione e ossa di ogni `.fbx` e segnala i fotogrammi da guardare.
-- **Materiali.** Shader `Arena/Toon`: colori piatti, ombra netta, contorno scuro e luce sul bordo
+- **Materiali.** Shader `Arena/Mago`: i passaggi di `Universal Render Pipeline/Lit`, più il lampo quando viene colpito e il contorno dei nemici. Il contorno è un passaggio spento nei materiali (`SRPDEFAULTUNLIT`): lo accende `EnemyOutlines`. Il manichino usa ancora `Arena/Toon`
 
 ### Aggiungere un elemento
 
-1. Apri `ArtSource/Blender/CHR_Terra_v001.blend` e salvalo come `CHR_<Elemento>_v001.blend`.
-2. Sostituisci elmo, zaino e avambracci, cambia i colori ed esporta.
+1. Parti da un concept approvato, coerente con [ART_BIBLE.md](../ART_BIBLE.md).
+2. Costruisci corpo, vesti e pesi sullo scheletro di `CHR_Terra_v004.blend`, poi esporta modello e clip.
 3. In Unity duplica il prefab `CHR_Terra`, assegna il nuovo modello e i materiali, poi collegalo a `modelPrefab` nei dati del personaggio.
 
 ## Effetti e arena

@@ -12,3 +12,11 @@ Texture del gioco `ENV_Rovine_*`, tutte da materiale CC0:
 
 - Pietra, roccia e terreno: Texture Haven (*Sandstone Cracks*, *Rock 05*, *Aerial Grass Rock*, *Forrest Ground 03*), dal pacchetto npm `aframe-enviropacks`
 - Erba, onde, rumore, cielo e riflessi: calcolati per il progetto
+
+## I quattro maghi
+
+Modelli `CHR_*_v004.blend` e texture `CHR_*`, tutti da materiale CC0:
+
+- Corpi, pelle e capelli: MakeHuman, dai pacchetti npm `ara3d-data` e PyPI `anny`
+- Trama della stoffa e bronzo: CC0 Textures, dal pacchetto npm `aframe-enviropacks`
+- Vesti, cuoio, armature e dettagli: fatti per il progetto in Blender

@@ -80,6 +80,11 @@ namespace Arena.Gameplay
         /// <summary>An area that pursues stops this far from a wall.</summary>
         private const float PursuitClearance = 0.6f;
 
+        /// <summary>A shot is seen to leave the palm, and joins its real path within this distance.</summary>
+        private const float PalmMeters = 3f;
+        /// <summary>A hand further than this from where shots start is in the middle of something else.</summary>
+        private const float MaxPalmMeters = 1.2f;
+
         private sealed class Attack
         {
             public FighterBody Owner;
@@ -96,6 +101,9 @@ namespace Arena.Gameplay
             public bool IsReturning;
             public bool HasHit;
             public int BouncesLeft;
+            /// <summary>From the real position to where it is seen, when it starts.</summary>
+            public Vector3 FromPalm;
+            public float MetersFlown;
             public readonly HashSet<FighterBody> AlreadyHit = new HashSet<FighterBody>();
 
             // Area.
@@ -118,6 +126,7 @@ namespace Arena.Gameplay
             public readonly HashSet<FighterBody> AlreadyCarried = new HashSet<FighterBody>();
 
             public AbilityData Ability => Release.Ability;
+            public Vector3 VisiblePosition => Position + FromPalm * Mathf.Pow(1f - Mathf.Clamp01(MetersFlown / PalmMeters), 2f);
             public bool Destroys => HasStruck && Ability.Lingering.DestroysProjectiles;
             public bool Reflects => HasStruck && Ability.Lingering.ReflectsProjectiles;
         }
@@ -274,9 +283,16 @@ namespace Arena.Gameplay
             bool isProjectile = ability.Delivery == AbilityDelivery.Projectile;
             if (ability.Delivery == AbilityDelivery.Wave)
                 attack.Wave = new WaveFront(ability, attack.Position, attack.Direction, OnGround, (from, direction, meters) => IsBlocked(owner, from, direction, meters));
+            if (isProjectile) attack.FromPalm = PalmOffset(owner, placement.Position);
             Show(attack, _assets.EffectOf(ability),
                 isProjectile ? ability.RadiusMeters * 2f * Vector3.one : GroundShape.ScaleOf(ability, ability.RadiusMeters, 1f), true);
             (isProjectile ? _projectiles : attack.Wave != null ? _waves : _areas).Add(attack);
+        }
+
+        private static Vector3 PalmOffset(FighterBody owner, Vector3 start)
+        {
+            Vector3 offset = owner.VisibleMuzzle - start;
+            return offset.magnitude > MaxPalmMeters ? Vector3.zero : offset;
         }
 
         /// <summary>What a projectile leaves on who it has hit. The hits it deals are reported like the others.</summary>
@@ -612,7 +628,8 @@ namespace Arena.Gameplay
             }
 
             attack.Position += attack.Direction * (isBlocked ? distance : step);
-            attack.Visual.transform.SetPositionAndRotation(attack.Position, Quaternion.LookRotation(attack.Direction));
+            attack.MetersFlown += step;
+            attack.Visual.transform.SetPositionAndRotation(attack.VisiblePosition, Quaternion.LookRotation(attack.Direction));
             attack.MetersLeft -= step;
             if (!isBlocked && attack.MetersLeft > 0f) return false;
 
@@ -997,7 +1014,7 @@ namespace Arena.Gameplay
         private void Show(Attack attack, GameObject prefab, Vector3 scale, bool isNew)
         {
             attack.Prefab = prefab;
-            attack.Visual = Create(attack, prefab, scale);
+            attack.Visual = Create(attack, prefab, attack.VisiblePosition, scale);
             Announce(attack, attack.Visual, EffectMoment.Launch, scale, isNew);
             if (attack.Ability.EffectPrefab != null) return;
 
@@ -1010,7 +1027,7 @@ namespace Arena.Gameplay
         {
             GameObject prefab = attack.HasSlammed ? attack.Ability.SlamPrefab : attack.Ability.ImpactPrefab;
             if (prefab == null) return;
-            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, scale), SecondsLeft = ImpactSeconds };
+            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, attack.Position, scale), SecondsLeft = ImpactSeconds };
             _impacts.Add(impact);
             Announce(attack, impact.Visual, EffectMoment.Impact, scale, true);
         }
@@ -1021,9 +1038,9 @@ namespace Arena.Gameplay
 
         private Color ColorOf(FighterBody owner) => _characterOf(owner).Element.Color;
 
-        private GameObject Create(Attack attack, GameObject prefab, Vector3 scale)
+        private GameObject Create(Attack attack, GameObject prefab, Vector3 position, Vector3 scale)
         {
-            GameObject visual = _effects.Take(prefab, attack.Position, Quaternion.LookRotation(attack.Direction));
+            GameObject visual = _effects.Take(prefab, position, Quaternion.LookRotation(attack.Direction));
             visual.transform.localScale = scale;
             return visual;
         }

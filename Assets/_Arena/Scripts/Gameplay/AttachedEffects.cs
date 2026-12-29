@@ -129,7 +129,7 @@ namespace Arena.Gameplay
                 visual.localScale = BubbleMeters * Vector3.one;
                 return;
             }
-            Vector3 from = item.Owner.Muzzle;
+            Vector3 from = item.Owner.VisibleMuzzle;
             Vector3 toTarget = item.Target.Chest - from;
             float meters = Mathf.Max(0.1f, toTarget.magnitude);
             visual.SetPositionAndRotation(from, Quaternion.LookRotation(toTarget / meters));

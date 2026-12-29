@@ -22,8 +22,15 @@ namespace Arena.Gameplay
         private const string HeadBone = "mixamorig:Head";
         /// <summary>Written by Tools/Blender/animazioni.py, see <see cref="SpinePose"/>.</summary>
         private const string MarkerBone = "mixamorig:HeadTop_End";
+        private static readonly string[] FeetBones =
+            { "mixamorig:LeftFoot", "mixamorig:RightFoot", "mixamorig:LeftToeBase", "mixamorig:RightToeBase" };
+
+        /// <summary>For each hand, the wrist and the root of the middle finger: the palm is between them.</summary>
+        private static readonly string[] PalmBones =
+            { "mixamorig:LeftHand", "mixamorig:LeftHandMiddle1", "mixamorig:RightHand", "mixamorig:RightHandMiddle1" };
 
         private const float ActionBlendSeconds = 0.07f;
+        private const float LiftMetersPerSecond = 1.2f;
         private const float ActionReturnSeconds = 0.22f;
         /// <summary>After the recovery the end of a gesture is still shown, if nothing else happens.</summary>
         private const float GestureTailSeconds = 0.45f;
@@ -89,6 +96,13 @@ namespace Arena.Gameplay
         private Transform _model;
         private Transform[] _spineBones;
         private SpinePose _spine;
+        private CharacterCloth _cloth;
+        private Transform _hips;
+        private Transform[] _feet;
+        private float[] _feetHeights;
+        private Transform[] _palms;
+        private float _liftMeters;
+        private bool _isOnStage;
         private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
@@ -147,13 +161,23 @@ namespace Arena.Gameplay
             {
                 part.sharedMaterials = materials;
                 // The bounds of the standing pose would hide the model during wide gestures.
-                if (part is SkinnedMeshRenderer skin) skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
+                if (part is SkinnedMeshRenderer skin)
+                {
+                    skin.localBounds = new Bounds(skin.localBounds.center, Vector3.one * 4f);
+                    // Cloth between four bones would break into steps with the two of the lower quality levels.
+                    skin.quality = SkinQuality.Bone4;
+                }
             }
 
             _flash = new HitFlash(parts);
+            _hips = Find(HipsBone);
+            _feet = Array.ConvertAll(FeetBones, Find);
+            _feetHeights = Array.ConvertAll(_feet, foot => transform.InverseTransformPoint(foot.position).y);
+            if (motion.StartsFromPalms) _palms = Array.ConvertAll(PalmBones, Find);
             _spineBones = Array.ConvertAll(spineBones, Find);
             _spine = new SpinePose(transform, Find(HipsBone), Find(MarkerBone), Find(HeadBone), _spineBones);
             _locomotion = new LocomotionBlend(motion.RunMetersPerSecond, motion.CycleSeconds);
+            _cloth = CharacterCloth.Of(transform, _model);
             _yaw = transform.eulerAngles.y;
             BuildGraph(instance);
         }
@@ -161,6 +185,18 @@ namespace Arena.Gameplay
         private void OnDestroy()
         {
             if (_graph.IsValid()) _graph.Destroy();
+            _cloth?.Dispose();
+        }
+
+        public Vector3? Palm
+        {
+            get
+            {
+                if (_palms == null) return null;
+                Vector3 left = Vector3.Lerp(_palms[0].position, _palms[1].position, 0.6f);
+                Vector3 right = Vector3.Lerp(_palms[2].position, _palms[3].position, 0.6f);
+                return Vector3.Dot(left - right, transform.forward) > 0f ? left : right;
+            }
         }
 
         public void Tick(FighterPose pose, float deltaSeconds)
@@ -233,10 +269,11 @@ namespace Arena.Gameplay
         /// <summary>Repeats a clip instead of standing still, for the characters behind the menus.</summary>
         public void Loop(AnimationClip clip)
         {
+            _isOnStage = true;
             Playable idle = _base.GetInput(Idle);
             _graph.Disconnect(_base, Idle);
             idle.Destroy();
-            _graph.Connect(AnimationClipPlayable.Create(_graph, clip), 0, _base, Idle);
+            _graph.Connect(AnimationClipPlayable.Create(_graph, motion.OwnVersionOf(clip)), 0, _base, Idle);
             _base.SetInputWeight(Idle, 1f);
         }
 
@@ -275,7 +312,31 @@ namespace Arena.Gameplay
         }
 
         /// <summary>After the clips.</summary>
-        private void LateUpdate() => _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
+        private void LateUpdate()
+        {
+            _spine.Apply(-Mathf.Clamp(_legTurn, -MaxTwist, MaxTwist), _spineWeight);
+            KeepFeetAboveGround(Time.deltaTime);
+            _cloth?.Tick(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Halfway between two clips, for example from a roll to standing, the legs can be longer than the body is high.
+        /// Only the picture moves, and never at once: the body of the game stays where it is.
+        /// </summary>
+        private void KeepFeetAboveGround(float deltaSeconds)
+        {
+            // The clips of the old skeleton stay as they are, and sitting on an edge the feet hang below the ground.
+            if (_cloth == null || _isOnStage) return;
+            float depth = 0f;
+            if (_airWeight <= 0f && _depthMeters <= 0f && _flipSecondsLeft <= 0f && !_isDead)
+            {
+                for (int index = 0; index < _feet.Length; index++)
+                    depth = Mathf.Max(depth, _feetHeights[index] - transform.InverseTransformPoint(_feet[index].position).y);
+            }
+
+            _liftMeters = Mathf.MoveTowards(_liftMeters, depth, LiftMetersPerSecond * deltaSeconds);
+            _hips.position += transform.up * (_liftMeters * transform.lossyScale.y);
+        }
 
         private void Recover(float deltaSeconds)
         {
