@@ -68,6 +68,10 @@ namespace Arena.Data
         [Header("Abilità")]
         [SerializeField] private List<AbilityGesture> gestures = new List<AbilityGesture>();
 
+        [Header("Dietro i menu")]
+        [Tooltip("Le clip comuni rifatte sullo scheletro di questo personaggio: hanno lo stesso nome.")]
+        [SerializeField] private List<AnimationClip> menu = new List<AnimationClip>();
+
         public AnimationClip Idle => idle;
         public AnimationClip Tired => tired;
         public IReadOnlyList<AnimationClip> Runs => runs;
@@ -87,6 +91,13 @@ namespace Arena.Data
         public AnimationClip DeathForward => deathForward;
         public AnimationClip Victory => victory;
         public IReadOnlyList<AbilityGesture> Gestures => gestures;
+
+        /// <summary>The same movement on the skeleton of this character, or the clip itself.</summary>
+        public AnimationClip OwnVersionOf(AnimationClip clip)
+        {
+            AnimationClip own = menu.Find(candidate => candidate != null && candidate.name == clip.name);
+            return own != null ? own : clip;
+        }
 
         public AbilityGesture GestureOf(AbilityData ability) => gestures.Find(gesture => gesture.Ability == ability);
 

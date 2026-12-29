@@ -71,3 +71,7 @@ MonoBehaviour:
   - ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
     clips:
     - {fileID: -623603649343465320, guid: de3723f7d16e1740b47875a62c46a359, type: 3}
+  menu:
+  - {fileID: -623603649343465320, guid: 61ef4d09b80cfa82bcf405d05c08f853, type: 3}
+  - {fileID: -623603649343465320, guid: 3c325afbca96ea8a11985003ec36d006, type: 3}
+  - {fileID: -623603649343465320, guid: fa4bafc1776d9a05b7507ce022d24377, type: 3}

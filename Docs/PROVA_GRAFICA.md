@@ -44,28 +44,29 @@ Per tornare indietro: `git switch main`.
 
 Abilità e statistiche non cambiano. Le animazioni hanno gli stessi tempi e gesti: cambiano solo le gambe, con la suola a terra e il ginocchio che piega dritto. Nel codice cambia solo il salto: parte anche nei brevi distacchi dal suolo in discesa. Collider e sei punti di partenza sono nuovi e seguono la nuova pianta. Restano uguali l'identificativo dell'arena e il nome della scena.
 
-## Fuoco: primo modello da gioco
+## I quattro modelli da gioco
 
-Il mago del Fuoco non è più uno studio: è il concept approvato, alleggerito per il gioco.
+I maghi non sono più studi: sono i concept approvati, alleggeriti per il gioco.
 
 | Parte | Valore |
 |---|---|
-| Triangoli | circa 64.000 da vicino, poi circa 29.900, 11.900 e 4.400 con la distanza |
-| Texture | 2 gruppi da 4K e uno da 2K per capelli e occhi, 3 materiali |
-| Ossa | 235: le stesse di prima, cinque dita, torsione di braccia e cosce, 167 per la stoffa |
+| Triangoli da vicino | TRI |
+| Triangoli da lontano | circa 30.000, 12.000 e 4.500 con la distanza |
+| Texture | 2 gruppi da 4K e uno da 2K per capelli e occhi, 3 materiali per mago |
+| Ossa | da OSSA: le stesse di prima, cinque dita, torsione di braccia e cosce, il resto per la stoffa |
 | Stoffa | `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste. Solo grafica: nessun collider |
-| Animazioni | Le stesse clip con gli stessi tempi, rifatte sullo scheletro nuovo in `Characters/Fuoco/Scheletro2` |
+| Animazioni | Le stesse clip con gli stessi tempi, rifatte sulle proporzioni di ogni mago in `Characters/<Mago>/Scheletro2` |
 
-Il file di partenza è `ArtSource/Blender/CHR_Fuoco_v004.blend`. Dietro i menu Fuoco usa ancora le tre clip comuni del vecchio scheletro, quindi lì la posa non è quella giusta: si sistema quando anche gli altri tre maghi passano allo scheletro nuovo.
+I file di partenza sono `ArtSource/Blender/CHR_<Mago>_v004.blend`. Le clip dietro i menu sono in fondo ai dati dei movimenti (`MOT_<Mago>`): il gioco sceglie quella con lo stesso nome della clip comune.
 
 ## Limiti della prova
 
 - I gesti sono quelli di oggi. Lo stile acrobatico arriva nella Fase 3.
 - Gli effetti delle abilità sono ancora quelli stilizzati.
 - Il lampo quando un personaggio viene colpito e il contorno dei nemici non si vedono: dipendono dal vecchio shader.
-- Acqua, Aria e Terra hanno ancora la veste che segue le ossa. Nelle pose estreme la gamba può attraversarla.
+- Nell'attacco pesante e nel salto qualcosa può ancora attraversare la mantella per un attimo. Nella schivata l'orlo della veste tocca il terreno.
 - L'arena di addestramento e i ritratti dei personaggi non cambiano.
-- Acqua, Aria e Terra hanno circa 73.000 triangoli ciascuno, più del doppio del limite attuale di 30.000. Non sono ottimizzati.
+- I maghi superano il limite di 30.000 triangoli scritto in `pipeline_config.json`: il limite nuovo è quello dell'Art Bible.
 
 ## Fonti
 

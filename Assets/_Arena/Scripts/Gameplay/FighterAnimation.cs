@@ -254,7 +254,7 @@ namespace Arena.Gameplay
             Playable idle = _base.GetInput(Idle);
             _graph.Disconnect(_base, Idle);
             idle.Destroy();
-            _graph.Connect(AnimationClipPlayable.Create(_graph, clip), 0, _base, Idle);
+            _graph.Connect(AnimationClipPlayable.Create(_graph, motion.OwnVersionOf(clip)), 0, _base, Idle);
             _base.SetInputWeight(Idle, 1f);
         }
 
