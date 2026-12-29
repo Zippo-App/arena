@@ -99,8 +99,8 @@ namespace Arena.Gameplay
         private const float NeverMeetsMeters = 0.45f;
         /// <summary>Cloth that rests on the body may sink this little into its own thickness.</summary>
         private const float RestShare = 0.97f;
-        /// <summary>How far behind a leg the cloth still belongs over it, and how fast it comes back.</summary>
-        private const float WrongSideMeters = 0.16f, ReturnMeters = 0.01f;
+        /// <summary>How far behind a leg the cloth still belongs over it, and how fast it comes back: slowly at first, or it would jerk.</summary>
+        private const float WrongSideMeters = 0.16f, ReturnMeters = 0.01f, ReturnGrowthMeters = 0.0003f, FirstReturnMeters = 0.002f;
         /// <summary>Only the front of the robe comes back: behind, the heels go in and out of the hem.</summary>
         private const float FrontShare = 0.3f;
         /// <summary>In a run the legs go in and out of the slits of the robe: pulling the cloth over them would twist it.</summary>
@@ -362,6 +362,7 @@ namespace Arena.Gameplay
                 for (int i = 0; i < Returns.Length; i++)
                 {
                     Contact contact = Contacts[i];
+                    float before = math.length(Returns[i]);
                     Returns[i] = default;
                     float3 place = Middle(contact);
                     float3 away = place - Closest(StepBodies[contact.Body], place);
@@ -369,9 +370,11 @@ namespace Arena.Gameplay
                     if (squared >= WrongSideMeters * WrongSideMeters) continue;
                     float3 outside = Normal(StepTargets, Knots[contact.A]) * Knots[contact.A].Outside;
                     float over = math.dot(away, outside);
-                    if (over >= 0f || squared - over * over >= contact.Clearance * contact.Clearance) continue;
+                    float surface = contact.Clearance * contact.Clearance - (squared - over * over);
+                    // Once it comes back it goes on up to the surface, or it would fall behind the leg again.
+                    if (surface <= 0f || over >= (before > 0f ? math.sqrt(surface) : 0f)) continue;
                     float calm = 1f - SpeedOf(contact.Body) / RunningLegMetersPerSecond;
-                    if (calm > 0f) Returns[i] = outside * (ReturnMeters * calm * contact.Push);
+                    if (calm > 0f) Returns[i] = outside * math.min(math.max(before, FirstReturnMeters) + ReturnGrowthMeters, ReturnMeters * calm);
                 }
             }
 
