@@ -14,19 +14,21 @@ namespace Arena.Tests
 
         private static float3 RestOf(int i) => new float3(i / 4 * 0.1f, 2f - i % 4 * 0.1f, 0f);
 
-        private static ClothSolver Curtain(float bodyZ)
+        private static ClothSolver Curtain(float bodyZ, int limb = 0)
         {
             var points = new ClothSolver.Point[Count];
             for (int i = 0; i < Count; i++)
             {
                 points[i] = new ClothSolver.Point
                 {
-                    Name = $"Mantle_{i / 4}_{i % 4}", Rest = RestOf(i), IsFixed = i % 4 == 0,
+                    Name = $"Mantle_{i / 4}_{i % 4}", Rest = RestOf(i), IsFixed = i % 4 == 0, Limb = limb,
                     Fabric = new ClothSolver.Fabric(0.02f, 0.01f, 0.2f, 1f, 3f, 0.6f)
                 };
             }
 
-            var solver = new ClothSolver(points, new[] { new float3(0f, 0f, 0f) }, new[] { BodyAt(bodyZ) });
+            ClothSolver.Capsule body = BodyAt(bodyZ);
+            body.Limb = limb;
+            var solver = new ClothSolver(points, new float3[2], new[] { body });
             Carry(solver, default);
             solver.Tick(Frame, 0f, default);
             return solver;
@@ -38,7 +40,7 @@ namespace Arena.Tests
         };
 
         private static void Carry(ClothSolver solver, float3 position) =>
-            solver.Anchors[0] = new ClothSolver.Anchor { Position = position, Turn = quaternion.identity };
+            solver.Anchors[0] = solver.Anchors[1] = new ClothSolver.Anchor { Position = position, Turn = quaternion.identity };
 
         [Test]
         public void AtRest_StaysWhereItWasSewn()
@@ -60,6 +62,16 @@ namespace Arena.Tests
 
             // The middle of the hem is in front of the arm, not behind it.
             Assert.Greater(solver.Positions[Hem].z, 0.02f);
+        }
+
+        [Test]
+        public void LegThatWentThroughItsCloth_IsCoveredAgain()
+        {
+            using ClothSolver solver = Curtain(-0.4f, 1);
+            // All at once, so the cloth is left on the wrong side of the leg.
+            solver.Bodies[0] = BodyAt(0.05f);
+            for (int i = 0; i < 60; i++) solver.Tick(Frame, 0f, default);
+            Assert.Greater(solver.Positions[Hem].z, 0.1f);
         }
 
         [Test]

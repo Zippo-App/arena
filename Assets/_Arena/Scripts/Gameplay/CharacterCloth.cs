@@ -98,7 +98,9 @@ namespace Arena.Gameplay
             };
             ClothSolver.Capsule[] restBody = Array.ConvertAll(_body, part => new ClothSolver.Capsule
             {
-                From = Rest(part.from), To = Rest(part.to), Radius = part.radius
+                From = Rest(part.from), To = Rest(part.to), Radius = part.radius,
+                Limb = !part.from.name.EndsWith("Leg", StringComparison.Ordinal) ? 0
+                    : _anchors.Length + (part.from.name.Contains("Left") ? 0 : 1)
             });
             HangArms(restBody);
 

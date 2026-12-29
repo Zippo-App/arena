@@ -59,6 +59,8 @@ I maghi non sono più studi: sono i concept approvati, alleggeriti per il gioco.
 
 I file di partenza sono `ArtSource/Blender/CHR_<Mago>_v004.blend`. Le clip dietro i menu sono in fondo ai dati dei movimenti (`MOT_<Mago>`): il gioco sceglie quella con lo stesso nome della clip comune.
 
+Quando una gamba finisce davanti alla sua veste, la stoffa le torna sopra (`Limb` in `ClothSolver`). Vale solo a gambe quasi ferme: in corsa la gamba esce ed entra dagli spacchi. I tre posti dietro i menu (`Boot.unity`) sono sul terreno di Antiche Rovine: nell'arena nuova non c'è un bordo su cui sedersi, quindi il secondo mago sta in guardia.
+
 ## Limiti della prova
 
 - I gesti sono quelli di oggi. Lo stile acrobatico arriva nella Fase 3.

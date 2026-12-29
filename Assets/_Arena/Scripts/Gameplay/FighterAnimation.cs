@@ -97,6 +97,7 @@ namespace Arena.Gameplay
         private Transform[] _feet;
         private float[] _feetHeights;
         private float _liftMeters;
+        private bool _isOnStage;
         private LocomotionBlend _locomotion;
         private PlayableGraph _graph;
         private AnimationLayerMixerPlayable _layers;
@@ -251,6 +252,7 @@ namespace Arena.Gameplay
         /// <summary>Repeats a clip instead of standing still, for the characters behind the menus.</summary>
         public void Loop(AnimationClip clip)
         {
+            _isOnStage = true;
             Playable idle = _base.GetInput(Idle);
             _graph.Disconnect(_base, Idle);
             idle.Destroy();
@@ -306,8 +308,8 @@ namespace Arena.Gameplay
         /// </summary>
         private void KeepFeetAboveGround(float deltaSeconds)
         {
-            // The clips of the old skeleton stay as they are.
-            if (_cloth == null) return;
+            // The clips of the old skeleton stay as they are, and sitting on an edge the feet hang below the ground.
+            if (_cloth == null || _isOnStage) return;
             float depth = 0f;
             if (_airWeight <= 0f && _depthMeters <= 0f && _flipSecondsLeft <= 0f && !_isDead)
             {
