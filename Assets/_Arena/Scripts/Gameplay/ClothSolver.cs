@@ -1,5 +1,9 @@
+using System;
 using System.Collections.Generic;
-using UnityEngine;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 
 namespace Arena.Gameplay
 {
@@ -7,17 +11,17 @@ namespace Arena.Gameplay
     /// Moves the points of hanging cloth: hood, mantle, robe. Each point has weight, keeps its distance from its
     /// neighbours, is pulled back to the shape the cloth was sewn in and stays out of the body. Only for show.
     /// </summary>
-    public sealed class ClothSolver
+    public sealed class ClothSolver : IDisposable
     {
         /// <summary>How a piece of cloth behaves. Pulls are a share of the distance closed in 1/60 of a second.</summary>
         public readonly struct Fabric
         {
             public readonly float Shape, ShapeAtHem, Bend, Weight, Drag, SlackAtHem;
-            /// <summary>Resting on a part of the body it follows, the cloth goes at most this deep under the shape it was sewn in.</summary>
+            /// <summary>How far under the shape it was sewn in it may go, in meters.</summary>
             public readonly float SinkMeters;
 
             public Fabric(float shape, float shapeAtHem, float bend, float weight, float drag, float slackAtHem,
-                float sinkMeters = float.PositiveInfinity)
+                float sinkMeters = 100f)
             {
                 Shape = shape;
                 ShapeAtHem = shapeAtHem;
@@ -29,11 +33,40 @@ namespace Arena.Gameplay
             }
         }
 
-        /// <summary>A part of the body, from one joint to the next.</summary>
+        /// <summary>A point of the cloth as it was sewn.</summary>
+        public struct Point
+        {
+            /// <summary>Piece, column and row, such as "RobeB_3_2". Row 0 is sewn.</summary>
+            public string Name;
+            public float3 Rest;
+            public bool IsFixed;
+            public Fabric Fabric;
+            /// <summary>The part of the body that carries it, and the limb that takes it along a little.</summary>
+            public int Anchor, Limb;
+            public float LimbShare;
+        }
+
+        /// <summary>A part of the body that carries cloth: where its joint is and how much it has turned since the cloth was sewn.</summary>
+        public struct Anchor
+        {
+            public float3 Position;
+            public quaternion Turn;
+        }
+
+        /// <summary>A part of the body that cloth can not enter, from one joint to the next.</summary>
         public struct Capsule
         {
-            public Vector3 From, To;
+            public float3 From, To;
             public float Radius;
+        }
+
+        private struct Knot
+        {
+            public float3 Rest;
+            public quaternion InverseRestFrame;
+            public int Before, After, Above, Below;
+            public int Anchor, Limb;
+            public float LimbShare, Freedom, Shape, Slack, Weight, Drag, Sink, Outside, LengthToAbove;
         }
 
         private struct Link
@@ -43,315 +76,417 @@ namespace Arena.Gameplay
             public bool IsLimit;
         }
 
+        /// <summary>A place of the cloth that can meet a capsule: a point, the middle of an edge or of a square.</summary>
+        private struct Contact
+        {
+            public int Body, A, B, C, D;
+            public float Clearance, Push;
+        }
+
         private const float StepSeconds = 1f / 60f;
-        private const int MaxSteps = 4;
-        private const int Iterations = 5;
+        private const int MaxSteps = 3;
+        private const int Iterations = 7;
         private const float GravityMetersPerSecond2 = 9.81f;
         /// <summary>Two pieces sewn side by side open at most this much more than at rest.</summary>
         private const float SeamSlackMeters = 0.05f;
-
+        /// <summary>Wool does not grow longer than this.</summary>
+        private const float MaxStretch = 1.08f;
         /// <summary>Cloth sewn farther than this from a part of the body never meets it: the hood and the knees.</summary>
-        private const float NeverMeetsMeters = 0.5f;
+        private const float NeverMeetsMeters = 0.45f;
         /// <summary>Cloth that rests on the body may sink this little into its own thickness.</summary>
         private const float RestShare = 0.97f;
 
-        private readonly int _count;
-        private readonly Vector3[] _rest;
-        private readonly bool[] _isFixed;
-        private readonly Fabric[] _fabric;
-        private readonly float[] _shape;
-        private readonly float[] _slack;
-        private readonly int[] _before, _after, _above, _below;
-        /// <summary>1 when the normal of the cloth points away from the body, or -1.</summary>
-        private readonly float[] _outside;
-        private readonly Quaternion[] _restFrames;
-        private readonly Vector3[] _previous;
-        private readonly Vector3[] _lastTargets;
-        private readonly Vector3[] _stepTargets;
-        private readonly List<Link> _links = new List<Link>();
-        private readonly List<Vector2Int> _edges = new List<Vector2Int>();
-        private readonly Capsule[] _lastBodies;
-        private readonly Capsule[] _stepBodies;
-        /// <summary>Distance that each point keeps from each capsule: cloth that touches the body at rest may go on touching it.</summary>
-        private readonly float[,] _clearance;
-        /// <summary>For each capsule, the points and the edges that can meet it.</summary>
-        private readonly int[][] _near;
-        private readonly Vector2Int[][] _nearEdges;
+        private readonly Dictionary<string, int> _places = new Dictionary<string, int>();
+        private NativeArray<Knot> _knots;
+        private NativeArray<Link> _links;
+        private NativeArray<Contact> _contacts;
+        private NativeArray<int> _downwards;
+        private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets;
+        private NativeArray<Capsule> _lastBodies, _stepBodies;
+        private bool _isReady;
 
-        public Vector3[] Positions { get; }
-        /// <summary>Where each point would be if the cloth were rigid. Written by the caller before every tick.</summary>
-        public Vector3[] Targets { get; }
-        public Capsule[] Bodies { get; }
+        /// <summary>Written by the caller before every tick.</summary>
+        public NativeArray<Anchor> Anchors;
+        public NativeArray<Capsule> Bodies;
+        /// <summary>Where the points are and how much the cloth around them has turned.</summary>
+        public NativeArray<float3> Positions;
+        public NativeArray<quaternion> Turns;
 
-        /// <param name="names">Piece, column and row of each point, such as "RobeB_3_2". Row 0 is sewn.</param>
-        /// <param name="restBodies">The body in the pose the cloth was made for.</param>
-        public ClothSolver(string[] names, Vector3[] rest, bool[] isFixed, Fabric[] fabric, Capsule[] restBodies)
+        /// <param name="anchorRests">The joints that carry the cloth, in the pose it was sewn in.</param>
+        /// <param name="restBodies">The body in the same pose.</param>
+        public ClothSolver(Point[] points, float3[] anchorRests, Capsule[] restBodies)
         {
-            _count = names.Length;
-            _rest = rest;
-            _isFixed = isFixed;
-            _fabric = fabric;
-            _shape = new float[_count];
-            _slack = new float[_count];
-            _before = new int[_count];
-            _after = new int[_count];
-            _above = new int[_count];
-            _below = new int[_count];
-            _outside = new float[_count];
-            _restFrames = new Quaternion[_count];
-            _previous = new Vector3[_count];
-            _lastTargets = new Vector3[_count];
-            _stepTargets = new Vector3[_count];
-            Positions = new Vector3[_count];
-            Targets = new Vector3[_count];
-            Bodies = new Capsule[restBodies.Length];
-            _lastBodies = new Capsule[restBodies.Length];
-            _stepBodies = new Capsule[restBodies.Length];
-            _clearance = new float[_count, restBodies.Length];
-
-            Weave(names);
-            var meets = new bool[_count, restBodies.Length];
-            for (int i = 0; i < _count; i++)
+            for (int i = 0; i < points.Length; i++) _places[points[i].Name] = i;
+            var knots = new Knot[points.Length];
+            var links = new List<Link>();
+            var patches = new List<int4>();
+            for (int i = 0; i < points.Length; i++) knots[i] = Sew(points, i, links, patches);
+            SewPanels(points, links);
+            var rests = new NativeArray<float3>(Array.ConvertAll(points, point => point.Rest), Allocator.Temp);
+            for (int i = 0; i < points.Length; i++)
             {
-                _restFrames[i] = Frame(_rest, i, Quaternion.identity);
-                float closest = float.PositiveInfinity;
-                for (int b = 0; b < restBodies.Length; b++)
+                knots[i].InverseRestFrame = math.inverse(ClothStep.Frame(rests, knots[i], quaternion.identity));
+                knots[i].Outside = OutsideOf(rests, knots[i], restBodies);
+            }
+
+            rests.Dispose();
+
+            var contacts = new List<Contact>();
+            for (int body = 0; body < restBodies.Length; body++)
+            {
+                foreach (int4 patch in patches) Meet(points, restBodies[body], body, patch, contacts);
+            }
+
+            var downwards = new List<int>();
+            for (int row = 1; downwards.Count < points.Length && row < 32; row++)
+            {
+                for (int i = 0; i < points.Length; i++)
                 {
-                    float distance = Vector3.Distance(_rest[i], Closest(restBodies[b], _rest[i]));
-                    _clearance[i, b] = Mathf.Min(restBodies[b].Radius, distance * RestShare);
-                    meets[i, b] = distance < NeverMeetsMeters;
-                    if (distance >= closest) continue;
-                    closest = distance;
-                    Vector3 away = _rest[i] - Closest(restBodies[b], _rest[i]);
-                    _outside[i] = Vector3.Dot(Normal(_rest, i), away) < 0f ? -1f : 1f;
+                    // The hood is an arch sewn at both ends: it does not hang from a row above.
+                    if (RowOf(points[i].Name) == row && knots[i].Freedom > 0f && !IsHood(points[i].Name)) downwards.Add(i);
                 }
             }
 
-            _near = new int[restBodies.Length][];
-            _nearEdges = new Vector2Int[restBodies.Length][];
-            for (int b = 0; b < restBodies.Length; b++)
+            _knots = Keep(knots);
+            _links = Keep(links.ToArray());
+            _contacts = Keep(contacts.ToArray());
+            _downwards = Keep(downwards.ToArray());
+            _anchorRests = Keep(anchorRests);
+            _previous = Keep(new float3[points.Length]);
+            _targets = Keep(new float3[points.Length]);
+            _lastTargets = Keep(new float3[points.Length]);
+            _stepTargets = Keep(new float3[points.Length]);
+            _lastBodies = Keep(restBodies);
+            _stepBodies = Keep(restBodies);
+            Bodies = Keep(restBodies);
+            Anchors = Keep(new Anchor[anchorRests.Length]);
+            Positions = Keep(new float3[points.Length]);
+            Turns = Keep(new quaternion[points.Length]);
+        }
+
+        public void Dispose()
+        {
+            _knots.Dispose();
+            _links.Dispose();
+            _contacts.Dispose();
+            _downwards.Dispose();
+            _anchorRests.Dispose();
+            _previous.Dispose();
+            _targets.Dispose();
+            _lastTargets.Dispose();
+            _stepTargets.Dispose();
+            _lastBodies.Dispose();
+            _stepBodies.Dispose();
+            Bodies.Dispose();
+            Anchors.Dispose();
+            Positions.Dispose();
+            Turns.Dispose();
+        }
+
+        /// <summary>Puts the cloth back in its shape at the next tick: after a jump to another place, or when it appears.</summary>
+        public void Reset() => _isReady = false;
+
+        /// <param name="carried">Movement that the cloth follows without swinging, or a run would lift it like a flag.</param>
+        public void Tick(float deltaSeconds, float floorHeight, float3 carried)
+        {
+            new ClothStep
             {
-                var points = new List<int>();
-                for (int i = 0; i < _count; i++)
+                Knots = _knots, Links = _links, Contacts = _contacts, Downwards = _downwards, AnchorRests = _anchorRests,
+                Anchors = Anchors, Bodies = Bodies, LastBodies = _lastBodies, StepBodies = _stepBodies,
+                Positions = Positions, Previous = _previous, Targets = _targets, LastTargets = _lastTargets,
+                StepTargets = _stepTargets, Turns = Turns,
+                DeltaSeconds = deltaSeconds, FloorHeight = floorHeight, Carried = carried, StartsAgain = !_isReady
+            }.Run();
+            _isReady = true;
+        }
+
+        [BurstCompile]
+        private struct ClothStep : IJob
+        {
+            [ReadOnly] public NativeArray<Knot> Knots;
+            [ReadOnly] public NativeArray<Link> Links;
+            [ReadOnly] public NativeArray<Contact> Contacts;
+            [ReadOnly] public NativeArray<int> Downwards;
+            [ReadOnly] public NativeArray<float3> AnchorRests;
+            [ReadOnly] public NativeArray<Anchor> Anchors;
+            [ReadOnly] public NativeArray<Capsule> Bodies;
+            public NativeArray<Capsule> LastBodies, StepBodies;
+            public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets;
+            [WriteOnly] public NativeArray<quaternion> Turns;
+            public float DeltaSeconds, FloorHeight;
+            public float3 Carried;
+            public bool StartsAgain;
+
+            public void Execute()
+            {
+                for (int i = 0; i < Knots.Length; i++)
                 {
-                    if (!_isFixed[i] && meets[i, b]) points.Add(i);
+                    Knot knot = Knots[i];
+                    Targets[i] = math.lerp(CarriedBy(knot.Anchor, knot.Rest), CarriedBy(knot.Limb, knot.Rest), knot.LimbShare);
+                    if (StartsAgain) Positions[i] = Previous[i] = LastTargets[i] = Targets[i];
+                    else
+                    {
+                        Positions[i] += Carried;
+                        Previous[i] += Carried;
+                    }
                 }
 
-                _near[b] = points.ToArray();
-                _nearEdges[b] = _edges.FindAll(edge => meets[edge.x, b] && meets[edge.y, b]).ToArray();
+                if (!StartsAgain && DeltaSeconds > 0f)
+                {
+                    int steps = math.clamp((int)math.ceil(DeltaSeconds / StepSeconds - 0.01f), 1, MaxSteps);
+                    float seconds = math.min(DeltaSeconds, MaxSteps * StepSeconds) / steps;
+                    for (int step = 1; step <= steps; step++)
+                    {
+                        // A fast arm would jump over the cloth if it moved all at once.
+                        MoveBody((float)step / steps);
+                        Step(seconds);
+                    }
+                }
+
+                for (int i = 0; i < Knots.Length; i++)
+                {
+                    LastTargets[i] = Targets[i];
+                    Turns[i] = math.mul(Frame(Positions, Knots[i], Anchors[Knots[i].Anchor].Turn), Knots[i].InverseRestFrame);
+                }
+
+                for (int b = 0; b < Bodies.Length; b++) LastBodies[b] = Bodies[b];
             }
-        }
 
-        /// <summary>Puts the cloth back in its shape: after a jump to another place, or when it appears.</summary>
-        public void Reset()
-        {
-            for (int i = 0; i < _count; i++) Positions[i] = _previous[i] = _lastTargets[i] = Targets[i];
-            for (int b = 0; b < Bodies.Length; b++) _lastBodies[b] = Bodies[b];
-        }
+            private float3 CarriedBy(int anchor, float3 rest) =>
+                Anchors[anchor].Position + math.rotate(Anchors[anchor].Turn, rest - AnchorRests[anchor]);
 
-        /// <summary>The cloth follows a part of the movement of the fighter without swinging, or a run would lift it like a flag.</summary>
-        public void Carry(Vector3 offset)
-        {
-            for (int i = 0; i < _count; i++)
+            private void MoveBody(float share)
             {
-                Positions[i] += offset;
-                _previous[i] += offset;
-            }
-        }
-
-        public void Tick(float deltaSeconds, float floorHeight)
-        {
-            if (deltaSeconds <= 0f) return;
-            int steps = Mathf.Clamp(Mathf.CeilToInt(deltaSeconds / StepSeconds - 0.01f), 1, MaxSteps);
-            float seconds = Mathf.Min(deltaSeconds, MaxSteps * StepSeconds) / steps;
-            for (int step = 1; step <= steps; step++)
-            {
-                // A fast arm would jump over the cloth if it moved all at once.
-                float share = (float)step / steps;
-                for (int i = 0; i < _count; i++) _stepTargets[i] = Vector3.Lerp(_lastTargets[i], Targets[i], share);
+                for (int i = 0; i < Knots.Length; i++) StepTargets[i] = math.lerp(LastTargets[i], Targets[i], share);
                 for (int b = 0; b < Bodies.Length; b++)
                 {
-                    _stepBodies[b].From = Vector3.Lerp(_lastBodies[b].From, Bodies[b].From, share);
-                    _stepBodies[b].To = Vector3.Lerp(_lastBodies[b].To, Bodies[b].To, share);
-                    _stepBodies[b].Radius = Bodies[b].Radius;
+                    StepBodies[b] = new Capsule
+                    {
+                        From = math.lerp(LastBodies[b].From, Bodies[b].From, share),
+                        To = math.lerp(LastBodies[b].To, Bodies[b].To, share),
+                        Radius = Bodies[b].Radius
+                    };
                 }
-
-                Step(seconds, floorHeight);
             }
 
-            for (int i = 0; i < _count; i++) _lastTargets[i] = Targets[i];
-            for (int b = 0; b < Bodies.Length; b++) _lastBodies[b] = Bodies[b];
-        }
-
-        /// <summary>How much the cloth around a point has turned from the way it was sewn.</summary>
-        public Quaternion Turn(int point, Quaternion anchorTurn) =>
-            Frame(Positions, point, anchorTurn) * Quaternion.Inverse(_restFrames[point]);
-
-        private void Step(float seconds, float floorHeight)
-        {
-            float sixtieths = seconds / StepSeconds;
-            for (int i = 0; i < _count; i++)
+            private void Step(float seconds)
             {
-                if (_isFixed[i])
+                float sixtieths = seconds / StepSeconds;
+                for (int i = 0; i < Knots.Length; i++)
                 {
-                    _previous[i] = Positions[i];
-                    Positions[i] = _stepTargets[i];
-                    continue;
+                    Knot knot = Knots[i];
+                    float3 position = Positions[i];
+                    float3 velocity = (position - Previous[i]) / seconds;
+                    Previous[i] = position;
+                    if (knot.Freedom == 0f)
+                    {
+                        Positions[i] = StepTargets[i];
+                        continue;
+                    }
+
+                    velocity *= math.exp(-knot.Drag * seconds);
+                    velocity.y -= GravityMetersPerSecond2 * knot.Weight * seconds;
+                    float pull = 1f - math.pow(1f - knot.Shape, sixtieths);
+                    Positions[i] = math.lerp(position + velocity * seconds, StepTargets[i], pull);
                 }
 
-                Vector3 velocity = (Positions[i] - _previous[i]) / seconds;
-                velocity *= Mathf.Exp(-_fabric[i].Drag * seconds);
-                velocity.y -= GravityMetersPerSecond2 * _fabric[i].Weight * seconds;
-                _previous[i] = Positions[i];
-                Positions[i] += velocity * seconds;
-                float pull = 1f - Mathf.Pow(1f - _shape[i], sixtieths);
-                Positions[i] = Vector3.Lerp(Positions[i], _stepTargets[i], pull);
-            }
-
-            for (int iteration = 0; iteration < Iterations; iteration++)
-            {
-                foreach (Link link in _links) Hold(link);
-                LeaveBody();
-            }
-
-            for (int i = 0; i < _count; i++)
-            {
-                if (_isFixed[i]) continue;
-                Vector3 away = Positions[i] - _stepTargets[i];
-                if (_fabric[i].SinkMeters < _slack[i])
+                for (int iteration = 0; iteration < Iterations; iteration++)
                 {
-                    Vector3 outside = Normal(_stepTargets, i) * _outside[i];
-                    float sunk = -_fabric[i].SinkMeters - Vector3.Dot(away, outside);
-                    if (sunk > 0f) away += outside * sunk;
-                    Positions[i] = _stepTargets[i] + away;
+                    for (int i = 0; i < Links.Length; i++) Hold(Links[i]);
+                    KeepLength();
+                    for (int i = 0; i < Contacts.Length; i++) LeaveBody(Contacts[i]);
                 }
 
-                if (away.sqrMagnitude > _slack[i] * _slack[i]) Positions[i] = _stepTargets[i] + away.normalized * _slack[i];
-                if (Positions[i].y < floorHeight) Positions[i].y = floorHeight;
+                for (int i = 0; i < Knots.Length; i++) StayNear(i, Knots[i]);
             }
-        }
 
-        private void Hold(Link link)
-        {
-            Vector3 between = Positions[link.B] - Positions[link.A];
-            float length = between.magnitude;
-            if (length < 1e-5f || (link.IsLimit && length < link.Length)) return;
-            float weightA = _isFixed[link.A] ? 0f : 1f;
-            float weightB = _isFixed[link.B] ? 0f : 1f;
-            if (weightA + weightB == 0f) return;
-            Vector3 correction = between * ((length - link.Length) / length * link.Stiffness / (weightA + weightB));
-            Positions[link.A] += correction * weightA;
-            Positions[link.B] -= correction * weightB;
-        }
-
-        private void LeaveBody()
-        {
-            for (int b = 0; b < _stepBodies.Length; b++)
+            private void Hold(Link link)
             {
-                foreach (int i in _near[b]) Positions[i] += Way(b, Positions[i], _clearance[i, b]);
+                float3 between = Positions[link.B] - Positions[link.A];
+                float length = math.length(between);
+                float freedomA = Knots[link.A].Freedom, freedomB = Knots[link.B].Freedom;
+                if (length < 1e-5f || (link.IsLimit && length < link.Length) || freedomA + freedomB == 0f) return;
+                float3 correction = between * ((length - link.Length) / length * link.Stiffness / (freedomA + freedomB));
+                Positions[link.A] += correction * freedomA;
+                Positions[link.B] -= correction * freedomB;
+            }
 
-                // Between two points there is cloth too.
-                foreach (Vector2Int edge in _nearEdges[b])
+            /// <summary>From the seam to the hem, so that nothing hangs longer than it was cut.</summary>
+            private void KeepLength()
+            {
+                for (int i = 0; i < Downwards.Length; i++)
                 {
-                    float clearance = Mathf.Min(_clearance[edge.x, b], _clearance[edge.y, b]);
-                    Vector3 way = Way(b, (Positions[edge.x] + Positions[edge.y]) * 0.5f, clearance);
-                    if (way == Vector3.zero) continue;
-                    bool isFirstFixed = _isFixed[edge.x], isSecondFixed = _isFixed[edge.y];
-                    if (!isFirstFixed) Positions[edge.x] += way * (isSecondFixed ? 2f : 1f);
-                    if (!isSecondFixed) Positions[edge.y] += way * (isFirstFixed ? 2f : 1f);
+                    int point = Downwards[i];
+                    Knot knot = Knots[point];
+                    float3 above = Positions[knot.Above];
+                    float3 between = Positions[point] - above;
+                    float length = math.length(between), most = knot.LengthToAbove * MaxStretch;
+                    if (length > most) Positions[point] = above + between * (most / length);
                 }
             }
-        }
 
-        /// <summary>The shortest way out of a part of the body.</summary>
-        private Vector3 Way(int body, Vector3 point, float clearance)
-        {
-            Vector3 away = point - Closest(_stepBodies[body], point);
-            float squared = away.sqrMagnitude;
-            if (squared >= clearance * clearance || squared < 1e-10f) return Vector3.zero;
-            float distance = Mathf.Sqrt(squared);
-            return away * ((clearance - distance) / distance);
-        }
-
-        private static Vector3 Closest(Capsule capsule, Vector3 point)
-        {
-            Vector3 along = capsule.To - capsule.From;
-            float squared = along.sqrMagnitude;
-            if (squared < 1e-10f) return capsule.From;
-            return capsule.From + along * Mathf.Clamp01(Vector3.Dot(point - capsule.From, along) / squared);
-        }
-
-        private Vector3 Normal(Vector3[] points, int i) =>
-            Vector3.Cross(points[_after[i]] - points[_before[i]], points[_below[i]] - points[_above[i]]).normalized;
-
-        private Quaternion Frame(Vector3[] points, int i, Quaternion alone)
-        {
-            Vector3 across = points[_after[i]] - points[_before[i]];
-            if (_after[i] == _before[i]) across = alone * Vector3.right;
-            Vector3 down = points[_below[i]] - points[_above[i]];
-            Vector3 normal = Vector3.Cross(across, down);
-            return normal.sqrMagnitude < 1e-10f ? alone : Quaternion.LookRotation(down, normal);
-        }
-
-        private void Weave(string[] names)
-        {
-            var places = new Dictionary<string, int>();
-            for (int i = 0; i < _count; i++) places[names[i]] = i;
-            int At(string piece, int column, int row) =>
-                places.TryGetValue(piece + "_" + column + "_" + row, out int found) ? found : -1;
-
-            for (int i = 0; i < _count; i++)
+            private void LeaveBody(Contact contact)
             {
-                string[] parts = names[i].Split('_');
-                string piece = parts[0];
-                int column = int.Parse(parts[1]), row = int.Parse(parts[2]);
-                int Neighbour(int columns, int rows)
+                float3 place = (Positions[contact.A] + Positions[contact.B] + Positions[contact.C] + Positions[contact.D]) * 0.25f;
+                float3 away = place - Closest(StepBodies[contact.Body], place);
+                float squared = math.lengthsq(away);
+                if (squared >= contact.Clearance * contact.Clearance || squared < 1e-10f) return;
+                float distance = math.sqrt(squared);
+                float3 way = away * ((contact.Clearance - distance) / distance * contact.Push);
+                // The same point more than once, for an edge or a point alone, must not be pushed twice.
+                Positions[contact.A] += way * Knots[contact.A].Freedom;
+                if (contact.B != contact.A) Positions[contact.B] += way * Knots[contact.B].Freedom;
+                if (contact.C != contact.A && contact.C != contact.B) Positions[contact.C] += way * Knots[contact.C].Freedom;
+                if (contact.D != contact.A && contact.D != contact.B && contact.D != contact.C)
+                    Positions[contact.D] += way * Knots[contact.D].Freedom;
+            }
+
+            private void StayNear(int point, Knot knot)
+            {
+                if (knot.Freedom == 0f) return;
+                float3 target = StepTargets[point];
+                float3 away = Positions[point] - target;
+                if (knot.Sink < knot.Slack)
                 {
-                    int found = At(piece, column + columns, row + rows);
-                    return found < 0 ? i : found;
+                    float3 outside = Normal(StepTargets, knot) * knot.Outside;
+                    away += outside * math.max(0f, -knot.Sink - math.dot(away, outside));
                 }
 
-                _before[i] = Neighbour(-1, 0);
-                _after[i] = Neighbour(1, 0);
-                _above[i] = Neighbour(0, -1);
-                _below[i] = Neighbour(0, 1);
-
-                int lastRow = row;
-                while (At(piece, column, lastRow + 1) >= 0) lastRow++;
-                float down = lastRow == 0 ? 0f : (float)row / lastRow;
-                _shape[i] = Mathf.Lerp(_fabric[i].Shape, _fabric[i].ShapeAtHem, down);
-                _slack[i] = _fabric[i].SlackAtHem * Mathf.Lerp(0.35f, 1f, down);
-
-                Tie(i, At(piece, column + 1, row), 1f, true);
-                Tie(i, At(piece, column, row + 1), 1f, true);
-                Tie(i, At(piece, column + 1, row + 1), 0.5f, false);
-                Tie(i, At(piece, column + 1, row - 1), 0.5f, false);
-                Tie(i, At(piece, column + 2, row), _fabric[i].Bend, false);
-                Tie(i, At(piece, column, row + 2), _fabric[i].Bend, false);
+                float distance = math.length(away);
+                if (distance > knot.Slack) away *= knot.Slack / distance;
+                float3 position = target + away;
+                position.y = math.max(position.y, FloorHeight);
+                Positions[point] = position;
             }
 
-            // The panels of the robe overlap at the hips. Without a tie the wind of a run would open them.
-            for (int row = 1; ; row++)
+            public static float3 Closest(Capsule capsule, float3 point)
             {
-                int left = At("RobeL", 2, row), right = At("RobeR", 0, row);
-                if (left < 0 && right < 0) break;
-                Overlap(left, At("RobeB", 0, row));
-                Overlap(right, At("RobeB", 6, row));
+                float3 along = capsule.To - capsule.From;
+                float squared = math.lengthsq(along);
+                return squared < 1e-10f
+                    ? capsule.From
+                    : capsule.From + along * math.saturate(math.dot(point - capsule.From, along) / squared);
+            }
+
+            public static float3 Normal(NativeArray<float3> points, Knot knot) =>
+                math.normalizesafe(math.cross(points[knot.After] - points[knot.Before], points[knot.Below] - points[knot.Above]));
+
+            public static quaternion Frame(NativeArray<float3> points, Knot knot, quaternion alone)
+            {
+                float3 across = knot.After == knot.Before
+                    ? math.rotate(alone, new float3(1f, 0f, 0f))
+                    : points[knot.After] - points[knot.Before];
+                float3 down = points[knot.Below] - points[knot.Above];
+                float3 normal = math.cross(across, down);
+                return math.lengthsq(normal) < 1e-10f
+                    ? alone
+                    : quaternion.LookRotation(math.normalize(down), math.normalize(normal));
             }
         }
 
-        private void Tie(int a, int b, float stiffness, bool isEdge)
+        private static NativeArray<T> Keep<T>(T[] values) where T : struct => new NativeArray<T>(values, Allocator.Persistent);
+
+        private static bool IsHood(string name) => name.StartsWith("Hood", StringComparison.Ordinal);
+        private static int RowOf(string name) => int.Parse(name.Substring(name.LastIndexOf('_') + 1));
+
+        private int At(string piece, int column, int row) =>
+            _places.TryGetValue(piece + "_" + column + "_" + row, out int found) ? found : -1;
+
+        private Knot Sew(Point[] points, int i, List<Link> links, List<int4> patches)
         {
-            if (b < 0 || (_isFixed[a] && _isFixed[b])) return;
-            _links.Add(new Link { A = a, B = b, Length = Vector3.Distance(_rest[a], _rest[b]), Stiffness = stiffness });
-            if (isEdge) _edges.Add(new Vector2Int(a, b));
+            Point point = points[i];
+            string[] parts = point.Name.Split('_');
+            string piece = parts[0];
+            int column = int.Parse(parts[1]), row = int.Parse(parts[2]);
+            int Neighbour(int columns, int rows)
+            {
+                int found = At(piece, column + columns, row + rows);
+                return found < 0 ? i : found;
+            }
+
+            void Tie(int columns, int rows, float stiffness)
+            {
+                int other = At(piece, column + columns, row + rows);
+                if (other < 0 || (point.IsFixed && points[other].IsFixed)) return;
+                float length = math.distance(point.Rest, points[other].Rest);
+                links.Add(new Link { A = i, B = other, Length = length, Stiffness = stiffness });
+            }
+
+            Tie(1, 0, 1f);
+            Tie(0, 1, 1f);
+            Tie(1, 1, 0.5f);
+            Tie(1, -1, 0.5f);
+            Tie(2, 0, point.Fabric.Bend);
+            Tie(0, 2, point.Fabric.Bend);
+
+            // Between the points there is cloth too.
+            int after = Neighbour(1, 0), below = Neighbour(0, 1), across = At(piece, column + 1, row + 1);
+            patches.Add(new int4(i, i, i, i));
+            if (after != i) patches.Add(new int4(i, i, after, after));
+            if (below != i) patches.Add(new int4(i, i, below, below));
+            if (across >= 0 && after != i && below != i) patches.Add(new int4(i, after, below, across));
+
+            int lastRow = row;
+            while (At(piece, column, lastRow + 1) >= 0) lastRow++;
+            float down = lastRow == 0 ? 0f : (float)row / lastRow;
+            int above = Neighbour(0, -1);
+            return new Knot
+            {
+                Rest = point.Rest, Anchor = point.Anchor, Limb = point.Limb, LimbShare = point.LimbShare,
+                Before = Neighbour(-1, 0), After = after, Above = above, Below = below,
+                LengthToAbove = math.distance(point.Rest, points[above].Rest),
+                Freedom = point.IsFixed ? 0f : 1f,
+                Shape = math.lerp(point.Fabric.Shape, point.Fabric.ShapeAtHem, down),
+                Slack = point.Fabric.SlackAtHem * math.lerp(0.35f, 1f, down),
+                Weight = point.Fabric.Weight, Drag = point.Fabric.Drag, Sink = point.Fabric.SinkMeters
+            };
         }
 
-        private void Overlap(int a, int b)
+        /// <summary>The panels of the robe overlap at the hips. Without a tie the wind of a run would open them.</summary>
+        private void SewPanels(Point[] points, List<Link> links)
         {
-            if (a < 0 || b < 0) return;
-            float length = Vector3.Distance(_rest[a], _rest[b]) + SeamSlackMeters;
-            _links.Add(new Link { A = a, B = b, Length = length, Stiffness = 0.6f, IsLimit = true });
+            void Overlap(int a, int b)
+            {
+                if (a < 0 || b < 0) return;
+                float length = math.distance(points[a].Rest, points[b].Rest) + SeamSlackMeters;
+                links.Add(new Link { A = a, B = b, Length = length, Stiffness = 0.6f, IsLimit = true });
+            }
+
+            for (int row = 1; At("RobeB", 0, row) >= 0; row++)
+            {
+                Overlap(At("RobeL", 2, row), At("RobeB", 0, row));
+                Overlap(At("RobeR", 0, row), At("RobeB", 6, row));
+            }
+        }
+
+        private static void Meet(Point[] points, Capsule capsule, int body, int4 patch, List<Contact> contacts)
+        {
+            float3 place = (points[patch.x].Rest + points[patch.y].Rest + points[patch.z].Rest + points[patch.w].Rest) * 0.25f;
+            float distance = math.distance(place, ClothStep.Closest(capsule, place));
+            float free = 0f;
+            for (int k = 0; k < 4; k++) free += points[patch[k]].IsFixed ? 0f : 0.25f;
+            if (free == 0f || distance > NeverMeetsMeters) return;
+            contacts.Add(new Contact
+            {
+                Body = body, A = patch.x, B = patch.y, C = patch.z, D = patch.w,
+                Clearance = math.min(capsule.Radius, distance * RestShare), Push = math.min(2f, 1f / free)
+            });
+        }
+
+        /// <summary>1 when the normal of the cloth points away from the body, or -1.</summary>
+        private static float OutsideOf(NativeArray<float3> rests, Knot knot, Capsule[] bodies)
+        {
+            float closest = float.PositiveInfinity;
+            float3 away = default;
+            foreach (Capsule body in bodies)
+            {
+                float3 way = knot.Rest - ClothStep.Closest(body, knot.Rest);
+                if (math.length(way) >= closest) continue;
+                closest = math.length(way);
+                away = way;
+            }
+
+            return math.dot(ClothStep.Normal(rests, knot), away) < 0f ? -1f : 1f;
         }
     }
 }

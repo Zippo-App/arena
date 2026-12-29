@@ -168,6 +168,7 @@ namespace Arena.Gameplay
         private void OnDestroy()
         {
             if (_graph.IsValid()) _graph.Destroy();
+            _cloth?.Dispose();
         }
 
         public void Tick(FighterPose pose, float deltaSeconds)

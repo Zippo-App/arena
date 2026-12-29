@@ -50,11 +50,11 @@ Il mago del Fuoco non è più uno studio: è il concept approvato, alleggerito p
 
 | Parte | Valore |
 |---|---|
-| Triangoli | 65.192 da vicino, poi 30.000, 12.000 e 4.500 con la distanza |
+| Triangoli | 65.110 da vicino, poi circa 29.900, 11.900 e 4.400 con la distanza |
 | Texture | 2 gruppi da 4K e uno da 2K per capelli e occhi, 3 materiali |
 | Ossa | 235: le stesse di prima, cinque dita, torsione di braccia e cosce, 167 per la stoffa |
 | Stoffa | `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste. Solo grafica: nessun collider |
-| Animazioni | Le stesse 33 clip con gli stessi tempi, rifatte sullo scheletro nuovo in `Characters/Fuoco/Scheletro2` |
+| Animazioni | Le stesse clip con gli stessi tempi, rifatte sullo scheletro nuovo in `Characters/Fuoco/Scheletro2` |
 
 Il file di partenza è `ArtSource/Blender/CHR_Fuoco_v004.blend`. Dietro i menu Fuoco usa ancora le tre clip comuni del vecchio scheletro, quindi lì la posa non è quella giusta: si sistema quando anche gli altri tre maghi passano allo scheletro nuovo.
 

@@ -197,11 +197,30 @@ def all_clips():
             yield f"{character}_{direction}", clip
 
 
+# Thickness of the body around its joints, in meters, clothes included.
+BODY = {"Hips": .15, "Spine1": .15, "Spine2": .15, "Head": .13, "LeftArm": .09, "RightArm": .09, "LeftForeArm": .06,
+        "RightForeArm": .06, "LeftHand": .045, "RightHand": .045, "LeftLeg": .075, "RightLeg": .075}
+
+
+def out_of_the_ground(clip):
+    """A body that rolls or falls touches the ground, it does not sink in it."""
+    P, Q = clip.world()
+    depth = np.max([radius - P[:, clip.bone(bone), 1] for bone, radius in BODY.items()], 0)
+    # The top of the head is a hand higher than its joint.
+    top = P[:, clip.bone("Head")] + (P[:, clip.bone("HeadTop_End")] - P[:, clip.bone("Head")]) * .6
+    depth = np.maximum(depth, BODY["Head"] - top[:, 1]).clip(0)
+    # Softly, but never less than needed.
+    wide = np.array([depth[max(0, i - 2):i + 3].max() for i in range(len(depth))])
+    clip.T[:, 0, 1] += np.convolve(np.pad(wide, 2, "edge"), np.ones(5) / 5, "valid")
+    return clip
+
+
 def on_the_ground(name, clip):
     """Soles on the ground and straight knees. Runs already have their feet planted, sitting and flying have none."""
     if "_Run" not in name and "_Sit" not in name and "_Air" not in name:
         clip = ground_feet(clip, not any(key in name for key in ("_Death", "_Dodge")))
-    return align_knees(clip)
+    clip = align_knees(clip)
+    return out_of_the_ground(clip) if any(key in name for key in ("_Dodge", "_Death")) else clip
 
 
 def use_skeleton(rig):

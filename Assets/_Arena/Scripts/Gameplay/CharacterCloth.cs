@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Arena.Gameplay
@@ -9,57 +10,40 @@ namespace Arena.Gameplay
     /// everything with their name, such as "Cloth_Mantle_3_2": piece, column, row. Only for show: no colliders,
     /// nothing that the rules of the game can see.
     /// </summary>
-    public sealed class CharacterCloth
+    public sealed class CharacterCloth : IDisposable
     {
+        /// <summary>A limb that takes the cloth along, and how much it hangs in the pose the cloth was made for.</summary>
+        private struct Limb
+        {
+            public Transform From, To;
+            public int Anchor;
+            public Vector3 RestDirection;
+        }
+
         public const string Prefix = "Cloth_";
-
-        // Shape, shape at the hem, bend, weight, drag, slack at the hem, how deep it sinks.
-        private static readonly Dictionary<string, ClothSolver.Fabric> Fabrics = new Dictionary<string, ClothSolver.Fabric>
-        {
-            // Stiff wool that rests on the head and is late when the head turns.
-            ["Hood"] = new ClothSolver.Fabric(0.18f, 0.16f, 0.5f, 0.35f, 5f, 0.05f, 0.004f),
-            ["Mantle"] = new ClothSolver.Fabric(0.05f, 0.02f, 0.25f, 0.8f, 3f, 0.3f),
-            ["Robe"] = new ClothSolver.Fabric(0.06f, 0.012f, 0.2f, 0.9f, 2.5f, 0.55f),
-            ["Flap"] = new ClothSolver.Fabric(0.08f, 0.03f, 0.4f, 1f, 2.5f, 0.3f)
-        };
-
-        /// <summary>
-        /// Joints at the two ends, radius in meters, and how far the limb hangs in the pose the cloth was made for.
-        /// The head is larger than it is, so that the hood never comes closer than it was sewn.
-        /// </summary>
-        private static readonly (string from, string to, float radius, float hangDegrees)[] Limbs =
-        {
-            ("Hips", "Spine1", 0.13f, 0f), ("Spine1", "Neck", 0.13f, 0f), ("Head", "HeadTop_End", 0.2f, 0f),
-            ("LeftShoulder", "LeftArm", 0.085f, 0f), ("RightShoulder", "RightArm", 0.085f, 0f),
-            ("LeftArm", "LeftForeArm", 0.08f, 31f), ("RightArm", "RightForeArm", 0.08f, 31f),
-            ("LeftForeArm", "LeftHand", 0.075f, 46f), ("RightForeArm", "RightHand", 0.075f, 46f),
-            ("LeftUpLeg", "LeftLeg", 0.115f, 0f), ("RightUpLeg", "RightLeg", 0.115f, 0f),
-            ("LeftLeg", "LeftFoot", 0.095f, 0f), ("RightLeg", "RightFoot", 0.095f, 0f)
-        };
-
         private const string BonePrefix = "mixamorig:";
+
+        /// <summary>The model is saved with its arms out, but the mantle was made over arms that hang this much.</summary>
+        private const float ArmHangDegrees = 31f, ForearmHangDegrees = 46f;
+        /// <summary>The robe is cut open at the front: each side goes with its leg, or a step would leave it behind the thigh.</summary>
+        private const float RobeFollowsLeg = 0.6f, RobeHalfWidth = 0.1f;
+        /// <summary>The mantle rests on the arms from here outwards.</summary>
+        private const float MantleFollowsArm = 0.5f, ShoulderFrom = 0.1f, ShoulderWidth = 0.15f;
         /// <summary>Part of the movement of the fighter that the cloth feels.</summary>
         private const float FeltMovement = 0.3f;
         /// <summary>More than this in one frame is not a movement: the fighter was put somewhere else.</summary>
         private const float TeleportMeters = 1.5f;
         private const float FloorClearance = 0.015f;
-        /// <summary>The robe is cut open at the front: each side goes with its leg, or a step would leave it behind the thigh.</summary>
-        private const float RobeFollowsLeg = 0.6f;
-        private const float RobeHalfWidth = 0.2f;
 
         private readonly Transform _fighter;
         private readonly Transform[] _bones;
+        private readonly Quaternion[] _boneRests;
         private readonly Transform[] _anchors;
-        private readonly Vector3[] _inAnchor;
-        private readonly Transform[] _legs;
-        private readonly Vector3[] _inLeg;
-        private readonly float[] _legShare;
-        private readonly Quaternion[] _anchorRest;
-        private readonly Quaternion[] _boneRest;
-        private readonly (Transform from, Transform to)[] _limbs;
+        private readonly Quaternion[] _inverseAnchorRests;
+        private readonly Limb[] _limbs;
+        private readonly (Transform from, Transform to, float radius)[] _body;
         private readonly ClothSolver _solver;
         private Vector3 _lastPosition;
-        private bool _isReady;
 
         /// <returns>Null when the model has no cloth.</returns>
         public static CharacterCloth Of(Transform fighter, Transform model)
@@ -78,60 +62,73 @@ namespace Arena.Gameplay
         {
             _fighter = fighter;
             _bones = bones;
-            int count = bones.Length;
-            _anchors = new Transform[count];
-            _inAnchor = new Vector3[count];
-            _legs = new Transform[count];
-            _inLeg = new Vector3[count];
-            _legShare = new float[count];
-            _anchorRest = new Quaternion[count];
-            _boneRest = new Quaternion[count];
-            var names = new string[count];
-            var rest = new Vector3[count];
-            var isFixed = new bool[count];
-            var fabric = new ClothSolver.Fabric[count];
-            Quaternion toModel = Quaternion.Inverse(model.rotation);
-            for (int i = 0; i < count; i++)
-            {
-                names[i] = bones[i].name.Substring(Prefix.Length);
-                _anchors[i] = bones[i].parent;
-                _inAnchor[i] = _anchors[i].InverseTransformPoint(bones[i].position);
-                _anchorRest[i] = toModel * _anchors[i].rotation;
-                _boneRest[i] = toModel * bones[i].rotation;
-                rest[i] = model.InverseTransformPoint(bones[i].position);
-                // The hood is sewn all along the neck: both ends of each of its rows.
-                isFixed[i] = names[i].EndsWith("_0", StringComparison.Ordinal) || _anchors[i].name == BonePrefix + "Neck";
-                fabric[i] = FabricOf(names[i]);
-            }
-
             var joints = new Dictionary<string, Transform>();
             foreach (Transform joint in model.GetComponentsInChildren<Transform>()) joints[joint.name] = joint;
-            Transform left = joints[BonePrefix + "LeftUpLeg"], right = joints[BonePrefix + "RightUpLeg"];
-            Vector3 middle = model.InverseTransformPoint((left.position + right.position) * 0.5f);
-            float leftSide = Mathf.Sign(model.InverseTransformPoint(left.position).x - middle.x);
-            for (int i = 0; i < count; i++)
+            Transform Joint(string name) => joints[BonePrefix + name];
+            Vector3 Rest(Transform joint) => model.InverseTransformPoint(joint.position);
+            Quaternion toModel = Quaternion.Inverse(model.rotation);
+
+            _anchors = new[] { Joint("Hips"), Joint("Spine2"), Joint("Neck"), Joint("Head") };
+            _inverseAnchorRests = Array.ConvertAll(_anchors, anchor => Quaternion.Inverse(toModel * anchor.rotation));
+            _limbs = new[]
             {
-                if (!names[i].StartsWith("Robe", StringComparison.Ordinal) || isFixed[i]) continue;
-                float side = (rest[i].x - middle.x) * leftSide;
-                _legs[i] = side > 0f ? left : right;
-                _inLeg[i] = _legs[i].InverseTransformPoint(bones[i].position);
-                _legShare[i] = RobeFollowsLeg * Mathf.Clamp01(Mathf.Abs(side) / RobeHalfWidth * 2f);
+                LimbOf(Joint("LeftUpLeg"), Joint("LeftLeg"), 0, 0f), LimbOf(Joint("RightUpLeg"), Joint("RightLeg"), 0, 0f),
+                LimbOf(Joint("LeftArm"), Joint("LeftForeArm"), 1, ArmHangDegrees),
+                LimbOf(Joint("RightArm"), Joint("RightForeArm"), 1, ArmHangDegrees)
+            };
+            Limb LimbOf(Transform from, Transform to, int anchor, float hangDegrees) => new Limb
+            {
+                From = from, To = to, Anchor = anchor, RestDirection = Hang(Rest(to) - Rest(from), hangDegrees)
+            };
+
+            var anchorRests = new float3[_anchors.Length + _limbs.Length];
+            for (int i = 0; i < _anchors.Length; i++) anchorRests[i] = Rest(_anchors[i]);
+            for (int i = 0; i < _limbs.Length; i++) anchorRests[_anchors.Length + i] = Rest(_limbs[i].From);
+
+            // Larger than the body, because a point never has to stay farther than where it was sewn.
+            _body = new[]
+            {
+                (Joint("Hips"), Joint("Spine1"), 0.2f), (Joint("Spine1"), Joint("Neck"), 0.2f),
+                (Joint("Head"), Joint("HeadTop_End"), 0.2f),
+                (Joint("LeftShoulder"), Joint("LeftArm"), 0.09f), (Joint("RightShoulder"), Joint("RightArm"), 0.09f),
+                (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.13f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.13f),
+                (Joint("LeftLeg"), Joint("LeftFoot"), 0.105f), (Joint("RightLeg"), Joint("RightFoot"), 0.105f),
+                (Joint("LeftArm"), Joint("LeftForeArm"), 0.085f), (Joint("RightArm"), Joint("RightForeArm"), 0.085f),
+                (Joint("LeftForeArm"), Joint("LeftHand"), 0.08f), (Joint("RightForeArm"), Joint("RightHand"), 0.08f)
+            };
+            ClothSolver.Capsule[] restBody = Array.ConvertAll(_body, part => new ClothSolver.Capsule
+            {
+                From = Rest(part.from), To = Rest(part.to), Radius = part.radius
+            });
+            HangArms(restBody);
+
+            _boneRests = Array.ConvertAll(bones, bone => toModel * bone.rotation);
+            var points = new ClothSolver.Point[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                string name = bones[i].name.Substring(Prefix.Length);
+                Vector3 rest = Rest(bones[i]);
+                int anchor = Array.IndexOf(_anchors, bones[i].parent);
+                float leftwards = Vector3.Dot(rest - Rest(_anchors[0]), (Rest(_limbs[0].From) - Rest(_limbs[1].From)).normalized);
+                points[i] = new ClothSolver.Point
+                {
+                    Name = name, Rest = rest, Fabric = FabricOf(name), Anchor = anchor, Limb = anchor,
+                    // The hood is sewn all along the neck: both ends of each of its rows.
+                    IsFixed = name.EndsWith("_0", StringComparison.Ordinal) || bones[i].parent == _anchors[2]
+                };
+                bool isRobe = name.StartsWith("Robe", StringComparison.Ordinal);
+                if (!isRobe && !name.StartsWith("Mantle", StringComparison.Ordinal)) continue;
+                points[i].Limb = _anchors.Length + (isRobe ? 0 : 2) + (leftwards > 0f ? 0 : 1);
+                points[i].LimbShare = isRobe
+                    ? RobeFollowsLeg * Mathf.Clamp01(Mathf.Abs(leftwards) / RobeHalfWidth)
+                    : MantleFollowsArm * Mathf.Clamp01((Mathf.Abs(leftwards) - ShoulderFrom) / ShoulderWidth);
+                if (points[i].IsFixed) points[i].LimbShare = 0f;
             }
 
-            _limbs = new (Transform, Transform)[Limbs.Length];
-            var body = new ClothSolver.Capsule[Limbs.Length];
-            for (int i = 0; i < Limbs.Length; i++)
-            {
-                _limbs[i] = (joints[BonePrefix + Limbs[i].from], joints[BonePrefix + Limbs[i].to]);
-                Vector3 from = model.InverseTransformPoint(_limbs[i].from.position);
-                Vector3 to = model.InverseTransformPoint(_limbs[i].to.position);
-                body[i] = new ClothSolver.Capsule { From = from, To = to, Radius = Limbs[i].radius };
-            }
-
-            Hang(body);
-            _solver = new ClothSolver(names, rest, isFixed, fabric, body);
-            for (int i = 0; i < Limbs.Length; i++) _solver.Bodies[i].Radius = Limbs[i].radius;
+            _solver = new ClothSolver(points, anchorRests, restBody);
         }
+
+        public void Dispose() => _solver.Dispose();
 
         /// <summary>After the pose of the frame is complete.</summary>
         public void Tick(float deltaSeconds)
@@ -139,65 +136,74 @@ namespace Arena.Gameplay
             // Behind the menus the characters are larger: the cloth is computed at its own size.
             float scale = _fighter.lossyScale.y;
             float toCloth = 1f / scale;
-            for (int i = 0; i < _bones.Length; i++)
+            for (int i = 0; i < _anchors.Length; i++)
             {
-                Vector3 target = _anchors[i].TransformPoint(_inAnchor[i]);
-                if (_legs[i] != null) target = Vector3.Lerp(target, _legs[i].TransformPoint(_inLeg[i]), _legShare[i]);
-                _solver.Targets[i] = target * toCloth;
+                Quaternion turn = _anchors[i].rotation * _inverseAnchorRests[i];
+                _solver.Anchors[i] = new ClothSolver.Anchor { Position = _anchors[i].position * toCloth, Turn = turn };
+            }
+
+            for (int i = 0; i < _limbs.Length; i++)
+            {
+                Limb limb = _limbs[i];
+                Vector3 from = limb.From.position;
+                Quaternion carried = _solver.Anchors[limb.Anchor].Turn;
+                // Only where the limb points: a forearm that turns the arm around itself does not turn the cloth.
+                Quaternion swing = Quaternion.FromToRotation(carried * limb.RestDirection, limb.To.position - from);
+                _solver.Anchors[_anchors.Length + i] =
+                    new ClothSolver.Anchor { Position = from * toCloth, Turn = swing * carried };
             }
 
             float floor = _fighter.position.y * toCloth;
-            for (int i = 0; i < _limbs.Length; i++)
+            for (int i = 0; i < _body.Length; i++)
             {
-                _solver.Bodies[i].From = _limbs[i].from.position * toCloth;
-                _solver.Bodies[i].To = _limbs[i].to.position * toCloth;
+                Vector3 to = _body[i].to.position * toCloth;
+                _solver.Bodies[i] = new ClothSolver.Capsule
+                {
+                    From = _body[i].from.position * toCloth, To = to, Radius = _body[i].radius
+                };
                 // Sitting on an edge the legs hang below the feet of the fighter.
-                floor = Mathf.Min(floor, _solver.Bodies[i].To.y - 0.1f);
+                floor = Mathf.Min(floor, to.y - 0.1f);
             }
 
             Vector3 position = _fighter.position * toCloth;
             Vector3 moved = position - _lastPosition;
             _lastPosition = position;
-            if (!_isReady || moved.sqrMagnitude > TeleportMeters * TeleportMeters)
-            {
-                _solver.Reset();
-                _isReady = true;
-            }
-            else
-            {
-                _solver.Carry(moved * (1f - FeltMovement));
-                _solver.Tick(deltaSeconds, floor + FloorClearance);
-            }
+            if (moved.sqrMagnitude > TeleportMeters * TeleportMeters) _solver.Reset();
+            _solver.Tick(deltaSeconds, floor + FloorClearance, moved * (1f - FeltMovement));
 
             for (int i = 0; i < _bones.Length; i++)
             {
-                Quaternion turn = _solver.Turn(i, _anchors[i].rotation * Quaternion.Inverse(_anchorRest[i]));
-                _bones[i].SetPositionAndRotation(_solver.Positions[i] * scale, turn * _boneRest[i]);
+                _bones[i].SetPositionAndRotation((Vector3)_solver.Positions[i] * scale, (Quaternion)_solver.Turns[i] * _boneRests[i]);
             }
         }
 
         private static ClothSolver.Fabric FabricOf(string name)
         {
-            foreach (KeyValuePair<string, ClothSolver.Fabric> fabric in Fabrics)
-            {
-                if (name.StartsWith(fabric.Key, StringComparison.Ordinal)) return fabric.Value;
-            }
-
+            // Shape, shape at the hem, bend, weight, drag, slack at the hem, how deep it sinks.
+            // The hood is stiff wool that rests on the head and is late when the head turns.
+            if (name.StartsWith("Hood", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.18f, 0.16f, 0.5f, 0.35f, 5f, 0.05f, 0.004f);
+            if (name.StartsWith("Mantle", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.07f, 0.03f, 0.25f, 0.8f, 3f, 0.22f);
+            if (name.StartsWith("Robe", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.06f, 0.012f, 0.2f, 0.9f, 2.5f, 0.55f);
+            if (name.StartsWith("Flap", StringComparison.Ordinal)) return new ClothSolver.Fabric(0.08f, 0.03f, 0.4f, 1f, 2.5f, 0.3f);
             throw new ArgumentException("Pezzo di stoffa sconosciuto: " + name);
         }
 
-        /// <summary>The model is saved with its arms out, but the mantle was made over arms that hang.</summary>
-        private static void Hang(ClothSolver.Capsule[] body)
+        private static Vector3 Hang(Vector3 along, float degrees)
         {
-            for (int i = 0; i < Limbs.Length; i++)
+            float radians = degrees * Mathf.Deg2Rad;
+            return along * Mathf.Cos(radians) + Vector3.down * (along.magnitude * Mathf.Sin(radians));
+        }
+
+        /// <summary>The last four parts of the body are the arms, then the forearms.</summary>
+        private static void HangArms(ClothSolver.Capsule[] body)
+        {
+            for (int arm = body.Length - 4; arm < body.Length - 2; arm++)
             {
-                if (Limbs[i].hangDegrees == 0f) continue;
-                Vector3 along = body[i].To - body[i].From;
-                float radians = Limbs[i].hangDegrees * Mathf.Deg2Rad;
-                Vector3 hanging = along * Mathf.Cos(radians) + Vector3.down * (along.magnitude * Mathf.Sin(radians));
-                // The forearm begins where the arm, two places before in the list, ends.
-                if (Limbs[i].from.EndsWith("ForeArm", StringComparison.Ordinal)) body[i].From = body[i - 2].To;
-                body[i].To = body[i].From + hanging;
+                Vector3 upper = Hang(body[arm].To - body[arm].From, ArmHangDegrees);
+                Vector3 lower = Hang(body[arm + 2].To - body[arm + 2].From, ForearmHangDegrees);
+                body[arm].To = body[arm].From + (float3)upper;
+                body[arm + 2].From = body[arm].To;
+                body[arm + 2].To = body[arm].To + (float3)lower;
             }
         }
     }

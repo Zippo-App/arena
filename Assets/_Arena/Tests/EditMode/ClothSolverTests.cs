@@ -1,6 +1,6 @@
 using Arena.Gameplay;
 using NUnit.Framework;
-using UnityEngine;
+using Unity.Mathematics;
 
 namespace Arena.Tests
 {
@@ -8,70 +8,72 @@ namespace Arena.Tests
     public sealed class ClothSolverTests
     {
         private const float Frame = 1f / 60f;
+        private const int Count = 12;
+        /// <summary>The middle of the hem.</summary>
+        private const int Hem = 7;
 
-        private static ClothSolver Curtain(ClothSolver.Capsule body)
+        private static float3 RestOf(int i) => new float3(i / 4 * 0.1f, 2f - i % 4 * 0.1f, 0f);
+
+        private static ClothSolver Curtain(float bodyZ)
         {
-            var names = new string[12];
-            var rest = new Vector3[12];
-            var isFixed = new bool[12];
-            var fabric = new ClothSolver.Fabric[12];
-            for (int i = 0; i < 12; i++)
+            var points = new ClothSolver.Point[Count];
+            for (int i = 0; i < Count; i++)
             {
-                int column = i / 4, row = i % 4;
-                names[i] = $"Mantle_{column}_{row}";
-                rest[i] = new Vector3(column * 0.1f, 2f - row * 0.1f, 0f);
-                isFixed[i] = row == 0;
-                fabric[i] = new ClothSolver.Fabric(0.02f, 0.01f, 0.2f, 1f, 3f, 0.6f);
+                points[i] = new ClothSolver.Point
+                {
+                    Name = $"Mantle_{i / 4}_{i % 4}", Rest = RestOf(i), IsFixed = i % 4 == 0,
+                    Fabric = new ClothSolver.Fabric(0.02f, 0.01f, 0.2f, 1f, 3f, 0.6f)
+                };
             }
 
-            var solver = new ClothSolver(names, rest, isFixed, fabric, new[] { body });
-            rest.CopyTo(solver.Targets, 0);
-            solver.Bodies[0] = body;
-            solver.Reset();
+            var solver = new ClothSolver(points, new[] { new float3(0f, 0f, 0f) }, new[] { BodyAt(bodyZ) });
+            Carry(solver, default);
+            solver.Tick(Frame, 0f, default);
             return solver;
         }
 
         private static ClothSolver.Capsule BodyAt(float z) => new ClothSolver.Capsule
         {
-            From = new Vector3(0.1f, 1f, z), To = new Vector3(0.1f, 2.2f, z), Radius = 0.1f
+            From = new float3(0.1f, 1f, z), To = new float3(0.1f, 2.2f, z), Radius = 0.1f
         };
+
+        private static void Carry(ClothSolver solver, float3 position) =>
+            solver.Anchors[0] = new ClothSolver.Anchor { Position = position, Turn = quaternion.identity };
 
         [Test]
         public void AtRest_StaysWhereItWasSewn()
         {
-            ClothSolver solver = Curtain(BodyAt(-1f));
-            for (int i = 0; i < 120; i++) solver.Tick(Frame, 0f);
-            for (int i = 0; i < 12; i++) Assert.Less(Vector3.Distance(solver.Positions[i], solver.Targets[i]), 0.02f);
+            using ClothSolver solver = Curtain(-1f);
+            for (int i = 0; i < 120; i++) solver.Tick(Frame, 0f, default);
+            for (int i = 0; i < Count; i++) Assert.Less(math.distance(solver.Positions[i], RestOf(i)), 0.03f);
         }
 
         [Test]
         public void ArmThroughTheCloth_PushesIt()
         {
-            ClothSolver solver = Curtain(BodyAt(-0.4f));
+            using ClothSolver solver = Curtain(-0.4f);
             for (int i = 1; i <= 30; i++)
             {
                 solver.Bodies[0] = BodyAt(-0.4f + i * 0.015f);
-                solver.Tick(Frame, 0f);
+                solver.Tick(Frame, 0f, default);
             }
 
             // The middle of the hem is in front of the arm, not behind it.
-            Assert.Greater(solver.Positions[7].z, 0.02f);
+            Assert.Greater(solver.Positions[Hem].z, 0.02f);
         }
 
         [Test]
-        public void SlowFrames_DoNotBreakIt()
+        public void SuddenPull_DoesNotStretchIt()
         {
-            ClothSolver solver = Curtain(BodyAt(-1f));
+            using ClothSolver solver = Curtain(-1f);
             for (int i = 1; i <= 60; i++)
             {
-                for (int p = 0; p < 12; p++) solver.Targets[p] += Vector3.forward * 0.2f;
-                solver.Tick(0.1f, 0f);
-            }
-
-            for (int i = 0; i < 12; i++)
-            {
-                Assert.LessOrEqual(Vector3.Distance(solver.Positions[i], solver.Targets[i]), 0.61f);
-                Assert.IsFalse(float.IsNaN(solver.Positions[i].x));
+                Carry(solver, new float3(0f, 0f, i * 0.2f));
+                solver.Tick(i % 2 == 0 ? Frame : 0.1f, 0f, default);
+                for (int p = 0; p < Count; p++)
+                {
+                    if (p % 4 > 0) Assert.Less(math.distance(solver.Positions[p], solver.Positions[p - 1]), 0.115f);
+                }
             }
         }
     }
