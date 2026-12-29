@@ -110,7 +110,7 @@ namespace Arena.Gameplay
         private const float RunningLegMetersPerSecond = 1.5f;
 
         /// <summary>How much more than in the step before a point can move, in a step of 1/60 of a second.</summary>
-        private const float MostChangeMeters = 0.03f;
+        private const float MostChangeMeters = 0.045f;
 
         private readonly Dictionary<string, int> _places = new Dictionary<string, int>();
         private NativeArray<Knot> _knots;
@@ -267,18 +267,27 @@ namespace Arena.Gameplay
                     {
                         Positions[i] += Carried;
                         Previous[i] += Carried;
+                        LastTargets[i] += Carried;
                     }
                 }
 
                 if (!StartsAgain && DeltaSeconds > 0f)
                 {
+                    for (int b = 0; b < Bodies.Length; b++)
+                    {
+                        Capsule last = LastBodies[b];
+                        last.From += Carried;
+                        last.To += Carried;
+                        LastBodies[b] = last;
+                    }
+
                     int steps = math.clamp((int)math.ceil(DeltaSeconds / StepSeconds - 0.01f), 1, MaxSteps);
                     float seconds = math.min(DeltaSeconds, MaxSteps * StepSeconds) / steps;
                     for (int step = 1; step <= steps; step++)
                     {
                         // A fast arm would jump over the cloth if it moved all at once.
                         MoveBody((float)step / steps);
-                        Step(seconds);
+                        Step(seconds, 1f / steps);
                     }
                 }
 
@@ -308,7 +317,7 @@ namespace Arena.Gameplay
                 }
             }
 
-            private void Step(float seconds)
+            private void Step(float seconds, float share)
             {
                 float sixtieths = seconds / StepSeconds;
                 for (int i = 0; i < Knots.Length; i++)
@@ -343,7 +352,7 @@ namespace Arena.Gameplay
                 float most = MostChangeMeters * sixtieths * sixtieths;
                 for (int i = 0; i < Knots.Length; i++)
                 {
-                    if (Knots[i].IsRobe) StaySmooth(i, most);
+                    if (Knots[i].IsRobe) StaySmooth(i, (Targets[i] - LastTargets[i]) * share, most);
                     StayNear(i, Knots[i]);
                 }
                 KeepLength(true);
@@ -354,10 +363,16 @@ namespace Arena.Gameplay
                 }
             }
 
-            /// <summary>A limb that swings through the cloth moves it over a few steps, never at once.</summary>
-            private void StaySmooth(int point, float most)
+            /// <summary>
+            /// A limb that swings through the cloth moves it over a few steps, never at once. Anything between going on
+            /// as before and going with the body is free.
+            /// </summary>
+            private void StaySmooth(int point, float3 withBody, float most)
             {
                 float3 change = Positions[point] - Previous[point] - Moves[point];
+                float3 between = withBody - Moves[point];
+                float squared = math.lengthsq(between);
+                if (squared > 1e-10f) change -= between * math.saturate(math.dot(change, between) / squared);
                 float length = math.length(change);
                 if (Knots[point].Freedom == 0f || length <= most) return;
                 Positions[point] -= change * (1f - most / length);

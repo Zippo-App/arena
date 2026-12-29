@@ -193,6 +193,7 @@ namespace Arena.Gameplay
         {
             if (_graph.IsValid()) _graph.Destroy();
             _cloth?.Dispose();
+            _flash?.Dispose();
         }
 
         public Vector3? Palm

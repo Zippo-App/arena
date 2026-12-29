@@ -42,6 +42,7 @@ namespace Arena.Tests
                 var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Arena/Art/Characters/{folder}/CHR_{folder}_{part}.mat");
                 Assert.AreEqual("Arena/Mago", material.shader.name, material.name);
                 Assert.IsFalse(material.GetShaderPassEnabled("SRPDefaultUnlit"), material.name);
+                Assert.IsFalse(material.GetShaderPassEnabled("UniversalForwardOnly"), material.name);
             }
         }
     }

@@ -13,7 +13,9 @@ namespace Arena.Gameplay
         private const float HeightMeters = 0.6f;
         private const float FlickerPerSecond = 13f;
         /// <summary>No light closer than this to the middle of a character: they have no shadows, and would shine through the robe.</summary>
-        private const float ClothMeters = 0.8f, BodyMeters = 2f;
+        private const float ClothMeters = 1.5f, BodyMeters = 2f;
+        /// <summary>What is left of a light in the middle of a character, which would burn the colors of the robe.</summary>
+        private const float InsideShare = 0.4f;
 
         private sealed class Glow
         {
@@ -96,13 +98,13 @@ namespace Arena.Gameplay
                 float left = 1f - glow.Seconds / glow.FadeSeconds;
                 strength = _feel.ImpactLightBoost * left * left;
             }
-            light.transform.position = OutsideBodies(glow.Position + Vector3.up * HeightMeters);
+            light.transform.position = OutsideBodies(glow.Position + Vector3.up * HeightMeters, ref strength);
             light.color = glow.Color;
             light.range = glow.Range;
             light.intensity = _feel.LightIntensity * strength;
         }
 
-        private Vector3 OutsideBodies(Vector3 position)
+        private Vector3 OutsideBodies(Vector3 position, ref float strength)
         {
             foreach (FighterBody body in _bodies)
             {
@@ -112,6 +114,7 @@ namespace Arena.Gameplay
                 away.y = 0f;
                 float meters = away.magnitude;
                 if (meters >= ClothMeters) continue;
+                strength *= Mathf.Lerp(InsideShare, 1f, meters / ClothMeters);
                 away = meters > 0.05f ? away / meters : body.Transform.forward;
                 position = body.Transform.position + away * ClothMeters + Vector3.up * height;
             }

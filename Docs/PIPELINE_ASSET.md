@@ -63,7 +63,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Effetti dalle mani.** Con `startsFromPalms` in `MOT_<Mago>` un proiettile si vede uscire dal palmo più avanti e raggiunge la sua traiettoria entro 3 m. Mira e colpi partono sempre da `Muzzle`. La Terra lo tiene spento: comanda la roccia, non la crea.
 - **Clip dei personaggi.** Si generano tutte con `Tools/Blender/animazioni.py`, dai movimenti in `ArtSource/Meshy/ANM_Libreria_v001.npz`. L'osso `HeadTop_End` non muove la pelle: contiene la rotazione dei fianchi, che serve a tenere il busto verso il mirino. Quali clip usa un personaggio si sceglie in `MOT_<Nome>`.
 - **Controllo delle clip.** `Tools/Blender/misura_animazioni.py` misura piedi, direzione e ossa di ogni `.fbx` e segnala i fotogrammi da guardare.
-- **Materiali.** Shader `Arena/Mago`: i passaggi di `Universal Render Pipeline/Lit`, più il lampo quando viene colpito e il contorno dei nemici. Il contorno è un passaggio spento nei materiali (`SRPDEFAULTUNLIT`): lo accende `EnemyOutlines`. Il manichino usa ancora `Arena/Toon`
+- **Materiali.** Shader `Arena/Mago`: i passaggi di `Universal Render Pipeline/Lit`, più il lampo quando viene colpito e il contorno dei nemici. Contorno e lampo sono passaggi spenti nei materiali: li accendono `EnemyOutlines` e `HitFlash`, in copie dei materiali. Il manichino usa ancora `Arena/Toon`
 
 ### Aggiungere un elemento
 
