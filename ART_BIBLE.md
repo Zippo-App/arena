@@ -25,6 +25,8 @@ Studi di direzione, non asset finali. Fissano atmosfera, materiali, luce e costu
 |---|---|---|
 | ![Mago del Fuoco nel tempio](Docs/ArtBible/REF_Scena.png) | ![Fuoco, Acqua, Aria e Terra](Docs/ArtBible/REF_Maghi.png) | ![Volto, stoffa e metallo](Docs/ArtBible/REF_PrimoPiano.png) |
 
+Nell'immagine dei quattro maghi l'Aria crea ancora vortici dai palmi: per l'Aria vale la regola scritta in [Effetti](#effetti).
+
 ## Regole che valgono per tutto
 
 1. **Realistico, non fotografico a caso.** Forme, pesi e materiali sono quelli veri. Niente contorni a inchiostro, colori piatti o volumi gonfiati.
@@ -93,7 +95,8 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 
 ### Vincoli tecnici dei personaggi
 
-- Altezza 1,80 m dentro la capsula di gioco, 1,80 m per 0,35 m di raggio. Cappuccio compreso, la sagoma non la supera in modo evidente da fermo.
+- Altezza 1,80 m uguale per tutti, misurata in piedi dalla suola alla cima della testa. È la stessa della capsula di gioco, 1,80 m per 0,35 m di raggio, che non cambia.
+- Il cappuccio non conta nell'altezza, perché si muove: da fermo sporge circa 5 cm sopra la testa. È solo grafica, senza collider di gioco.
 - La testa colpibile parte da 1,45 m: collo e mento stanno lì.
 - Le mani, durante il lancio, arrivano vicino al punto di uscita dei colpi: 0,35 m a destra, 1,30 m in alto, 0,40 m in avanti.
 - Ossa con nomi `mixamorig:` e oggetto `Rig`. Le ossa in più per stoffa e dita si aggiungono, non sostituiscono.
@@ -101,7 +104,7 @@ Volti, età e genere delle immagini di riferimento sono esempi. Si confermano su
 
 ### Mani e gambe
 
-- **Palmo:** guarda la materia che comanda. Fuoco e Acqua tengono il palmo in alto e lo girano in avanti quando lanciano. L'Aria spinge con i palmi in basso. La Terra solleva e afferra.
+- **Palmo:** guarda la materia che comanda. Fuoco e Acqua tengono il palmo in alto e lo girano in avanti quando lanciano. L'Aria guida le correnti con tutto il gesto: pugno chiuso per il colpo, mano tesa a lama per il taglio. La Terra solleva e afferra.
 - **Origine dell'elemento:** vedi la prima regola in "Effetti".
 - **Dita:** ogni dito ha una piega diversa, crescente dall'indice al mignolo. Mai dita tutte dritte, parallele o piegate allo stesso modo.
 - **Polso:** la rotazione si divide fra avambraccio e mano. Il polso non si strozza e non si piega oltre 70 gradi.
@@ -167,12 +170,12 @@ Il lato in ombra di un personaggio deve restare leggibile. Se il sole mette in s
 
 ## Effetti
 
-1. **Partono dai palmi.** Fuoco, acqua e aria nascono sempre dal centro del palmo, a contatto con la pelle, e partono nella direzione in cui il palmo guarda. Mai dalle dita, dal dorso, dal polso o dal corpo.
+1. **Fuoco e Acqua creano, Aria e Terra comandano.** Fuoco e acqua nascono sempre dal centro del palmo, a contatto con la pelle, e partono nella direzione in cui il palmo guarda. Mai dalle dita, dal dorso, dal polso o dal corpo.
    - **Fuoco:** la fiamma esce dal palmo, poi il calore la piega in alto.
    - **Acqua:** il getto sgorga da un palmo e può richiudersi nell'altro.
-   - **Aria:** un vortice stretto sul palmo, che si allarga allontanandosi.
-   - **Terra è l'eccezione:** non crea la roccia, la comanda. I massi si staccano dal terreno e le girano intorno, e le mani restano libere.
-   - **In gioco:** il punto di uscita dei colpi resta quello del codice. L'effetto visibile parte dal palmo e si allinea alla traiettoria reale nei primi istanti del volo.
+   - **Aria:** non crea il vento, controlla le correnti che ha intorno. Il gesto dà forma al colpo: un pugno spinge un colpo d'aria in avanti, un taglio della mano stacca un fendente. Si vedono fili d'aria che accorrono da intorno, seguono il braccio e proseguono oltre la mano.
+   - **Terra:** non crea la roccia, la comanda. I massi si staccano dal terreno e le girano intorno, e le mani restano libere.
+   - **In gioco:** il punto di uscita dei colpi resta quello del codice. L'effetto visibile parte dal palmo, o dalla mano che compie il gesto per l'Aria, e si allinea alla traiettoria reale nei primi istanti del volo.
 2. **Hanno tre tempi:** carica breve, colpo netto, residuo che si dissolve.
 3. **Sono materia:** fiamma con lingue vere, acqua che rifrange, vento fatto di polvere, roccia con peso.
 4. **Il bordo dell'area è onesto.** Ciò che si vede coincide con ciò che colpisce, con i raggi già definiti nei dati.
@@ -191,6 +194,7 @@ Il lato in ombra di un personaggio deve restare leggibile. Se il sole mette in s
 - **Busto e gambe separati:** si mira e si lancia mentre si corre.
 - **Transizioni** tra 0,08 e 0,20 s, con inerzia al posto della dissolvenza dove il gesto si interrompe.
 - **Stoffa:** ossa secondarie simulate per mantella, teli e cappuccio, con limiti perché non attraversi le gambe.
+- **Cappuccio:** ha una fisica vera. È fermo al collo, urta testa e spalle e reagisce a scatto, arresto, giro della testa e salto. Il bordo segue il viso con un po' di ritardo: non si sfila e non copre gli occhi.
 - **Sequenze necessarie:** quelle richieste oggi dal gioco, cioè attesa, corsa, salto, volo, atterraggio, schivata, attacchi, abilità, colpo subito, esultanza, eliminazione. L'animazione di stordimento richiede una piccola aggiunta al codice e si fa solo con il consenso di Zippo.
 
 ## Obiettivi tecnici
