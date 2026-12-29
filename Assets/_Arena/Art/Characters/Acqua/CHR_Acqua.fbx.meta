@@ -34,7 +34,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages:
-    - 0.6
+    - 0.8
     - 0.2
     - 0.08
     - 0.005

@@ -97,7 +97,7 @@ namespace Arena.Gameplay
                 (Joint("LeftShoulder"), Joint("LeftArm"), 0.09f), (Joint("RightShoulder"), Joint("RightArm"), 0.09f),
                 (Joint("LeftUpLeg"), Joint("LeftLeg"), 0.165f), (Joint("RightUpLeg"), Joint("RightLeg"), 0.165f),
                 (Joint("LeftLeg"), Joint("LeftFoot"), 0.15f), (Joint("RightLeg"), Joint("RightFoot"), 0.15f),
-                (Joint("LeftArm"), Joint("LeftForeArm"), 0.085f), (Joint("RightArm"), Joint("RightForeArm"), 0.085f),
+                (Joint("LeftArm"), Joint("LeftForeArm"), 0.1f), (Joint("RightArm"), Joint("RightForeArm"), 0.1f),
                 (Joint("LeftForeArm"), Joint("LeftHand"), 0.08f), (Joint("RightForeArm"), Joint("RightHand"), 0.08f)
             };
             ClothSolver.Capsule[] restBody = Array.ConvertAll(_body, part => new ClothSolver.Capsule

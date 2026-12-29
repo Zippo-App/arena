@@ -57,6 +57,7 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - **Quattro maghi.** I sorgenti sono `ArtSource/Blender/CHR_<Mago>_v004.blend`. Sono alti 1,80 m senza cappuccio, uguali per collider e regole. Limite: 80.000 triangoli da vicino, 4 livelli di dettaglio, 3 materiali, due gruppi di texture 4K.
 - **Scheletro.** Le ossa `mixamorig:` di prima, più cinque dita, torsione di braccia e cosce e ossa `Cloth_*` per la stoffa.
 - **Stoffa.** `CharacterCloth` e `ClothSolver` muovono cappuccio, mantella e veste dopo le animazioni. È solo grafica: nessun collider, nessun effetto sui colpi. Quando una gamba quasi ferma finisce davanti alla veste, la stoffa le torna sopra.
+- **Costo.** Con sei maghi in campo il disegno non deve costare più che con i modelli di prima. La deformazione dei corpi è fatta dalla scheda video (`GPU Skinning`), e il livello più dettagliato si usa solo da vicino.
 - **Rig Generic.** Le animazioni trovano le ossa per nome. I nomi `mixamorig:` e l'oggetto `Rig` non vanno cambiati.
 - **Animazioni.** Un file per animazione, `ANM_<Soggetto>_<Gesto>.fbx`. `ANM_Comune_*` vale per tutti. Nei gesti di attacco il colpo sta al 40% della durata.
 - **Clip per mago.** Sono in `Characters/<Mago>/Scheletro2`, rifatte sulle sue proporzioni con gli stessi tempi e gesti. Le clip dietro i menu sono in `menu`, in fondo a `MOT_<Mago>`: il gioco sceglie quella con lo stesso nome della clip comune.
