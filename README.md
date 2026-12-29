@@ -49,3 +49,4 @@ git clone https://github.com/Zippo-App/arena.git
 - [Step 16](Docs/STEP_16.md): amici, launcher, statistiche del PC e come pubblicare un aggiornamento
 - [Step 17](Docs/STEP_17.md): gioco più leggero e pubblicazione della versione 1.0.0
 - [Step 18](Docs/STEP_18.md): round, formati Bo1, Bo3, Bo5 e Infinita, tempo limite
+- [Step 19](Docs/STEP_19.md): Vita ribilanciata, combo per personaggio, nuovo recupero della Fatica

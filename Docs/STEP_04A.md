@@ -2,7 +2,7 @@
 
 ## Contenuto
 
-- **Regole** (`Arena.Combat`): Fatica, Burnout, 6 combo, chiusura con E, Ultimate, con test automatici
+- **Regole** (`Arena.Combat`): Fatica, Burnout, 3 combo per personaggio, chiusura con E, Ultimate, con test automatici
 - **Match** (`Arena.Gameplay`): movimento, camera sopra la spalla, proiettili, aree, scatti, avversari simulati
 - **HUD**: vita, Fatica, Ultimate, combo in corso, mirino scelto nelle Impostazioni, vita degli altri giocatori
 - **Menu Esc** e schermata di fine match
@@ -24,11 +24,12 @@ Si cambiano in `Data/Gameplay/CTL_Default`. Altezza e gravità del salto sono in
 
 | Regola | Valore |
 |---|---|
-| Combo | Parte se il primo colpo va a segno, valida con 3 su 3, recupera 15 Fatica |
-| Colpi dopo la combo | Ogni MS o MD a segno recupera 5 Fatica, anche quando completa un'altra combo. Un colpo a vuoto o più di 1,5 s tra due attacchi interrompono la serie: serve una nuova combo da 15 |
-| Chiusura con E | Solo dopo una combo valida che finisce con MS, entro 1 s, anche se nel frattempo riparte un MS o MD |
+| Combo | Tre per personaggio: MS-MS-MS, MD-MD-MS, MD-MS-MS. Parte se il primo colpo va a segno, valida con 3 su 3 |
+| Chiusura con E | Dopo ogni combo valida, entro 1 s, anche se nel frattempo riparte un MS o MD |
+| Colpi di fila | Il terzo MS o MD a segno di fila recupera 15 Fatica, ogni altro 5, anche senza combo. Un colpo a vuoto o più di 1,5 s tra due attacchi fanno ripartire il conto |
+| Recupero passivo | 2 Fatica al secondo dopo 2 s senza MD, E, F o danni subiti. MS e Shift non lo interrompono |
 | Salto | Nessun costo in Fatica, permesso anche in Burnout |
-| Finale MD a vuoto | 8 + 16 Fatica |
+| Combo a vuoto | Nessuna penalità: si pagano solo i colpi |
 | Shift | 30 Fatica, 60 se ripetuto entro 5 s |
 | Burnout | 3 s, solo MS, più lento, Fatica da 100 a 0 in modo graduale |
 | Fine match | Vince l'ultima squadra in piedi, senza rinascita |
@@ -49,7 +50,7 @@ Dalla scena `Boot`, in Play: **Gioca > 1v1**, aggiungi un giocatore simulato, sc
 - [ ] La barra spaziatrice fa saltare
 - [ ] Tenendo premuto MS o MD l'attacco si ripete
 - [ ] MS e MD colpiscono dove punta il mirino e i muri li fermano
-- [ ] Tre MS a segno mostrano "Combo valida" e poi "E: ..." per un secondo
+- [ ] Tre MS a segno mostrano "Colpi di fila: Fatica -15" e accendono E per un secondo
 - [ ] Premendo E in quel momento parte la variante della combo
 - [ ] Shift ripetuto porta al Burnout: movimento lento, solo MS, barra che scende in 3 secondi
 - [ ] Esc apre il menu, libera il mouse e **Riprendi** torna al gioco

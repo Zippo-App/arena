@@ -50,7 +50,7 @@ namespace Arena.Gameplay
             BurnoutChanged = 5,
             FighterEliminated = 6,
             MatchEnded = 7,
-            ComboContinued = 8,
+            FatigueRecovered = 8,
             RoundEnded = 9
         }
 
@@ -67,7 +67,7 @@ namespace Arena.Gameplay
             writer.Float(fighter.Health).Float(fighter.Fatigue).Float(fighter.DodgeSurchargeLeft).Float(fighter.UltimatePercent).Bool(fighter.IsInBurnout);
             writer.Byte(fighter.ComboHits.Count);
             foreach (CombatInput hit in fighter.ComboHits) writer.Byte((int)hit);
-            writer.Byte(IndexOf(fighter.CancellableComboId, catalog.Combos));
+            writer.Byte(IndexOf(fighter.CancellableComboId, CombosOf(fighter, catalog)));
 
             writer.Byte(fighter.Statuses.Count);
             if (fighter.Statuses.Count == 0) return;
@@ -75,7 +75,7 @@ namespace Arena.Gameplay
             foreach (StatusStacks active in fighter.Statuses) writer.Byte(statusIds.IndexOf(active.StatusId)).Byte(active.Stacks);
         }
 
-        public static FighterState ReadState(PacketReader reader, GameCatalog catalog)
+        public static FighterState ReadState(PacketReader reader, IFighterView fighter, GameCatalog catalog)
         {
             float health = reader.Float();
             float fatigue = reader.Float();
@@ -85,7 +85,7 @@ namespace Arena.Gameplay
             var hits = new CombatInput[reader.Byte()];
             for (int index = 0; index < hits.Length; index++) hits[index] = reader.Enum<CombatInput>();
             int combo = reader.Byte();
-            string comboId = combo == NoCombo ? null : ItemAt(catalog.Combos.Combos, combo).Id;
+            string comboId = combo == NoCombo ? null : ItemAt(CombosOf(fighter, catalog), combo).Id;
 
             var statuses = new StatusStacks[reader.Byte()];
             for (int index = 0; index < statuses.Length; index++)
@@ -107,11 +107,11 @@ namespace Arena.Gameplay
                 events.Subscribe<ComboStarted>(combo =>
                     send(Begin(EventKind.ComboStarted).Text(combo.PlayerId).ToArray())),
                 events.Subscribe<ComboCompleted>(combo =>
-                    send(Begin(EventKind.ComboCompleted).Text(combo.PlayerId).Text(combo.ComboId).Float(combo.FatigueRecovered).ToArray())),
-                events.Subscribe<ComboContinued>(combo =>
-                    send(Begin(EventKind.ComboContinued).Text(combo.PlayerId).Float(combo.FatigueRecovered).ToArray())),
+                    send(Begin(EventKind.ComboCompleted).Text(combo.PlayerId).Text(combo.ComboId).ToArray())),
+                events.Subscribe<FatigueRecovered>(recovered =>
+                    send(Begin(EventKind.FatigueRecovered).Text(recovered.PlayerId).Float(recovered.Amount).ToArray())),
                 events.Subscribe<ComboMissed>(combo =>
-                    send(Begin(EventKind.ComboMissed).Text(combo.PlayerId).Float(combo.FatiguePenalty).ToArray())),
+                    send(Begin(EventKind.ComboMissed).Text(combo.PlayerId).ToArray())),
                 events.Subscribe<SignatureCancelUsed>(cancel =>
                     send(Begin(EventKind.SignatureCancelUsed).Text(cancel.PlayerId).Text(cancel.ComboId).ToArray())),
                 events.Subscribe<BurnoutChanged>(burnout =>
@@ -138,13 +138,13 @@ namespace Arena.Gameplay
                     events.Publish(new ComboStarted(reader.Text()));
                     break;
                 case EventKind.ComboCompleted:
-                    events.Publish(new ComboCompleted(reader.Text(), reader.Text(), reader.Float()));
+                    events.Publish(new ComboCompleted(reader.Text(), reader.Text()));
                     break;
-                case EventKind.ComboContinued:
-                    events.Publish(new ComboContinued(reader.Text(), reader.Float()));
+                case EventKind.FatigueRecovered:
+                    events.Publish(new FatigueRecovered(reader.Text(), reader.Float()));
                     break;
                 case EventKind.ComboMissed:
-                    events.Publish(new ComboMissed(reader.Text(), reader.Float()));
+                    events.Publish(new ComboMissed(reader.Text()));
                     break;
                 case EventKind.SignatureCancelUsed:
                     events.Publish(new SignatureCancelUsed(reader.Text(), reader.Text()));
@@ -164,10 +164,16 @@ namespace Arena.Gameplay
             }
         }
 
-        private static int IndexOf(string comboId, ComboRuleset combos)
+        private static IReadOnlyList<ComboDefinition> CombosOf(IFighterView fighter, GameCatalog catalog)
         {
-            for (int index = 0; index < combos.Combos.Count; index++)
-                if (combos.Combos[index].Id == comboId) return index;
+            catalog.TryGetCharacter(fighter.CharacterId, out CharacterData character);
+            return character.Combos;
+        }
+
+        private static int IndexOf(string comboId, IReadOnlyList<ComboDefinition> combos)
+        {
+            for (int index = 0; index < combos.Count; index++)
+                if (combos[index].Id == comboId) return index;
             return NoCombo;
         }
     }

@@ -12,65 +12,83 @@ namespace Arena.Tests
     {
         private ComboTracker _tracker;
         private int _started;
-        private int _continued;
+        private List<int> _landed;
         private List<ComboDefinition> _completed;
-        private List<bool> _missed;
+        private int _missed;
 
         [SetUp]
         public void CreateTracker()
         {
-            _tracker = new ComboTracker(AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset").Combos);
+            var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");
+            catalog.TryGetCharacter("terra", out CharacterData character);
+            _tracker = new ComboTracker(catalog.Combos, character.Combos);
             _started = 0;
-            _continued = 0;
+            _landed = new List<int>();
             _completed = new List<ComboDefinition>();
-            _missed = new List<bool>();
+            _missed = 0;
             _tracker.Started += () => _started++;
-            _tracker.Completed += (combo, isFirst) => _completed.Add(combo);
-            _tracker.Continued += () => _continued++;
-            _tracker.Missed += _missed.Add;
+            _tracker.Completed += _completed.Add;
+            _tracker.Landed += _landed.Add;
+            _tracker.Missed += () => _missed++;
         }
 
-        [TestCase("LLL", true)]
-        [TestCase("HHL", true)]
-        [TestCase("HLL", true)]
-        [TestCase("LLH", false)]
-        [TestCase("LHH", false)]
-        [TestCase("HHH", false)]
-        public void ThreeHits_CompleteTheCombo(string inputs, bool cancellable)
+        [TestCase("LLL")]
+        [TestCase("HHL")]
+        [TestCase("HLL")]
+        public void ThreeHits_CompleteTheCombo(string inputs)
         {
             foreach (char input in inputs) Attack(input, true);
             Assert.AreEqual(1, _started);
             CollectionAssert.AreEqual(inputs.Select(Input), _completed.Single().Inputs);
-            Assert.AreEqual(cancellable, _completed.Single().SignatureCancellable);
-            Assert.IsEmpty(_missed);
+            Assert.AreEqual(0, _missed);
         }
 
-        [TestCase("LLL", 0)]
-        [TestCase("LLLL", 1)]
-        [TestCase("LLLLHL", 3)]
-        [TestCase("LLLLLLL", 4)]
-        public void HitsAfterACombo_ContinueIt_WhateverTheyAre(string inputs, int expected)
+        [TestCase("LLH", "H")]
+        [TestCase("LHH", "HH")]
+        [TestCase("HHH", "HH")]
+        [TestCase("LHL", "HL")]
+        public void OtherSequences_AreNotCombos_AndKeepWhatCanStillBecomeOne(string inputs, string kept)
         {
             foreach (char input in inputs) Attack(input, true);
-            Assert.AreEqual(expected, _continued);
+            Assert.IsEmpty(_completed);
+            Assert.AreEqual(0, _missed);
+            CollectionAssert.AreEqual(kept.Select(Input), _tracker.Hits);
+        }
+
+        [TestCase("HHHL", "HHL")]
+        [TestCase("LHHL", "HHL")]
+        [TestCase("LHLL", "HLL")]
+        public void LastThreeHits_CompleteTheCombo_WhateverCameBefore(string inputs, string combo)
+        {
+            foreach (char input in inputs) Attack(input, true);
+            CollectionAssert.AreEqual(combo.Select(Input), _completed.Single().Inputs);
+        }
+
+        [TestCase("LLLL")]
+        [TestCase("HHHH")]
+        [TestCase("LHLHL")]
+        public void EveryHit_CountsInARow_WithOrWithoutACombo(string inputs)
+        {
+            foreach (char input in inputs) Attack(input, true);
+            CollectionAssert.AreEqual(Enumerable.Range(1, inputs.Length), _landed);
         }
 
         [Test]
-        public void MissAfterACombo_EndsTheStreak()
+        public void Miss_StartsTheCountAgain()
         {
             foreach (char input in "LLL") Attack(input, true);
             Attack('L', false);
             Attack('L', true);
-            Assert.AreEqual(0, _continued);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 1 }, _landed);
         }
 
         [Test]
-        public void PauseAfterACombo_EndsTheStreak()
+        public void Pause_StartsTheCountAgain()
         {
             foreach (char input in "LLL") Attack(input, true);
             _tracker.Tick(2f);
             Attack('L', true);
-            Assert.AreEqual(0, _continued);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 1 }, _landed);
         }
 
         [Test]
@@ -81,31 +99,21 @@ namespace Arena.Tests
             Attack('L', true);
             Assert.AreEqual(1, _started);
             Assert.IsEmpty(_completed);
-            Assert.IsEmpty(_missed);
+            Assert.AreEqual(0, _missed);
             Attack('L', true);
             Assert.AreEqual(1, _completed.Count);
         }
 
-        [TestCase("LL", 'H', true)]
-        [TestCase("HH", 'H', true)]
-        [TestCase("LL", 'L', false)]
-        [TestCase("L", 'H', false)]
-        public void Miss_BreaksTheCombo_AndOnlyAHeavyFinisherIsPunished(string hits, char missed, bool heavyFinisher)
+        [TestCase("LL", 'H')]
+        [TestCase("HH", 'H')]
+        [TestCase("LL", 'L')]
+        [TestCase("L", 'H')]
+        public void Miss_BreaksTheCombo(string hits, char missed)
         {
             foreach (char input in hits) Attack(input, true);
             Attack(missed, false);
-            CollectionAssert.AreEqual(new[] { heavyFinisher }, _missed);
+            Assert.AreEqual(1, _missed);
             Assert.IsEmpty(_tracker.Hits);
-            Assert.IsEmpty(_completed);
-        }
-
-        [Test]
-        public void SequenceOutsideTheList_RestartsFromTheLastHit()
-        {
-            Attack('L', true);
-            Attack('H', true);
-            Attack('L', true);
-            CollectionAssert.AreEqual(new[] { CombatInput.Light }, _tracker.Hits);
             Assert.IsEmpty(_completed);
         }
 

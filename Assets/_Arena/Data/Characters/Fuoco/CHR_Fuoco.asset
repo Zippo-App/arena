@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.CharacterData
   id: fuoco
   displayName: Fuoco
-  dataVersion: 1
+  dataVersion: 2
   element: {fileID: 11400000, guid: d4a046e322564b8bc475f8ec4782a9a6, type: 2}
   maxHealth: 950
   moveSpeed: 6
@@ -26,12 +26,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 13ee8bef796ff52a93911485e1413f86, type: 2}
   - {fileID: 11400000, guid: 59df0ad6f170ba3b139e34c0570133e9, type: 2}
   - {fileID: 11400000, guid: 7900425d4df1b3b3111094e20307ad8a, type: 2}
-  signatureCancels:
-  - comboId: combo.ms_ms_ms
+  combos:
+  - id: combo.ms_ms_ms
+    displayName: MS-MS-MS
+    inputs: 010000000100000001000000
     ability: {fileID: 11400000, guid: a3a644a0f31caa72f358334fc1049e00, type: 2}
-  - comboId: combo.md_md_ms
+  - id: combo.md_md_ms
+    displayName: MD-MD-MS
+    inputs: 020000000200000001000000
     ability: {fileID: 11400000, guid: 6af8b80c193905fa5ff8bfba20a59614, type: 2}
-  - comboId: combo.md_ms_ms
+  - id: combo.md_ms_ms
+    displayName: MD-MS-MS
+    inputs: 020000000100000001000000
     ability: {fileID: 11400000, guid: 7d9826a2680bae6aef041adbb45f09b4, type: 2}
   structureThrow: {fileID: 0}
   modelPrefab: {fileID: 100, guid: 0d81de66726ec47d4eaa871b5d610772, type: 3}

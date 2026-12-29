@@ -38,17 +38,17 @@ namespace Arena.Data
         [SerializeField, Min(0)] private float dodgeRepeatWindowSeconds = 5;
         [SerializeField, Min(1)] private float dodgeRepeatCostMultiplier = 2;
 
-        [Header("Combo")]
-        [Tooltip("Sommata al costo base quando il finale MD va a vuoto.")]
-        [SerializeField, Min(0)] private float heavyFinisherWhiffPenalty = 16;
-        [Tooltip("Fatica recuperata quando la combo è valida.")]
-        [SerializeField, Min(0)] private float comboCompletionRecovery = 15;
-        [Tooltip("Fatica recuperata da ogni colpo a segno dopo una combo valida, finché la serie non si interrompe.")]
+        [Header("Colpi di fila")]
+        [Tooltip("MS e MD a segno di fila, in qualsiasi ordine, per il primo recupero.")]
+        [SerializeField, Min(1)] private int hitsInARowRequired = 3;
+        [Tooltip("Fatica recuperata quando si arriva a quel numero di colpi.")]
+        [SerializeField, Min(0)] private float hitsInARowRecovery = 15;
+        [Tooltip("Fatica recuperata da ogni altro colpo a segno, finché la serie non si interrompe.")]
         [SerializeField, Min(0)] private float consecutiveHitRecovery = 5;
 
         [Header("Recupero passivo")]
-        [SerializeField, Min(0)] private float passiveRecoveryPerSecond = 1;
-        [SerializeField, Min(0)] private float passiveRecoveryDelaySeconds = 3;
+        [SerializeField, Min(0)] private float passiveRecoveryPerSecond = 2;
+        [SerializeField, Min(0)] private float passiveRecoveryDelaySeconds = 2;
         [Tooltip("Comandi che azzerano l'attesa del recupero passivo.")]
         [SerializeField] private List<CombatInput> inputsInterruptingRecovery = new List<CombatInput>();
         [SerializeField] private bool damageTakenInterruptsRecovery = true;
@@ -63,8 +63,8 @@ namespace Arena.Data
         public float SignatureCancelCost => signatureCancelCost;
         public float DodgeRepeatWindowSeconds => dodgeRepeatWindowSeconds;
         public float DodgeRepeatCostMultiplier => dodgeRepeatCostMultiplier;
-        public float HeavyFinisherWhiffPenalty => heavyFinisherWhiffPenalty;
-        public float ComboCompletionRecovery => comboCompletionRecovery;
+        public int HitsInARowRequired => hitsInARowRequired;
+        public float HitsInARowRecovery => hitsInARowRecovery;
         public float ConsecutiveHitRecovery => consecutiveHitRecovery;
         public float PassiveRecoveryPerSecond => passiveRecoveryPerSecond;
         public float PassiveRecoveryDelaySeconds => passiveRecoveryDelaySeconds;
@@ -75,7 +75,7 @@ namespace Arena.Data
         public IReadOnlyList<CombatInput> InputsAllowedInBurnout => inputsAllowedInBurnout;
         public BurnoutRecovery BurnoutRecovery => burnoutRecovery;
 
-        /// <summary>Base cost of a command, before repeat or whiff modifiers.</summary>
+        /// <summary>Base cost of a command, before the repeat modifier.</summary>
         public float GetBaseCost(CombatInput input)
         {
             foreach (FatigueCost entry in costs)

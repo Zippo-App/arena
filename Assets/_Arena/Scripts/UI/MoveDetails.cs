@@ -18,6 +18,9 @@ namespace Arena.UI
             {
                 case CombatInput.Dodge:
                     return $" Se la ripeti entro {fatigue.DodgeRepeatWindowSeconds:0.#} s costa {fatigue.GetBaseCost(input) * fatigue.DodgeRepeatCostMultiplier:0} Fatica.";
+                case CombatInput.Light:
+                case CombatInput.Heavy:
+                    return $" {fatigue.HitsInARowRequired} colpi di fila a segno tra MS e MD recuperano {fatigue.HitsInARowRecovery:0} Fatica, ogni altro colpo di fila {fatigue.ConsecutiveHitRecovery:0}.";
                 case CombatInput.Ultimate:
                     return " Si carica nel tempo e con i danni inflitti.";
                 default:
@@ -25,8 +28,8 @@ namespace Arena.UI
             }
         }
 
-        public static string RulesOf(ComboRuleset combos, FatigueRuleset fatigue) =>
-            $" Servono {combos.HitsRequired} colpi a segno, che recuperano {fatigue.ComboCompletionRecovery:0} Fatica: poi premi E entro {combos.SignatureCancelWindowSeconds:0.#} s.";
+        public static string RulesOf(ComboRuleset combos) =>
+            $" Servono {combos.HitsRequired} colpi a segno di fila: poi premi E entro {combos.SignatureCancelWindowSeconds:0.#} s.";
 
         private static string Cost(float cost) => cost > 0f ? $"Fatica +{cost:0}" : "Zero Fatica";
     }

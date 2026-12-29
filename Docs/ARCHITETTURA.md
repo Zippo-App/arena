@@ -63,7 +63,7 @@ L'interfaccia parla solo con `ILobbyService`, implementato da `LobbyService`. De
 2. `Fighter` applica le regole. Se la mossa è permessa ne paga il costo e, finita la preparazione, pubblica `Released`.
 3. `HostMatch` la porta nel mondo secondo `delivery`: `Dash`, `Projectile`, `Area`, `Structure`, `Dive` o `Wave`.
 4. `AttackSystem` trova chi viene colpito e comunica l'esito a `Fighter.ResolveAttack`. Ogni MS o MD ha un solo esito, a segno o a vuoto.
-5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso.
+5. `ComboTracker` valuta gli esiti nell'ordine in cui i colpi sono partiti, anche se arrivano in ordine diverso. Conta anche i colpi a segno di fila, che recuperano Fatica con o senza combo.
 
 ### Lancio delle strutture
 
@@ -161,9 +161,8 @@ Per rinominare un campo C# già usato negli asset serve `[FormerlySerializedAs("
 | Cosa | Come |
 |---|---|
 | Elemento | **Create > Arena > Personaggi > Elemento** |
-| Personaggio | Crea l'asset, assegna elemento, 6 abilità e una variante di E per ogni combo cancellabile, poi aggiungilo a `CAT_Game` |
-| Variante di E-cancel | Crea un'abilità con comando `Signature` e collegala alla combo nel personaggio |
-| Combo | Aggiungi una voce in `RUL_Combo` |
+| Personaggio | Crea l'asset, assegna elemento, 6 abilità e le sue combo, ognuna con la sua abilità di E, poi aggiungilo a `CAT_Game` |
+| Combo | Crea un'abilità con comando `Signature`, poi aggiungi una voce in **Combos** del personaggio. In `RUL_Combo` ci sono solo i tempi, uguali per tutti |
 | Modalità | Crea l'asset e aggiungilo a `CAT_Game`: compare da sola nella finestra Gioca |
 | Arena | Crea scena e asset, poi aggiungi l'asset a `CAT_Game` |
 | Effetto di un'abilità | Trascina il prefab in `effectPrefab`. Se manca si usa il segnaposto di `GPL_Assets`. `impactPrefab` è l'impatto, `lingeringPrefab` ciò che resta a terra |

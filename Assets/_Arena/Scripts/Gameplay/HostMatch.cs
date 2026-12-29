@@ -80,7 +80,7 @@ namespace Arena.Gameplay
         {
             if (player.Control == PlayerControl.Simulated)
                 return new BotController(
-                    body, Bodies, CharacterOf(body), Setup.Catalog.Bots, Setup.Catalog.Combos.Combos, Setup.Arena.EngagementRangeMeters, _ground);
+                    body, Bodies, CharacterOf(body), Setup.Catalog.Bots, Setup.Arena.EngagementRangeMeters, _ground);
 
             var controller = new NetworkController(GuestDelaySeconds, body.Transform);
             _guests.Add(body.Fighter.PlayerId, new Guest

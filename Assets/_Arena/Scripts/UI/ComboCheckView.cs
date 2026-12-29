@@ -65,8 +65,6 @@ namespace Arena.UI
             {
                 case ComboOutcome.Valid:
                     return $"Valida, {landed} su {_hits.Count}{recovered}";
-                case ComboOutcome.Missed when attempt.FatiguePenalty > 0f:
-                    return $"Finale a vuoto: Fatica +{attempt.FatiguePenalty:0}";
                 case ComboOutcome.Missed:
                     return $"Interrotta: {landed + 1}° colpo a vuoto";
                 case ComboOutcome.Expired:
@@ -85,8 +83,7 @@ namespace Arena.UI
             {
                 case CancelOutcome.Available: return $"Premi E ora: {CancelName(attempt)}";
                 case CancelOutcome.Used: return $"Chiusa con E: {CancelName(attempt)}";
-                case CancelOutcome.Unused: return "E non usata in tempo";
-                default: return "Il finale MD non si chiude con E";
+                default: return "E non usata in tempo";
             }
         }
 
@@ -94,7 +91,6 @@ namespace Arena.UI
         {
             string result = attempt.Outcome == ComboOutcome.Valid
                 ? attempt.Cancel == CancelOutcome.Used ? $"valida, E: {CancelName(attempt)}" : "valida"
-                : attempt.FatiguePenalty > 0f ? $"finale a vuoto, +{attempt.FatiguePenalty:0}"
                 : "interrotta";
             return $"{InputNames.Of(attempt.Hits)}  {result}";
         }
@@ -102,7 +98,7 @@ namespace Arena.UI
         private string CancelName(ComboAttempt attempt)
         {
             _catalog.TryGetCharacter(_fighter.CharacterId, out CharacterData character);
-            return character.GetSignatureCancel(attempt.ComboId).DisplayName;
+            return character.GetComboAbility(attempt.ComboId).DisplayName;
         }
 
         private static Label AddLabel(VisualElement parent, string className)

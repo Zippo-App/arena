@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Arena.Data::Arena.Data.FatigueRuleset
   id: fatigue.default
   displayName: Fatica
-  dataVersion: 1
+  dataVersion: 2
   maxFatigue: 100
   costs:
   - input: 0
@@ -32,12 +32,12 @@ MonoBehaviour:
   signatureCancelCost: 12
   dodgeRepeatWindowSeconds: 5
   dodgeRepeatCostMultiplier: 2
-  heavyFinisherWhiffPenalty: 16
-  comboCompletionRecovery: 15
+  hitsInARowRequired: 3
+  hitsInARowRecovery: 15
   consecutiveHitRecovery: 5
-  passiveRecoveryPerSecond: 1
-  passiveRecoveryDelaySeconds: 3
-  inputsInterruptingRecovery: 02000000030000000400000000000000
+  passiveRecoveryPerSecond: 2
+  passiveRecoveryDelaySeconds: 2
+  inputsInterruptingRecovery: 020000000300000004000000
   damageTakenInterruptsRecovery: 1
   burnoutDurationSeconds: 3
   burnoutMoveSpeedMultiplier: 0.6

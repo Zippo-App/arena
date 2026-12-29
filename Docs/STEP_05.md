@@ -62,7 +62,7 @@ Prima apertura: Unity importa i nuovi file, serve qualche minuto.
 - [ ] Corsa in ogni direzione, salto, schivata e attacchi hanno la loro animazione
 - [ ] MS e MD lanciano proiettili con il loro effetto e l'impatto si vede
 - [ ] E, F e Q di Terra e di Fuoco funzionano e mostrano il loro effetto
-- [ ] Dopo una combo che finisce con MS, E lancia la variante della combo
+- [ ] Dopo ogni combo, E lancia la variante della combo
 - [ ] Il muro di Terra ferma i proiettili nemici e non quelli della propria squadra
 - [ ] Crepa e Bruciatura si vedono su chi le subisce
 - [ ] I ripari dell'arena fermano personaggi e colpi dove li si vede

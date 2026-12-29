@@ -102,7 +102,7 @@ namespace Arena.Tests
         {
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/_Arena/Data/CAT_Game.asset");
             var bot = new BotController(
-                Owner, new[] { Owner, Enemy }, Character("fuoco"), catalog.Bots, catalog.Combos.Combos, new Vector2(12f, 28f), new WalkableGround());
+                Owner, new[] { Owner, Enemy }, Character("fuoco"), catalog.Bots, new Vector2(12f, 28f), new WalkableGround());
             Owner.Controller = bot;
             return bot;
         }

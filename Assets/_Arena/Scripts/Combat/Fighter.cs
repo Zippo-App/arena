@@ -42,11 +42,11 @@ namespace Arena.Combat
             _ultimateRules = ultimateRules;
             _events = events;
             _fatigue = new FatigueMeter(fatigueRules, player.Fatigue);
-            _combo = new ComboTracker(comboRules);
+            _combo = new ComboTracker(comboRules, character.Combos);
             _combo.Started += () => _events.Publish(new ComboStarted(PlayerId));
-            _combo.Continued += () => _events.Publish(new ComboContinued(PlayerId, _fatigue.RecoverFromConsecutiveHit()));
+            _combo.Landed += OnHitLanded;
             _combo.Completed += OnComboCompleted;
-            _combo.Missed += OnComboMissed;
+            _combo.Missed += () => _events.Publish(new ComboMissed(PlayerId));
 
             _moves = new MoveSequence(character, comboRules, CanUse, () => CancellableComboId);
             _moves.Started += OnMoveStarted;
@@ -209,18 +209,17 @@ namespace Arena.Combat
 
         private void CloseCancelWindow() => CancellableComboId = null;
 
-        private void OnComboCompleted(ComboDefinition combo, bool isFirst)
+        private void OnHitLanded(int hitsInARow)
         {
-            // Later in a streak the last hit has already recovered its part.
-            float recovered = isFirst ? _fatigue.RecoverFromCombo() : 0f;
-            CancellableComboId = combo.SignatureCancellable ? combo.Id : null;
-            _cancelSecondsLeft = _comboRules.SignatureCancelWindowSeconds;
-            _events.Publish(new ComboCompleted(PlayerId, combo.Id, recovered));
+            float recovered = _fatigue.RecoverFromHit(hitsInARow);
+            if (recovered > 0f) _events.Publish(new FatigueRecovered(PlayerId, recovered));
         }
 
-        private void OnComboMissed(bool wasHeavyFinisher)
+        private void OnComboCompleted(ComboDefinition combo)
         {
-            _events.Publish(new ComboMissed(PlayerId, wasHeavyFinisher ? _fatigue.AddWhiffPenalty() : 0f));
+            CancellableComboId = combo.Id;
+            _cancelSecondsLeft = _comboRules.SignatureCancelWindowSeconds;
+            _events.Publish(new ComboCompleted(PlayerId, combo.Id));
         }
 
         private void Charge(float percent) => UltimatePercent = Math.Min(FullCharge, UltimatePercent + percent);

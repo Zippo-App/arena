@@ -1,3 +1,4 @@
+using System.Linq;
 using Arena.Combat;
 using Arena.Core;
 using Arena.Data;
@@ -42,29 +43,33 @@ namespace Arena.Tests
 
         [TestCase(1)]
         [TestCase(600)]
-        public void PassiveRecovery_StartsAfterThreeSeconds_AtAnyFrameRate(int frames)
+        public void PassiveRecovery_StartsAfterTwoSeconds_AtAnyFrameRate(int frames)
         {
             var meter = new FatigueMeter(_rules, 50f);
             for (int frame = 0; frame < frames; frame++) meter.Tick(10f / frames);
-            Assert.AreEqual(43f, meter.Value, Tolerance);
+            Assert.AreEqual(34f, meter.Value, Tolerance);
         }
 
         [Test]
-        public void LightAttack_DoesNotInterruptRecovery_ButHeavyAndDamageDo()
+        public void LightAttackAndDodge_DoNotInterruptRecovery_ButHeavyAndDamageDo()
         {
             var meter = new FatigueMeter(_rules, 50f);
-            meter.Tick(3f);
+            meter.Tick(2f);
             meter.Spend(CombatInput.Light);
             meter.Tick(1f);
-            Assert.AreEqual(49f, meter.Value, Tolerance);
+            Assert.AreEqual(48f, meter.Value, Tolerance);
+
+            meter.Spend(CombatInput.Dodge);
+            meter.Tick(1f);
+            Assert.AreEqual(76f, meter.Value, Tolerance);
 
             meter.Spend(CombatInput.Heavy);
-            meter.Tick(3f);
-            Assert.AreEqual(57f, meter.Value, Tolerance);
+            meter.Tick(2f);
+            Assert.AreEqual(84f, meter.Value, Tolerance);
 
             meter.OnDamageTaken();
-            meter.Tick(3f);
-            Assert.AreEqual(57f, meter.Value, Tolerance);
+            meter.Tick(2f);
+            Assert.AreEqual(84f, meter.Value, Tolerance);
         }
 
         [Test]
@@ -91,10 +96,18 @@ namespace Arena.Tests
         }
 
         [Test]
-        public void ComboRecovery_NeverGoesBelowZero()
+        public void HitsInARow_RecoverFifteenAtTheThird_ThenFiveEach()
+        {
+            var meter = new FatigueMeter(_rules, 50f);
+            CollectionAssert.AreEqual(new[] { 0f, 0f, 15f, 5f, 5f }, new[] { 1, 2, 3, 4, 5 }.Select(meter.RecoverFromHit).ToArray());
+            Assert.AreEqual(25f, meter.Value);
+        }
+
+        [Test]
+        public void HitRecovery_NeverGoesBelowZero()
         {
             var meter = new FatigueMeter(_rules, 8f);
-            meter.RecoverFromCombo();
+            meter.RecoverFromHit(3);
             Assert.AreEqual(0f, meter.Value);
         }
     }

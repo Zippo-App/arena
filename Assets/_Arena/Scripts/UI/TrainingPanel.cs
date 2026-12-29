@@ -35,7 +35,7 @@ namespace Arena.UI
             _window = root.Q<VisualElement>("menu-window");
             _tools = root.Q<VisualElement>("training-tools");
             _comboPanel = root.Q<VisualElement>("combo-check");
-            ComboCheck = new ComboCheck(catalog.Combos, catalog.Training.ComboHistory);
+            ComboCheck = new ComboCheck(catalog, catalog.Training.ComboHistory);
             _comboView = new ComboCheckView(_comboPanel, catalog, ComboCheck);
 
             root.Q<Button>("training-roster-button").clicked += () => openRoster(_fighter.CharacterId);

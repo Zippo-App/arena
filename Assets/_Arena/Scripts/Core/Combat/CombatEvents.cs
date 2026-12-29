@@ -25,45 +25,38 @@ namespace Arena.Core
         public string PlayerId { get; }
     }
 
-    /// <summary>A hit after a valid combo, without a pause. If it completes another combo, that event follows.</summary>
-    public readonly struct ComboContinued : IGameEvent
+    /// <summary>MS and MD that land in a row give Fatigue back. If the hit also completes a combo, that event follows.</summary>
+    public readonly struct FatigueRecovered : IGameEvent
     {
-        public ComboContinued(string playerId, float fatigueRecovered)
+        public FatigueRecovered(string playerId, float amount)
         {
             PlayerId = playerId;
-            FatigueRecovered = fatigueRecovered;
+            Amount = amount;
         }
 
         public string PlayerId { get; }
-        public float FatigueRecovered { get; }
+        public float Amount { get; }
     }
 
-    /// <summary>All the hits landed. The recovery is zero when <see cref="ComboContinued"/> has already told it.</summary>
+    /// <summary>All the hits landed: E can close the combo.</summary>
     public readonly struct ComboCompleted : IGameEvent
     {
-        public ComboCompleted(string playerId, string comboId, float fatigueRecovered)
+        public ComboCompleted(string playerId, string comboId)
         {
             PlayerId = playerId;
             ComboId = comboId;
-            FatigueRecovered = fatigueRecovered;
         }
 
         public string PlayerId { get; }
         public string ComboId { get; }
-        public float FatigueRecovered { get; }
     }
 
-    /// <summary>The combo broke. The penalty is above zero only for a heavy finisher.</summary>
+    /// <summary>An attack missed and the combo broke.</summary>
     public readonly struct ComboMissed : IGameEvent
     {
-        public ComboMissed(string playerId, float fatiguePenalty)
-        {
-            PlayerId = playerId;
-            FatiguePenalty = fatiguePenalty;
-        }
+        public ComboMissed(string playerId) => PlayerId = playerId;
 
         public string PlayerId { get; }
-        public float FatiguePenalty { get; }
     }
 
     /// <summary>A valid combo was closed with E.</summary>

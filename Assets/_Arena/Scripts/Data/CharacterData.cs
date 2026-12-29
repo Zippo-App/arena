@@ -6,17 +6,6 @@ using UnityEngine;
 
 namespace Arena.Data
 {
-    /// <summary>The ability released when a given valid combo is cancelled with E.</summary>
-    [Serializable]
-    public sealed class SignatureCancelVariant
-    {
-        [SerializeField] private string comboId;
-        [SerializeField] private AbilityData ability;
-
-        public string ComboId => comboId;
-        public AbilityData Ability => ability;
-    }
-
     [CreateAssetMenu(menuName = "Arena/Personaggi/Personaggio", fileName = "CHR_Nuovo")]
     public sealed class CharacterData : DataDefinition
     {
@@ -30,8 +19,8 @@ namespace Arena.Data
         [Header("Moveset")]
         [Tooltip("Una abilità per ciascun comando: Shift, MS, MD, E, F, Q.")]
         [SerializeField] private List<AbilityData> abilities = new List<AbilityData>();
-        [Tooltip("Una variante di E per ogni combo cancellabile.")]
-        [SerializeField] private List<SignatureCancelVariant> signatureCancels = new List<SignatureCancelVariant>();
+        [Tooltip("Le combo di questo personaggio, ognuna con l'abilità che apre con E.")]
+        [SerializeField] private List<ComboDefinition> combos = new List<ComboDefinition>();
 
         [Tooltip("Cosa diventa MD quando il mirino è su un proprio pilastro o muro. Facoltativo.")]
         [SerializeField] private AbilityData structureThrow;
@@ -50,16 +39,16 @@ namespace Arena.Data
         /// <summary>Null for characters that never stun.</summary>
         public StatusEffectData StunEffect => stunEffect;
         public IReadOnlyList<AbilityData> Abilities => abilities;
-        public IReadOnlyList<SignatureCancelVariant> SignatureCancels => signatureCancels;
+        public IReadOnlyList<ComboDefinition> Combos => combos;
         /// <summary>Replaces the heavy attack while aiming at an own structure. Null for characters that do not raise any.</summary>
         public AbilityData StructureThrow => structureThrow;
         public GameObject ModelPrefab => modelPrefab;
         public Sprite Portrait => portrait;
         public Sprite CloseUp => closeUp;
 
-        /// <summary>Base moves first, then the variants of E and the throw. The order is the same on every machine.</summary>
+        /// <summary>Base moves first, then those of the combos and the throw. The order is the same on every machine.</summary>
         public IReadOnlyList<AbilityData> AllAbilities =>
-            abilities.Concat(signatureCancels.Select(variant => variant.Ability))
+            abilities.Concat(combos.Select(combo => combo.Ability))
                 .Concat(structureThrow != null ? new[] { structureThrow } : Array.Empty<AbilityData>()).ToList();
 
         public AbilityData GetAbility(CombatInput input)
@@ -69,8 +58,8 @@ namespace Arena.Data
             return null;
         }
 
-        public AbilityData GetSignatureCancel(string comboId) =>
-            signatureCancels.Find(variant => variant.ComboId == comboId)?.Ability;
+        /// <summary>What E releases after this combo.</summary>
+        public AbilityData GetComboAbility(string comboId) => combos.Find(combo => combo.Id == comboId)?.Ability;
 
         public override void Validate(ValidationReport report)
         {
@@ -97,18 +86,23 @@ namespace Arena.Data
             report.Expect(closeUp != null, name, "primo piano mancante");
         }
 
-        /// <summary>Checks the links between this character and the combos in use.</summary>
-        public void ValidateAgainst(ComboRuleset combos, ValidationReport report)
+        /// <summary>Checks the combos of this character against the rules they share with the others.</summary>
+        public void ValidateAgainst(ComboRuleset rules, ValidationReport report)
         {
-            foreach (ComboDefinition combo in combos.Combos)
-            {
-                int count = signatureCancels.Count(variant => variant.ComboId == combo.Id && variant.Ability != null);
-                int expected = combo.SignatureCancellable ? 1 : 0;
-                report.Require(count == expected, name, $"{combo.Id}: attese {expected} varianti di E, trovate {count}");
-            }
+            report.Require(combos.Count > 0, name, "nessuna combo definita");
+            report.Require(combos.Select(combo => combo.Id).Distinct().Count() == combos.Count, name, "id combo duplicati");
+            report.Require(
+                combos.Select(combo => string.Join("-", combo.Inputs)).Distinct().Count() == combos.Count,
+                name, "due combo hanno la stessa sequenza");
 
-            foreach (string comboId in signatureCancels.Select(variant => variant.ComboId))
-                report.Require(combos.TryGetCombo(comboId, out _), name, $"combo '{comboId}' inesistente");
+            foreach (ComboDefinition combo in combos)
+            {
+                report.Require(IsValidId(combo.Id), name, $"id combo '{combo.Id}' non valido");
+                report.Require(!string.IsNullOrWhiteSpace(combo.DisplayName), name, $"{combo.Id}: displayName mancante");
+                report.Require(combo.Inputs.Count == rules.HitsRequired, name, $"{combo.Id}: servono esattamente {rules.HitsRequired} input");
+                report.Require(combo.Inputs.All(input => input == CombatInput.Light || input == CombatInput.Heavy), name, $"{combo.Id}: solo MS e MD");
+                report.Require(combo.Ability != null && combo.Ability.Input == CombatInput.Signature, name, $"{combo.Id}: manca l'abilità di E");
+            }
         }
     }
 }

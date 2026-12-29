@@ -86,7 +86,7 @@ namespace Arena.Combat
         {
             _buffered = null;
             string cancelledCombo = input == CombatInput.Signature ? _cancellableCombo() : null;
-            _current = cancelledCombo != null ? _character.GetSignatureCancel(cancelledCombo) : _character.GetAbility(input);
+            _current = cancelledCombo != null ? _character.GetComboAbility(cancelledCombo) : _character.GetAbility(input);
             _phase = Phase.Windup;
             _phaseSecondsLeft = _current.WindupSeconds;
             Started?.Invoke(_current, cancelledCombo);
