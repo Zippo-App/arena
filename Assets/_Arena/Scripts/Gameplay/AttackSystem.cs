@@ -84,6 +84,9 @@ namespace Arena.Gameplay
         private const float PalmMeters = 3f;
         /// <summary>A hand further than this from where shots start is in the middle of something else.</summary>
         private const float MaxPalmMeters = 1.2f;
+        /// <summary>Height at which the cone effects are drawn, and how far up they can move to reach the hand.</summary>
+        private const float ConeMeters = 1.1f;
+        private const float MaxConeRiseMeters = 0.5f;
 
         private sealed class Attack
         {
@@ -1027,7 +1030,10 @@ namespace Arena.Gameplay
         {
             GameObject prefab = attack.HasSlammed ? attack.Ability.SlamPrefab : attack.Ability.ImpactPrefab;
             if (prefab == null) return;
-            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, attack.Position, scale), SecondsLeft = ImpactSeconds };
+            Vector3 position = attack.Position;
+            if (attack.Ability.Shape == AreaShape.Cone)
+                position.y += Mathf.Clamp(attack.Owner.VisibleMuzzle.y - position.y - ConeMeters, 0f, MaxConeRiseMeters);
+            var impact = new Impact { Prefab = prefab, Visual = Create(attack, prefab, position, scale), SecondsLeft = ImpactSeconds };
             _impacts.Add(impact);
             Announce(attack, impact.Visual, EffectMoment.Impact, scale, true);
         }
