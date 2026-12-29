@@ -75,7 +75,7 @@ La saturazione HSV dei neutri non supera il 50%. Gli stendardi sono l'unica ecce
 Tutti indossano la stessa uniforme da mago combattente, adattata all'elemento:
 
 - **Cappuccio** profondo, unito a una **mantella** corta fino al gomito. Il viso si vede, in penombra.
-- **Taglio del cappuccio:** lana spessa in due pannelli, con uno spigolo in cima e un angolo dietro. Comincia da una cucitura alla base del collo, che scende fino alla spilla. La punta sta appena davanti alla fronte, 6-8 cm, e il bordo scende quasi dritto davanti alla guancia. Da fermo tiene questa forma spigolosa.
+- **Taglio del cappuccio:** lana spessa in due pannelli, con uno spigolo in cima e un angolo dietro. Comincia da una cucitura alla base del collo, che scende fino alla spilla. La punta sta appena davanti alla fronte, 5-8 cm, e il bordo scende quasi dritto davanti alla guancia. Da fermo tiene questa forma spigolosa.
 - **Spilla** di bronzo con la gemma dell'elemento sullo sterno.
 - **Corpetto** di cuoio, tracolla, doppia cintura con fibbia, borse.
 - **Veste** divisa in tre teli dalla vita a metà polpaccio, aperta davanti e sui lati: le gambe devono poter calciare e saltare.
