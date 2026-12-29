@@ -83,7 +83,6 @@ namespace Arena.Gameplay
         {
             public int Body, A, B, C, D;
             public float Clearance, Push;
-            public bool IsOver;
         }
 
         private const float StepSeconds = 1f / 60f;
@@ -102,6 +101,8 @@ namespace Arena.Gameplay
         private const float RestShare = 0.97f;
         /// <summary>How far behind a leg the cloth still belongs over it, and how fast it comes back.</summary>
         private const float WrongSideMeters = 0.16f, ReturnMeters = 0.01f;
+        /// <summary>Only the front of the robe comes back: behind, the heels go in and out of the hem.</summary>
+        private const float FrontShare = 0.3f;
         /// <summary>In a run the legs go in and out of the slits of the robe: pulling the cloth over them would twist it.</summary>
         private const float RunningLegMetersPerSecond = 1.5f;
 
@@ -110,7 +111,7 @@ namespace Arena.Gameplay
         private NativeArray<Link> _links;
         private NativeArray<Contact> _contacts;
         private NativeArray<int> _downwards;
-        private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets;
+        private NativeArray<float3> _anchorRests, _previous, _targets, _lastTargets, _stepTargets, _returns;
         private NativeArray<Capsule> _lastBodies, _stepBodies;
         private bool _isReady;
 
@@ -138,13 +139,17 @@ namespace Arena.Gameplay
                 knots[i].Outside = OutsideOf(rests, knots[i], restBodies);
             }
 
+            // The cloth over the front of its own leg comes first.
             var contacts = new List<Contact>();
+            var overLegs = new List<Contact>();
             for (int body = 0; body < restBodies.Length; body++)
             {
-    foreach (int4 patch in patches) Meet(points, knots, rests, restBodies[body], body, patch, contacts);
+                foreach (int4 patch in patches) Meet(points, knots, rests, restBodies[body], body, patch, contacts, overLegs);
             }
 
             rests.Dispose();
+            _returns = Keep(new float3[overLegs.Count]);
+            contacts.InsertRange(0, overLegs);
             var downwards = new List<int>();
             for (int row = 1; downwards.Count < points.Length && row < 32; row++)
             {
@@ -177,6 +182,7 @@ namespace Arena.Gameplay
             _knots.Dispose();
             _links.Dispose();
             _contacts.Dispose();
+            _returns.Dispose();
             _downwards.Dispose();
             _anchorRests.Dispose();
             _previous.Dispose();
@@ -202,7 +208,7 @@ namespace Arena.Gameplay
                 Knots = _knots, Links = _links, Contacts = _contacts, Downwards = _downwards, AnchorRests = _anchorRests,
                 Anchors = Anchors, Bodies = Bodies, LastBodies = _lastBodies, StepBodies = _stepBodies,
                 Positions = Positions, Previous = _previous, Targets = _targets, LastTargets = _lastTargets,
-                StepTargets = _stepTargets, Turns = Turns,
+                StepTargets = _stepTargets, Returns = _returns, Turns = Turns,
                 DeltaSeconds = deltaSeconds, FloorHeight = floorHeight, Carried = carried, StartsAgain = !_isReady
             }.Run();
             _isReady = true;
@@ -219,7 +225,7 @@ namespace Arena.Gameplay
             [ReadOnly] public NativeArray<Anchor> Anchors;
             [ReadOnly] public NativeArray<Capsule> Bodies;
             public NativeArray<Capsule> LastBodies, StepBodies;
-            public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets;
+            public NativeArray<float3> Positions, Previous, Targets, LastTargets, StepTargets, Returns;
             [WriteOnly] public NativeArray<quaternion> Turns;
             public float DeltaSeconds, FloorHeight;
             public float3 Carried;
@@ -298,11 +304,12 @@ namespace Arena.Gameplay
                     Positions[i] = math.lerp(position + velocity * seconds, StepTargets[i], pull);
                 }
 
+                FindCrossed();
                 for (int iteration = 0; iteration < Iterations; iteration++)
                 {
                     for (int i = 0; i < Links.Length; i++) Hold(Links[i]);
                     KeepLength();
-                    for (int i = 0; i < Contacts.Length; i++) LeaveBody(Contacts[i]);
+                    for (int i = 0; i < Contacts.Length; i++) LeaveBody(i);
                 }
 
                 for (int i = 0; i < Knots.Length; i++) StayNear(i, Knots[i]);
@@ -349,39 +356,51 @@ namespace Arena.Gameplay
                 }
             }
 
-            private void LeaveBody(Contact contact)
+            /// <summary>Which cloth a leg went through and has to come back over it. Looked for once a step, among the first contacts.</summary>
+            private void FindCrossed()
             {
-                float3 place = (Positions[contact.A] + Positions[contact.B] + Positions[contact.C] + Positions[contact.D]) * 0.25f;
-                float3 away = place - Closest(StepBodies[contact.Body], place);
-                float squared = math.lengthsq(away);
-                float3 way;
-                if (contact.IsOver && squared < WrongSideMeters * WrongSideMeters)
+                for (int i = 0; i < Returns.Length; i++)
                 {
-                    // Cloth that a leg went through comes back over it, instead of staying behind it.
+                    Contact contact = Contacts[i];
+                    Returns[i] = default;
+                    float3 place = Middle(contact);
+                    float3 away = place - Closest(StepBodies[contact.Body], place);
+                    float squared = math.lengthsq(away);
+                    if (squared >= WrongSideMeters * WrongSideMeters) continue;
                     float3 outside = Normal(StepTargets, Knots[contact.A]) * Knots[contact.A].Outside;
                     float over = math.dot(away, outside);
-                    float beside = squared - over * over;
-                    float clearance = contact.Clearance * contact.Clearance;
-                    float calm = math.saturate(1f - SpeedOf(contact.Body) / RunningLegMetersPerSecond);
-                    if (over < 0f && beside < clearance && calm > 0f)
-                    {
-                        way = outside * (math.min(math.sqrt(clearance - beside) - over, ReturnMeters * calm) * contact.Push);
-                        Push(contact, way);
-                        return;
-                    }
+                    if (over >= 0f || squared - over * over >= contact.Clearance * contact.Clearance) continue;
+                    float calm = 1f - SpeedOf(contact.Body) / RunningLegMetersPerSecond;
+                    if (calm > 0f) Returns[i] = outside * (ReturnMeters * calm * contact.Push);
                 }
+            }
 
+            private float3 Middle(Contact contact) =>
+                (Positions[contact.A] + Positions[contact.B] + Positions[contact.C] + Positions[contact.D]) * 0.25f;
+
+            private void LeaveBody(int i)
+            {
+                Contact contact = Contacts[i];
+                if (i < Returns.Length && math.lengthsq(Returns[i]) > 0f) Push(contact, Returns[i]);
+                else LeaveBody(contact);
+            }
+
+            private void LeaveBody(Contact contact)
+            {
+                float3 place = Middle(contact);
+                float3 away = place - Closest(StepBodies[contact.Body], place);
+                float squared = math.lengthsq(away);
                 if (squared >= contact.Clearance * contact.Clearance || squared < 1e-10f) return;
                 float distance = math.sqrt(squared);
-                way = away * ((contact.Clearance - distance) / distance * contact.Push);
+                float3 way = away * ((contact.Clearance - distance) / distance * contact.Push);
                 Push(contact, way);
             }
 
-            /// <summary>How fast the end of a limb moves around the hips: the first part of the body is there.</summary>
+            /// <summary>How fast the end of a limb moves around the hips, where the first part of the body is, or the fighter moves.</summary>
             private float SpeedOf(int body)
             {
                 float3 moved = Bodies[body].To - Bodies[0].From - (LastBodies[body].To - LastBodies[0].From);
-                return DeltaSeconds > 0f ? math.length(moved) / DeltaSeconds : 0f;
+                return DeltaSeconds > 0f ? math.max(math.length(moved), math.length(Carried)) / DeltaSeconds : 0f;
             }
 
             private void Push(Contact contact, float3 way)
@@ -513,7 +532,7 @@ namespace Arena.Gameplay
         }
 
         private static void Meet(Point[] points, Knot[] knots, NativeArray<float3> rests, Capsule capsule, int body, int4 patch,
-            List<Contact> contacts)
+            List<Contact> contacts, List<Contact> overLegs)
         {
             float3 place = (points[patch.x].Rest + points[patch.y].Rest + points[patch.z].Rest + points[patch.w].Rest) * 0.25f;
             float3 away = place - ClothStep.Closest(capsule, place);
@@ -521,10 +540,11 @@ namespace Arena.Gameplay
             float free = 0f;
             for (int k = 0; k < 4; k++) free += points[patch[k]].IsFixed ? 0f : 0.25f;
             if (free == 0f || distance > NeverMeetsMeters) return;
-            float over = math.dot(away, ClothStep.Normal(rests, knots[patch.x]) * knots[patch.x].Outside);
-            contacts.Add(new Contact
+            float3 outside = ClothStep.Normal(rests, knots[patch.x]) * knots[patch.x].Outside;
+            bool isOver = capsule.Limb > 0 && capsule.Limb == points[patch.x].Limb && math.dot(away, outside) > 0f
+                && outside.z > FrontShare;
+            (isOver ? overLegs : contacts).Add(new Contact
             {
-                IsOver = capsule.Limb > 0 && capsule.Limb == points[patch.x].Limb && over > 0f,
                 Body = body, A = patch.x, B = patch.y, C = patch.z, D = patch.w,
                 Clearance = math.min(capsule.Radius, distance * RestShare), Push = math.min(2f, 1f / free)
             });

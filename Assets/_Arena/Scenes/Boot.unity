@@ -177,7 +177,7 @@ MonoBehaviour:
   swaySeconds: 22
   fieldOfView: 35
   stage:
-  - position: {x: 0.93, y: 0, z: -10.81}
+  - position: {x: 0.93, y: -0.05, z: -9.95}
     yaw: 190
     scale: 1.4
     clip: {fileID: -623603649343465320, guid: e32532fd729a9ab36832efb6b81c4026, type: 3}
