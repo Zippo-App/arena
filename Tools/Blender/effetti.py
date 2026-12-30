@@ -12,7 +12,7 @@ Water is a closed shape. uv.x is where there is foam, alpha where it flows to: 0
   blender -b --factory-startup -P Tools/Blender/effetti.py -- ArtSource/Blender/VFX_Forme_v004.blend
   blender -b ArtSource/Blender/VFX_Forme_v004.blend -P Tools/Blender/arena_pipeline.py -- export
 
-The shapes of Aria and Acqua have their own files: same commands with VFX_FormeAria_v004.blend and VFX_FormeAcqua_v001.blend.
+The game no longer uses the shapes of Aria, Acqua and Terra that this file still makes: theirs come from correnti.py, onde.py and rocce.py.
 """
 import math
 import os

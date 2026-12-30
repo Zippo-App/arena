@@ -46,7 +46,7 @@ GameObject:
   - component: {fileID: 105}
   - component: {fileID: 106}
   m_Layer: 0
-  m_Name: WaterGather
+  m_Name: WaterWhirl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -61,8 +61,8 @@ Transform:
   m_GameObject: {fileID: 102}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1.15}
+  m_LocalPosition: {x: 0, y: -1.05, z: 0}
+  m_LocalScale: {x: 1.35, y: 1.15, z: 1.35}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -74,7 +74,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102}
-  m_Mesh: {fileID: -7478420987231729215, guid: e1c6f7263fd3a9ff1d0c6eb21d27674e, type: 3}
+  m_Mesh: {fileID: 9155843560368245366, guid: e1c6f7263fd3a9ff1d0c6eb21d27674e, type: 3}
 --- !u!23 &105
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -84,16 +84,16 @@ MeshRenderer:
   m_GameObject: {fileID: 102}
   m_Enabled: 1
   m_CastShadows: 0
-  m_ReceiveShadows: 1
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  - {fileID: 2100000, guid: bdbe919bc9bd739eddb960157559e2b1, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -110,14 +110,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.12
-  startScale: {x: 1.7, y: 1.7, z: 1.7}
+  growSeconds: 0.22
+  startScale: {x: 1.5, y: 0.15, z: 1.5}
   overshoot: 0
   holdSeconds: 0
   shrinkSeconds: 0.25
   endScale: {x: 1, y: 1, z: 1}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: 560, z: 0}
+  degreesPerSecond: {x: 0, y: -420, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &107
@@ -131,7 +131,7 @@ GameObject:
   - component: {fileID: 108}
   - component: {fileID: 109}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Spruzzi
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +146,7 @@ Transform:
   m_GameObject: {fileID: 107}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: -0.7, z: 0}
+  m_LocalPosition: {x: 0, y: -1.05, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -161,18 +161,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 107}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -5460900144582036860, guid: e1c6f7263fd3a9ff1d0c6eb21d27674e, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  material: {fileID: 2100000, guid: 9fe3d16365e34422ffd6433f10229f09, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0.05, y: 0.7}
   emission: 1
-  count: 18
-  lifeSeconds: 0.3
-  sizeMeters: {x: 0.07, y: 0.15}
-  metersPerSecond: 2.6
-  gravity: -0.2
-  coneDegrees: 25
-  radius: 0.5
+  count: 14
+  delaySeconds: 0
+  lifeSeconds: 0.45
+  size: {x: 0.35, y: 0.6}
+  scalesWithEffect: 0
+  startSize: 0.8
+  metersPerSecond: 0.1
+  gravity: 0
+  drag: 0
+  coneDegrees: 0
+  radius: 0.6
+  stretch: 1
   leavesTrail: 0
-  followsMotion: 1
+  upright: 1

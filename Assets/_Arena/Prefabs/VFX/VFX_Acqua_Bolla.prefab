@@ -83,16 +83,16 @@ MeshRenderer:
   m_GameObject: {fileID: 102}
   m_Enabled: 1
   m_CastShadows: 0
-  m_ReceiveShadows: 1
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  - {fileID: 2100000, guid: 299cd502163bd28bf1cde3ea6e554765, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -110,12 +110,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delaySeconds: 0
   growSeconds: 0.1
-  startScale: {x: 1.5, y: 1.5, z: 1.5}
+  startScale: {x: 0.3, y: 0.3, z: 0.3}
   overshoot: 0
   holdSeconds: 0.3
   shrinkSeconds: 0.1
-  endScale: {x: 0.18, y: 0.18, z: 0.18}
+  endScale: {x: 1.06, y: 1.06, z: 1.06}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: 260, z: 40}
+  degreesPerSecond: {x: 0, y: 120, z: 0}
   flicker: 0
   flickerPerSecond: 9

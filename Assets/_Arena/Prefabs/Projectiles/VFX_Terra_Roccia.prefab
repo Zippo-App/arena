@@ -32,6 +32,7 @@ Transform:
   - {fileID: 103}
   - {fileID: 108}
   - {fileID: 111}
+  - {fileID: 114}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -47,7 +48,7 @@ GameObject:
   - component: {fileID: 105}
   - component: {fileID: 106}
   m_Layer: 0
-  m_Name: Rock
+  m_Name: EarthStone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75,7 +76,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102}
-  m_Mesh: {fileID: 4013275331872712965, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  m_Mesh: {fileID: -3352874349066079082, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
 --- !u!23 &105
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -90,11 +91,11 @@ MeshRenderer:
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  - {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -111,13 +112,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.04
-  startScale: {x: 0, y: 0, z: 0}
+  growSeconds: 0.05
+  startScale: {x: 0.4, y: 0.4, z: 0.4}
+  startOffset: {x: 0, y: 0, z: 0}
+  endOffset: {x: 0, y: 0, z: 0}
   overshoot: 0
   holdSeconds: 0
   shrinkSeconds: 0.25
   endScale: {x: 1, y: 1, z: 1}
-  dissolves: 1
+  dissolves: 0
   degreesPerSecond: {x: 620, y: 140, z: 90}
   flicker: 0
   flickerPerSecond: 9
@@ -132,7 +135,7 @@ GameObject:
   - component: {fileID: 108}
   - component: {fileID: 109}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +149,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 107}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -165,17 +168,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -1256620152753890188, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  mesh: {fileID: 1359559441398753831, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 1
-  count: 26
-  lifeSeconds: 0.4
-  sizeMeters: {x: 0.08, y: 0.24}
-  metersPerSecond: 0.5
-  gravity: -0.04
-  coneDegrees: 25
-  radius: 0.2
+  count: 13
+  lifeSeconds: 0.55
+  sizeMeters: {x: 0.04, y: 0.12}
+  metersPerSecond: 1.6
+  gravity: 0.8
+  coneDegrees: 50
+  radius: 0.18
   leavesTrail: 1
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
 --- !u!1 &110
 GameObject:
   m_ObjectHideFlags: 0
@@ -187,7 +193,7 @@ GameObject:
   - component: {fileID: 111}
   - component: {fileID: 112}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -201,7 +207,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 110}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -220,14 +226,79 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: 8096405427355469694, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  mesh: {fileID: -6806353098569064179, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 1
-  count: 20
-  lifeSeconds: 0.25
-  sizeMeters: {x: 0.08, y: 0.2}
-  metersPerSecond: 1
-  gravity: 0.1
-  coneDegrees: 25
-  radius: 0.25
+  count: 13
+  lifeSeconds: 0.55
+  sizeMeters: {x: 0.04, y: 0.12}
+  metersPerSecond: 1.6
+  gravity: 0.8
+  coneDegrees: 50
+  radius: 0.18
   leavesTrail: 1
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
+--- !u!1 &113
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 114}
+  - component: {fileID: 115}
+  m_Layer: 0
+  m_Name: Polvere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &114
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0, y: 0.95}
+  emission: 2
+  count: 1.6
+  delaySeconds: 0
+  lifeSeconds: 0.45
+  size: {x: 0.4, y: 0.8}
+  scalesWithEffect: 0
+  startSize: 0.55
+  metersPerSecond: 0.5
+  gravity: -0.02
+  drag: 0.35
+  coneDegrees: 40
+  radius: 0.12
+  stretch: 1
+  leavesTrail: 1
+  upright: 0

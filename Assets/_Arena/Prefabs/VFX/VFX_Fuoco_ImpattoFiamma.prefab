@@ -139,7 +139,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: ca3ec28860f2c72f274c208b1c639073, type: 2}
+  material: {fileID: 2100000, guid: 46d2751093dd8bd48b58acaabb740177, type: 2}
   grid: {x: 8, y: 5}
   frames: {x: 0.03, y: 0.5}
   emission: 0

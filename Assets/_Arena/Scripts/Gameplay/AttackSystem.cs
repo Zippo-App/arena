@@ -40,6 +40,7 @@ namespace Arena.Gameplay
         public AbilityData Ability { get; }
         public EffectMoment Moment { get; }
         public float SizeMeters { get; }
+        /// <summary>Of the light that it throws around.</summary>
         public Color Color { get; }
         /// <summary>False when it takes the place of an effect that was already there.</summary>
         public bool IsAnnounced { get; }
@@ -172,7 +173,7 @@ namespace Arena.Gameplay
             _characterOf = characterOf;
             _onHit = onHit;
             _onShown = onShown;
-            _attached = new AttachedEffects(effects, onHit, onShown, StatusOf, ColorOf);
+            _attached = new AttachedEffects(effects, onHit, onShown, StatusOf, owner => _characterOf(owner).Element.LightColor);
             _marks = new GroundMarks(
                 bodies, effects, StatusOf, position => OnGround(position, position.y), onStepped);
         }
@@ -1052,7 +1053,7 @@ namespace Arena.Gameplay
 
         private void Announce(Attack attack, GameObject visual, EffectMoment moment, Vector3 scale, bool isNew) =>
             _onShown(new EffectView(
-                visual, attack.Owner, attack.Ability, moment, Mathf.Max(scale.x, scale.z), ColorOf(attack.Owner), isNew));
+                visual, attack.Owner, attack.Ability, moment, Mathf.Max(scale.x, scale.z), _characterOf(attack.Owner).Element.LightColor, isNew));
 
         private Color ColorOf(FighterBody owner) => _characterOf(owner).Element.Color;
 

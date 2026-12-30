@@ -119,7 +119,7 @@ namespace Arena.Gameplay
             GameObject visual = _effects.Take(ability.ChargePrefab, body.Chest, Quaternion.identity);
             _charges.Add((visual, ability.ChargePrefab, body, _seconds + ability.WindupSeconds));
             if (_setup.Catalog.TryGetCharacter(body.Fighter.CharacterId, out CharacterData character))
-                _lights.Follow(visual, character.Element.Color, ChargeLightMeters);
+                _lights.Follow(visual, character.Element.LightColor, ChargeLightMeters);
         }
 
         private void TickCharges()

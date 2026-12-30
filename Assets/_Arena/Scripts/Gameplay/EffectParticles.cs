@@ -36,6 +36,13 @@ namespace Arena.Gameplay
         [SerializeField] private bool leavesTrail;
         [Tooltip("Puntano dove volano, come i fili di vento. Altrimenti sono girati a caso.")]
         [SerializeField] private bool followsMotion;
+        [Tooltip("Quanto rotolano in volo, in gradi al secondo.")]
+        [SerializeField, Min(0)] private float tumbleDegreesPerSecond;
+        [Tooltip("Attesa prima di partire.")]
+        [SerializeField, Min(0)] private float delaySeconds;
+
+        /// <summary>Stones keep their size and go away only at the end, when they are already in the ground.</summary>
+        private static readonly AnimationCurve Late = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.75f, 1f, 0f, 0f), new Keyframe(1f, 0f, 0f, 0f));
 
         private ParticleSystem _particles;
 
@@ -58,6 +65,7 @@ namespace Arena.Gameplay
             main.startRotationY = anyAngle;
             main.startRotationZ = anyAngle;
             main.gravityModifier = gravity;
+            main.startDelay = delaySeconds;
             main.maxParticles = 200;
             main.simulationSpace = leavesTrail ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
             // The size of the ability changes where the pieces start, not how big they are.
@@ -72,9 +80,20 @@ namespace Arena.Gameplay
             shape.angle = coneDegrees;
             shape.radius = Mathf.Max(radius, 0.001f);
 
+            if (tumbleDegreesPerSecond > 0f)
+            {
+                float turn = tumbleDegreesPerSecond * Mathf.Deg2Rad;
+                ParticleSystem.RotationOverLifetimeModule rotation = _particles.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.separateAxes = true;
+                rotation.x = new ParticleSystem.MinMaxCurve(-turn, turn);
+                rotation.y = new ParticleSystem.MinMaxCurve(-turn, turn);
+                rotation.z = new ParticleSystem.MinMaxCurve(-turn, turn);
+            }
+
             ParticleSystem.SizeOverLifetimeModule size = _particles.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
+            size.size = new ParticleSystem.MinMaxCurve(1f, tumbleDegreesPerSecond > 0f ? Late : AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
 
             var view = GetComponent<ParticleSystemRenderer>();
             view.renderMode = ParticleSystemRenderMode.Mesh;

@@ -5,8 +5,8 @@ using UnityEngine.Rendering;
 namespace Arena.Gameplay
 {
     /// <summary>
-    /// Fire that is born, burns and goes out: explosions, trails and sparks. The frames come from a simulation,
-    /// so a flame changes shape instead of only growing. For flames that stay, a mesh of cards costs less.
+    /// Fire and water that are born, change and go out: explosions, trails, sparks and splashes. The frames show how
+    /// they really move, so they change shape instead of only growing. For flames that stay, a mesh of cards costs less.
     /// </summary>
     public sealed class EffectFlames : MonoBehaviour
     {
@@ -61,6 +61,9 @@ namespace Arena.Gameplay
         [Tooltip("Restano indietro quando l'effetto si muove.")]
         [SerializeField] private bool leavesTrail;
 
+        [Tooltip("Sempre dritti, con la base in basso: per gli spruzzi che salgono dal terreno.")]
+        [SerializeField] private bool upright;
+
         private ParticleSystem _particles;
 
         private bool IsSpark => grid.x <= 0 || grid.y <= 0;
@@ -93,7 +96,7 @@ namespace Arena.Gameplay
             main.startSpeed = new ParticleSystem.MinMaxCurve(metersPerSecond * (IsSpark ? 0.25f : 0.5f), metersPerSecond);
             main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
             // Turned at random, but only where nothing says which side is up.
-            if (stretch <= 1f && !IsSpark) main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            if (stretch <= 1f && !IsSpark && !upright) main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.gravityModifier = gravity;
             main.maxParticles = MaxFlames;
             main.simulationSpace = leavesTrail ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
@@ -156,6 +159,13 @@ namespace Arena.Gameplay
             view.sortMode = IsSpark ? ParticleSystemSortMode.None : ParticleSystemSortMode.Distance;
             view.maxParticleSize = 3f;
             view.SetActiveVertexStreams(Streams);
+            if (upright)
+            {
+                view.renderMode = ParticleSystemRenderMode.VerticalBillboard;
+                // The foot of the sheet stays where the particle is born.
+                view.pivot = new Vector3(0f, 0.42f, 0f);
+                return;
+            }
             if (stretch <= 1f && !IsSpark) return;
             view.renderMode = ParticleSystemRenderMode.Stretch;
             view.cameraVelocityScale = 0f;

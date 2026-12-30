@@ -81,6 +81,13 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
   - `Arena/FireCards` per le fiamme che restano e per i proiettili: molti cartelli in una sola mesh, da `Tools/Blender/fiamme.py`.
   - `Arena/FireParticles` per esplosioni, scie e scintille, con il componente `EffectFlames`.
   - `Arena/Scorch` per il terreno bruciato. Il suo bordo è quello vero dell'area.
+- **Acqua realistica:** il colore lo dà `ArenaWaterColor` in `ArenaWater.hlsl`, che piega ciò che c'è dietro. Per questo in `URP_Desktop` è attiva la Opaque Texture. Ci sono due shader:
+  - `Arena/WaterSurface` per onde, colonne, fruste e bolle. Le forme vengono da `Tools/Blender/onde.py`: la versione valida è `VFX_FormeAcqua_v003.blend`.
+  - `Arena/WaterParticles` per gli spruzzi, con il componente `EffectFlames`. I fotogrammi vengono da `Tools/Texture/acqua.py`.
+- **Vento realistico:** l'aria non si vede, si vedono la polvere e la foschia che trasporta. La luce la dà `ArenaWind.hlsl`. Ci sono due shader:
+  - `Arena/WindSurface` per vortici, colpi, fendenti e fili d'aria. Le forme vengono da `Tools/Blender/correnti.py`: la versione valida è `VFX_FormeAria_v006.blend`.
+  - `Arena/WindParticles` per polvere e foglie, con il componente `EffectFlames`. I fotogrammi e la corrente vengono da `Tools/Texture/vento.py`.
+- **Roccia realistica:** `Arena/Rock` usa le texture della roccia dell'arena, con poche crepe d'ambra dove il colore dei vertici le permette. Le forme vengono da `Tools/Blender/rocce.py`: la versione valida è `VFX_FormeTerra_v007.blend`. Le rocce salgono da sotto terra con `startOffset` di `EffectMotion`, così non si deformano. Le schegge sono di `EffectParticles`.
 - Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`, acqua, stoffe, cavi e uccelli in `dettagli.py`.
 - **Blocchi:** l'export di un `ENV` taglia l'arena in quadrati da 12 m e li scrive anche nella scena `ARN` corrispondente. Nel `.blend` gli oggetti restano interi. Se ne occupa `Tools/Blender/blocchi.py`.
 - **Costo:** negli shader i segni casuali si leggono con `ArenaNoise`, dalla texture di `NoiseField`. Non vanno ricalcolati per ogni pixel.

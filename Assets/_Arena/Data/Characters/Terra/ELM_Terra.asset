@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Terra
   dataVersion: 1
   color: {r: 0.75, g: 0.61, b: 0.38, a: 1}
+  glow: 0.15
