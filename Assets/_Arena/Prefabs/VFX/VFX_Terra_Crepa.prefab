@@ -48,7 +48,7 @@ GameObject:
   - component: {fileID: 105}
   - component: {fileID: 106}
   m_Layer: 0
-  m_Name: Crack
+  m_Name: EarthCrack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76,7 +76,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102}
-  m_Mesh: {fileID: -5354253232444045769, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  m_Mesh: {fileID: -7701266363554854015, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
 --- !u!23 &105
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -91,11 +91,11 @@ MeshRenderer:
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  - {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -113,12 +113,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delaySeconds: 0
   growSeconds: 0.12
-  startScale: {x: 0, y: 0, z: 0}
+  startScale: {x: 0.2, y: 1, z: 0.2}
+  startOffset: {x: 0, y: 0, z: 0}
+  endOffset: {x: 0, y: -0.25, z: 0}
   overshoot: 0
   holdSeconds: 1.6
-  shrinkSeconds: 0.28
+  shrinkSeconds: 0.3
   endScale: {x: 1, y: 1, z: 1}
-  dissolves: 1
+  dissolves: 0
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
   flickerPerSecond: 9
@@ -133,7 +135,7 @@ GameObject:
   - component: {fileID: 108}
   - component: {fileID: 109}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166,17 +168,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -9188728115170210297, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  mesh: {fileID: 1359559441398753831, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 14
-  lifeSeconds: 0.55
-  sizeMeters: {x: 0.06, y: 0.2}
-  metersPerSecond: 4
+  count: 6
+  lifeSeconds: 0.8
+  sizeMeters: {x: 0.04, y: 0.14}
+  metersPerSecond: 3.5
   gravity: 1
-  coneDegrees: 50
-  radius: 0.3
+  coneDegrees: 45
+  radius: 0.35
   leavesTrail: 0
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
 --- !u!1 &110
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,7 +193,7 @@ GameObject:
   - component: {fileID: 111}
   - component: {fileID: 112}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -221,17 +226,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -1256620152753890188, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  mesh: {fileID: -6806353098569064179, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 8
+  count: 6
   lifeSeconds: 0.8
-  sizeMeters: {x: 0.3, y: 0.7}
-  metersPerSecond: 1.6
-  gravity: -0.03
-  coneDegrees: 75
+  sizeMeters: {x: 0.04, y: 0.14}
+  metersPerSecond: 3.5
+  gravity: 1
+  coneDegrees: 45
   radius: 0.35
   leavesTrail: 0
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
 --- !u!1 &113
 GameObject:
   m_ObjectHideFlags: 0
@@ -243,7 +251,7 @@ GameObject:
   - component: {fileID: 114}
   - component: {fileID: 115}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Polvere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -273,17 +281,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 113}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: 8096405427355469694, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
-  emission: 1
-  count: 7
-  lifeSeconds: 0.7
-  sizeMeters: {x: 0.06, y: 0.15}
-  metersPerSecond: 0.9
-  gravity: -0.1
-  coneDegrees: 12
-  radius: 0.42
+  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0, y: 0.95}
+  emission: 0
+  count: 5
+  delaySeconds: 0
+  lifeSeconds: 0.8
+  size: {x: 0.6, y: 1.1}
+  scalesWithEffect: 0
+  startSize: 0.55
+  metersPerSecond: 1
+  gravity: -0.02
+  drag: 0.35
+  coneDegrees: 75
+  radius: 0.35
+  stretch: 1
   leavesTrail: 0
+  upright: 0

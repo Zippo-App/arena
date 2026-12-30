@@ -13,6 +13,10 @@ namespace Arena.Gameplay
         [SerializeField, Min(0)] private float growSeconds = 0.15f;
         [Tooltip("Scala da cui parte, asse per asse. Con Y a 0 esce dal terreno.")]
         [SerializeField] private Vector3 startScale = Vector3.zero;
+        [Tooltip("Da dove arriva, rispetto alla misura dell'effetto. Con Y a -1 la roccia sale da sotto terra senza deformarsi.")]
+        [SerializeField] private Vector3 startOffset;
+        [Tooltip("Dove va mentre sparisce, rispetto alla misura dell'effetto.")]
+        [SerializeField] private Vector3 endOffset;
         [Tooltip("Quanto supera la misura finale prima di assestarsi.")]
         [SerializeField, Range(0, 1)] private float overshoot;
 
@@ -34,6 +38,8 @@ namespace Arena.Gameplay
         private MaterialPropertyBlock _properties;
         private float _dissolved;
         private Vector3 _scale;
+        private Vector3 _position;
+        private bool _moves;
         private Quaternion _rotation;
         private float _seconds;
 
@@ -41,6 +47,8 @@ namespace Arena.Gameplay
         {
             _scale = transform.localScale;
             _rotation = transform.localRotation;
+            _position = transform.localPosition;
+            _moves = startOffset != Vector3.zero || endOffset != Vector3.zero;
             _renderer = GetComponent<Renderer>();
             _properties = new MaterialPropertyBlock();
         }
@@ -74,6 +82,7 @@ namespace Arena.Gameplay
 
             if (flicker > 0f) scale.y *= 1f + flicker * Mathf.Sin(_seconds * flickerPerSecond * Mathf.PI * 2f);
             transform.localScale = Vector3.Scale(_scale, scale);
+            if (_moves) transform.localPosition = _position + (gone > 0f ? endOffset * (gone * gone) : startOffset * (1f - Grow(Mathf.Max(seconds, 0f))));
             if (dissolves) SetDissolve(gone);
         }
 

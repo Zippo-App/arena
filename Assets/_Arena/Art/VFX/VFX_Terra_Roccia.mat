@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VFX_Terra_Roccia
+  m_Shader: {fileID: 4800000, guid: 6ae2cdc50a35abe0e2796add8729d7b9, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 37c72433a47bcbf11955cbf0228f7fad, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 1955fa6b751bfce6a30e5b801b9c217c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Amber: 2.2
+    - _BumpScale: 1.4
+    - _Dissolve: 0
+    - _Highlight: 0
+    m_Colors:
+    - _BaseColor: {r: 0.95, g: 0.9, b: 0.83, a: 1}
+    - _HighlightColor: {r: 0.95, g: 0.72, b: 0.36, a: 1}
+    - _Soil: {r: 0.36, g: 0.29, b: 0.21, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
