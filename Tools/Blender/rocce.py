@@ -95,7 +95,8 @@ class Shape:
                 total += 1
                 blocked = open_to_sky and r.z < 0 and v.co.z < -r.z * .5
                 seen += not blocked and tree.ray_cast(v.co + v.normal * .01, r, 1.2)[0] is None
-            light[i] = seen / total
+            # Never black on the face of a stone. The dark of the cracks in the ground comes from add.
+            light[i] = max(.35, seen / total)
         layer, paint = mesh.uv_layers.new(name='UVMap'), mesh.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
         for f in mesh.polygons:
             n = f.normal
@@ -150,7 +151,7 @@ def core(s, half, low, high):
     """A plain block inside a wall, so that nobody sees through the joints."""
     x, y = half
     p = np.array([(a * x, b * y, z) for z in (low, high) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], float)
-    s.add((p, [[3, 2, 1, 0], [4, 5, 6, 7]] + [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]), soil=.6, light=[.6] * 8)
+    s.add((p, [[3, 2, 1, 0], [4, 5, 6, 7]] + [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]), soil=.6, light=[1.3] * 8)
 
 
 def rubble(s, seed, count, long_, away, sizes):
