@@ -77,6 +77,10 @@ Altezza e triangoli massimi si cambiano in `Tools/Blender/pipeline_config.json`.
 - I colori sono nei vertici, senza texture. L'alfa del colore indica quanto la superficie brilla.
 - **Arena:** shader `Arena/Flat`. `_Wear` regola graffi e macchie. Le piante hanno il loro materiale, con `_Wear` a 0.
 - **Effetti:** shader `Arena/Effect`. La coordinata UV y sceglie la materia: 0 roccia, 0,5 fumo, 1 fuoco. La x è l'altezza nella fiamma o la quantità di vene accese.
+- **Fuoco realistico:** i fotogrammi vengono da una simulazione, `Tools/Texture/fiamme.py`, e il colore lo dà `ArenaHeat` in `ArenaFire.hlsl`. Ci sono tre shader:
+  - `Arena/FireCards` per le fiamme che restano e per i proiettili: molti cartelli in una sola mesh, da `Tools/Blender/fiamme.py`.
+  - `Arena/FireParticles` per esplosioni, scie e scintille, con il componente `EffectFlames`.
+  - `Arena/Scorch` per il terreno bruciato. Il suo bordo è quello vero dell'area.
 - Le forme si generano con gli script in `Tools/Blender`: `effetti.py`, `arena_elementale.py`, `arena_addestramento.py` e `manichino.py`. I comandi sono in testa a ogni file. Muri, piante e ripari in comune stanno in `scenografia.py`, acqua, stoffe, cavi e uccelli in `dettagli.py`.
 - **Blocchi:** l'export di un `ENV` taglia l'arena in quadrati da 12 m e li scrive anche nella scena `ARN` corrispondente. Nel `.blend` gli oggetti restano interi. Se ne occupa `Tools/Blender/blocchi.py`.
 - **Costo:** negli shader i segni casuali si leggono con `ArenaNoise`, dalla texture di `NoiseField`. Non vanno ricalcolati per ogni pixel.

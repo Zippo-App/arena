@@ -31,6 +31,8 @@ Transform:
   m_Children:
   - {fileID: 103}
   - {fileID: 108}
+  - {fileID: 111}
+  - {fileID: 114}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -46,7 +48,7 @@ GameObject:
   - component: {fileID: 105}
   - component: {fileID: 106}
   m_Layer: 0
-  m_Name: Bolt
+  m_Name: FireComet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62,7 +64,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -74,7 +76,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102}
-  m_Mesh: {fileID: -881844236896109120, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
+  m_Mesh: {fileID: 5359772612386205026, guid: 744bf576d36423f2f0e612ecba3a9e9a, type: 3}
 --- !u!23 &105
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -84,16 +86,16 @@ MeshRenderer:
   m_GameObject: {fileID: 102}
   m_Enabled: 1
   m_CastShadows: 0
-  m_ReceiveShadows: 1
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  - {fileID: 2100000, guid: f99c7ad2dfaaa802de06d12a3bab6f37, type: 2}
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -111,13 +113,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delaySeconds: 0
   growSeconds: 0.05
-  startScale: {x: 0, y: 0, z: 0}
+  startScale: {x: 0.4, y: 0.4, z: 0.15}
   overshoot: 0
   holdSeconds: 0
   shrinkSeconds: 0.25
   endScale: {x: 1, y: 1, z: 1}
   dissolves: 1
-  degreesPerSecond: {x: 0, y: 0, z: 200}
+  degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
   flickerPerSecond: 9
 --- !u!1 &107
@@ -131,7 +133,7 @@ GameObject:
   - component: {fileID: 108}
   - component: {fileID: 109}
   m_Layer: 0
-  m_Name: Particelle
+  m_Name: Fuoco
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -145,13 +147,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 107}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!114 &109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161,17 +163,145 @@ MonoBehaviour:
   m_GameObject: {fileID: 107}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: -135023266076339699, guid: a74b35ab633a7c113f57a3a96828a7da, type: 3}
-  material: {fileID: 2100000, guid: 4f630983c88a9e967e737dce24de040b, type: 2}
+  material: {fileID: 2100000, guid: 3377d1e9f7202941d4787e845d97b92f, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0.06, y: 0.2}
   emission: 1
-  count: 30
-  lifeSeconds: 0.4
-  sizeMeters: {x: 0.06, y: 0.18}
-  metersPerSecond: 1
-  gravity: -0.2
-  coneDegrees: 20
-  radius: 0.25
+  count: 26
+  delaySeconds: 0
+  lifeSeconds: 0.14
+  size: {x: 1.25, y: 1.6}
+  scalesWithEffect: 1
+  startSize: 0.9
+  metersPerSecond: 0
+  gravity: 0
+  drag: 0
+  coneDegrees: 60
+  radius: 0.02
+  stretch: 1
+  leavesTrail: 0
+--- !u!1 &110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 111}
+  - component: {fileID: 112}
+  m_Layer: 0
+  m_Name: Fuoco
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 3377d1e9f7202941d4787e845d97b92f, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0.17, y: 0.62}
+  emission: 2
+  count: 4
+  delaySeconds: 0
+  lifeSeconds: 0.28
+  size: {x: 0.75, y: 1.05}
+  scalesWithEffect: 1
+  startSize: 0.75
+  metersPerSecond: 0.4
+  gravity: -0.06
+  drag: 0
+  coneDegrees: 25
+  radius: 0.12
+  stretch: 2.1
+  leavesTrail: 1
+--- !u!1 &113
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 114}
+  - component: {fileID: 115}
+  m_Layer: 0
+  m_Name: Scintille
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &114
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 6.123234e-17}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 86d0f3b5d32fdbfcb42535c0516d2d4b, type: 2}
+  grid: {x: 0, y: 0}
+  frames: {x: 0.03, y: 0.7}
+  emission: 2
+  count: 1.5
+  delaySeconds: 0
+  lifeSeconds: 0.5
+  size: {x: 0.012, y: 0.028}
+  scalesWithEffect: 0
+  startSize: 0.75
+  metersPerSecond: 2.2
+  gravity: 0.25
+  drag: 0.5
+  coneDegrees: 60
+  radius: 0.2
+  stretch: 1
   leavesTrail: 1
