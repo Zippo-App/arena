@@ -202,8 +202,8 @@ MonoBehaviour:
   growSeconds: 0.14
   startScale: {x: 0.7, y: 0.05, z: 0.7}
   overshoot: 0
-  holdSeconds: 0.34
-  shrinkSeconds: 0.34
+  holdSeconds: 0.12
+  shrinkSeconds: 0.24
   endScale: {x: 1.02, y: 1.15, z: 1.02}
   dissolves: 1
   degreesPerSecond: {x: 0, y: -240, z: 0}
@@ -257,17 +257,17 @@ MonoBehaviour:
   grid: {x: 8, y: 5}
   frames: {x: 0, y: 0.95}
   emission: 0
-  count: 14
+  count: 12
   delaySeconds: 0
-  lifeSeconds: 0.85
-  size: {x: 1.2, y: 2.2}
+  lifeSeconds: 0.55
+  size: {x: 0.9, y: 1.6}
   scalesWithEffect: 0
   startSize: 0.6
-  metersPerSecond: 2.5
+  metersPerSecond: 2.8
   gravity: -0.03
   drag: 0.3
-  coneDegrees: 60
-  radius: 0.36
+  coneDegrees: 75
+  radius: 0.46
   stretch: 1
   leavesTrail: 0
   upright: 0

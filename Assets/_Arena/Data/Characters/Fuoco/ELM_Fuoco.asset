@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Fuoco
   dataVersion: 1
   color: {r: 0.68, g: 0.23, b: 0.16, a: 1}
+  glow: 1

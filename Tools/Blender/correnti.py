@@ -4,8 +4,8 @@ z is up and -y is forward. Everything is drawn in metres, then divided by the me
   color      r: how much it covers, g: 1 dust and 0 mist, b: moves the pattern, a: 1 for a thread without holes
   UVMap      U goes with the current. V closes on whole numbers around a shape, so that no seam is seen
 
-  blender -b --factory-startup -P Tools/Blender/correnti.py -- ArtSource/Blender/VFX_FormeAria_v005.blend
-  blender -b ArtSource/Blender/VFX_FormeAria_v005.blend -P Tools/Blender/arena_pipeline.py -- export
+  blender -b --factory-startup -P Tools/Blender/correnti.py -- ArtSource/Blender/VFX_FormeAria_v006.blend
+  blender -b ArtSource/Blender/VFX_FormeAria_v006.blend -P Tools/Blender/arena_pipeline.py -- export
 """
 import math
 import os
@@ -71,9 +71,9 @@ class Shape:
         R = np.repeat(np.asarray(radius, float)[:, None], sides + 1, 1) * (1 + wobble * np.sin(A * 3 + B * 4 + p1))
         self.add(stack(np.cos(A) * R, B, np.sin(A) * R), stack(-B * along, A / TURN * turns + B * lean + seed * .37), color(np.linspace(0, 1, len(back))[:, None] + 0 * A, A), stack(np.cos(A), 0 * A, np.sin(A)), True)
 
-    def thread(self, path, radius, cover, dust=0.0, seed=0.0, along=0.25):
+    def thread(self, path, radius, cover, dust=0.0, seed=0.0, along=0.25, fine=False):
         """A thread of air that fades at both ends: a tube of three sides, soft because its edges are seen from the side."""
-        path = np.array(path, float)[::2] if len(path) > 12 else np.array(path, float)
+        path = np.array(path, float)[::2] if len(path) > 12 and not fine else np.array(path, float)
         t = np.linspace(0, 1, len(path))
         d = np.gradient(path, axis=0)
         d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9
@@ -114,9 +114,9 @@ def helix(radius, start, angle, height, n=18, drift=0.0, centre=(0, 0)):
 
 # Tornado: 8 m high, 8 m wide at the most. Thin at the foot, so who is inside is seen.
 s = Shape('WindTornado', (8, 8, 1))
-funnel = lambda h: .55 + 2.75 * np.clip(np.asarray(h) / 8, 0, 1) ** 1.25
+funnel = lambda h: 1.05 + 2.25 * np.clip(np.asarray(h) / 8, 0, 1) ** 1.25
 h = np.linspace(0, 8, 13)
-for k, (scale, cover) in enumerate(((.5, .95), (.78, .8), (1.03, .8), (1.2, .5))):
+for k, (scale, cover) in enumerate(((.55, .55), (.8, .65), (1.03, .8), (1.2, .5))):
     s.around(h, funnel(h) * scale, lambda t, a, c=cover, k=k: stack(c * smooth(0, .10, t) * smooth(1, .66, t) * (1.1 - .4 * t), smooth(.6, 0, t) * .75 + .15, k * .23, 0), lean=.075, along=.19, wobble=.09, seed=k, sides=26)
 for k in range(13):
     q = rnd.uniform(.4, 6.6)
@@ -140,7 +140,7 @@ s.make()
 # A current that goes up, 5 m wide and 6 m high. The other one goes down: same shape, material with the opposite speed.
 s = Shape('WindDraft', (5, 5, 1))
 h = np.linspace(0, 6, 9)
-for k, (r0, r1, cover) in enumerate(((.8, .55, .9), (1.5, 1.15, .75), (2.25, 1.7, .55))):
+for k, (r0, r1, cover) in enumerate(((1.55, 1.2, .7), (2.25, 1.7, .6))):
     s.around(h, r0 + (r1 - r0) * (h / 6) ** .6, lambda t, a, c=cover, k=k: stack(c * smooth(0, .10, t) * smooth(1, .45, t), smooth(.5, 0, t) * .8 + .1, k * .27, 0), along=.16, lean=.07, wobble=.08, seed=k + 9, flow='up', sides=24)
 for j in range(12):
     q = rnd.uniform(1.0, 2.2)
@@ -223,12 +223,12 @@ s = Shape('WindGather')
 for j in range(22):
     t, b, up = np.linspace(0, 1, 20), rnd.uniform(0, TURN), rnd.uniform(-1.0, .8)
     a0, r = b + t * rnd.uniform(2.0, 3.0), rnd.uniform(1.1, 1.7) * (1 - t) ** .8 + .26
-    s.thread(np.stack([np.cos(a0) * r, np.sin(a0) * r, up * (1 - t) ** .7 + .12 * t], -1), rnd.uniform(.010, .018), .8, .1, j * .17)
+    s.thread(np.stack([np.cos(a0) * r, np.sin(a0) * r, up * (1 - t) ** .7 + .12 * t], -1), rnd.uniform(.010, .018), .8, .1, j * .17, fine=True)
 s.make()
 
 # The dash: threads that stay where the mage has been. 2 m long.
 s = Shape('WindDash')
-s.sleeve(np.linspace(-1, 1, 9), .34 + 0 * np.linspace(0, 1, 9), lambda t, a: stack(.5 * np.sin(np.clip(t, 0, 1) * math.pi), .2, 0, 0), along=.35, wobble=.12, sides=16)
+s.sleeve(np.linspace(-1, 1, 9), .34 + 0 * np.linspace(0, 1, 9), lambda t, a: stack(.25 * np.sin(np.clip(t, 0, 1) * math.pi), .2, 0, 0), along=.35, wobble=.05, sides=16)
 for j in range(18):
     t, b, r = np.linspace(0, 1, 12), rnd.uniform(0, TURN), rnd.uniform(.15, .5)
     y0 = rnd.uniform(-.2, 1.0)

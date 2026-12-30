@@ -4,8 +4,8 @@ z is up and -y is forward. Everything is drawn in metres, then divided by the me
   color      r: where the amber cracks can open, g: soil on it, b: light that reaches it, 0 in the hollows
   UVMap      metres on the face, along the axis that sees it best, for the rock texture of the arena
 
-  blender -b --factory-startup -P Tools/Blender/rocce.py -- ArtSource/Blender/VFX_FormeTerra_v006.blend
-  blender -b ArtSource/Blender/VFX_FormeTerra_v006.blend -P Tools/Blender/arena_pipeline.py -- export
+  blender -b --factory-startup -P Tools/Blender/rocce.py -- ArtSource/Blender/VFX_FormeTerra_v007.blend
+  blender -b ArtSource/Blender/VFX_FormeTerra_v007.blend -P Tools/Blender/arena_pipeline.py -- export
 """
 import math
 import os
@@ -36,9 +36,10 @@ def stone(seed, half, triangles, cuts=26, rough=.05, straight=False, point=0.0):
     far = r.uniform(.62, .98, cuts) if triangles > 100 else r.uniform(.42, .85, cuts)
     if straight:
         box = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float) + r.normal(0, .10, (6, 3))
-        planes, far = np.r_[box / np.linalg.norm(box, axis=1)[:, None], planes], np.r_[np.full(6, .72), far + .18]
+        planes, far = np.r_[box / np.linalg.norm(box, axis=1)[:, None], planes], np.r_[np.full(6, .72), far + .26]
     facing = d @ planes.T
-    reach = np.minimum(np.where(facing > .05, far / np.maximum(facing, .05), 9.).min(1), 1.25)
+    # The corners of a slab stay sharp, those of a ball are worn.
+    reach = np.minimum(np.where(facing > .05, far / np.maximum(facing, .05), 9.).min(1), 1.6 if straight else 1.25)
     p = d * reach[:, None]
     chips = np.zeros(len(p))
     for octave in range(1, 5):
@@ -126,9 +127,10 @@ for n, seed, half in (('EarthChipA', 41, (.5, .34, .27)), ('EarthChipB', 57, (.4
     s.add(stone(seed, half, 72, cuts=18, rough=.0), soil=.35)
     s.make(False)
 
-def broken_wall(s, seed, long_, high, thick, courses, wide, light):
-    """Courses of split blocks, each one over the joints of the one below. The crown is uneven and nothing is straight."""
-    for c in range(courses):
+def broken_wall(s, seed, long_, high, thick, courses, wide, light, under=0):
+    """Courses of split blocks, each one over the joints of the one below. The crown is uneven and nothing is straight.
+    under: courses below the ground, seen where the wall goes over the edge of a terrace."""
+    for c in range(-under, courses):
         tall = high / courses
         x, k = -long_ / 2 - (.5 * wide if c % 2 else 0), 0
         while x < long_ / 2 - .1:
@@ -136,7 +138,7 @@ def broken_wall(s, seed, long_, high, thick, courses, wide, light):
             left, right = max(x, -long_ / 2), min(x + w, long_ / 2)
             grow = u(.72, 1.12) if c == courses - 1 else 1.12
             if right - left > .25 * wide:
-                n = seed + c * 20 + k
+                n = seed + (c + under) * 20 + k
                 h = tall * grow + (.35 if c == 0 else .18)
                 s.add(stone(n, (thick * .66, (right - left) * .74, h * .74), light, cuts=18, rough=.06, straight=True),
                       (u(-.07, .07) * thick, (left + right) / 2, c * tall + tall * grow / 2 - (.12 if c == 0 else 0)),
@@ -152,8 +154,8 @@ def rubble(s, seed, count, long_, away, sizes):
 
 # The wall that closes: 10 m long, 4 m high, 1 m thick.
 s = Shape('EarthWall', (1, 10, 4))
-broken_wall(s, 100, 10, 3.8, 1.0, 3, 1.75, 210)
-rubble(s, 170, 14, 9.6, .5, (.14, .32))
+broken_wall(s, 100, 10, 3.8, 1.0, 3, 1.75, 200, 1)
+rubble(s, 185, 14, 9.6, .5, (.14, .32))
 s.make()
 
 # The bastion: 5 m wide, 2.6 m high, 0.6 m thick. The same work turned by a quarter.
@@ -180,7 +182,7 @@ s.make()
 s = Shape('EarthSpikes', (6, 6, 1))
 for k in range(24):
     a, far = k * 2.39996 + u(-.3, .3), 2.35 * (k / 23) ** .62
-    tall = max(.5, (2.75 - .85 * far) * u(.6, 1.1))
+    tall = max(.5, (3.5 - 1.1 * far) * u(.65, 1.1))
     lean, w = .08 + .26 * far, u(.30, .62)
     s.add(stone(400 + k, (w, w * u(.5, .8), tall / 1.45 + .2), 150, cuts=16, rough=.06, straight=True, point=u(.45, .85)), (math.cos(a) * far, math.sin(a) * far, tall / 2 - .3), (-math.sin(a) * lean, math.cos(a) * lean, u(0, 6)), .9 if k in (0, 3, 7) else 0)
 for k in range(22):
@@ -191,7 +193,7 @@ s.make()
 # What is left where the walls have met: blocks crushed one against the other, 10 m long and 2 m wide.
 s = Shape('EarthRidge', (2, 10, 1))
 for k in range(20):
-    tall = u(.7, 2.1) * (1 - .3 * abs(k - 9.5) / 9.5)
+    tall = u(.5, 1.25) * (1 - .3 * abs(k - 9.5) / 9.5)
     s.add(stone(500 + k, (u(.35, .6), u(.45, .75), tall / 1.45 + .15), 140, cuts=16, rough=.06, straight=True, point=u(.1, .5)), (u(-.3, .3), -4.55 + .48 * k, tall / 2 - .3), (u(-.4, .4), u(-.55, .55), u(0, 6)), .9 if k in (5, 9, 14) else 0)
 rubble(s, 530, 18, 9.6, .75, (.14, .36))
 s.make()
@@ -206,7 +208,7 @@ def split(s, points, width, soil=1.0):
     w = width * (1 - t) ** .6 + .004
     rows = [np.c_[points + side * (w * k)[:, None], np.full(len(t), h)] for k, h in ((-1, .012), (0, .010), (1, .012))]
     p, n = np.concatenate(rows), len(t)
-    s.add((p, [[r * n + i, r * n + i + 1, (r + 1) * n + i + 1, (r + 1) * n + i] for r in range(2) for i in range(n - 1)]), soil=soil, light=[.35] * n + [0] * n + [.35] * n)
+    s.add((p, [[r * n + i, r * n + i + 1, (r + 1) * n + i + 1, (r + 1) * n + i] for r in range(2) for i in range(n - 1)]), soil=soil, light=[.22] * n + [0] * n + [.22] * n)
 
 
 # The ground that breaks: cracks from the middle and slabs lifted on the honest border. One unit, drawn as 5 m.
@@ -215,7 +217,7 @@ for k in range(9):
     a = k / 9 * TURN + u(-.2, .2)
     r = np.linspace(0, u(1.9, 2.4), 8)
     b = a + np.cumsum(np.r_[0, [u(-.16, .16) for _ in range(7)]])
-    split(s, np.stack([np.cos(b) * r, np.sin(b) * r], -1), u(.05, .10))
+    split(s, np.stack([np.cos(b) * r, np.sin(b) * r], -1), u(.09, .17))
 for k in range(28):
     a, r = k / 28 * TURN + u(-.08, .08), u(.14, .36)
     s.add(stone(600 + k, (r * 1.5, r * u(.7, 1.1), .13), 48, cuts=16, rough=.0), (math.cos(a) * 2.33, math.sin(a) * 2.33, .02), (u(-.42, -.18), 0, a + 1.57), soil=.75)

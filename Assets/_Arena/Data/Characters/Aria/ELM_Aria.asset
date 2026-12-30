@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Aria
   dataVersion: 1
   color: {r: 0.88, g: 0.86, b: 0.80, a: 1}
+  glow: 0.1

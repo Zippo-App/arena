@@ -198,10 +198,10 @@ MonoBehaviour:
   grid: {x: 8, y: 5}
   frames: {x: 0, y: 0.95}
   emission: 0
-  count: 8
+  count: 5
   delaySeconds: 0
   lifeSeconds: 0.8
-  size: {x: 0.7, y: 1.4}
+  size: {x: 0.5, y: 1.0}
   scalesWithEffect: 0
   startSize: 0.55
   metersPerSecond: 2.2

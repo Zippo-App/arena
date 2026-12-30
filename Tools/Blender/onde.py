@@ -4,8 +4,8 @@ z is up and -y is forward. Every shape has the size that the game multiplies by 
   color      r: foam, g: thickness over 2 metres, b: 0 on an open edge and 1 inside, a: how much it sways
   UVMap      metres as they are seen in the game. The current goes towards smaller V
 
-  blender -b --factory-startup -P Tools/Blender/onde.py -- ArtSource/Blender/VFX_FormeAcqua_v002.blend
-  blender -b ArtSource/Blender/VFX_FormeAcqua_v002.blend -P Tools/Blender/arena_pipeline.py -- export
+  blender -b --factory-startup -P Tools/Blender/onde.py -- ArtSource/Blender/VFX_FormeAcqua_v003.blend
+  blender -b ArtSource/Blender/VFX_FormeAcqua_v003.blend -P Tools/Blender/arena_pipeline.py -- export
 """
 import math
 import os
@@ -118,8 +118,8 @@ flat = lambda foam, thick, edge, sway: np.stack(np.broadcast_arrays(foam, thick,
 
 # A fall 5 m wide and 7 m high that hangs from its top.
 tube('WaterColumn', [(0, 0, -7 * i / 18) for i in range(19)],
-     lambda T, A: .5 * (.84 + .12 * T + .07 * around(A, 1.6, 21) + .04 * wobble(T * 9 + A, 22)),
-     (15.7, -7), lambda T, A: flat(.55 + .4 * smooth(.75, 1, T), .35, smooth(0, .12, T), .5), 28)
+     lambda T, A: .5 * (.62 + .26 * smooth(0, .22, T) + .10 * T + (.05 + .10 * T) * around(A, 1.9, 21) + .07 * wobble(T * 8 + A, 22)),
+     (15.7, -7), lambda T, A: flat(.30 + .25 * np.clip(around(A, 2.6, 23), -1, 1) + .6 * smooth(.72, 1, T), .35, smooth(0, .30, T), .5), 36)
 
 # The projectile: a head of water with its tail behind, in a cube of 1 m.
 tube('WaterBolt', [(0, -.62 + 3.0 * i / 20, 0) for i in range(21)],
@@ -129,7 +129,7 @@ tube('WaterBolt', [(0, -.62 + 3.0 * i / 20, 0) for i in range(21)],
 # What ties a mage to another: 1 m long, the game stretches it.
 tube('WaterRope', [(0, -i / 30, 0) for i in range(31)],
      lambda T, A: .085 * (1 + .25 * around(A, 1, 41) + .22 * np.sin(T * TURN * 4 + A)),
-     (.55, 9), lambda T, A: flat(.42 + 0 * T, .07, 1.0, .6), 12, 5.0)
+     (.55, -9), lambda T, A: flat(.42 + 0 * T, .07, 1.0, .6), 12, 5.0)
 
 # A ball with the poles above and below.
 i, j = np.meshgrid(np.linspace(0, TURN, 33), np.linspace(0, math.pi, 19), indexing='ij')
@@ -142,10 +142,10 @@ points, uvs, colors = [], [], []
 t, w = np.meshgrid(np.linspace(0, 1, 56), np.linspace(0, 1, 7), indexing='ij')
 for k in range(3):
     a = t * TURN * .82 + k * TURN / 3
-    h = .10 + 1.05 * t + (w - .5) * .34 * np.sin(t * math.pi) ** .6
-    r = .47 - .05 * t + .035 * np.sin(w * math.pi)
+    h = .10 + 1.05 * t + (w - .5) * .34 * np.sin(t * math.pi) ** .6 * (1 + .45 * wobble(t * 9, 70 + k)) + .05 * wobble(t * 7, 80 + k)
+    r = .47 - .05 * t + .035 * np.sin(w * math.pi) + .03 * wobble(t * 8 + w * 2, 90 + k)
     surface(f'WaterWhirl{k}', np.stack([np.cos(a) * r, np.sin(a) * r, h], -1), np.stack([w * .34, -t * 6.5], -1),
-            flat(.35 + .5 * np.abs(w * 2 - 1) ** 2, .10, smooth(0, .22, w) * smooth(1, .78, w) * smooth(0, .15, t) * smooth(1, .85, t), .4), turned=True)
+            flat(.42 + .5 * np.abs(w * 2 - 1) ** 2 + .25 * wobble(t * 14 + w * 5, 95 + k), .10, smooth(0, .22, w) * smooth(1, .78, w) * smooth(0, .15, t) * smooth(1, .85, t), .4), turned=True)
 bpy.ops.object.select_all(action='DESELECT')
 parts = [bpy.data.objects[f'WaterWhirl{k}'] for k in range(3)]
 for o in parts:
@@ -168,7 +168,7 @@ surface('WaterRing', np.stack([np.cos(a) * r, np.sin(a) * r, .015 + .075 * np.si
         flat(.55 + .4 * k, .05, smooth(0, .45, k) * smooth(1.02, .92, k), .15), close=True)
 r = .5 * k
 surface('WaterTrail', np.stack([np.cos(a) * r, np.sin(a) * r, .012 + .02 * (1 - k)], -1), np.stack([np.cos(a) * r * 1.8, np.sin(a) * r * 1.8], -1),
-        flat(.18 + .75 * k ** 3, .04, smooth(1.02, .82, k), 0), close=True)
+        flat(.16 + .16 * k ** 3, .04, smooth(1.02, .82, k), 0), close=True)
 
 # A drop around who is wet, with the point above.
 tube('Drop', [(0, 0, .20 - .40 * i / 8) for i in range(9)],

@@ -199,11 +199,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.14
+  growSeconds: 0.12
   startScale: {x: 0.5, y: 0.1, z: 0.5}
   overshoot: 0
-  holdSeconds: 0.2
-  shrinkSeconds: 0.3
+  holdSeconds: 0.06
+  shrinkSeconds: 0.22
   endScale: {x: 1.1, y: 1.2, z: 1.1}
   dissolves: 1
   degreesPerSecond: {x: 0, y: -260, z: 0}
@@ -257,17 +257,17 @@ MonoBehaviour:
   grid: {x: 8, y: 5}
   frames: {x: 0, y: 0.95}
   emission: 0
-  count: 12
+  count: 9
   delaySeconds: 0
-  lifeSeconds: 0.8
-  size: {x: 1, y: 1.8}
+  lifeSeconds: 0.5
+  size: {x: 0.7, y: 1.3}
   scalesWithEffect: 0
   startSize: 0.6
-  metersPerSecond: 3
+  metersPerSecond: 4
   gravity: -0.03
   drag: 0.3
   coneDegrees: 85
-  radius: 0.15
+  radius: 0.35
   stretch: 1
   leavesTrail: 0
   upright: 0

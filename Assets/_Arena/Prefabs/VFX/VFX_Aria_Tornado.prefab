@@ -345,17 +345,17 @@ MonoBehaviour:
   grid: {x: 8, y: 5}
   frames: {x: 0, y: 0.95}
   emission: 1
-  count: 18
+  count: 10
   delaySeconds: 0
   lifeSeconds: 0.9
-  size: {x: 1.6, y: 2.8}
+  size: {x: 1.4, y: 2.4}
   scalesWithEffect: 0
   startSize: 0.6
   metersPerSecond: 2.4
   gravity: -0.03
   drag: 0.3
   coneDegrees: 35
-  radius: 0.13
+  radius: 0.24
   stretch: 1
   leavesTrail: 0
   upright: 0

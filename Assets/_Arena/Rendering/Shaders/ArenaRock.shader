@@ -7,7 +7,7 @@ Shader "Arena/Rock"
         [MainTexture] [NoScaleOffset] _BaseMap ("Colore", 2D) = "grey" {}
         [NoScaleOffset] [Normal] _BumpMap ("Rilievo", 2D) = "bump" {}
         _BumpScale ("Forza del rilievo", Range(0, 3)) = 1.4
-        _BaseColor ("Tinta della roccia", Color) = (0.95, 0.90, 0.83, 1)
+        _BaseColor ("Tinta della roccia", Color) = (1, 0.98, 0.97, 1)
         _Soil ("Terra attaccata", Color) = (0.36, 0.29, 0.21, 1)
         _Amber ("Luce nelle crepe", Range(0, 6)) = 2.2
         [HideInInspector] _Dissolve ("Scomparsa", Range(0, 1)) = 0
@@ -116,9 +116,11 @@ Shader "Arena/Rock"
                 half soil = smoothstep(0.45h, 0.85h, input.color.g * 0.8h + saturate(face.y) * 0.25h + (ArenaClouds(float3(uv * 3.0, 7.0)) - 0.5h) * 0.9h);
                 half3 color = lerp(stone * _BaseColor.rgb, _Soil.rgb * (0.55h + grain), soil * 0.85h);
 
-                half open = input.color.b * input.color.b;
+                half open = lerp(0.35h, 1.0h, input.color.b);
+                // Where no light arrives, as at the bottom of a crack, there is only the dark.
+                open *= smoothstep(0.0h, 0.30h, input.color.b);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                half3 light = sun.color * (saturate(dot(normal, sun.direction)) * sun.shadowAttenuation * lerp(0.45h, 1.0h, input.color.b));
+                half3 light = sun.color * (saturate(dot(normal, sun.direction)) * sun.shadowAttenuation * open);
                 light += SampleSH(normal) * open;
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
@@ -142,7 +144,7 @@ Shader "Arena/Rock"
                 }
 
                 half turned = 1.0h - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
-                result += _HighlightColor.rgb * (_Highlight * (0.05h + 0.55h * turned * turned * turned));
+                result += _HighlightColor.rgb * (_Highlight * (0.16h + 1.1h * turned * turned));
                 return half4(MixFog(result, input.uvAndFog.z), 1);
             }
             ENDHLSL
