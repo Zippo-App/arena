@@ -1,6 +1,6 @@
 # Step 19 - Vita, combo e Fatica
 
-Dopo la versione 1.0.1, non ancora pubblicato.
+Dalla versione 1.1.0.
 
 ## Vita
 
