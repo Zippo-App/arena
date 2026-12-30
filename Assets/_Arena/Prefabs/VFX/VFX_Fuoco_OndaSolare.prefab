@@ -115,8 +115,8 @@ MonoBehaviour:
   growSeconds: 0.16
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
-  holdSeconds: 0
-  shrinkSeconds: 0.2
+  holdSeconds: 0.01
+  shrinkSeconds: 0.12
   endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
@@ -202,8 +202,8 @@ MonoBehaviour:
   growSeconds: 0.14
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
-  holdSeconds: 0
-  shrinkSeconds: 0.18
+  holdSeconds: 0.01
+  shrinkSeconds: 0.1
   endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
@@ -259,7 +259,7 @@ MonoBehaviour:
   emission: 0
   count: 16
   delaySeconds: 0
-  lifeSeconds: 0.34
+  lifeSeconds: 0.29
   size: {x: 0.7, y: 1.2}
   scalesWithEffect: 0
   startSize: 0.75
