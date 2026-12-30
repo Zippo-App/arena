@@ -146,6 +146,13 @@ def broken_wall(s, seed, long_, high, thick, courses, wide, light, under=0):
             x, k = x + w, k + 1
 
 
+def core(s, half, low, high):
+    """A plain block inside a wall, so that nobody sees through the joints."""
+    x, y = half
+    p = np.array([(a * x, b * y, z) for z in (low, high) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], float)
+    s.add((p, [[3, 2, 1, 0], [4, 5, 6, 7]] + [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]))
+
+
 def rubble(s, seed, count, long_, away, sizes):
     for k in range(count):
         r = u(*sizes)
@@ -155,12 +162,14 @@ def rubble(s, seed, count, long_, away, sizes):
 # The wall that closes: 10 m long, 4 m high, 1 m thick.
 s = Shape('EarthWall', (1, 10, 4))
 broken_wall(s, 100, 10, 3.8, 1.0, 3, 1.75, 200, 1)
+core(s, (.30, 4.6), -1.5, 3.0)
 rubble(s, 185, 14, 9.6, .5, (.14, .32))
 s.make()
 
 # The bastion: 5 m wide, 2.6 m high, 0.6 m thick. The same work turned by a quarter.
 s = Shape('EarthBastion', (.6, 5, 2.6))
 broken_wall(s, 200, 5, 2.5, .6, 2, 1.25, 210)
+core(s, (.17, 2.25), -.4, 1.9)
 rubble(s, 270, 10, 4.7, .33, (.12, .25))
 s.points = [[q[1], -q[0], q[2]] for q in s.points]
 s.divide = np.array((5, .6, 2.6))
@@ -220,7 +229,7 @@ for k in range(9):
     split(s, np.stack([np.cos(b) * r, np.sin(b) * r], -1), u(.09, .17))
 for k in range(28):
     a, r = k / 28 * TURN + u(-.08, .08), u(.14, .36)
-    s.add(stone(600 + k, (r * 1.5, r * u(.7, 1.1), .13), 48, cuts=16, rough=.0), (math.cos(a) * 2.33, math.sin(a) * 2.33, .02), (u(-.42, -.18), 0, a + 1.57), soil=.75)
+    s.add(stone(600 + k, (r * 1.9, r * u(.9, 1.4), .17), 56, cuts=8, rough=.0, straight=True), (math.cos(a) * 2.33, math.sin(a) * 2.33, .02), (u(-.42, -.18), 0, a + 1.57), soil=.2)
 s.make()
 
 # The earth that swells where the mage passes underneath: clods, 1 m wide.

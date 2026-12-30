@@ -176,12 +176,12 @@ MonoBehaviour:
   mesh: {fileID: 1359559441398753831, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
   material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 17
-  lifeSeconds: 1.4
-  sizeMeters: {x: 0.3, y: 0.95}
-  metersPerSecond: 12
-  gravity: 1.5
-  coneDegrees: 60
+  count: 22
+  lifeSeconds: 1.5
+  sizeMeters: {x: 0.35, y: 1.2}
+  metersPerSecond: 14
+  gravity: 1.6
+  coneDegrees: 50
   radius: 0.46
   leavesTrail: 0
   followsMotion: 0
@@ -234,12 +234,12 @@ MonoBehaviour:
   mesh: {fileID: -6806353098569064179, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
   material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 17
-  lifeSeconds: 1.4
-  sizeMeters: {x: 0.3, y: 0.95}
-  metersPerSecond: 12
-  gravity: 1.5
-  coneDegrees: 60
+  count: 22
+  lifeSeconds: 1.5
+  sizeMeters: {x: 0.35, y: 1.2}
+  metersPerSecond: 14
+  gravity: 1.6
+  coneDegrees: 50
   radius: 0.46
   leavesTrail: 0
   followsMotion: 0

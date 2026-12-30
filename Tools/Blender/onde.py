@@ -159,7 +159,7 @@ s, v = np.meshgrid(np.linspace(-1, 1, 33), np.linspace(0, 1, 30), indexing='ij')
 wide = .02 + .48 * v
 h = .06 + .62 * np.sin(np.clip(v * 1.06, 0, 1) * math.pi) ** .8 * (1 - .35 * s * s) - .95 * v ** 3 + .06 * wobble(s * 5 + v * 4, 61)
 surface('WaterWhip', np.stack([s * wide, -v * (1 - .05 * s * s) + 0 * s, h], -1), np.stack([s * wide * 7.8, -v * 9.5], -1),
-        flat(.30 + .75 * smooth(.62, 1, v) + .3 * np.abs(s) ** 3, .10 + .12 * (1 - v), smooth(1, .80, np.abs(s)) * smooth(0, .06, v) * smooth(1, .93, v), v * .8))
+        flat(.12 + .12 * wobble(s * 6 + v * 5, 62) + .75 * smooth(.76, 1, v) + .25 * np.abs(s) ** 4, .10 + .12 * (1 - v), smooth(1, .80, np.abs(s)) * smooth(0, .06, v) * smooth(1, .93, v), v * .8))
 
 # On the ground: the honest border of an area, and the water left behind by a dash.
 a, k = np.meshgrid(np.linspace(0, TURN, 49), np.linspace(0, 1, 6), indexing='ij')
@@ -168,7 +168,7 @@ surface('WaterRing', np.stack([np.cos(a) * r, np.sin(a) * r, .015 + .075 * np.si
         flat(.55 + .4 * k, .05, smooth(0, .45, k) * smooth(1.02, .92, k), .15), close=True)
 r = .5 * k
 surface('WaterTrail', np.stack([np.cos(a) * r, np.sin(a) * r, .012 + .02 * (1 - k)], -1), np.stack([np.cos(a) * r * 1.8, np.sin(a) * r * 1.8], -1),
-        flat(.16 + .16 * k ** 3, .04, smooth(1.02, .82, k), 0), close=True)
+        flat(.16 + .16 * k ** 3, .04, smooth(1.0, .45, k), 0), close=True)
 
 # A drop around who is wet, with the point above.
 tube('Drop', [(0, 0, .20 - .40 * i / 8) for i in range(9)],

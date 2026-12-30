@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Energy: 1.15
-    - _Pull: 1.5
+    - _Pull: 0.6
     - _Spark: 0
     m_Colors: []
   m_BuildTextureStacks: []

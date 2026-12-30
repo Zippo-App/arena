@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Density: 0.7
+    - _Density: 0.5
     - _Dissolve: 0
     - _Edge: 0.6
     - _FlowSpeed: -1.1

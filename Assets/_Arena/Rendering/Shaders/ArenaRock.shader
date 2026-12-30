@@ -133,18 +133,18 @@ Shader "Arena/Rock"
                 half3 result = color * light;
 
                 // A few thin cracks with amber inside. It is rock, not lava.
-                half veins = input.color.r * smoothstep(0.52h, 0.64h, ArenaClouds(float3(uv * 1.3, 11.0)));
+                half veins = input.color.r * smoothstep(0.54h, 0.66h, ArenaClouds(float3(uv * 1.3, 11.0)));
                 UNITY_BRANCH
                 if (veins > 0.0h)
                 {
                     float2 bent = uv * 2.1 + (ArenaNoise(float3(uv * 6.0, 4.0)) - 0.5) * 0.35;
                     float crack = ArenaCracks(float3(bent, 3.5));
-                    result *= 1.0h - 0.7h * veins * (1.0h - smoothstep(0.02h, 0.07h, crack));
-                    result += half3(1.0h, 0.36h, 0.05h) * (_Amber * veins * (1.0h - smoothstep(0.008h, 0.028h, crack)));
+                    result *= 1.0h - 0.7h * veins * (1.0h - smoothstep(0.012h, 0.045h, crack));
+                    result += half3(1.0h, 0.36h, 0.05h) * (_Amber * veins * (1.0h - smoothstep(0.003h, 0.014h, crack)));
                 }
 
                 half turned = 1.0h - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
-                result += _HighlightColor.rgb * (_Highlight * (0.16h + 1.1h * turned * turned));
+                result += _HighlightColor.rgb * (_Highlight * (0.09h + 0.75h * turned * turned));
                 return half4(MixFog(result, input.uvAndFog.z), 1);
             }
             ENDHLSL

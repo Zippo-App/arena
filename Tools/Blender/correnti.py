@@ -71,7 +71,7 @@ class Shape:
         R = np.repeat(np.asarray(radius, float)[:, None], sides + 1, 1) * (1 + wobble * np.sin(A * 3 + B * 4 + p1))
         self.add(stack(np.cos(A) * R, B, np.sin(A) * R), stack(-B * along, A / TURN * turns + B * lean + seed * .37), color(np.linspace(0, 1, len(back))[:, None] + 0 * A, A), stack(np.cos(A), 0 * A, np.sin(A)), True)
 
-    def thread(self, path, radius, cover, dust=0.0, seed=0.0, along=0.25, fine=False):
+    def thread(self, path, radius, cover, dust=0.0, seed=0.0, along=0.25, fine=False, whole=1.0):
         """A thread of air that fades at both ends: a tube of three sides, soft because its edges are seen from the side."""
         path = np.array(path, float)[::2] if len(path) > 12 and not fine else np.array(path, float)
         t = np.linspace(0, 1, len(path))
@@ -85,7 +85,7 @@ class Shape:
         thin = radius * np.sin(np.clip(t, .02, .98) * math.pi) ** .5
         run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
         fade = smooth(0, .35, t) * smooth(1, .65, t) * cover
-        self.add(path[:, None] + ring * thin[:, None, None], stack(run[:, None] * along, a[None] / TURN * .06 + seed), stack(fade[:, None], dust, seed % 1, 1 + 0 * a[None]), ring, True)
+        self.add(path[:, None] + ring * thin[:, None, None], stack(run[:, None] * along, a[None] / TURN * .06 + seed), stack(fade[:, None], dust, seed % 1, whole + 0 * a[None]), ring, True)
 
     def make(self):
         mesh = bpy.data.meshes.new(self.name)
@@ -223,7 +223,7 @@ s = Shape('WindGather')
 for j in range(22):
     t, b, up = np.linspace(0, 1, 20), rnd.uniform(0, TURN), rnd.uniform(-1.0, .8)
     a0, r = b + t * rnd.uniform(2.0, 3.0), rnd.uniform(1.1, 1.7) * (1 - t) ** .8 + .26
-    s.thread(np.stack([np.cos(a0) * r, np.sin(a0) * r, up * (1 - t) ** .7 + .12 * t], -1), rnd.uniform(.010, .018), .8, .1, j * .17, fine=True)
+    s.thread(np.stack([np.cos(a0) * r, np.sin(a0) * r, up * (1 - t) ** .7 + .12 * t], -1), rnd.uniform(.022, .045), .6, .35, j * .17, fine=True, whole=.25)
 s.make()
 
 # The dash: threads that stay where the mage has been. 2 m long.
