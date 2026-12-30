@@ -10,6 +10,8 @@
         "Arena.Settings",
         "Arena.UI",
         "Arena.Visuals",
+        "Unity.Collections",
+        "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

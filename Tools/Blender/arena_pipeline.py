@@ -161,7 +161,8 @@ def check_scene(category):
     if not objects and category != "ANM":
         problems.append("nessuna mesh nella scena")
     if objects and rules["max_triangles"]:
-        triangles = triangle_count(objects)
+        # Of the levels of detail only one is drawn at a time: the first is the heaviest.
+        triangles = triangle_count([obj for obj in objects if not re.search(r"_LOD[1-9]$", obj.name)])
         if triangles > rules["max_triangles"]:
             problems.append(f"{triangles} triangoli, massimo {rules['max_triangles']}")
     if objects and rules["height_m"]:

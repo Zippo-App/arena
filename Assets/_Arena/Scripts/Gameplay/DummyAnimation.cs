@@ -21,6 +21,8 @@ namespace Arena.Gameplay
         private float _angle;
         private HitFlash _flash;
 
+        public Vector3? Palm => null;
+
         private void Awake() => _flash = new HitFlash(GetComponentsInChildren<Renderer>());
 
         public void Tick(FighterPose pose, float deltaSeconds)

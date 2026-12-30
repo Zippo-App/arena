@@ -39,7 +39,7 @@ namespace Arena.Gameplay
             _feel = setup.Catalog.Feel;
             _camera = camera;
             _effects = effects;
-            _lights = new EffectLights(_feel, parent, camera.transform);
+            _lights = new EffectLights(_feel, parent, camera.transform, bodies);
             _subscription = setup.Events.Subscribe<HitLanded>(OnHit);
         }
 

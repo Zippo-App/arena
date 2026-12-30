@@ -33,7 +33,7 @@ Fantascienza militare consumata, disegnata a inchiostro. Corpi e volumi solidi, 
 
 ## Personaggi
 
-Un solo corpo di 1,80 m. L'elemento si riconosce da elmo, zaino, avambracci e colori. Shader `Arena/Toon`.
+Quattro maghi incappucciati alti 1,80 m. Il loro aspetto è in [ART_BIBLE.md](../ART_BIBLE.md), i materiali in [PIPELINE_ASSET.md](PIPELINE_ASSET.md).
 
 ## Arene
 

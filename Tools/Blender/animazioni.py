@@ -6,6 +6,7 @@
 The library holds the animations downloaded from Meshy, bones only. Every clip of the game is defined here:
 where it begins, where it hits and where it ends in its source. Every character has the same skeleton.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -14,17 +15,19 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from mani import calm_wrists, extra_bones  # noqa: E402
 from movimento import (  # noqa: E402
-    FPS, Clip, blend, close_loop, lean, mirror, open_arms, plant_feet, qinv, qmul, qrot, read_glb, slide, stride,
-    turn_hips, yaw)
+    FPS, Clip, align_knees, blend, close_loop, ground_feet, lean, mirror, move_ankle, open_arms, plant_feet, qinv, qmul, qrot, sole,
+    read_glb, slide, stride, turn_hips, yaw)
 from pose import sit_on_edge, sit_on_ground, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 LIBRARY = REPO / "ArtSource/Meshy/ANM_Libreria_v001.npz"
-OUT = REPO / "Assets/_Arena/Art/Characters"
+OUT = Path(os.environ.get("ARENA_CLIPS", REPO / "Assets/_Arena/Art/Characters"))
 
 # The same numbers of GestureTiming.cs: the hit is at 40% of the clip, then the clip plays 1.4 times faster.
 HIT_POINT, FOLLOW_THROUGH = .4, 1.4
 RUN_SPEED, RUN_FRAMES = 6., 32
+# Height of the hips in the first skeleton, the one of the library.
+HIPS_METERS = 1.03
 
 # Source, first frame, hit, last frame. Then: seconds after the hit, turn of the whole body in degrees, mirror.
 GESTURES = {
@@ -194,6 +197,86 @@ def all_clips():
             yield f"{character}_{direction}", clip
 
 
+# Thickness of the body around its joints, in meters, clothes included.
+BODY = {"Hips": .15, "Spine1": .15, "Spine2": .15, "Head": .13, "LeftArm": .09, "RightArm": .09, "LeftForeArm": .06,
+        "RightForeArm": .06, "LeftHand": .085, "RightHand": .085, "LeftLeg": .11, "RightLeg": .11}
+
+
+def out_of_the_ground(clip):
+    """A body that rolls or falls touches the ground, it does not sink in it."""
+    P, Q = clip.world()
+    depth = np.max([radius - P[:, clip.bone(bone), 1] for bone, radius in BODY.items()], 0)
+    # The top of the head is a hand higher than its joint.
+    top = P[:, clip.bone("Head")] + (P[:, clip.bone("HeadTop_End")] - P[:, clip.bone("Head")]) * .6
+    depth = np.maximum(depth, BODY["Head"] - top[:, 1])
+    for side in ("Left", "Right"):
+        depth = np.maximum(depth, -P[:, clip.bone(side + "Foot"), 1] - sole(clip, side))
+    depth = depth.clip(0)
+    # Softly, but never less than needed.
+    wide = np.array([depth[max(0, i - 2):i + 3].max() for i in range(len(depth))])
+    clip.T[:, 0, 1] += np.convolve(np.pad(wide, 2, "edge"), np.ones(5) / 5, "valid")
+    return clip
+
+
+def hands_on_the_ground(clip):
+    """A fist that strikes the ground stops on it: the hips rise and the legs open, the feet stay where they are."""
+    P, Q = clip.world()
+    depth = np.max([BODY[side + "Hand"] - P[:, clip.bone(side + "Hand"), 1] for side in ("Left", "Right")], 0).clip(0)
+    wide = np.array([depth[max(0, i - 4):i + 5].max() for i in range(len(depth))])
+    clip.T[:, 0, 1] += np.convolve(np.pad(wide, 4, "edge"), np.hanning(11)[1:-1] / np.hanning(11).sum(), "valid")
+    for side in ("Left", "Right"):
+        foot = clip.bone(side + "Foot")
+        move_ankle(clip, side, P[:, foot], Q[:, foot])
+    return clip
+
+
+def on_the_ground(name, clip):
+    """Soles on the ground and straight knees. Runs already have their feet planted, sitting and flying have none."""
+    if "_Run" not in name and "_Sit" not in name and "_Air" not in name:
+        clip = ground_feet(clip, not any(key in name for key in ("_Death", "_Dodge")))
+    if name in ("Terra_Q", "Terra_E"):
+        clip = hands_on_the_ground(clip)
+    clip = align_knees(clip)
+    return out_of_the_ground(clip) if any(key in name for key in ("_Dodge", "_Death")) else clip
+
+
+def use_skeleton(rig):
+    """
+    Gives the library the proportions of the new skeleton, the one with five fingers. The turns stay the same:
+    the joints move, and the feet are planted again on the longer legs.
+    """
+    import movimento
+    import pose
+
+    bones = rig.data.bones
+    if "mixamorig:LeftHandIndex1" not in bones:
+        return
+    # From Z up to Y up.
+    at = lambda name: np.array(bones[name].head_local)[[0, 2, 1]] * (1, 1, -1)
+    source("Block1")
+    clip = _library["Block1"]
+    rest, tall = clip.rest_world(), at("mixamorig:Hips")[1] / HIPS_METERS
+    offsets = np.array([qrot(qinv(rest[parent]), at(name) - at(clip.names[parent])) if parent >= 0 else np.zeros(3)
+                        for name, parent in zip(clip.names, clip.parents)])
+    length = lambda T: sum(np.linalg.norm(T[clip.bone("Left" + bone)]) for bone in ("Leg", "Foot"))
+    pose.LEGS = length(offsets) / length(clip.T[0])
+    for item in _library.values():
+        item.T[:, 1:] = offsets[1:]
+        item.T[:, 0] *= tall
+        item.rest = (item.T[0], item.rest[1])
+    Clip.fingers = {name.split(":")[1]: at(name) for name in bones.keys() if "Hand" in name and name[-1].isdigit()}
+    ankle, toe = at("mixamorig:LeftFoot"), at("mixamorig:LeftToeBase")
+    movimento.ANKLE_METERS, movimento.TOE_METERS = ankle[1], toe[1]
+    # The most detailed one, if there are lighter versions for the distance.
+    mesh = max((item for item in rig.children if item.type == "MESH"), key=lambda item: len(item.data.vertices))
+    points = np.array([v.co[:] for v in mesh.data.vertices])[:, [0, 2, 1]] * (1, 1, -1)
+    forward = (toe - ankle) * (1, 0, 1)
+    forward /= np.linalg.norm(forward)
+    sole = points[(points[:, 1] < .03) & (points[:, 0] > .02)]
+    movimento.HEEL_METERS = -((sole - ankle) @ forward).min() * .92
+    movimento.TIP_METERS = ((sole - toe) @ forward).max() * .85
+
+
 def file_of(name):
     return OUT / name.split("_")[0] / f"ANM_{name}.fbx"
 
@@ -215,6 +298,13 @@ def export(names):
     scene = bpy.context.scene
     scene.render.fps = FPS
     rig = bpy.data.objects["Rig"]
+    use_skeleton(rig)
+    # The cloth is moved by the game: its bones do not go in the clips.
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for bone in [b for b in rig.data.edit_bones if b.name.startswith("Cloth_")]:
+        rig.data.edit_bones.remove(bone)
+    bpy.ops.object.mode_set(mode="OBJECT")
     bones = rig.data.bones
     # From Y up to Z up.
     to_blender = np.array([np.sqrt(.5), 0, 0, np.sqrt(.5)])
@@ -225,7 +315,7 @@ def export(names):
     for name, clip in all_clips():
         if names and name not in names:
             continue
-        clip = calm_wrists(clip)
+        clip = calm_wrists(on_the_ground(name, clip))
         _, world = clip.world()
         change = qmul(world, qinv(clip.rest_world()))
         turn_axes = lambda q: qmul(qmul(np.broadcast_to(to_blender, q.shape), q), qinv(to_blender))

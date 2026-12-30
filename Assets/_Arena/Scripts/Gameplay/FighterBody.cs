@@ -82,6 +82,8 @@ namespace Arena.Gameplay
         public Collider Collider => _collider;
         public Vector3 Chest => Transform.position + Vector3.up * (Height * 0.6f);
         public Vector3 Muzzle => Transform.TransformPoint(MuzzleOffset);
+        /// <summary>Where a shot is seen to start. Aim and hits always use <see cref="Muzzle"/>, the same on every machine.</summary>
+        public Vector3 VisibleMuzzle => Animation?.Palm ?? Muzzle;
         public float BodyRadius => Radius;
         /// <summary>From the line between the feet and the top of the head.</summary>
         public float MetersFrom(Vector3 point)

@@ -47,6 +47,7 @@ MonoBehaviour:
   model: {fileID: 919132149155446097, guid: fc6059fa55d82ded20dc3dcb1e1cbc7c, type: 3}
   materials:
   - {fileID: 2100000, guid: 013de4afb42fcb24e4945cafb7b78a6b, type: 2}
+  - {fileID: 2100000, guid: 97694c5d1e21f55327266d9aab552750, type: 2}
   - {fileID: 2100000, guid: ffea7f08762ae224ffde669435727dd8, type: 2}
   spineBones:
   - 'mixamorig:Spine'

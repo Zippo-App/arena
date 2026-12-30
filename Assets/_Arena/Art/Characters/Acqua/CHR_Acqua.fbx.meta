@@ -33,7 +33,11 @@ ModelImporter:
     clipAnimations: []
     isReadable: 0
   meshes:
-    lODScreenPercentages: []
+    lODScreenPercentages:
+    - 0.8
+    - 0.2
+    - 0.08
+    - 0.005
     globalScale: 1
     meshCompression: 0
     addColliders: 0

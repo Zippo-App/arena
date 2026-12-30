@@ -11,6 +11,8 @@ RIGHT_AXIS, FORWARD_AXIS = (1, 0, 0), (0, 0, 1)
 SIDES = (("Left", 1), ("Right", -1))
 # Height of the ankle and of the hips over the sole and over the seat: the boots and the armor are thick.
 ANKLE, SEAT = .10, .17
+# Length of the legs compared to the first skeleton, set by animazioni.py.
+LEGS = 1.
 
 
 def standing(source, seconds):
@@ -121,8 +123,8 @@ def sit_on_ground(source):
         turned(clip, name, (0, 1, 0), side * .14 / len(SPINE))
     look(clip, down, side)
 
-    leg(clip, "Left", track(.24, ANKLE + .01, .80), (.25, 1, 0), -16, 16)
-    leg(clip, "Right", track(-.20, ANKLE - .02, .47), (-.16, 1, .2), 0, -8)
+    leg(clip, "Left", track(.24, ANKLE + .01, .80 * LEGS), (.25, 1, 0), -16, 16)
+    leg(clip, "Right", track(-.20, ANKLE - .02, .47 * LEGS), (-.16, 1, .2), 0, -8)
 
     P, _ = clip.world()
     knee = P[:, clip.bone("RightLeg")]
@@ -192,7 +194,7 @@ def walk(source):
     step = 2 * np.pi
     turned(clip, "Hips", (0, 1, 0), -6 * np.cos(step * t))
     turned(clip, "Hips", FORWARD_AXIS, 2.5 * np.sin(step * t))
-    hips_at(clip, .865 + .018 * -np.cos(2 * step * (t - .02)), .022 * np.sin(step * t))
+    hips_at(clip, ANKLE + .765 * LEGS + .018 * -np.cos(2 * step * (t - .02)), .022 * np.sin(step * t))
     bend_back(clip, 4)
     for name in SPINE:
         turned(clip, name, (0, 1, 0), 13 * np.cos(step * t) / len(SPINE))

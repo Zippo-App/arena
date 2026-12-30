@@ -26,6 +26,9 @@ namespace Arena.Gameplay
     /// <summary>Implemented by character models that can move. Models without it stay still.</summary>
     public interface IFighterAnimation
     {
+        /// <summary>The palm that points forward the most, for the elements that start from the hands. Null for the others.</summary>
+        Vector3? Palm { get; }
+
         void Tick(FighterPose pose, float deltaSeconds);
 
         /// <summary>The hit of the gesture falls at the end of the windup of the ability.</summary>

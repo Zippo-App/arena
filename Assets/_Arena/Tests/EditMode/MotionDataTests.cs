@@ -4,6 +4,7 @@ using Arena.Core;
 using Arena.Data;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Arena.Tests
 {
@@ -27,6 +28,22 @@ namespace Arena.Tests
             IEnumerable<AbilityData> abilities = character.AllAbilities;
             if (character.StructureThrow != null) abilities = abilities.Append(character.StructureThrow);
             foreach (AbilityData ability in abilities) Assert.IsNotNull(motion.GestureOf(ability), ability.name);
+            Assert.AreEqual(characterId != "terra", motion.StartsFromPalms);
+        }
+
+        [TestCase("Terra")]
+        [TestCase("Fuoco")]
+        [TestCase("Aria")]
+        [TestCase("Acqua")]
+        public void Materials_ShowHitsAndKeepTheOutlineForEnemies(string folder)
+        {
+            foreach (string part in new[] { "Body", "Hair", "Parts" })
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Arena/Art/Characters/{folder}/CHR_{folder}_{part}.mat");
+                Assert.AreEqual("Arena/Mago", material.shader.name, material.name);
+                Assert.IsFalse(material.GetShaderPassEnabled("SRPDefaultUnlit"), material.name);
+                Assert.IsFalse(material.GetShaderPassEnabled("UniversalForwardOnly"), material.name);
+            }
         }
     }
 }
