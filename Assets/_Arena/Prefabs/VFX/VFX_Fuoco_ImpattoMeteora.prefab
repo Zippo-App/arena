@@ -81,11 +81,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   material: {fileID: 2100000, guid: ca3ec28860f2c72f274c208b1c639073, type: 2}
   grid: {x: 8, y: 5}
-  frames: {x: 0.02, y: 0.72}
+  frames: {x: 0.02, y: 0.42}
   emission: 0
   count: 3
   delaySeconds: 0
-  lifeSeconds: 0.6
+  lifeSeconds: 0.27
   size: {x: 6.300000000000001, y: 8.100000000000001}
   scalesWithEffect: 0
   startSize: 0.75
@@ -122,7 +122,7 @@ Transform:
   m_GameObject: {fileID: 105}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.9, z: 0}
+  m_LocalPosition: {x: 0, y: 0.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -142,19 +142,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   material: {fileID: 2100000, guid: 3377d1e9f7202941d4787e845d97b92f, type: 2}
   grid: {x: 8, y: 5}
-  frames: {x: 0.03, y: 0.8}
+  frames: {x: 0.05, y: 0.75}
   emission: 0
-  count: 7
-  delaySeconds: 0.03
-  lifeSeconds: 0.7
-  size: {x: 2.7, y: 4.199999999999999}
+  count: 9
+  delaySeconds: 0.02
+  lifeSeconds: 0.42
+  size: {x: 1.7999999999999998, y: 2.7600000000000002}
   scalesWithEffect: 0
   startSize: 0.75
-  metersPerSecond: 4.5
-  gravity: -0.08
-  drag: 0.5
-  coneDegrees: 80
-  radius: 0.18
+  metersPerSecond: 15.600000000000001
+  gravity: -0.04
+  drag: 0.55
+  coneDegrees: 88
+  radius: 0.3
   stretch: 1
   leavesTrail: 0
 --- !u!1 &108
@@ -247,7 +247,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
@@ -295,12 +295,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.28
+  growSeconds: 0.16
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
-  holdSeconds: 0.04
-  shrinkSeconds: 0.34
-  endScale: {x: 1.12, y: 0.25, z: 1.12}
+  holdSeconds: 0
+  shrinkSeconds: 0.2
+  endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0

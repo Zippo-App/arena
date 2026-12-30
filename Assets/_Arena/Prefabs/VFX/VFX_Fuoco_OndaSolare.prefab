@@ -115,9 +115,9 @@ MonoBehaviour:
   growSeconds: 0.22
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
-  holdSeconds: 0.04
+  holdSeconds: 0
   shrinkSeconds: 0.34
-  endScale: {x: 1.12, y: 0.25, z: 1.12}
+  endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0
@@ -202,9 +202,9 @@ MonoBehaviour:
   growSeconds: 0.22
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
-  holdSeconds: 0.04
+  holdSeconds: 0
   shrinkSeconds: 0.34
-  endScale: {x: 1.12, y: 0.25, z: 1.12}
+  endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
   flicker: 0

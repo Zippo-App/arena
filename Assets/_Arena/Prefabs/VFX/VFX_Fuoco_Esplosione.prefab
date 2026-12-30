@@ -80,11 +80,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   material: {fileID: 2100000, guid: ca3ec28860f2c72f274c208b1c639073, type: 2}
   grid: {x: 8, y: 5}
-  frames: {x: 0.02, y: 0.72}
+  frames: {x: 0.02, y: 0.42}
   emission: 0
   count: 3
   delaySeconds: 0
-  lifeSeconds: 0.6
+  lifeSeconds: 0.27
   size: {x: 4.41, y: 5.670000000000001}
   scalesWithEffect: 0
   startSize: 0.75
@@ -121,7 +121,7 @@ Transform:
   m_GameObject: {fileID: 105}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.63, z: 0}
+  m_LocalPosition: {x: 0, y: 0.42, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -141,19 +141,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   material: {fileID: 2100000, guid: 3377d1e9f7202941d4787e845d97b92f, type: 2}
   grid: {x: 8, y: 5}
-  frames: {x: 0.03, y: 0.8}
+  frames: {x: 0.05, y: 0.75}
   emission: 0
-  count: 7
-  delaySeconds: 0.03
-  lifeSeconds: 0.7
-  size: {x: 1.8900000000000001, y: 2.94}
+  count: 9
+  delaySeconds: 0.02
+  lifeSeconds: 0.42
+  size: {x: 1.26, y: 1.9320000000000002}
   scalesWithEffect: 0
   startSize: 0.75
-  metersPerSecond: 3.1500000000000004
-  gravity: -0.08
-  drag: 0.5
-  coneDegrees: 80
-  radius: 0.18
+  metersPerSecond: 10.920000000000002
+  gravity: -0.04
+  drag: 0.55
+  coneDegrees: 88
+  radius: 0.3
   stretch: 1
   leavesTrail: 0
 --- !u!1 &108
