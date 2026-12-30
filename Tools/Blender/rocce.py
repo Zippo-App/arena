@@ -150,7 +150,7 @@ def core(s, half, low, high):
     """A plain block inside a wall, so that nobody sees through the joints."""
     x, y = half
     p = np.array([(a * x, b * y, z) for z in (low, high) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], float)
-    s.add((p, [[3, 2, 1, 0], [4, 5, 6, 7]] + [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]))
+    s.add((p, [[3, 2, 1, 0], [4, 5, 6, 7]] + [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]), soil=.6, light=[.6] * 8)
 
 
 def rubble(s, seed, count, long_, away, sizes):
@@ -162,14 +162,14 @@ def rubble(s, seed, count, long_, away, sizes):
 # The wall that closes: 10 m long, 4 m high, 1 m thick.
 s = Shape('EarthWall', (1, 10, 4))
 broken_wall(s, 100, 10, 3.8, 1.0, 3, 1.75, 200, 1)
-core(s, (.30, 4.6), -1.5, 3.0)
+core(s, (.36, 4.88), -1.5, 3.1)
 rubble(s, 185, 14, 9.6, .5, (.14, .32))
 s.make()
 
 # The bastion: 5 m wide, 2.6 m high, 0.6 m thick. The same work turned by a quarter.
 s = Shape('EarthBastion', (.6, 5, 2.6))
 broken_wall(s, 200, 5, 2.5, .6, 2, 1.25, 210)
-core(s, (.17, 2.25), -.4, 1.9)
+core(s, (.20, 2.4), -.4, 2.0)
 rubble(s, 270, 10, 4.7, .33, (.12, .25))
 s.points = [[q[1], -q[0], q[2]] for q in s.points]
 s.divide = np.array((5, .6, 2.6))

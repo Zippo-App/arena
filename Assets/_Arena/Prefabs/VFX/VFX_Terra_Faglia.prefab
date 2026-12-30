@@ -38,6 +38,9 @@ Transform:
   - {fileID: 123}
   - {fileID: 126}
   - {fileID: 129}
+  - {fileID: 132}
+  - {fileID: 135}
+  - {fileID: 138}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &102
@@ -271,7 +274,7 @@ Transform:
   m_GameObject: {fileID: 113}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 2.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -292,16 +295,16 @@ MonoBehaviour:
   mesh: {fileID: 1359559441398753831, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
   material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 22
-  lifeSeconds: 1.2
-  sizeMeters: {x: 0.07, y: 0.24}
-  metersPerSecond: 12
-  gravity: 1.3
-  coneDegrees: 60
-  radius: 0.46
+  count: 13
+  lifeSeconds: 1.3
+  sizeMeters: {x: 0.6, y: 1.35}
+  metersPerSecond: 5
+  gravity: 1.4
+  coneDegrees: 85
+  radius: 0.45
   leavesTrail: 0
   followsMotion: 0
-  tumbleDegreesPerSecond: 420
+  tumbleDegreesPerSecond: 260
   delaySeconds: 0
 --- !u!1 &116
 GameObject:
@@ -329,7 +332,7 @@ Transform:
   m_GameObject: {fileID: 116}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 2.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -350,16 +353,16 @@ MonoBehaviour:
   mesh: {fileID: -6806353098569064179, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
   material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 22
-  lifeSeconds: 1.2
-  sizeMeters: {x: 0.07, y: 0.24}
-  metersPerSecond: 12
-  gravity: 1.3
-  coneDegrees: 60
-  radius: 0.46
+  count: 13
+  lifeSeconds: 1.3
+  sizeMeters: {x: 0.6, y: 1.35}
+  metersPerSecond: 5
+  gravity: 1.4
+  coneDegrees: 85
+  radius: 0.45
   leavesTrail: 0
   followsMotion: 0
-  tumbleDegreesPerSecond: 420
+  tumbleDegreesPerSecond: 260
   delaySeconds: 0
 --- !u!1 &119
 GameObject:
@@ -386,13 +389,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 119}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.07391279, y: 0.7032332, z: 0.07391279, w: 0.7032332}
-  m_LocalPosition: {x: 0.25, y: 0.35, z: 0}
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 1.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
-  m_LocalEulerAnglesHint: {x: -12, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!114 &121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -409,17 +412,17 @@ MonoBehaviour:
   grid: {x: 8, y: 5}
   frames: {x: 0, y: 0.95}
   emission: 0
-  count: 13
+  count: 12
   delaySeconds: 0
-  lifeSeconds: 1.2
-  size: {x: 1.6, y: 3.0}
+  lifeSeconds: 0.5
+  size: {x: 1.5, y: 2.6}
   scalesWithEffect: 0
   startSize: 0.55
-  metersPerSecond: 8
+  metersPerSecond: 5
   gravity: -0.02
   drag: 0.35
-  coneDegrees: 16
-  radius: 0.5
+  coneDegrees: 80
+  radius: 0.46
   stretch: 1
   leavesTrail: 0
   upright: 0
@@ -434,7 +437,7 @@ GameObject:
   - component: {fileID: 123}
   - component: {fileID: 124}
   m_Layer: 0
-  m_Name: Polvere
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -448,13 +451,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 122}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.07391279, y: -0.7032332, z: -0.07391279, w: 0.7032332}
-  m_LocalPosition: {x: -0.25, y: 0.35, z: 0}
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
-  m_LocalEulerAnglesHint: {x: -12, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!114 &124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -464,27 +467,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 122}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
-  grid: {x: 8, y: 5}
-  frames: {x: 0, y: 0.95}
+  mesh: {fileID: 1359559441398753831, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 13
-  delaySeconds: 0
+  count: 22
   lifeSeconds: 1.2
-  size: {x: 1.6, y: 3.0}
-  scalesWithEffect: 0
-  startSize: 0.55
-  metersPerSecond: 8
-  gravity: -0.02
-  drag: 0.35
-  coneDegrees: 16
-  radius: 0.5
-  stretch: 1
+  sizeMeters: {x: 0.07, y: 0.24}
+  metersPerSecond: 12
+  gravity: 1.3
+  coneDegrees: 60
+  radius: 0.46
   leavesTrail: 0
-  upright: 0
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
 --- !u!1 &125
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,7 +495,7 @@ GameObject:
   - component: {fileID: 126}
   - component: {fileID: 127}
   m_Layer: 0
-  m_Name: Polvere
+  m_Name: Schegge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -526,27 +525,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 125}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Script: {fileID: 11500000, guid: f55f662ccb78754a370bd16dc619551a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
-  grid: {x: 8, y: 5}
-  frames: {x: 0, y: 0.95}
+  mesh: {fileID: -6806353098569064179, guid: 39c84ebca3a58b8b1fadde25d836ba89, type: 3}
+  material: {fileID: 2100000, guid: 8c4a1cde123a5320bf0b8fdb7f49b3f4, type: 2}
   emission: 0
-  count: 8
-  delaySeconds: 0
-  lifeSeconds: 0.7
-  size: {x: 1.2, y: 2.0}
-  scalesWithEffect: 0
-  startSize: 0.55
-  metersPerSecond: 7
-  gravity: -0.02
-  drag: 0.35
-  coneDegrees: 30
+  count: 22
+  lifeSeconds: 1.2
+  sizeMeters: {x: 0.07, y: 0.24}
+  metersPerSecond: 12
+  gravity: 1.3
+  coneDegrees: 60
   radius: 0.46
-  stretch: 1
   leavesTrail: 0
-  upright: 0
+  followsMotion: 0
+  tumbleDegreesPerSecond: 420
+  delaySeconds: 0
 --- !u!1 &128
 GameObject:
   m_ObjectHideFlags: 0
@@ -572,13 +567,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 128}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0.07391279, y: 0.7032332, z: 0.07391279, w: 0.7032332}
+  m_LocalPosition: {x: 0.25, y: 0.35, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 101}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -12, y: 90, z: 0}
 --- !u!114 &130
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -586,6 +581,192 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0, y: 0.95}
+  emission: 0
+  count: 13
+  delaySeconds: 0
+  lifeSeconds: 1.2
+  size: {x: 1.6, y: 3.0}
+  scalesWithEffect: 0
+  startSize: 0.55
+  metersPerSecond: 8
+  gravity: -0.02
+  drag: 0.35
+  coneDegrees: 16
+  radius: 0.5
+  stretch: 1
+  leavesTrail: 0
+  upright: 0
+--- !u!1 &131
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 132}
+  - component: {fileID: 133}
+  m_Layer: 0
+  m_Name: Polvere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &132
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.07391279, y: -0.7032332, z: -0.07391279, w: 0.7032332}
+  m_LocalPosition: {x: -0.25, y: 0.35, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: -12, y: -90, z: 0}
+--- !u!114 &133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0, y: 0.95}
+  emission: 0
+  count: 13
+  delaySeconds: 0
+  lifeSeconds: 1.2
+  size: {x: 1.6, y: 3.0}
+  scalesWithEffect: 0
+  startSize: 0.55
+  metersPerSecond: 8
+  gravity: -0.02
+  drag: 0.35
+  coneDegrees: 16
+  radius: 0.5
+  stretch: 1
+  leavesTrail: 0
+  upright: 0
+--- !u!1 &134
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 135}
+  - component: {fileID: 136}
+  m_Layer: 0
+  m_Name: Polvere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &135
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: e676d060d12e595fe80a19216532447e, type: 2}
+  grid: {x: 8, y: 5}
+  frames: {x: 0, y: 0.95}
+  emission: 0
+  count: 8
+  delaySeconds: 0
+  lifeSeconds: 0.7
+  size: {x: 1.2, y: 2.0}
+  scalesWithEffect: 0
+  startSize: 0.55
+  metersPerSecond: 7
+  gravity: -0.02
+  drag: 0.35
+  coneDegrees: 30
+  radius: 0.46
+  stretch: 1
+  leavesTrail: 0
+  upright: 0
+--- !u!1 &137
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 138}
+  - component: {fileID: 139}
+  m_Layer: 0
+  m_Name: Polvere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &138
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 101}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!114 &139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ce5742f799b1599b11081ae5aaa44d1b, type: 3}
