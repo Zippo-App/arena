@@ -112,11 +112,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   delaySeconds: 0
-  growSeconds: 0.22
+  growSeconds: 0.16
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.34
+  shrinkSeconds: 0.2
   endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
@@ -198,12 +198,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 442160aa198152d2160ffa6c399a8191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  delaySeconds: 0.09
-  growSeconds: 0.22
+  delaySeconds: 0.05
+  growSeconds: 0.14
   startScale: {x: 0.15, y: 0.5, z: 0.15}
   overshoot: 0
   holdSeconds: 0
-  shrinkSeconds: 0.34
+  shrinkSeconds: 0.18
   endScale: {x: 1.12, y: 0.12, z: 1.12}
   dissolves: 1
   degreesPerSecond: {x: 0, y: 0, z: 0}
@@ -259,7 +259,7 @@ MonoBehaviour:
   emission: 0
   count: 16
   delaySeconds: 0
-  lifeSeconds: 0.45
+  lifeSeconds: 0.34
   size: {x: 0.7, y: 1.2}
   scalesWithEffect: 0
   startSize: 0.75

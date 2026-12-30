@@ -84,7 +84,7 @@ MonoBehaviour:
   emission: 0
   count: 2
   delaySeconds: 0
-  lifeSeconds: 0.42
+  lifeSeconds: 0.277
   size: {x: 1.15, y: 1.5525}
   scalesWithEffect: 1
   startSize: 0.75
@@ -145,7 +145,7 @@ MonoBehaviour:
   emission: 0
   count: 1
   delaySeconds: 0.02
-  lifeSeconds: 0.34
+  lifeSeconds: 0.224
   size: {x: 0.9774999999999999, y: 1.15}
   scalesWithEffect: 1
   startSize: 0.75
